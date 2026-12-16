@@ -1,0 +1,964 @@
+[
+  {
+    "style": "funk",
+    "slot": 1,
+    "profile": "reference",
+    "bpm": 128.0,
+    "key": {
+      "tonic": "F#",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "tambor",
+      "perc",
+      "bass",
+      "melody",
+      "harmony"
+    ],
+    "notes": 348,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 2.47,
+    "metrics": {
+      "duration_s": 15.0,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.36,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 0.003124,
+      "spectral_centroid_hz": 5259.7,
+      "band_share_low_mid_high": [
+        0.1955,
+        0.2242,
+        0.5803
+      ],
+      "power_share_low_mid_high": [
+        0.6783,
+        0.2337,
+        0.088
+      ],
+      "onsets": 47,
+      "stereo_correlation": 0.9948,
+      "finite": true
+    },
+    "file": "audio/funk_caixa1_reference.mp3"
+  },
+  {
+    "style": "funk",
+    "slot": 2,
+    "profile": "commercial",
+    "bpm": 129.0,
+    "key": {
+      "tonic": "G",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "tambor",
+      "perc",
+      "bass",
+      "melody",
+      "harmony"
+    ],
+    "notes": 310,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 2.05,
+    "metrics": {
+      "duration_s": 14.884,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.21,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.000642,
+      "spectral_centroid_hz": 5423.0,
+      "band_share_low_mid_high": [
+        0.2049,
+        0.1838,
+        0.6113
+      ],
+      "power_share_low_mid_high": [
+        0.7515,
+        0.165,
+        0.0835
+      ],
+      "onsets": 42,
+      "stereo_correlation": 0.9958,
+      "finite": true
+    },
+    "file": "audio/funk_caixa2_commercial.mp3"
+  },
+  {
+    "style": "funk",
+    "slot": 3,
+    "profile": "creative",
+    "bpm": 133.0,
+    "key": {
+      "tonic": "C",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "tambor",
+      "perc",
+      "bass",
+      "melody",
+      "harmony",
+      "custom.cowbell"
+    ],
+    "notes": 444,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.96,
+    "metrics": {
+      "duration_s": 14.436,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.07,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.00022,
+      "spectral_centroid_hz": 5409.4,
+      "band_share_low_mid_high": [
+        0.1942,
+        0.2209,
+        0.5849
+      ],
+      "power_share_low_mid_high": [
+        0.7321,
+        0.1922,
+        0.0758
+      ],
+      "onsets": 44,
+      "stereo_correlation": 0.9954,
+      "finite": true
+    },
+    "file": "audio/funk_caixa3_creative.mp3"
+  },
+  {
+    "style": "funk",
+    "slot": 4,
+    "profile": "experimental",
+    "bpm": 138.0,
+    "key": {
+      "tonic": "A",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "tambor",
+      "perc",
+      "bass",
+      "melody",
+      "harmony",
+      "custom.cowbell"
+    ],
+    "notes": 469,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 2.27,
+    "metrics": {
+      "duration_s": 13.913,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -13.66,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.000507,
+      "spectral_centroid_hz": 5391.7,
+      "band_share_low_mid_high": [
+        0.1768,
+        0.213,
+        0.6102
+      ],
+      "power_share_low_mid_high": [
+        0.7202,
+        0.1769,
+        0.1029
+      ],
+      "onsets": 43,
+      "stereo_correlation": 0.9952,
+      "finite": true
+    },
+    "file": "audio/funk_caixa4_experimental.mp3"
+  },
+  {
+    "style": "trap",
+    "slot": 1,
+    "profile": "reference",
+    "bpm": 138.0,
+    "key": {
+      "tonic": "D",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony"
+    ],
+    "notes": 206,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.88,
+    "metrics": {
+      "duration_s": 13.913,
+      "peak": 0.8931,
+      "peak_dbfs": -0.98,
+      "rms_dbfs": -14.27,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 7e-05,
+      "spectral_centroid_hz": 5781.9,
+      "band_share_low_mid_high": [
+        0.2245,
+        0.1681,
+        0.6074
+      ],
+      "power_share_low_mid_high": [
+        0.8447,
+        0.0858,
+        0.0695
+      ],
+      "onsets": 50,
+      "stereo_correlation": 0.9917,
+      "finite": true
+    },
+    "file": "audio/trap_caixa1_reference.mp3"
+  },
+  {
+    "style": "trap",
+    "slot": 2,
+    "profile": "commercial",
+    "bpm": 139.0,
+    "key": {
+      "tonic": "C",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony"
+    ],
+    "notes": 188,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.47,
+    "metrics": {
+      "duration_s": 13.813,
+      "peak": 0.8507,
+      "peak_dbfs": -1.4,
+      "rms_dbfs": -14.35,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 0.0,
+      "spectral_centroid_hz": 4788.0,
+      "band_share_low_mid_high": [
+        0.218,
+        0.2128,
+        0.5693
+      ],
+      "power_share_low_mid_high": [
+        0.801,
+        0.1141,
+        0.0849
+      ],
+      "onsets": 46,
+      "stereo_correlation": 0.9892,
+      "finite": true
+    },
+    "file": "audio/trap_caixa2_commercial.mp3"
+  },
+  {
+    "style": "trap",
+    "slot": 3,
+    "profile": "creative",
+    "bpm": 148.0,
+    "key": {
+      "tonic": "G",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony",
+      "custom.agogo"
+    ],
+    "notes": 299,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.57,
+    "metrics": {
+      "duration_s": 12.973,
+      "peak": 0.9505,
+      "peak_dbfs": -0.44,
+      "rms_dbfs": -13.98,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 4e-05,
+      "spectral_centroid_hz": 6798.0,
+      "band_share_low_mid_high": [
+        0.1848,
+        0.1898,
+        0.6254
+      ],
+      "power_share_low_mid_high": [
+        0.7879,
+        0.1352,
+        0.0769
+      ],
+      "onsets": 48,
+      "stereo_correlation": 0.9903,
+      "finite": true
+    },
+    "file": "audio/trap_caixa3_creative.mp3"
+  },
+  {
+    "style": "trap",
+    "slot": 4,
+    "profile": "experimental",
+    "bpm": 156.0,
+    "key": {
+      "tonic": "F",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "clap",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony",
+      "custom.agogo"
+    ],
+    "notes": 300,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.74,
+    "metrics": {
+      "duration_s": 12.308,
+      "peak": 0.9164,
+      "peak_dbfs": -0.76,
+      "rms_dbfs": -13.24,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -9.1e-05,
+      "spectral_centroid_hz": 6267.7,
+      "band_share_low_mid_high": [
+        0.2012,
+        0.1812,
+        0.6176
+      ],
+      "power_share_low_mid_high": [
+        0.8214,
+        0.0917,
+        0.0869
+      ],
+      "onsets": 44,
+      "stereo_correlation": 0.9923,
+      "finite": true
+    },
+    "file": "audio/trap_caixa4_experimental.mp3"
+  },
+  {
+    "style": "drill",
+    "slot": 1,
+    "profile": "reference",
+    "bpm": 140.0,
+    "key": {
+      "tonic": "G",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony"
+    ],
+    "notes": 214,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.62,
+    "metrics": {
+      "duration_s": 13.714,
+      "peak": 0.8589,
+      "peak_dbfs": -1.32,
+      "rms_dbfs": -16.04,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -5e-06,
+      "spectral_centroid_hz": 6448.7,
+      "band_share_low_mid_high": [
+        0.1679,
+        0.1678,
+        0.6642
+      ],
+      "power_share_low_mid_high": [
+        0.7103,
+        0.1658,
+        0.124
+      ],
+      "onsets": 43,
+      "stereo_correlation": 0.9868,
+      "finite": true
+    },
+    "file": "audio/drill_caixa1_reference.mp3"
+  },
+  {
+    "style": "drill",
+    "slot": 2,
+    "profile": "commercial",
+    "bpm": 141.0,
+    "key": {
+      "tonic": "F#",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony"
+    ],
+    "notes": 211,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.63,
+    "metrics": {
+      "duration_s": 13.617,
+      "peak": 0.9192,
+      "peak_dbfs": -0.73,
+      "rms_dbfs": -15.8,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -7e-06,
+      "spectral_centroid_hz": 5569.3,
+      "band_share_low_mid_high": [
+        0.1488,
+        0.2083,
+        0.6429
+      ],
+      "power_share_low_mid_high": [
+        0.6161,
+        0.2223,
+        0.1617
+      ],
+      "onsets": 42,
+      "stereo_correlation": 0.9773,
+      "finite": true
+    },
+    "file": "audio/drill_caixa2_commercial.mp3"
+  },
+  {
+    "style": "drill",
+    "slot": 3,
+    "profile": "creative",
+    "bpm": 143.0,
+    "key": {
+      "tonic": "C#",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony",
+      "custom.cowbell"
+    ],
+    "notes": 241,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.88,
+    "metrics": {
+      "duration_s": 13.427,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.75,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 0.00016,
+      "spectral_centroid_hz": 5548.7,
+      "band_share_low_mid_high": [
+        0.2246,
+        0.1783,
+        0.597
+      ],
+      "power_share_low_mid_high": [
+        0.8331,
+        0.0965,
+        0.0704
+      ],
+      "onsets": 36,
+      "stereo_correlation": 0.9896,
+      "finite": true
+    },
+    "file": "audio/drill_caixa3_creative.mp3"
+  },
+  {
+    "style": "drill",
+    "slot": 4,
+    "profile": "experimental",
+    "bpm": 145.0,
+    "key": {
+      "tonic": "A",
+      "mode": "minor"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "open_hat",
+      "perc",
+      "bass",
+      "melody",
+      "harmony",
+      "custom.cowbell"
+    ],
+    "notes": 261,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 1.78,
+    "metrics": {
+      "duration_s": 13.241,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.61,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.000105,
+      "spectral_centroid_hz": 5511.7,
+      "band_share_low_mid_high": [
+        0.1963,
+        0.1908,
+        0.6128
+      ],
+      "power_share_low_mid_high": [
+        0.777,
+        0.1123,
+        0.1106
+      ],
+      "onsets": 36,
+      "stereo_correlation": 0.9871,
+      "finite": true
+    },
+    "file": "audio/drill_caixa4_experimental.mp3"
+  },
+  {
+    "style": "pagode",
+    "slot": 1,
+    "profile": "reference",
+    "bpm": 96.0,
+    "key": {
+      "tonic": "D",
+      "mode": "major"
+    },
+    "tracks": [
+      "pandeiro",
+      "tanta",
+      "surdo",
+      "recoreco",
+      "cavaquinho",
+      "violao",
+      "bass",
+      "melody"
+    ],
+    "notes": 831,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 4.68,
+    "metrics": {
+      "duration_s": 20.0,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.69,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 0.000308,
+      "spectral_centroid_hz": 6486.7,
+      "band_share_low_mid_high": [
+        0.2029,
+        0.2017,
+        0.5954
+      ],
+      "power_share_low_mid_high": [
+        0.8166,
+        0.1266,
+        0.0568
+      ],
+      "onsets": 85,
+      "stereo_correlation": 0.9892,
+      "finite": true
+    },
+    "file": "audio/pagode_caixa1_reference.mp3"
+  },
+  {
+    "style": "pagode",
+    "slot": 2,
+    "profile": "commercial",
+    "bpm": 97.0,
+    "key": {
+      "tonic": "C",
+      "mode": "major"
+    },
+    "tracks": [
+      "pandeiro",
+      "tanta",
+      "surdo",
+      "recoreco",
+      "cavaquinho",
+      "violao",
+      "bass",
+      "melody"
+    ],
+    "notes": 815,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 3.93,
+    "metrics": {
+      "duration_s": 19.794,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -13.94,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.023689,
+      "spectral_centroid_hz": 6335.3,
+      "band_share_low_mid_high": [
+        0.2254,
+        0.1893,
+        0.5853
+      ],
+      "power_share_low_mid_high": [
+        0.8296,
+        0.12,
+        0.0505
+      ],
+      "onsets": 77,
+      "stereo_correlation": 0.9893,
+      "finite": true
+    },
+    "file": "audio/pagode_caixa2_commercial.mp3"
+  },
+  {
+    "style": "pagode",
+    "slot": 3,
+    "profile": "creative",
+    "bpm": 100.0,
+    "key": {
+      "tonic": "A",
+      "mode": "major"
+    },
+    "tracks": [
+      "pandeiro",
+      "tanta",
+      "surdo",
+      "recoreco",
+      "cavaquinho",
+      "violao",
+      "bass",
+      "melody",
+      "custom.agogo"
+    ],
+    "notes": 883,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 4.19,
+    "metrics": {
+      "duration_s": 19.2,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.79,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.003252,
+      "spectral_centroid_hz": 6320.5,
+      "band_share_low_mid_high": [
+        0.1808,
+        0.2159,
+        0.6033
+      ],
+      "power_share_low_mid_high": [
+        0.7464,
+        0.1553,
+        0.0983
+      ],
+      "onsets": 82,
+      "stereo_correlation": 0.9883,
+      "finite": true
+    },
+    "file": "audio/pagode_caixa3_creative.mp3"
+  },
+  {
+    "style": "pagode",
+    "slot": 4,
+    "profile": "experimental",
+    "bpm": 104.0,
+    "key": {
+      "tonic": "D",
+      "mode": "major"
+    },
+    "tracks": [
+      "pandeiro",
+      "tanta",
+      "surdo",
+      "recoreco",
+      "cavaquinho",
+      "violao",
+      "bass",
+      "melody",
+      "custom.agogo"
+    ],
+    "notes": 906,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 4.5,
+    "metrics": {
+      "duration_s": 18.462,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -15.46,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 0.013644,
+      "spectral_centroid_hz": 6161.6,
+      "band_share_low_mid_high": [
+        0.1875,
+        0.2431,
+        0.5694
+      ],
+      "power_share_low_mid_high": [
+        0.7077,
+        0.2319,
+        0.0604
+      ],
+      "onsets": 84,
+      "stereo_correlation": 0.9863,
+      "finite": true
+    },
+    "file": "audio/pagode_caixa4_experimental.mp3"
+  },
+  {
+    "style": "sertanejo",
+    "slot": 1,
+    "profile": "reference",
+    "bpm": 102.0,
+    "key": {
+      "tonic": "D",
+      "mode": "major"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "bass",
+      "violao",
+      "guitarra",
+      "sanfona",
+      "teclado"
+    ],
+    "notes": 488,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 4.43,
+    "metrics": {
+      "duration_s": 18.824,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -15.96,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.008655,
+      "spectral_centroid_hz": 3725.3,
+      "band_share_low_mid_high": [
+        0.1723,
+        0.2898,
+        0.538
+      ],
+      "power_share_low_mid_high": [
+        0.6785,
+        0.2208,
+        0.1007
+      ],
+      "onsets": 59,
+      "stereo_correlation": 0.9921,
+      "finite": true
+    },
+    "file": "audio/sertanejo_caixa1_reference.mp3"
+  },
+  {
+    "style": "sertanejo",
+    "slot": 2,
+    "profile": "commercial",
+    "bpm": 103.0,
+    "key": {
+      "tonic": "G",
+      "mode": "major"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "bass",
+      "violao",
+      "guitarra",
+      "sanfona",
+      "teclado"
+    ],
+    "notes": 457,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 4.59,
+    "metrics": {
+      "duration_s": 18.641,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -16.17,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": 0.005886,
+      "spectral_centroid_hz": 3782.6,
+      "band_share_low_mid_high": [
+        0.1553,
+        0.2878,
+        0.5569
+      ],
+      "power_share_low_mid_high": [
+        0.6312,
+        0.2475,
+        0.1213
+      ],
+      "onsets": 56,
+      "stereo_correlation": 0.9901,
+      "finite": true
+    },
+    "file": "audio/sertanejo_caixa2_commercial.mp3"
+  },
+  {
+    "style": "sertanejo",
+    "slot": 3,
+    "profile": "creative",
+    "bpm": 112.0,
+    "key": {
+      "tonic": "C",
+      "mode": "major"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "bass",
+      "violao",
+      "guitarra",
+      "sanfona",
+      "teclado",
+      "custom.rim"
+    ],
+    "notes": 581,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 4.38,
+    "metrics": {
+      "duration_s": 17.143,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.81,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.007959,
+      "spectral_centroid_hz": 4325.2,
+      "band_share_low_mid_high": [
+        0.1425,
+        0.3069,
+        0.5505
+      ],
+      "power_share_low_mid_high": [
+        0.5677,
+        0.3189,
+        0.1134
+      ],
+      "onsets": 48,
+      "stereo_correlation": 0.9849,
+      "finite": true
+    },
+    "file": "audio/sertanejo_caixa3_creative.mp3"
+  },
+  {
+    "style": "sertanejo",
+    "slot": 4,
+    "profile": "experimental",
+    "bpm": 121.0,
+    "key": {
+      "tonic": "A",
+      "mode": "major"
+    },
+    "tracks": [
+      "kick",
+      "snare",
+      "hat",
+      "bass",
+      "violao",
+      "guitarra",
+      "sanfona",
+      "teclado",
+      "custom.rim"
+    ],
+    "notes": 667,
+    "distinct_boxes_in_generation": 4,
+    "render_s": 3.74,
+    "metrics": {
+      "duration_s": 15.868,
+      "peak": 0.98,
+      "peak_dbfs": -0.18,
+      "rms_dbfs": -14.49,
+      "silence_ratio": 0.0,
+      "clipped_samples": 0,
+      "dc_offset": -0.009512,
+      "spectral_centroid_hz": 4511.0,
+      "band_share_low_mid_high": [
+        0.1157,
+        0.3132,
+        0.5711
+      ],
+      "power_share_low_mid_high": [
+        0.4667,
+        0.396,
+        0.1373
+      ],
+      "onsets": 47,
+      "stereo_correlation": 0.9845,
+      "finite": true
+    },
+    "file": "audio/sertanejo_caixa4_experimental.mp3"
+  }
+]

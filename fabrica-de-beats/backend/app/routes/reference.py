@@ -1,0 +1,65 @@
+"""Referências por arquivo: envio, análise, áudio privado e exclusão."""
+from __future__ import annotations
+
+import io
+
+from flask import Blueprint, g, jsonify, request, send_file
+
+from app.errors import NotFoundError, ValidationFailed
+from app.routes.billing import iso_all
+from app.security.limits import rate_limited
+from app.security.permissions import require_auth
+from app.security.validators import parse_uuid_v4
+from app.services.container import get_services
+from app.utils.http import request_context
+
+reference_bp = Blueprint("reference", __name__, url_prefix="/api/v1")
+
+
+def _id(raw: str):  # noqa: ANN202
+    parsed = parse_uuid_v4(raw)
+    if parsed is None:
+        raise NotFoundError("Recurso não encontrado.")
+    return parsed
+
+
+@reference_bp.post("/projects/<project_id>/references")
+@require_auth
+@rate_limited("sample_imports", by="user")
+def upload_reference(project_id: str):
+    file = request.files.get("file")
+    if file is None or not file.filename:
+        raise ValidationFailed(details=[{"field": "file", "code": "required"}])
+    data = file.stream.read(41 * 1024 * 1024)
+    ref = get_services().references.upload(g.principal, _id(project_id), data, file.filename, request_context())
+    return jsonify(reference=iso_all(ref)), 201
+
+
+@reference_bp.get("/projects/<project_id>/references")
+@require_auth
+def list_references(project_id: str):
+    return jsonify(references=iso_all(get_services().references.list(g.principal, _id(project_id))))
+
+
+@reference_bp.get("/references/<ref_id>")
+@require_auth
+def get_reference(ref_id: str):
+    return jsonify(reference=iso_all(get_services().references.get(g.principal, _id(ref_id))))
+
+
+@reference_bp.get("/references/<ref_id>/audio")
+@require_auth
+def reference_audio(ref_id: str):
+    data = get_services().references.audio(g.principal, _id(ref_id))
+    response = send_file(io.BytesIO(data), mimetype="audio/wav", as_attachment=False)
+    response.headers["Content-Disposition"] = "inline"
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    return response
+
+
+@reference_bp.delete("/references/<ref_id>")
+@require_auth
+def delete_reference(ref_id: str):
+    get_services().references.delete(g.principal, _id(ref_id), request_context())
+    return "", 204

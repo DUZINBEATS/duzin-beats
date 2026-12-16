@@ -1,0 +1,14 @@
+# Dependências de produção — versões fixas. Rode `pip-audit` antes de cada implantação.
+Flask==3.1.3
+Werkzeug==3.1.9
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.36
+Flask-Migrate==4.0.7
+alembic==1.14.0
+psycopg[binary]==3.2.3
+redis==5.2.0
+argon2-cffi==23.1.0
+PyJWT==2.10.1
+python-dotenv==1.0.1
+# Gunicorn não roda no Windows (use Docker/Linux em produção).
+gunicorn==23.0.0; sys_platform != "win32"

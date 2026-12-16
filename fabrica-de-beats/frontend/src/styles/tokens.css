@@ -1,0 +1,55 @@
+:root {
+  /* Neutros: a interface é quieta de propósito; a cor pertence às caixas. */
+  --ink: #101a2e;
+  --ink-soft: #46506a;
+  --fog: #edeff2;
+  --paper: #ffffff;
+  --line: #d5d9e0;
+  --focus: #101a2e;
+  --danger: #b3261e;
+  --danger-soft: #fce9e7;
+  --ok: #17673f;
+  --ok-soft: #e1f3e8;
+  --info-soft: #e6ebf7;
+  /* Identidade: uma cor por Beat Box. */
+  --box-1: #2f5bff;
+  --box-2: #f2b705;
+  --box-3: #e5387a;
+  --box-4: #13a37f;
+  --box-c: #101a2e;
+  --box-x: #6b7490;
+  --on-box-1: #ffffff;
+  --on-box-2: #101a2e;
+  --on-box-3: #ffffff;
+  --on-box-4: #ffffff;
+  --on-box-c: #ffffff;
+  --on-box-x: #ffffff;
+  --radius: 10px;
+  --font-display: Bahnschrift, "DIN Alternate", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8ecf5;
+    --ink-soft: #aab3c8;
+    --fog: #101a2e;
+    --paper: #16233b;
+    --line: #2c3a58;
+    --focus: #f2b705;
+    --danger: #ff8a80;
+    --danger-soft: #3b1d22;
+    --ok: #7fdca4;
+    --ok-soft: #173424;
+    --info-soft: #1d2c4a;
+    --box-2: #f2b705;
+    --box-c: #e8ecf5;
+    --on-box-c: #101a2e;
+  }
+}
+[data-slot="1"] { --box: var(--box-1); --on-box: var(--on-box-1); }
+[data-slot="2"] { --box: var(--box-2); --on-box: var(--on-box-2); }
+[data-slot="3"] { --box: var(--box-3); --on-box: var(--on-box-3); }
+[data-slot="4"] { --box: var(--box-4); --on-box: var(--on-box-4); }
+[data-slot="c"] { --box: var(--box-c); --on-box: var(--on-box-c); }
+[data-slot="x"] { --box: var(--box-x); --on-box: var(--on-box-x); }

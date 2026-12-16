@@ -1,0 +1,8 @@
+Migrações do banco (Alembic via Flask-Migrate).
+
+  flask --app run db upgrade           aplica todas as migrações
+  flask --app run db migrate -m "..."  gera uma nova a partir dos modelos (REVISE o arquivo gerado)
+  flask --app run db check             falha se os modelos e as migrações estiverem fora de sincronia
+  flask --app run db downgrade         desfaz a última
+
+Nunca edite uma migração que já foi aplicada em produção: crie uma nova.

@@ -1,0 +1,47 @@
+# Serviços de apoio para DESENVOLVIMENTO LOCAL (PostgreSQL e Redis).
+# As senhas abaixo são só para a sua máquina; nunca as use em produção.
+name: fabrica-de-beats
+
+services:
+  db:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: fabrica
+      POSTGRES_PASSWORD: fabrica_dev
+      POSTGRES_DB: fabrica
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - fabrica_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fabrica -d fabrica"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Banco descartável só para os testes de integração (dados ficam na memória).
+  db-test:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: fabrica
+      POSTGRES_PASSWORD: fabrica_test
+      POSTGRES_DB: fabrica_test
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    profiles: ["test"]
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  fabrica_pg:

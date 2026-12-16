@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "noUnusedLocals": false },
+  "include": ["src/tests", "src/services", "src/utils", "src/types"],
+  "exclude": []
+}
