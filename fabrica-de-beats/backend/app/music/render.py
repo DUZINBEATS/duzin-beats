@@ -65,6 +65,9 @@ def _fold(buf: np.ndarray, total: int) -> np.ndarray:
     return out
 
 
+CACHE_MAX_BYTES = 128 * 1024 * 1024
+
+
 def _render_track(track: dict, doc: dict, catalog: InstrumentCatalog, sr: int, buflen: int, cache: dict) -> np.ndarray:
     spb = 60.0 / doc["tempo"]["bpm"]
     swing = doc["tempo"].get("swing", 0.0)
@@ -81,7 +84,12 @@ def _render_track(track: dict, doc: dict, catalog: InstrumentCatalog, sr: int, b
         hit = cache.get(key)
         if hit is None:
             hit = catalog.render(ref, Voice(note["p"], max(dur_s, 0.01), note["v"] / 127.0, sr, base_seed, slide_from, track["instrument"].get("params", {})))
+            # cache com teto de memória: músicas inteiras têm milhares de notas com dinâmica própria
+            # (o áudio não muda; só recalcula o que saiu do cache)
+            if cache.get("_bytes", 0) + hit.nbytes > CACHE_MAX_BYTES:
+                cache.clear()
             cache[key] = hit
+            cache["_bytes"] = cache.get("_bytes", 0) + hit.nbytes
         start = int(round(_swung(note["s"], swing) * spb * sr))
         if start >= buflen:
             continue
@@ -109,11 +117,13 @@ def render_document(doc: dict, catalog: InstrumentCatalog, options: RenderOption
             continue
         mono = _render_track(track, doc, catalog, sr, buflen, cache)
         stereo = apply_chain(np.stack([mono, mono], axis=1), track["effects"], fx_ctx)
+        del mono
         gl, gr = _pan_gains(m["pan"])
-        stereo = stereo * (_db(m["volume_db"]) * np.array([gl, gr]))
+        stereo *= _db(m["volume_db"]) * np.array([gl, gr])
         mix += stereo
         if options.want_stems:
             stems[track["id"]] = stereo
+        del stereo  # a faixa anterior não fica viva enquanto a próxima é renderizada (músicas inteiras)
     master = doc["master"]
     mix = apply_chain(mix * _db(master["volume_db"]), master["effects"], fx_ctx)
     if options.fold_tail:

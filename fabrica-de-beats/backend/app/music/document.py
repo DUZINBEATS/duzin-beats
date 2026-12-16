@@ -261,8 +261,9 @@ def validate_document(doc: Any) -> dict:
                 markers.append({"beat": round(beat, 4), "name": m["name"][:40]})
     for k, part in enumerate((doc.get("parts") or [])[: LIMITS["parts"]]):
         if isinstance(part, dict) and isinstance(part.get("name"), str):
-            sb = _num(part.get("start_bar"), 0, 63, f"parts[{k}].start_bar", errors, integer=True)
-            lb = _num(part.get("length_bars"), 1, 64, f"parts[{k}].length_bars", errors, integer=True)
+            # mesmo teto de compassos do documento (músicas inteiras de referência passam de 64 compassos)
+            sb = _num(part.get("start_bar"), 0, LIMITS["bars"][1] - 1, f"parts[{k}].start_bar", errors, integer=True)
+            lb = _num(part.get("length_bars"), 1, LIMITS["bars"][1], f"parts[{k}].length_bars", errors, integer=True)
             if sb is not None and lb is not None:
                 parts.append({"name": part["name"][:40], "start_bar": sb, "length_bars": lb})
 

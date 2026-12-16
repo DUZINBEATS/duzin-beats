@@ -6,7 +6,6 @@ descartando metadados e qualquer conteúdo extra do arquivo original.
 """
 from __future__ import annotations
 
-import io
 import struct
 from dataclasses import dataclass
 

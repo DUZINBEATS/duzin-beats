@@ -1,19 +1,39 @@
 # Relatório de testes (execução real, neste ambiente)
 
-| Suíte | Arquivos | Resultado |
+| Suíte | Comando | Resultado (16/12/2026, neste ambiente Linux) |
 |---|---|---|
-| Motor, qualidade de áudio e exportação | `test_music_engine`, `test_music_quality`, `test_music_export` | 53 aprovados (120 s) |
-| API (autenticação + estúdio, pilha em memória) | `test_api_fake_stack` | 41 aprovados (119 s) |
-| Cobrança, proprietário, LGPD, CLI, referência, assistente | `test_billing`, `test_reference`, `test_assistant` | 57 aprovados (204 s) |
-| Segurança, autenticação, tokens, CSRF, limites, validação, auditoria, senhas | 8 arquivos | 121 executados, 4 pulados (Argon2) |
-| Integração com banco real | `tests/integration` | 48 **pulados** (sem PostgreSQL/SQLAlchemy) |
-| **Backend total** | | **320 testes: 268 aprovados, 0 falhas, 52 pulados** |
-| Frontend (cliente HTTP, utilitários, paridade de efeitos com o servidor, varredura de código proibido) | `npm test` | 14 aprovados |
-| **Ponta a ponta em Chromium** | `frontend/e2e/studio.e2e.mjs` | **79 verificações aprovadas**, sem violação de CSP e sem erro de console além dos 401/403 esperados |
+| **Backend completo** (motor, qualidade, exportação, API, cobrança, proprietário, LGPD, assistente, segurança, referência, migrações 0001–0006 em SQLite, Argon2) | `python -m pytest -q` | **335 testes: 334 aprovados, 0 falhas, 1 pulado** (comparação modelos × migrações, só PostgreSQL) |
+| Motor de referência (gabarito sintético, perfil, quatro caixas, MIDI = áudio, regras de direitos, tom da caixa = tom da referência) | `pytest tests/unit/test_reference_engine.py tests/unit/test_reference.py` | 15 + 11 aprovados |
+| Frontend (cliente HTTP, utilitários, paridade de efeitos, varredura de código proibido) | `npm test` | 14 aprovados |
+| Tipos, lint e build do frontend | `npm run typecheck; npm run lint; npm run build` | aprovados (antes estavam bloqueados) |
+| Lint do backend | `ruff check app` | aprovado (havia 10 avisos antigos, corrigidos) |
+| **Ponta a ponta em Chromium** (app completo) | `npm run e2e` | **85 verificações aprovadas**, sem violação de CSP e sem erro de console além dos 401 esperados |
+| Auditoria npm | `npm audit --omit=dev` | 0 vulnerabilidades |
+| Auditoria Python | `pip-audit -r requirements.txt --no-deps` | **18 alertas em pacotes fixados antes desta etapa**: PyJWT 2.10.1 (17) e python-dotenv 1.0.1 (1). Veja `KNOWN_ISSUES.md` |
+| Precisão da análise contra gabarito | `python scripts/accuracy_reference.py` | tabela em `REFERENCE_ENGINE.md`; arquivos `evidence/reference_accuracy_*.json` |
+| Áudio real (4 músicas Creative Commons) | `python scripts/verify_reference.py` | `evidence/reference/report.json` (Demucs) e `evidence/reference_dsp/report.json` (padrão) |
+
+### Motor de referência: as 13 verificações pedidas
+| # | Verificação | Como foi provado | Estado |
+|---|---|---|---|
+| 1 | Separação | Demucs real (4 stems) e DSP (3 stems, sem voz) rodados nas 4 músicas reais. Demucs determinístico (mesmo hash em 2 rodadas) | IMPLEMENTADO E TESTADO (qualidade da separação não medida com SDR) |
+| 2 | BPM | gabarito 10/10 dentro de 1%; músicas reais: Demucs e DSP diferem ≤ 0,2 BPM | IMPLEMENTADO E TESTADO |
+| 3 | Tom e acordes | gabarito: padrão 6/10 exato (9/10 com o relativo), acordes 0,84; Demucs 9/10, 0,96 | IMPLEMENTADO E TESTADO, **precisão limitada no modo padrão** |
+| 4 | Eventos rítmicos | F1 com gabarito: bumbo 0,93, caixa 0,62, chimbal 0,70 (padrão) | IMPLEMENTADO E TESTADO, caixa/chimbal medianos |
+| 5 | Estrutura | seções em blocos de 4 compassos; teste com emenda de trechos; músicas reais com 2 a 7 seções | PARCIALMENTE (rótulos sensíveis; sem gabarito real) |
+| 6 | Perfil | `fb.refprofile/1` versionado, com confiança e fonte por estimativa | IMPLEMENTADO E TESTADO |
+| 7 | Influência real | referências contrastantes geram perfis e caixas diferentes; a caixa 1 de cada música se parece mais com ela do que com as outras (4/4, nos dois modos) | IMPLEMENTADO E TESTADO (margem pequena no DSP) |
+| 8 | Instrumentos inteligentes | escolha por timbre e gênero, sem dobrar timbre, sem "todos" | IMPLEMENTADO E TESTADO; **sem nome do instrumento** |
+| 9 | 4 versões diferentes | 4 `notes_hash` distintos em todas as 8 rodadas reais; variantes v1–v4 | IMPLEMENTADO E TESTADO |
+| 10 | MIDI = áudio | o áudio é renderizado das próprias notas do documento; teste: ataques do bumbo renderizado × notas do bumbo no documento, F1 ≥ 0,95 | IMPLEMENTADO E TESTADO (medido no bumbo) |
+| 11 | Piano Roll | no navegador, a caixa "Fiel à referência" abre no Piano Roll com as notas desenhadas (e2e); em músicas longas, a densidade de pixels do canvas tem teto para não estourar o limite do navegador | IMPLEMENTADO E TESTADO (navegador); música longa só pelo cálculo |
+| 12 | Reprodução e exportação | áudio toca, WAV/MIDI/stems/MP3 baixados e validados | IMPLEMENTADO E TESTADO |
+| 13 | Funções antigas preservadas | suíte anterior inteira + e2e (cadastro, planos, bancada, assistente, admin, LGPD) | IMPLEMENTADO E TESTADO |
+| — | Avaliação de escuta por produtores | — | **NÃO FEITA** (eu não ouço áudio) |
 
 ## O que cada grupo cobre
 - **Qualidade musical objetiva**: nenhum clipping/silêncio, duração correta, equilíbrio de frequências (energia < 150 Hz: mín. 46,7%, média 72,6%, máx. 84,5%; antes ~90%), humanização sutil, swing por perfil e viradas. O detector é testado contra defeitos sintéticos.
-- **Referência**: BPM medido correto em 20/20 beats de teste; tom exato 10/20 (13/20 com a relativa); seções detectadas na emenda de dois trechos distintos.
+- **Referência (motor novo)**: veja a tabela das 13 verificações acima e `REFERENCE_ENGINE.md`.
 - **Planos**: cotas Starter 3/Pro 5/Studio 10, nova versão de caixa, exportações, stems, IA; consumo atômico (12 threads, nunca 4 de 3); estorno em falha; créditos renovam sem acumular; carência.
 - **Pagamentos** (provedor simulado): sem confirmação do provedor o plano não muda; webhook sem assinatura = 401; duplicado não soma dias; valor divergente não ativa; estorno revoga; reconciliação; sem cobrança duplicada.
 - **Proprietário**: ilimitado em tudo (gerações, caixas, versões, importação, exportação, IA, taxa); e-mail exato/verificado/ativo; papel `admin` do banco não vale para outros; sem rota de promoção; pré-cadastro do e-mail do dono não dá poder e `create-admin` retoma a conta.
@@ -21,4 +41,4 @@
 - **LGPD**: exportação completa sem segredos; exclusão com senha, arquivos apagados, pagamentos sem vínculo.
 
 ## Não rodou aqui
-PostgreSQL/Redis/RQ/Alembic/Argon2 reais, build do Vite, `tsc`, ESLint, PowerShell, Docker, Nginx, Mercado Pago real, provedor de IA real, voz no navegador, celular real. Veja `KNOWN_ISSUES.md`.
+PostgreSQL/Redis/worker RQ reais (RQ só com fakeredis), PowerShell, Docker, Nginx, Windows de verdade, PC de 4 GB de verdade, Mercado Pago real, provedor de IA real, voz no navegador, celular real, **avaliação de escuta**. Veja `KNOWN_ISSUES.md`.

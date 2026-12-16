@@ -135,7 +135,9 @@ class Settings:
     jobs_mode: str = "thread"  # thread | inline | rq
     ffmpeg_path: str = "ffmpeg"
     # motor de referência (análise da música inteira + Type Beat por referência)
-    separation_backend: str = "auto"  # auto | demucs | dsp  (auto = Demucs se instalado, senão DSP leve)
+    # dsp (padrão) | demucs | auto. O Demucs só entra por decisão explícita: a licença dos PESOS dele não é clara
+    # para uso comercial (docs/REFERENCE_ENGINE.md). auto = Demucs se instalado, senão DSP.
+    separation_backend: str = "dsp"
     demucs_model: str = "htdemucs"
     demucs_device: str = "auto"  # auto | cpu | cuda
     transcription_backend: str = "auto"  # auto | basic_pitch | pyin
@@ -265,7 +267,7 @@ class Settings:
             stale_job_seconds=_as_int("STALE_JOB_SECONDS", get("STALE_JOB_SECONDS"), 600),
             jobs_mode=get("JOBS_MODE", "inline" if testing else "thread").lower(),
             ffmpeg_path=get("FFMPEG_PATH", "ffmpeg"),
-            separation_backend=get("SEPARATION_BACKEND", "dsp" if testing else "auto").lower(),
+            separation_backend=get("SEPARATION_BACKEND", "dsp").lower(),
             demucs_model=get("DEMUCS_MODEL", "htdemucs"),
             demucs_device=get("DEMUCS_DEVICE", "auto").lower(),
             transcription_backend=get("TRANSCRIPTION_BACKEND", "auto").lower(),

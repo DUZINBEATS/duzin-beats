@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from app.music import theory
-from app.music.document import PROFILES, ROLE_GROUP, STYLES as VALID_STYLES, DocumentError, clone, find_track, new_id, notes_hash, validate_document
+from app.music.document import ROLE_GROUP, STYLES as VALID_STYLES, DocumentError, clone, find_track, new_id, notes_hash, validate_document
 from app.music.instruments import KITS
 from app.music.styles.builders import STYLES, PROFILE_ORDER
 from app.music.styles.common import PROFILE_PARAMS, Chord, Ctx, bar_patterns, build_chords, hits

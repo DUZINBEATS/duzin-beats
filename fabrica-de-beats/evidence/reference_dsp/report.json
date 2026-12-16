@@ -1,0 +1,5421 @@
+{
+ "generated_at": "2026-12-16 03:04:48",
+ "separator": "dsp",
+ "transcriber": "auto",
+ "mode": "inspirado",
+ "seed": 2026,
+ "references": [
+  {
+   "reference": "Karissa_Hobbs_-_Lets_Go_Fishin",
+   "style": "pagode",
+   "style_suggestions": [
+    {
+     "style": "pagode",
+     "score": 0.316
+    },
+    {
+     "style": "sertanejo",
+     "score": 0.232
+    },
+    {
+     "style": "funk",
+     "score": 0.221
+    }
+   ],
+   "analysis_s": 11.1,
+   "generation_s": 0.39,
+   "max_rss_mb": 976,
+   "profile": {
+    "status": "done",
+    "profile_version": "fb.refprofile/1",
+    "engine": {
+     "version": "refengine-1.0",
+     "separation": {
+      "method": "dsp_fallback",
+      "model": null
+     },
+     "transcription": "basic_pitch_onnx",
+     "timings": {
+      "separation_s": 3.2,
+      "rhythm_s": 1.6,
+      "drums_s": 0.7,
+      "bass_s": 1.8,
+      "melodic_s": 1.6,
+      "harmony_s": 0.6,
+      "structure_s": 0.0,
+      "timbre_s": 0.5,
+      "total_s": 10.1
+     }
+    },
+    "duration_s": 132.99,
+    "analyzed_s": 132.99,
+    "tempo": {
+     "bpm": 88.6,
+     "confidence": 0.72,
+     "alternatives": [
+      176.8,
+      117.5,
+      70.8
+     ],
+     "first_beat_s": 1.416,
+     "bars_in_audio": 47,
+     "downbeat_confidence": 0.54,
+     "stable": true,
+     "variation_pct": 3.5,
+     "range_bpm": [
+      87.6,
+      90.7
+     ],
+     "map": [
+      [
+       0,
+       88.1
+      ],
+      [
+       8,
+       88.2
+      ],
+      [
+       16,
+       89.9
+      ],
+      [
+       24,
+       88.5
+      ],
+      [
+       32,
+       88.5
+      ],
+      [
+       40,
+       88.8
+      ]
+     ]
+    },
+    "meter": {
+     "time_signature": [
+      4,
+      4
+     ],
+     "downbeat_confidence": 0.54
+    },
+    "key": {
+     "tonic": "A#",
+     "mode": "major",
+     "confidence": 1.0,
+     "ambiguous_relative": false,
+     "candidates": [
+      {
+       "tonic": "A#",
+       "mode": "major",
+       "score": 2.31
+      },
+      {
+       "tonic": "D#",
+       "mode": "major",
+       "score": 1.452
+      },
+      {
+       "tonic": "G",
+       "mode": "minor",
+       "score": 1.092
+      }
+     ],
+     "method": "croma+acordes",
+     "relative": {
+      "tonic": "G",
+      "mode": "minor"
+     }
+    },
+    "sections": [
+     {
+      "start": 1.42,
+      "end": 12.23,
+      "label": "A",
+      "energy_db": -2.5,
+      "name": "Intro"
+     },
+     {
+      "start": 12.23,
+      "end": 23.21,
+      "label": "B",
+      "energy_db": -1.4,
+      "name": "Pré-refrão"
+     },
+     {
+      "start": 23.21,
+      "end": 44.98,
+      "label": "C",
+      "energy_db": -0.6,
+      "name": "Refrão"
+     },
+     {
+      "start": 44.98,
+      "end": 128.65,
+      "label": "C",
+      "energy_db": -1.2,
+      "name": "Refrão"
+     }
+    ],
+    "rhythm": {
+     "onsets_per_second": 9.18,
+     "syncopation": 0.7,
+     "swing": 0.0,
+     "feel": "reto",
+     "timing_spread_ms": 30.8
+    },
+    "loudness": {
+     "rms_dbfs": -16.9,
+     "peak_dbfs": -1.2,
+     "range_db": 5.0
+    },
+    "spectrum": {
+     "centroid_hz": 485,
+     "low_share": 0.3
+    },
+    "grid": {
+     "first_beat_s": 1.416,
+     "bars": 47,
+     "bar_starts_s": [
+      1.416,
+      3.959,
+      6.664,
+      9.369,
+      12.225,
+      14.791,
+      17.531,
+      20.236,
+      23.208,
+      25.995,
+      28.386,
+      31.092,
+      33.808,
+      36.838,
+      39.555,
+      42.272,
+      44.977,
+      47.694,
+      50.364,
+      53.104,
+      55.484,
+      58.201,
+      60.906,
+      63.611,
+      66.328,
+      69.045,
+      71.761,
+      74.478,
+      77.183,
+      79.9,
+      82.605,
+      85.322,
+      88.027,
+      90.744,
+      93.449,
+      96.154,
+      98.871,
+      101.576,
+      104.304,
+      107.009,
+      109.726,
+      112.431,
+      115.148,
+      117.864,
+      120.581,
+      123.275,
+      126.003,
+      128.65
+     ]
+    },
+    "drums": {
+     "present": true,
+     "source": "stem:drums",
+     "summary": {
+      "kick": {
+       "hits_per_bar": 5.89,
+       "bars_active": 47,
+       "grid16": [
+        0.81,
+        0.06,
+        0.81,
+        0.02,
+        0.32,
+        0.45,
+        0.47,
+        0.15,
+        0.72,
+        0.04,
+        0.74,
+        0.04,
+        0.26,
+        0.49,
+        0.4,
+        0.11
+       ],
+       "bars_with_rolls": 0
+      },
+      "snare": {
+       "hits_per_bar": 9.32,
+       "bars_active": 47,
+       "grid16": [
+        0.64,
+        0.45,
+        0.57,
+        0.51,
+        0.79,
+        0.4,
+        0.55,
+        0.64,
+        0.66,
+        0.72,
+        0.55,
+        0.38,
+        0.83,
+        0.51,
+        0.45,
+        0.66
+       ],
+       "bars_with_rolls": 2
+      },
+      "hat": {
+       "hits_per_bar": 4.45,
+       "bars_active": 45,
+       "grid16": [
+        0.71,
+        0.16,
+        0.22,
+        0.11,
+        0.44,
+        0.11,
+        0.18,
+        0.24,
+        0.64,
+        0.18,
+        0.33,
+        0.2,
+        0.38,
+        0.13,
+        0.24,
+        0.36
+       ],
+       "bars_with_rolls": 3
+      },
+      "open_hat": {
+       "hits_per_bar": 1.38,
+       "bars_active": 30,
+       "grid16": [
+        0.03,
+        0.13,
+        0.0,
+        0.2,
+        0.2,
+        0.2,
+        0.13,
+        0.17,
+        0.1,
+        0.1,
+        0.07,
+        0.2,
+        0.2,
+        0.07,
+        0.27,
+        0.1
+       ],
+       "bars_with_rolls": 1
+      },
+      "perc": {
+       "hits_per_bar": 3.94,
+       "bars_active": 46,
+       "grid16": [
+        0.22,
+        0.26,
+        0.33,
+        0.39,
+        0.2,
+        0.28,
+        0.15,
+        0.3,
+        0.24,
+        0.2,
+        0.3,
+        0.3,
+        0.17,
+        0.24,
+        0.26,
+        0.17
+       ],
+       "bars_with_rolls": 1
+      }
+     },
+     "groove": {
+      "offset_ms_16": [
+       -11.4,
+       -12.1,
+       -6.0,
+       12.5,
+       -11.6,
+       -14.8,
+       0.0,
+       -4.3,
+       0.0,
+       -13.0,
+       0.0,
+       -2.8,
+       -11.4,
+       -12.7,
+       0.0,
+       -2.8
+      ],
+      "velocity_16": [
+       99.7,
+       78.6,
+       98.3,
+       79.6,
+       95.9,
+       93.3,
+       90.3,
+       81.6,
+       99.5,
+       87.8,
+       97.5,
+       77.3,
+       97.4,
+       93.8,
+       89.3,
+       80.6
+      ],
+      "spread_ms": 30.8
+     },
+     "fills": [
+      {
+       "bar": 5,
+       "hits": 21,
+       "section_end": false
+      },
+      {
+       "bar": 7,
+       "hits": 22,
+       "section_end": true
+      },
+      {
+       "bar": 8,
+       "hits": 26,
+       "section_end": false
+      },
+      {
+       "bar": 9,
+       "hits": 23,
+       "section_end": false
+      },
+      {
+       "bar": 12,
+       "hits": 28,
+       "section_end": false
+      },
+      {
+       "bar": 19,
+       "hits": 14,
+       "section_end": false
+      },
+      {
+       "bar": 23,
+       "hits": 26,
+       "section_end": false
+      },
+      {
+       "bar": 24,
+       "hits": 27,
+       "section_end": false
+      },
+      {
+       "bar": 27,
+       "hits": 24,
+       "section_end": false
+      },
+      {
+       "bar": 31,
+       "hits": 20,
+       "section_end": false
+      },
+      {
+       "bar": 32,
+       "hits": 25,
+       "section_end": false
+      },
+      {
+       "bar": 38,
+       "hits": 17,
+       "section_end": false
+      },
+      {
+       "bar": 43,
+       "hits": 25,
+       "section_end": false
+      }
+     ],
+     "repetition": {
+      "main_pattern_share": 0.021,
+      "variants": 47
+     }
+    },
+    "bass": {
+     "present": true,
+     "source": "stem:bass",
+     "summary": {
+      "notes_per_bar": 7.55,
+      "range": [
+       29,
+       62
+      ],
+      "median_pitch": 39,
+      "mean_duration_beats": 0.48,
+      "syncopation": 0.372,
+      "kick_lock": 0.577,
+      "step_share": 0.528,
+      "octave_jumps": 52,
+      "pitch_classes": [
+       19,
+       0,
+       10,
+       97,
+       0,
+       40,
+       7,
+       6,
+       5,
+       1,
+       170,
+       0
+      ]
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "harmony": {
+     "source": "stem:bass+other",
+     "loops": [
+      {
+       "bars": 2,
+       "count": 5,
+       "chords": [
+        "A#",
+        "D#"
+       ],
+       "degrees": [
+        "I",
+        "IV"
+       ]
+      }
+     ],
+     "harmonic_rhythm_beats": 4.59,
+     "chords": [
+      {
+       "beat": 0,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.61,
+       "beats": 2
+      },
+      {
+       "beat": 2,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.35,
+       "beats": 4
+      },
+      {
+       "beat": 6,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.64,
+       "beats": 4
+      },
+      {
+       "beat": 10,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.29,
+       "beats": 4
+      },
+      {
+       "beat": 14,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.39,
+       "beats": 12
+      },
+      {
+       "beat": 26,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.36,
+       "beats": 4
+      },
+      {
+       "beat": 30,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.46,
+       "beats": 12
+      },
+      {
+       "beat": 42,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.28,
+       "beats": 8
+      },
+      {
+       "beat": 50,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.34,
+       "beats": 4
+      },
+      {
+       "beat": 54,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.24,
+       "beats": 4
+      },
+      {
+       "beat": 58,
+       "root": 5,
+       "quality": "maj",
+       "name": "F",
+       "confidence": 1.29,
+       "beats": 4
+      },
+      {
+       "beat": 62,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.38,
+       "beats": 4
+      },
+      {
+       "beat": 66,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.72,
+       "beats": 1
+      },
+      {
+       "beat": 67,
+       "root": 10,
+       "quality": "sus4",
+       "name": "A#sus4",
+       "confidence": 1.32,
+       "beats": 3
+      },
+      {
+       "beat": 70,
+       "root": 5,
+       "quality": "maj",
+       "name": "F",
+       "confidence": 1.53,
+       "beats": 2
+      },
+      {
+       "beat": 72,
+       "root": 0,
+       "quality": "sus4",
+       "name": "Csus4",
+       "confidence": 1.13,
+       "beats": 4
+      },
+      {
+       "beat": 76,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.48,
+       "beats": 4
+      },
+      {
+       "beat": 80,
+       "root": 3,
+       "quality": "maj7",
+       "name": "D#maj7",
+       "confidence": 1.28,
+       "beats": 4
+      },
+      {
+       "beat": 84,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.59,
+       "beats": 4
+      },
+      {
+       "beat": 88,
+       "root": 3,
+       "quality": "maj7",
+       "name": "D#maj7",
+       "confidence": 1.3,
+       "beats": 3
+      },
+      {
+       "beat": 91,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.38,
+       "beats": 13
+      },
+      {
+       "beat": 104,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.36,
+       "beats": 4
+      },
+      {
+       "beat": 108,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.45,
+       "beats": 12
+      },
+      {
+       "beat": 120,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.25,
+       "beats": 8
+      },
+      {
+       "beat": 128,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.28,
+       "beats": 4
+      },
+      {
+       "beat": 132,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.28,
+       "beats": 3
+      },
+      {
+       "beat": 135,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.21,
+       "beats": 1
+      },
+      {
+       "beat": 136,
+       "root": 5,
+       "quality": "maj",
+       "name": "F",
+       "confidence": 1.39,
+       "beats": 4
+      },
+      {
+       "beat": 140,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.62,
+       "beats": 4
+      },
+      {
+       "beat": 144,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.31,
+       "beats": 4
+      },
+      {
+       "beat": 148,
+       "root": 5,
+       "quality": "maj",
+       "name": "F",
+       "confidence": 1.34,
+       "beats": 6
+      },
+      {
+       "beat": 154,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.51,
+       "beats": 4
+      },
+      {
+       "beat": 158,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.33,
+       "beats": 3
+      },
+      {
+       "beat": 161,
+       "root": 5,
+       "quality": "sus4",
+       "name": "Fsus4",
+       "confidence": 1.27,
+       "beats": 1
+      },
+      {
+       "beat": 162,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.5,
+       "beats": 4
+      },
+      {
+       "beat": 166,
+       "root": 3,
+       "quality": "maj7",
+       "name": "D#maj7",
+       "confidence": 1.38,
+       "beats": 3
+      },
+      {
+       "beat": 169,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.38,
+       "beats": 7
+      },
+      {
+       "beat": 176,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.41,
+       "beats": 2
+      },
+      {
+       "beat": 178,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.46,
+       "beats": 5
+      },
+      {
+       "beat": 183,
+       "root": 3,
+       "quality": "maj",
+       "name": "D#",
+       "confidence": 1.31,
+       "beats": 1
+      },
+      {
+       "beat": 184,
+       "root": 10,
+       "quality": "sus4",
+       "name": "A#sus4",
+       "confidence": 1.22,
+       "beats": 4
+      }
+     ]
+    },
+    "melody": {
+     "present": true,
+     "source": "stem:other",
+     "summary": {
+      "melody_notes_per_bar": 9.26,
+      "harmony_notes_per_bar": 16.47,
+      "melody_range": [
+       60,
+       82
+      ],
+      "melody_median": 63,
+      "polyphony": 1.72,
+      "contour": {
+       "steps": 0.601,
+       "leaps": 0.147,
+       "up": 0.378,
+       "down": 0.336,
+       "repeat": 0.286
+      }
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "vocals": {
+     "present": false,
+     "source": null,
+     "transcribed": false
+    },
+    "instruments": {
+     "kick": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.478,
+       "flatness": 0.6005,
+       "low_share": 0.2732,
+       "decay": -4.5659,
+       "attack": 0.0227,
+       "sustain": 0.0442,
+       "pitch": 33.1
+      },
+      "hits": 282
+     },
+     "snare": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.7234,
+       "flatness": 0.729,
+       "low_share": 0.1238,
+       "decay": -2.9665,
+       "attack": 0.0486,
+       "sustain": 0.1407
+      },
+      "hits": 461
+     },
+     "hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.6855,
+       "flatness": 0.6796,
+       "low_share": 0.1734,
+       "decay": -3.9814,
+       "attack": 0.0131,
+       "sustain": 0.0652
+      },
+      "hits": 210
+     },
+     "open_hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 12.0453,
+       "flatness": 0.7838,
+       "low_share": 0.1303,
+       "decay": -3.8463,
+       "attack": 0.1901,
+       "sustain": 0.229
+      },
+      "hits": 66
+     },
+     "perc": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.416,
+       "flatness": 0.6209,
+       "low_share": 0.1572,
+       "decay": -5.0085,
+       "attack": 0.0321,
+       "sustain": 0.0728
+      },
+      "hits": 202
+     },
+     "bass": {
+      "present": true,
+      "descriptor": {
+       "tilt": 0.8243,
+       "odd_even": -0.2438,
+       "attack_ms": 208.9796,
+       "decay_db_s": -8.2315,
+       "sustain": 0.8388,
+       "notes_measured": 80,
+       "long_notes": 0.121
+      },
+      "kind": "harmonic",
+      "register": 39
+     },
+     "melody": {
+      "present": true,
+      "descriptor": {
+       "tilt": 1.462,
+       "odd_even": 0.6507,
+       "attack_ms": 92.8798,
+       "decay_db_s": -27.9757,
+       "sustain": 0.6413,
+       "notes_measured": 80
+      },
+      "kind": "harmonic",
+      "register": 63
+     },
+     "harmony": {
+      "present": true,
+      "descriptor": {
+       "tilt": 1.9519,
+       "odd_even": 0.3301,
+       "attack_ms": 145.1247,
+       "decay_db_s": -8.0623,
+       "sustain": 0.6272,
+       "notes_measured": 80
+      },
+      "kind": "harmonic",
+      "register": 58
+     },
+     "note": "Timbre medido por descritores e comparado com a biblioteca na geração; não é identificação exata do instrumento."
+    },
+    "arrangement": {
+     "sections": [
+      {
+       "start_bar": 0,
+       "bars": 4,
+       "energy": 0.747,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "A",
+       "name": "Intro",
+       "start_s": 1.42,
+       "end_s": 12.23
+      },
+      {
+       "start_bar": 4,
+       "bars": 4,
+       "energy": 0.851,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "B",
+       "name": "Pré-refrão",
+       "start_s": 12.23,
+       "end_s": 23.21
+      },
+      {
+       "start_bar": 8,
+       "bars": 8,
+       "energy": 0.938,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "C",
+       "name": "Refrão",
+       "start_s": 23.21,
+       "end_s": 44.98
+      },
+      {
+       "start_bar": 16,
+       "bars": 31,
+       "energy": 0.873,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "C",
+       "name": "Refrão",
+       "start_s": 44.98,
+       "end_s": 128.65
+      }
+     ],
+     "events": [],
+     "pauses": [],
+     "bar_energy": [
+      0.667,
+      0.705,
+      0.734,
+      0.883,
+      0.854,
+      0.891,
+      0.709,
+      0.949,
+      0.963,
+      0.938,
+      0.727,
+      0.937,
+      0.955,
+      1.008,
+      1.012,
+      0.967,
+      0.96,
+      0.894,
+      0.879,
+      0.874,
+      0.719,
+      0.768,
+      0.732,
+      0.912,
+      0.827,
+      0.833,
+      0.727,
+      1.062,
+      0.901,
+      0.839,
+      0.743,
+      0.939,
+      1.011,
+      1.032,
+      0.905,
+      0.961,
+      0.933,
+      0.995,
+      0.9,
+      0.868,
+      0.968,
+      0.877,
+      0.791,
+      0.926,
+      0.789,
+      0.88,
+      0.627
+     ],
+     "active": {
+      "drums": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "bass": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "other": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "vocals": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "phrase_bars": 4
+    },
+    "production": {
+     "stems_db": {
+      "drums": -23.1,
+      "bass": -26.2,
+      "other": -21.0,
+      "vocals": -120.0
+     },
+     "dynamics_db": 5.0
+    },
+    "stems": {
+     "analyzed": [
+      "drums",
+      "bass",
+      "other"
+     ],
+     "method": "dsp_fallback",
+     "stored": false
+    },
+    "warnings": [
+     "A voz NÃO foi separada (servidor sem o modelo Demucs): a análise de melodia e harmonia pode ser contaminada pelo canto."
+    ],
+    "suggestion": {
+     "bpm": 88.6,
+     "tonic": "A#",
+     "mode": "major",
+     "bars": 16,
+     "note": "Perfil completo da música; gere as quatro caixas a partir dela."
+    }
+   },
+   "boxes": [
+    {
+     "file": "Karissa_Hobbs_-_Lets_Go_Fishin__box1_reference.mp3",
+     "name": "Pagode · Fiel à referência",
+     "bpm": 88.6,
+     "key": {
+      "tonic": "A#",
+      "mode": "major"
+     },
+     "bars": 47,
+     "duration_s": 127.3,
+     "peak": 0.98,
+     "rms_dbfs": -13.8,
+     "onsets_per_s": 5.26,
+     "tracks": [
+      {
+       "role": "surdo",
+       "instrument": "builtin:surdo.classic",
+       "notes": 270
+      },
+      {
+       "role": "tanta",
+       "instrument": "builtin:tanta.classic",
+       "notes": 434
+      },
+      {
+       "role": "pandeiro",
+       "instrument": "builtin:pandeiro.classic",
+       "notes": 273
+      },
+      {
+       "role": "recoreco",
+       "instrument": "builtin:recoreco.scrape",
+       "notes": 182
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 346
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.nylon",
+       "notes": 490
+      },
+      {
+       "role": "cavaquinho",
+       "instrument": "builtin:guitar.steel",
+       "notes": 1660
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:piano.keys",
+       "notes": 429
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Pré-refrão",
+      "Refrão",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.859,
+      "melody_pitch_match": 0.016,
+      "melody_longest_same_interval_run": 3
+     },
+     "notes_hash": "b52c93275fec",
+     "render_s": 10.9
+    },
+    {
+     "file": "Karissa_Hobbs_-_Lets_Go_Fishin__box2_commercial.mp3",
+     "name": "Pagode · Timbres e instrumentação",
+     "bpm": 88.6,
+     "key": {
+      "tonic": "A#",
+      "mode": "major"
+     },
+     "bars": 47,
+     "duration_s": 127.3,
+     "peak": 0.98,
+     "rms_dbfs": -14.1,
+     "onsets_per_s": 5.62,
+     "tracks": [
+      {
+       "role": "surdo",
+       "instrument": "builtin:surdo.classic",
+       "notes": 259
+      },
+      {
+       "role": "tanta",
+       "instrument": "builtin:tanta.classic",
+       "notes": 419
+      },
+      {
+       "role": "pandeiro",
+       "instrument": "builtin:pandeiro.classic",
+       "notes": 269
+      },
+      {
+       "role": "recoreco",
+       "instrument": "builtin:recoreco.scrape",
+       "notes": 179
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 347
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.nylon",
+       "notes": 490
+      },
+      {
+       "role": "cavaquinho",
+       "instrument": "builtin:guitar.steel",
+       "notes": 1660
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.saw",
+       "notes": 429
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Pré-refrão",
+      "Refrão",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.856,
+      "melody_pitch_match": 0.018,
+      "melody_longest_same_interval_run": 3
+     },
+     "notes_hash": "3a24b622b9c3",
+     "render_s": 11.1
+    },
+    {
+     "file": "Karissa_Hobbs_-_Lets_Go_Fishin__box3_creative.mp3",
+     "name": "Pagode · Bateria e baixo",
+     "bpm": 88.6,
+     "key": {
+      "tonic": "A#",
+      "mode": "major"
+     },
+     "bars": 47,
+     "duration_s": 127.3,
+     "peak": 0.98,
+     "rms_dbfs": -14.1,
+     "onsets_per_s": 5.44,
+     "tracks": [
+      {
+       "role": "surdo",
+       "instrument": "builtin:surdo.classic",
+       "notes": 259
+      },
+      {
+       "role": "tanta",
+       "instrument": "builtin:tanta.classic",
+       "notes": 426
+      },
+      {
+       "role": "pandeiro",
+       "instrument": "builtin:pandeiro.classic",
+       "notes": 269
+      },
+      {
+       "role": "recoreco",
+       "instrument": "builtin:recoreco.scrape",
+       "notes": 179
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 347
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.nylon",
+       "notes": 490
+      },
+      {
+       "role": "cavaquinho",
+       "instrument": "builtin:guitar.steel",
+       "notes": 1660
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:piano.keys",
+       "notes": 386
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Pré-refrão",
+      "Refrão",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.851,
+      "melody_pitch_match": 0.008,
+      "melody_longest_same_interval_run": 3
+     },
+     "notes_hash": "dcc2f190d35c",
+     "render_s": 11.4
+    },
+    {
+     "file": "Karissa_Hobbs_-_Lets_Go_Fishin__box4_experimental.mp3",
+     "name": "Pagode · Arranjo e produção",
+     "bpm": 88.6,
+     "key": {
+      "tonic": "A#",
+      "mode": "major"
+     },
+     "bars": 47,
+     "duration_s": 127.3,
+     "peak": 0.98,
+     "rms_dbfs": -14.7,
+     "onsets_per_s": 5.83,
+     "tracks": [
+      {
+       "role": "surdo",
+       "instrument": "builtin:surdo.classic",
+       "notes": 253
+      },
+      {
+       "role": "tanta",
+       "instrument": "builtin:tanta.classic",
+       "notes": 413
+      },
+      {
+       "role": "pandeiro",
+       "instrument": "builtin:pandeiro.classic",
+       "notes": 256
+      },
+      {
+       "role": "recoreco",
+       "instrument": "builtin:recoreco.scrape",
+       "notes": 173
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 341
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.nylon",
+       "notes": 490
+      },
+      {
+       "role": "cavaquinho",
+       "instrument": "builtin:guitar.steel",
+       "notes": 1660
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.pluck",
+       "notes": 401
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Pré-refrão",
+      "Refrão",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.848,
+      "melody_pitch_match": 0.012,
+      "melody_longest_same_interval_run": 4
+     },
+     "notes_hash": "cb3eb8dc6275",
+     "render_s": 10.3
+    }
+   ],
+   "_grids": {
+    "ref": [
+     0.3615436085969962,
+     0.1276036265636457,
+     0.34559315527654044,
+     0.13292044433713096,
+     0.27647452422123237,
+     0.2126727109394095,
+     0.2552072531272914,
+     0.19672225761895382,
+     0.34559315527654044,
+     0.19140543984546857,
+     0.3243258841825995,
+     0.10633635546970475,
+     0.2711577064477471,
+     0.24989043535380617,
+     0.2126727109394095,
+     0.19140543984546857
+    ],
+    "box1": [
+     0.3717422057032579,
+     0.12391406856775262,
+     0.3448043647102682,
+     0.12391406856775262,
+     0.2801535463270929,
+     0.21550272794391762,
+     0.2532157053341032,
+     0.19395245514952586,
+     0.3394167965116702,
+     0.1885648869509279,
+     0.32325409191587645,
+     0.10775136397195881,
+     0.27476597812849496,
+     0.24782813713550525,
+     0.21011515974531966,
+     0.19395245514952586
+    ]
+   },
+   "_bpm": 88.6,
+   "_key": "A# major",
+   "_box_bpm": 88.6,
+   "cross_drum_similarity": [
+    1.0,
+    0.819,
+    0.775,
+    0.912
+   ],
+   "own_reference_is_most_similar": true
+  },
+  {
+   "reference": "Kevin_MacLeod_-_Vibe_Ace",
+   "style": "funk",
+   "style_suggestions": [
+    {
+     "style": "funk",
+     "score": 0.404
+    },
+    {
+     "style": "trap",
+     "score": 0.309
+    },
+    {
+     "style": "sertanejo",
+     "score": 0.191
+    }
+   ],
+   "analysis_s": 4.6,
+   "generation_s": 0.24,
+   "max_rss_mb": 976,
+   "profile": {
+    "status": "done",
+    "profile_version": "fb.refprofile/1",
+    "engine": {
+     "version": "refengine-1.0",
+     "separation": {
+      "method": "dsp_fallback",
+      "model": null
+     },
+     "transcription": "basic_pitch_onnx",
+     "timings": {
+      "separation_s": 1.5,
+      "rhythm_s": 0.2,
+      "drums_s": 0.2,
+      "bass_s": 0.6,
+      "melodic_s": 0.6,
+      "harmony_s": 0.3,
+      "structure_s": 0.0,
+      "timbre_s": 0.4,
+      "total_s": 4.2
+     }
+    },
+    "duration_s": 61.46,
+    "analyzed_s": 61.46,
+    "tempo": {
+     "bpm": 130.0,
+     "confidence": 0.85,
+     "alternatives": [
+      65.0,
+      86.8,
+      104.0
+     ],
+     "first_beat_s": 0.058,
+     "bars_in_audio": 33,
+     "downbeat_confidence": 0.51,
+     "stable": true,
+     "variation_pct": 0.0,
+     "range_bpm": [
+      129.2,
+      129.2
+     ],
+     "map": [
+      [
+       0,
+       130.2
+      ],
+      [
+       8,
+       130.0
+      ],
+      [
+       16,
+       130.0
+      ],
+      [
+       24,
+       130.0
+      ],
+      [
+       32,
+       129.2
+      ]
+     ]
+    },
+    "meter": {
+     "time_signature": [
+      4,
+      4
+     ],
+     "downbeat_confidence": 0.51
+    },
+    "key": {
+     "tonic": "E",
+     "mode": "major",
+     "confidence": 1.0,
+     "ambiguous_relative": false,
+     "candidates": [
+      {
+       "tonic": "E",
+       "mode": "major",
+       "score": 1.962
+      },
+      {
+       "tonic": "A",
+       "mode": "major",
+       "score": 0.851
+      },
+      {
+       "tonic": "A",
+       "mode": "minor",
+       "score": 0.477
+      }
+     ],
+     "method": "croma+acordes",
+     "relative": {
+      "tonic": "C#",
+      "mode": "minor"
+     }
+    },
+    "sections": [
+     {
+      "start": 0.06,
+      "end": 7.41,
+      "label": "A",
+      "energy_db": -5.3,
+      "name": "Intro"
+     },
+     {
+      "start": 7.41,
+      "end": 22.18,
+      "label": "B",
+      "energy_db": -1.2,
+      "name": "Refrão"
+     },
+     {
+      "start": 22.18,
+      "end": 29.57,
+      "label": "B",
+      "energy_db": -0.5,
+      "name": "Refrão"
+     },
+     {
+      "start": 29.57,
+      "end": 44.34,
+      "label": "C",
+      "energy_db": -1.0,
+      "name": "Ponte"
+     },
+     {
+      "start": 44.34,
+      "end": 60.96,
+      "label": "D",
+      "energy_db": -1.3,
+      "name": "Outro"
+     }
+    ],
+    "rhythm": {
+     "onsets_per_second": 8.18,
+     "syncopation": 0.6,
+     "swing": 0.0,
+     "feel": "reto",
+     "timing_spread_ms": 16.6
+    },
+    "loudness": {
+     "rms_dbfs": -19.3,
+     "peak_dbfs": -3.0,
+     "range_db": 8.5
+    },
+    "spectrum": {
+     "centroid_hz": 135,
+     "low_share": 0.82
+    },
+    "grid": {
+     "first_beat_s": 0.058,
+     "bars": 33,
+     "bar_starts_s": [
+      0.058,
+      1.881,
+      3.727,
+      5.561,
+      7.407,
+      9.276,
+      11.122,
+      12.957,
+      14.803,
+      16.637,
+      18.483,
+      20.329,
+      22.175,
+      24.021,
+      25.867,
+      27.713,
+      29.571,
+      31.405,
+      33.263,
+      35.097,
+      36.943,
+      38.789,
+      40.647,
+      42.481,
+      44.339,
+      46.184,
+      48.03,
+      49.876,
+      51.722,
+      53.568,
+      55.414,
+      57.272,
+      59.106,
+      60.964
+     ]
+    },
+    "drums": {
+     "present": true,
+     "source": "stem:drums",
+     "summary": {
+      "kick": {
+       "hits_per_bar": 5.06,
+       "bars_active": 33,
+       "grid16": [
+        0.85,
+        0.03,
+        0.06,
+        0.36,
+        0.21,
+        0.03,
+        0.42,
+        0.0,
+        0.18,
+        0.33,
+        0.67,
+        0.0,
+        0.79,
+        0.27,
+        0.85,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "snare": {
+       "hits_per_bar": 2.39,
+       "bars_active": 20,
+       "grid16": [
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.8,
+        0.0,
+        0.0,
+        0.95,
+        0.0,
+        0.45,
+        0.05,
+        0.0,
+        0.8,
+        0.05,
+        0.05,
+        0.7
+       ],
+       "bars_with_rolls": 0
+      },
+      "hat": {
+       "hits_per_bar": 2.55,
+       "bars_active": 24,
+       "grid16": [
+        0.21,
+        0.04,
+        0.25,
+        0.04,
+        0.79,
+        0.0,
+        0.12,
+        0.0,
+        0.67,
+        0.04,
+        0.12,
+        0.0,
+        0.83,
+        0.0,
+        0.33,
+        0.04
+       ],
+       "bars_with_rolls": 0
+      },
+      "open_hat": {
+       "hits_per_bar": 0.79,
+       "bars_active": 7,
+       "grid16": [
+        0.14,
+        0.29,
+        0.0,
+        0.43,
+        0.14,
+        0.14,
+        0.14,
+        0.57,
+        0.29,
+        0.29,
+        0.0,
+        0.43,
+        0.14,
+        0.43,
+        0.0,
+        0.29
+       ],
+       "bars_with_rolls": 0
+      },
+      "perc": {
+       "hits_per_bar": 4.27,
+       "bars_active": 33,
+       "grid16": [
+        0.3,
+        0.21,
+        0.15,
+        0.24,
+        0.79,
+        0.15,
+        0.06,
+        0.15,
+        0.09,
+        0.61,
+        0.24,
+        0.21,
+        0.45,
+        0.18,
+        0.09,
+        0.33
+       ],
+       "bars_with_rolls": 0
+      }
+     },
+     "groove": {
+      "offset_ms_16": [
+       -11.5,
+       -14.8,
+       0.0,
+       -3.0,
+       -11.8,
+       -11.5,
+       0.0,
+       -11.5,
+       -11.5,
+       0.0,
+       -11.5,
+       -23.1,
+       -11.5,
+       -11.5,
+       0.0,
+       1.4
+      ],
+      "velocity_16": [
+       88.1,
+       66.7,
+       70.4,
+       88.4,
+       102.5,
+       66.8,
+       80.6,
+       79.8,
+       87.6,
+       85.6,
+       89.7,
+       72.3,
+       103.6,
+       72.0,
+       96.2,
+       73.7
+      ],
+      "spread_ms": 16.6
+     },
+     "fills": [
+      {
+       "bar": 7,
+       "hits": 20,
+       "section_end": false
+      },
+      {
+       "bar": 16,
+       "hits": 19,
+       "section_end": false
+      },
+      {
+       "bar": 17,
+       "hits": 19,
+       "section_end": false
+      },
+      {
+       "bar": 20,
+       "hits": 18,
+       "section_end": false
+      }
+     ],
+     "repetition": {
+      "main_pattern_share": 0.121,
+      "variants": 23
+     }
+    },
+    "bass": {
+     "present": true,
+     "source": "stem:bass",
+     "summary": {
+      "notes_per_bar": 5.55,
+      "range": [
+       28,
+       52
+      ],
+      "median_pitch": 35,
+      "mean_duration_beats": 0.596,
+      "syncopation": 0.366,
+      "kick_lock": 0.552,
+      "step_share": 0.659,
+      "octave_jumps": 17,
+      "pitch_classes": [
+       0,
+       0,
+       18,
+       0,
+       78,
+       0,
+       0,
+       12,
+       20,
+       19,
+       11,
+       25
+      ]
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "harmony": {
+     "source": "stem:bass+other",
+     "loops": [
+      {
+       "bars": 4,
+       "count": 3,
+       "chords": [
+        "E",
+        "Am",
+        "E",
+        "Am"
+       ],
+       "degrees": [
+        "I",
+        "iv",
+        "I",
+        "iv"
+       ]
+      }
+     ],
+     "harmonic_rhythm_beats": 3.47,
+     "chords": [
+      {
+       "beat": 0,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 1.29,
+       "beats": 16
+      },
+      {
+       "beat": 16,
+       "root": 4,
+       "quality": "sus4",
+       "name": "Esus4",
+       "confidence": 1.36,
+       "beats": 8
+      },
+      {
+       "beat": 24,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 1.25,
+       "beats": 12
+      },
+      {
+       "beat": 36,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.1,
+       "beats": 1
+      },
+      {
+       "beat": 37,
+       "root": 9,
+       "quality": "min",
+       "name": "Am",
+       "confidence": 0.97,
+       "beats": 2
+      },
+      {
+       "beat": 39,
+       "root": 11,
+       "quality": "min7",
+       "name": "Bm7",
+       "confidence": 0.9,
+       "beats": 1
+      },
+      {
+       "beat": 40,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 0.92,
+       "beats": 4
+      },
+      {
+       "beat": 44,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.08,
+       "beats": 1
+      },
+      {
+       "beat": 45,
+       "root": 9,
+       "quality": "min",
+       "name": "Am",
+       "confidence": 0.96,
+       "beats": 2
+      },
+      {
+       "beat": 47,
+       "root": 4,
+       "quality": "sus4",
+       "name": "Esus4",
+       "confidence": 0.98,
+       "beats": 1
+      },
+      {
+       "beat": 48,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 1.01,
+       "beats": 5
+      },
+      {
+       "beat": 53,
+       "root": 9,
+       "quality": "min",
+       "name": "Am",
+       "confidence": 1.14,
+       "beats": 2
+      },
+      {
+       "beat": 55,
+       "root": 11,
+       "quality": "min7",
+       "name": "Bm7",
+       "confidence": 0.9,
+       "beats": 1
+      },
+      {
+       "beat": 56,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 0.94,
+       "beats": 4
+      },
+      {
+       "beat": 60,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.13,
+       "beats": 1
+      },
+      {
+       "beat": 61,
+       "root": 9,
+       "quality": "min",
+       "name": "Am",
+       "confidence": 0.99,
+       "beats": 2
+      },
+      {
+       "beat": 63,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 1.12,
+       "beats": 29
+      },
+      {
+       "beat": 92,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.14,
+       "beats": 1
+      },
+      {
+       "beat": 93,
+       "root": 9,
+       "quality": "maj",
+       "name": "A",
+       "confidence": 1.42,
+       "beats": 3
+      },
+      {
+       "beat": 96,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 0.93,
+       "beats": 4
+      },
+      {
+       "beat": 100,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.13,
+       "beats": 1
+      },
+      {
+       "beat": 101,
+       "root": 8,
+       "quality": "maj",
+       "name": "G#",
+       "confidence": 0.91,
+       "beats": 1
+      },
+      {
+       "beat": 102,
+       "root": 10,
+       "quality": "maj7",
+       "name": "A#maj7",
+       "confidence": 0.76,
+       "beats": 1
+      },
+      {
+       "beat": 103,
+       "root": 11,
+       "quality": "min7",
+       "name": "Bm7",
+       "confidence": 0.99,
+       "beats": 1
+      },
+      {
+       "beat": 104,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 0.94,
+       "beats": 4
+      },
+      {
+       "beat": 108,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.15,
+       "beats": 1
+      },
+      {
+       "beat": 109,
+       "root": 8,
+       "quality": "maj",
+       "name": "G#",
+       "confidence": 0.92,
+       "beats": 1
+      },
+      {
+       "beat": 110,
+       "root": 10,
+       "quality": "maj7",
+       "name": "A#maj7",
+       "confidence": 0.78,
+       "beats": 1
+      },
+      {
+       "beat": 111,
+       "root": 11,
+       "quality": "min7",
+       "name": "Bm7",
+       "confidence": 1.0,
+       "beats": 1
+      },
+      {
+       "beat": 112,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 0.94,
+       "beats": 4
+      },
+      {
+       "beat": 116,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.15,
+       "beats": 1
+      },
+      {
+       "beat": 117,
+       "root": 9,
+       "quality": "min",
+       "name": "Am",
+       "confidence": 1.17,
+       "beats": 1
+      },
+      {
+       "beat": 118,
+       "root": 10,
+       "quality": "maj7",
+       "name": "A#maj7",
+       "confidence": 0.82,
+       "beats": 1
+      },
+      {
+       "beat": 119,
+       "root": 4,
+       "quality": "sus4",
+       "name": "Esus4",
+       "confidence": 0.96,
+       "beats": 4
+      },
+      {
+       "beat": 123,
+       "root": 11,
+       "quality": "maj",
+       "name": "B",
+       "confidence": 1.01,
+       "beats": 1
+      },
+      {
+       "beat": 124,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.12,
+       "beats": 1
+      },
+      {
+       "beat": 125,
+       "root": 9,
+       "quality": "min",
+       "name": "Am",
+       "confidence": 0.87,
+       "beats": 2
+      },
+      {
+       "beat": 127,
+       "root": 4,
+       "quality": "maj",
+       "name": "E",
+       "confidence": 1.12,
+       "beats": 5
+      }
+     ]
+    },
+    "melody": {
+     "present": true,
+     "source": "stem:other",
+     "summary": {
+      "melody_notes_per_bar": 5.48,
+      "harmony_notes_per_bar": 6.42,
+      "melody_range": [
+       60,
+       81
+      ],
+      "melody_median": 64,
+      "polyphony": 1.42,
+      "contour": {
+       "steps": 0.511,
+       "leaps": 0.333,
+       "up": 0.3,
+       "down": 0.289,
+       "repeat": 0.411
+      }
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "vocals": {
+     "present": false,
+     "source": null,
+     "transcribed": false
+    },
+    "instruments": {
+     "kick": {
+      "present": true,
+      "descriptor": {
+       "centroid": 10.4396,
+       "flatness": 0.3036,
+       "low_share": 0.4178,
+       "decay": -5.5276,
+       "attack": 0.0212,
+       "sustain": 0.0437,
+       "pitch": 46.3
+      },
+      "hits": 167
+     },
+     "snare": {
+      "present": true,
+      "descriptor": {
+       "centroid": 10.8451,
+       "flatness": 0.4035,
+       "low_share": 0.2347,
+       "decay": -4.4613,
+       "attack": 0.2635,
+       "sustain": 0.3659
+      },
+      "hits": 79
+     },
+     "hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 10.463,
+       "flatness": 0.3102,
+       "low_share": 0.3567,
+       "decay": -5.4484,
+       "attack": 0.2443,
+       "sustain": 0.2767
+      },
+      "hits": 84
+     },
+     "open_hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.2901,
+       "flatness": 0.5455,
+       "low_share": 0.1319,
+       "decay": -6.3463,
+       "attack": 0.3,
+       "sustain": 0.6776
+      },
+      "hits": 26
+     },
+     "perc": {
+      "present": true,
+      "descriptor": {
+       "centroid": 10.9169,
+       "flatness": 0.4362,
+       "low_share": 0.2173,
+       "decay": -5.1088,
+       "attack": 0.2757,
+       "sustain": 0.2441
+      },
+      "hits": 147
+     },
+     "bass": {
+      "present": true,
+      "descriptor": {
+       "tilt": 0.5349,
+       "odd_even": 0.9971,
+       "attack_ms": 81.2698,
+       "decay_db_s": -24.5608,
+       "sustain": 0.4814,
+       "notes_measured": 80,
+       "long_notes": 0.175
+      },
+      "kind": "harmonic",
+      "register": 35
+     },
+     "melody": {
+      "present": true,
+      "descriptor": {
+       "tilt": 0.7942,
+       "odd_even": 1.697,
+       "attack_ms": 81.2698,
+       "decay_db_s": -46.9888,
+       "sustain": 0.4946,
+       "notes_measured": 80
+      },
+      "kind": "harmonic",
+      "register": 64
+     },
+     "harmony": {
+      "present": true,
+      "descriptor": {
+       "tilt": 1.6841,
+       "odd_even": 0.0401,
+       "attack_ms": 81.2698,
+       "decay_db_s": -15.9687,
+       "sustain": 0.5353,
+       "notes_measured": 80
+      },
+      "kind": "harmonic",
+      "register": 57
+     },
+     "note": "Timbre medido por descritores e comparado com a biblioteca na geração; não é identificação exata do instrumento."
+    },
+    "arrangement": {
+     "sections": [
+      {
+       "start_bar": 0,
+       "bars": 4,
+       "energy": 0.545,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "A",
+       "name": "Intro",
+       "start_s": 0.06,
+       "end_s": 7.41
+      },
+      {
+       "start_bar": 4,
+       "bars": 8,
+       "energy": 0.87,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "B",
+       "name": "Refrão",
+       "start_s": 7.41,
+       "end_s": 22.18
+      },
+      {
+       "start_bar": 12,
+       "bars": 4,
+       "energy": 0.941,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "B",
+       "name": "Refrão",
+       "start_s": 22.18,
+       "end_s": 29.57
+      },
+      {
+       "start_bar": 16,
+       "bars": 8,
+       "energy": 0.89,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "C",
+       "name": "Ponte",
+       "start_s": 29.57,
+       "end_s": 44.34
+      },
+      {
+       "start_bar": 24,
+       "bars": 9,
+       "energy": 0.865,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "D",
+       "name": "Outro",
+       "start_s": 44.34,
+       "end_s": 60.96
+      }
+     ],
+     "events": [],
+     "pauses": [],
+     "bar_energy": [
+      0.476,
+      0.476,
+      0.695,
+      0.534,
+      0.763,
+      0.566,
+      0.793,
+      0.946,
+      1.022,
+      1.034,
+      0.845,
+      0.989,
+      1.003,
+      1.011,
+      0.885,
+      0.866,
+      0.839,
+      0.977,
+      0.981,
+      0.893,
+      0.836,
+      0.847,
+      0.892,
+      0.851,
+      0.985,
+      0.981,
+      0.809,
+      0.938,
+      0.972,
+      0.96,
+      0.846,
+      0.812,
+      0.479
+     ],
+     "active": {
+      "drums": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "bass": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "other": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "vocals": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "phrase_bars": 4
+    },
+    "production": {
+     "stems_db": {
+      "drums": -31.6,
+      "bass": -20.9,
+      "other": -30.7,
+      "vocals": -120.0
+     },
+     "dynamics_db": 8.5
+    },
+    "stems": {
+     "analyzed": [
+      "drums",
+      "bass",
+      "other"
+     ],
+     "method": "dsp_fallback",
+     "stored": false
+    },
+    "warnings": [
+     "A voz NÃO foi separada (servidor sem o modelo Demucs): a análise de melodia e harmonia pode ser contaminada pelo canto."
+    ],
+    "suggestion": {
+     "bpm": 130.0,
+     "tonic": "E",
+     "mode": "major",
+     "bars": 16,
+     "note": "Perfil completo da música; gere as quatro caixas a partir dela."
+    }
+   },
+   "boxes": [
+    {
+     "file": "Kevin_MacLeod_-_Vibe_Ace__box1_reference.mp3",
+     "name": "Funk · Fiel à referência",
+     "bpm": 130.0,
+     "key": {
+      "tonic": "E",
+      "mode": "major"
+     },
+     "bars": 33,
+     "duration_s": 60.9,
+     "peak": 0.98,
+     "rms_dbfs": -13.4,
+     "onsets_per_s": 5.43,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 176
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 145
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 78
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 80
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 26
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.agogo",
+       "notes": 1
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.808",
+       "notes": 182
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:piano.keys",
+       "notes": 120
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.pluck",
+       "notes": 180
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Refrão",
+      "Refrão",
+      "Ponte",
+      "Outro"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.781,
+      "melody_pitch_match": 0.011,
+      "melody_longest_same_interval_run": 3
+     },
+     "notes_hash": "0061c00fd6f9",
+     "render_s": 4.2
+    },
+    {
+     "file": "Kevin_MacLeod_-_Vibe_Ace__box2_commercial.mp3",
+     "name": "Funk · Timbres e instrumentação",
+     "bpm": 130.0,
+     "key": {
+      "tonic": "E",
+      "mode": "major"
+     },
+     "bars": 33,
+     "duration_s": 60.9,
+     "peak": 0.98,
+     "rms_dbfs": -13.9,
+     "onsets_per_s": 5.09,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 181
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 138
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 78
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 79
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 24
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.agogo",
+       "notes": 1
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.synth",
+       "notes": 182
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:guitar.clean",
+       "notes": 120
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:piano.keys",
+       "notes": 180
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Refrão",
+      "Refrão",
+      "Ponte",
+      "Outro"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.781,
+      "melody_pitch_match": 0.017,
+      "melody_longest_same_interval_run": 2
+     },
+     "notes_hash": "6193a7262b17",
+     "render_s": 5.2
+    },
+    {
+     "file": "Kevin_MacLeod_-_Vibe_Ace__box3_creative.mp3",
+     "name": "Funk · Bateria e baixo",
+     "bpm": 130.0,
+     "key": {
+      "tonic": "E",
+      "mode": "major"
+     },
+     "bars": 33,
+     "duration_s": 60.9,
+     "peak": 0.98,
+     "rms_dbfs": -13.0,
+     "onsets_per_s": 5.22,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 180
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 138
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 82
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 101
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 24
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.agogo",
+       "notes": 1
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.808",
+       "notes": 183
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:piano.keys",
+       "notes": 120
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.pluck",
+       "notes": 164
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Refrão",
+      "Refrão",
+      "Ponte",
+      "Outro"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.492,
+      "melody_pitch_match": 0.006,
+      "melody_longest_same_interval_run": 2
+     },
+     "notes_hash": "f8fc80f66a53",
+     "render_s": 4.6
+    },
+    {
+     "file": "Kevin_MacLeod_-_Vibe_Ace__box4_experimental.mp3",
+     "name": "Funk · Arranjo e produção",
+     "bpm": 130.0,
+     "key": {
+      "tonic": "E",
+      "mode": "major"
+     },
+     "bars": 33,
+     "duration_s": 60.9,
+     "peak": 0.98,
+     "rms_dbfs": -12.7,
+     "onsets_per_s": 3.78,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 172
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 131
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 76
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 76
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 24
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.agogo",
+       "notes": 1
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.808_dist",
+       "notes": 176
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:piano.keys",
+       "notes": 120
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.saw",
+       "notes": 168
+      }
+     ],
+     "parts": [
+      "Intro",
+      "Refrão",
+      "Refrão",
+      "Ponte",
+      "Outro"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.76,
+      "melody_pitch_match": 0.018,
+      "melody_longest_same_interval_run": 3
+     },
+     "notes_hash": "0d1e8e211eda",
+     "render_s": 4.4
+    }
+   ],
+   "_grids": {
+    "ref": [
+     0.3872338010262558,
+     0.01290779336754186,
+     0.02581558673508372,
+     0.15489352041050233,
+     0.2968792474534628,
+     0.01290779336754186,
+     0.18070910714558605,
+     0.24524807398329534,
+     0.07744676020525117,
+     0.25815586735083723,
+     0.2968792474534628,
+     0.0,
+     0.5421273214367581,
+     0.12907793367541862,
+     0.37432600765871393,
+     0.18070910714558605
+    ],
+    "box1": [
+     0.36735357915049804,
+     0.012667364798293036,
+     0.025334729596586072,
+     0.1773431071761025,
+     0.2913493903607398,
+     0.012667364798293036,
+     0.1773431071761025,
+     0.24067993116756767,
+     0.07600418878975822,
+     0.2786820255624468,
+     0.2913493903607398,
+     0.0,
+     0.5446966863266005,
+     0.1773431071761025,
+     0.354686214352205,
+     0.19001047197439555
+    ]
+   },
+   "_bpm": 130.0,
+   "_key": "E major",
+   "_box_bpm": 130.0,
+   "cross_drum_similarity": [
+    0.821,
+    0.998,
+    0.701,
+    0.773
+   ],
+   "own_reference_is_most_similar": true
+  },
+  {
+   "reference": "admiralbob77_-_Choice_-_Drum-bass",
+   "style": "funk",
+   "style_suggestions": [
+    {
+     "style": "funk",
+     "score": 0.31
+    },
+    {
+     "style": "trap",
+     "score": 0.239
+    },
+    {
+     "style": "drill",
+     "score": 0.18
+    }
+   ],
+   "analysis_s": 1.8,
+   "generation_s": 0.11,
+   "max_rss_mb": 976,
+   "profile": {
+    "status": "done",
+    "profile_version": "fb.refprofile/1",
+    "engine": {
+     "version": "refengine-1.0",
+     "separation": {
+      "method": "dsp_fallback",
+      "model": null
+     },
+     "transcription": "basic_pitch_onnx",
+     "timings": {
+      "separation_s": 0.6,
+      "rhythm_s": 0.1,
+      "drums_s": 0.1,
+      "bass_s": 0.3,
+      "melodic_s": 0.2,
+      "harmony_s": 0.1,
+      "structure_s": 0.0,
+      "timbre_s": 0.2,
+      "total_s": 1.6
+     }
+    },
+    "duration_s": 25.03,
+    "analyzed_s": 25.03,
+    "tempo": {
+     "bpm": 136.1,
+     "confidence": 0.95,
+     "alternatives": [
+      68.0,
+      90.8,
+      181.2
+     ],
+     "first_beat_s": 0.023,
+     "bars_in_audio": 14,
+     "downbeat_confidence": 0.88,
+     "stable": true,
+     "variation_pct": 0.0,
+     "range_bpm": [
+      136.0,
+      136.0
+     ],
+     "map": [
+      [
+       0,
+       136.1
+      ],
+      [
+       8,
+       136.9
+      ]
+     ]
+    },
+    "meter": {
+     "time_signature": [
+      4,
+      4
+     ],
+     "downbeat_confidence": 0.88
+    },
+    "key": {
+     "tonic": "A",
+     "mode": "major",
+     "confidence": 0.67,
+     "ambiguous_relative": false,
+     "candidates": [
+      {
+       "tonic": "A",
+       "mode": "major",
+       "score": 1.478
+      },
+      {
+       "tonic": "D",
+       "mode": "major",
+       "score": 1.256
+      },
+      {
+       "tonic": "G",
+       "mode": "major",
+       "score": 0.784
+      }
+     ],
+     "method": "croma+acordes",
+     "relative": {
+      "tonic": "F#",
+      "mode": "minor"
+     }
+    },
+    "sections": [
+     {
+      "start": 0.02,
+      "end": 3.54,
+      "label": "A",
+      "energy_db": -2.7,
+      "name": "Refrão"
+     },
+     {
+      "start": 3.54,
+      "end": 21.19,
+      "label": "B",
+      "energy_db": -1.9,
+      "name": "Verso"
+     },
+     {
+      "start": 21.19,
+      "end": 24.65,
+      "label": "A",
+      "energy_db": -3.0,
+      "name": "Refrão"
+     }
+    ],
+    "rhythm": {
+     "onsets_per_second": 7.47,
+     "syncopation": 0.44,
+     "swing": 0.135,
+     "feel": "suingado",
+     "timing_spread_ms": 18.2
+    },
+    "loudness": {
+     "rms_dbfs": -27.2,
+     "peak_dbfs": -8.4,
+     "range_db": 15.7
+    },
+    "spectrum": {
+     "centroid_hz": 239,
+     "low_share": 0.73
+    },
+    "grid": {
+     "first_beat_s": 0.023,
+     "bars": 14,
+     "bar_starts_s": [
+      0.023,
+      1.776,
+      3.541,
+      5.306,
+      7.07,
+      8.835,
+      10.6,
+      12.365,
+      14.129,
+      15.894,
+      17.659,
+      19.423,
+      21.188,
+      22.953,
+      24.648
+     ]
+    },
+    "drums": {
+     "present": true,
+     "source": "stem:drums",
+     "summary": {
+      "kick": {
+       "hits_per_bar": 3.36,
+       "bars_active": 14,
+       "grid16": [
+        0.79,
+        0.21,
+        0.14,
+        0.0,
+        0.29,
+        0.07,
+        0.36,
+        0.07,
+        0.14,
+        0.21,
+        0.07,
+        0.0,
+        0.21,
+        0.0,
+        0.79,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "snare": {
+       "hits_per_bar": 2.86,
+       "bars_active": 14,
+       "grid16": [
+        0.71,
+        0.0,
+        0.14,
+        0.0,
+        0.21,
+        0.0,
+        0.14,
+        0.0,
+        1.0,
+        0.0,
+        0.14,
+        0.0,
+        0.29,
+        0.0,
+        0.21,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "hat": {
+       "hits_per_bar": 3.5,
+       "bars_active": 14,
+       "grid16": [
+        0.86,
+        0.0,
+        0.0,
+        0.0,
+        0.86,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.14,
+        0.0,
+        0.64,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "open_hat": {
+       "hits_per_bar": 0.21,
+       "bars_active": 3,
+       "grid16": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "perc": {
+       "hits_per_bar": 3.14,
+       "bars_active": 14,
+       "grid16": [
+        0.29,
+        0.07,
+        0.21,
+        0.0,
+        0.14,
+        0.14,
+        0.21,
+        0.14,
+        1.0,
+        0.07,
+        0.21,
+        0.29,
+        0.14,
+        0.0,
+        0.07,
+        0.14
+       ],
+       "bars_with_rolls": 0
+      }
+     },
+     "groove": {
+      "offset_ms_16": [
+       0.0,
+       5.8,
+       0.0,
+       0.0,
+       -11.6,
+       -5.8,
+       0.0,
+       29.0,
+       0.0,
+       0.0,
+       -8.5,
+       14.9,
+       -11.3,
+       0.0,
+       -11.6,
+       0.0
+      ],
+      "velocity_16": [
+       106.8,
+       81.7,
+       89.6,
+       0.0,
+       87.8,
+       79.0,
+       82.4,
+       90.3,
+       110.6,
+       68.0,
+       85.2,
+       81.8,
+       88.4,
+       0.0,
+       89.1,
+       86.0
+      ],
+      "spread_ms": 18.2
+     },
+     "fills": [
+      {
+       "bar": 7,
+       "hits": 14,
+       "section_end": false
+      },
+      {
+       "bar": 11,
+       "hits": 11,
+       "section_end": true
+      }
+     ],
+     "repetition": {
+      "main_pattern_share": 0.071,
+      "variants": 14
+     }
+    },
+    "bass": {
+     "present": true,
+     "source": "stem:bass",
+     "summary": {
+      "notes_per_bar": 4.64,
+      "range": [
+       30,
+       50
+      ],
+      "median_pitch": 33,
+      "mean_duration_beats": 0.485,
+      "syncopation": 0.185,
+      "kick_lock": 0.323,
+      "step_share": 0.625,
+      "octave_jumps": 4,
+      "pitch_classes": [
+       4,
+       4,
+       7,
+       0,
+       3,
+       0,
+       7,
+       21,
+       0,
+       17,
+       1,
+       1
+      ]
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "harmony": {
+     "source": "stem:bass+other",
+     "loops": [],
+     "harmonic_rhythm_beats": 1.75,
+     "chords": [
+      {
+       "beat": 0,
+       "root": 9,
+       "quality": "maj",
+       "name": "A",
+       "confidence": 0.89,
+       "beats": 6
+      },
+      {
+       "beat": 6,
+       "root": 2,
+       "quality": "maj",
+       "name": "D",
+       "confidence": 1.56,
+       "beats": 1
+      },
+      {
+       "beat": 7,
+       "root": 6,
+       "quality": "min",
+       "name": "F#m",
+       "confidence": 1.12,
+       "beats": 1
+      },
+      {
+       "beat": 8,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 1.37,
+       "beats": 1
+      },
+      {
+       "beat": 9,
+       "root": 6,
+       "quality": "min7",
+       "name": "F#m7",
+       "confidence": 1.39,
+       "beats": 1
+      },
+      {
+       "beat": 10,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 0.89,
+       "beats": 5
+      },
+      {
+       "beat": 15,
+       "root": 9,
+       "quality": "dom7",
+       "name": "Adom7",
+       "confidence": 1.24,
+       "beats": 2
+      },
+      {
+       "beat": 17,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 1.03,
+       "beats": 1
+      },
+      {
+       "beat": 18,
+       "root": 9,
+       "quality": "maj",
+       "name": "A",
+       "confidence": 1.11,
+       "beats": 3
+      },
+      {
+       "beat": 21,
+       "root": 0,
+       "quality": "maj",
+       "name": "C",
+       "confidence": 0.7,
+       "beats": 1
+      },
+      {
+       "beat": 22,
+       "root": 2,
+       "quality": "maj",
+       "name": "D",
+       "confidence": 1.72,
+       "beats": 1
+      },
+      {
+       "beat": 23,
+       "root": 6,
+       "quality": "min",
+       "name": "F#m",
+       "confidence": 1.11,
+       "beats": 1
+      },
+      {
+       "beat": 24,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 1.04,
+       "beats": 1
+      },
+      {
+       "beat": 25,
+       "root": 6,
+       "quality": "min",
+       "name": "F#m",
+       "confidence": 1.15,
+       "beats": 1
+      },
+      {
+       "beat": 26,
+       "root": 7,
+       "quality": "maj",
+       "name": "G",
+       "confidence": 1.27,
+       "beats": 1
+      },
+      {
+       "beat": 27,
+       "root": 2,
+       "quality": "maj",
+       "name": "D",
+       "confidence": 0.86,
+       "beats": 2
+      },
+      {
+       "beat": 29,
+       "root": 4,
+       "quality": "min7",
+       "name": "Em7",
+       "confidence": 1.1,
+       "beats": 1
+      },
+      {
+       "beat": 30,
+       "root": 9,
+       "quality": "dom7",
+       "name": "Adom7",
+       "confidence": 0.88,
+       "beats": 3
+      },
+      {
+       "beat": 33,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 1.03,
+       "beats": 1
+      },
+      {
+       "beat": 34,
+       "root": 9,
+       "quality": "maj",
+       "name": "A",
+       "confidence": 0.97,
+       "beats": 4
+      },
+      {
+       "beat": 38,
+       "root": 2,
+       "quality": "maj",
+       "name": "D",
+       "confidence": 1.61,
+       "beats": 1
+      },
+      {
+       "beat": 39,
+       "root": 6,
+       "quality": "min",
+       "name": "F#m",
+       "confidence": 1.12,
+       "beats": 1
+      },
+      {
+       "beat": 40,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 1.03,
+       "beats": 1
+      },
+      {
+       "beat": 41,
+       "root": 6,
+       "quality": "min",
+       "name": "F#m",
+       "confidence": 1.14,
+       "beats": 1
+      },
+      {
+       "beat": 42,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 0.86,
+       "beats": 5
+      },
+      {
+       "beat": 47,
+       "root": 2,
+       "quality": "maj",
+       "name": "D",
+       "confidence": 1.16,
+       "beats": 1
+      },
+      {
+       "beat": 48,
+       "root": 9,
+       "quality": "maj",
+       "name": "A",
+       "confidence": 0.78,
+       "beats": 1
+      },
+      {
+       "beat": 49,
+       "root": 7,
+       "quality": "min",
+       "name": "Gm",
+       "confidence": 1.02,
+       "beats": 1
+      },
+      {
+       "beat": 50,
+       "root": 9,
+       "quality": "maj",
+       "name": "A",
+       "confidence": 1.17,
+       "beats": 3
+      },
+      {
+       "beat": 53,
+       "root": 0,
+       "quality": "maj",
+       "name": "C",
+       "confidence": 0.73,
+       "beats": 1
+      },
+      {
+       "beat": 54,
+       "root": 2,
+       "quality": "maj",
+       "name": "D",
+       "confidence": 1.58,
+       "beats": 1
+      },
+      {
+       "beat": 55,
+       "root": 6,
+       "quality": "min",
+       "name": "F#m",
+       "confidence": 1.14,
+       "beats": 1
+      }
+     ]
+    },
+    "melody": {
+     "present": true,
+     "source": "stem:other",
+     "summary": {
+      "melody_notes_per_bar": 1.43,
+      "harmony_notes_per_bar": 4.93,
+      "melody_range": [
+       61,
+       72
+      ],
+      "melody_median": 64,
+      "polyphony": 1.59,
+      "contour": {
+       "steps": 0.421,
+       "leaps": 0.316,
+       "up": 0.421,
+       "down": 0.526,
+       "repeat": 0.053
+      }
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "vocals": {
+     "present": false,
+     "source": null,
+     "transcribed": false
+    },
+    "instruments": {
+     "kick": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.6044,
+       "flatness": 0.6363,
+       "low_share": 0.2276,
+       "decay": -4.7315,
+       "attack": 0.0422,
+       "sustain": 0.1005,
+       "pitch": 34.3
+      },
+      "hits": 48
+     },
+     "snare": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.5698,
+       "flatness": 0.6402,
+       "low_share": 0.1944,
+       "decay": -4.9548,
+       "attack": 0.0334,
+       "sustain": 0.0844
+      },
+      "hits": 40
+     },
+     "hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.5623,
+       "flatness": 0.6412,
+       "low_share": 0.1428,
+       "decay": -4.5231,
+       "attack": 0.0074,
+       "sustain": 0.0738
+      },
+      "hits": 50
+     },
+     "open_hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 12.2254,
+       "flatness": 0.8242,
+       "low_share": 0.0706,
+       "decay": -2.5122,
+       "attack": 0.0454,
+       "sustain": 0.2234
+      },
+      "hits": 3
+     },
+     "perc": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.7243,
+       "flatness": 0.7123,
+       "low_share": 0.1154,
+       "decay": -5.0798,
+       "attack": 0.0655,
+       "sustain": 0.1472
+      },
+      "hits": 46
+     },
+     "bass": {
+      "present": true,
+      "descriptor": {
+       "tilt": 0.6474,
+       "odd_even": 0.7346,
+       "attack_ms": 92.8798,
+       "decay_db_s": -40.5245,
+       "sustain": 0.6196,
+       "notes_measured": 65,
+       "long_notes": 0.062
+      },
+      "kind": "harmonic",
+      "register": 33
+     },
+     "melody": {
+      "present": true,
+      "descriptor": {
+       "tilt": 0.4899,
+       "odd_even": 2.206,
+       "attack_ms": 81.2698,
+       "decay_db_s": -22.8839,
+       "sustain": 0.687,
+       "notes_measured": 20
+      },
+      "kind": "harmonic",
+      "register": 64
+     },
+     "harmony": {
+      "present": true,
+      "descriptor": {
+       "tilt": 0.974,
+       "odd_even": 1.4557,
+       "attack_ms": 104.4898,
+       "decay_db_s": -17.9836,
+       "sustain": 0.7069,
+       "notes_measured": 69
+      },
+      "kind": "harmonic",
+      "register": 55
+     },
+     "note": "Timbre medido por descritores e comparado com a biblioteca na geração; não é identificação exata do instrumento."
+    },
+    "arrangement": {
+     "sections": [
+      {
+       "start_bar": 0,
+       "bars": 2,
+       "energy": 0.737,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "A",
+       "name": "Refrão",
+       "start_s": 0.02,
+       "end_s": 3.54
+      },
+      {
+       "start_bar": 2,
+       "bars": 10,
+       "energy": 0.808,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "B",
+       "name": "Verso",
+       "start_s": 3.54,
+       "end_s": 21.19
+      },
+      {
+       "start_bar": 12,
+       "bars": 2,
+       "energy": 0.712,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "A",
+       "name": "Refrão",
+       "start_s": 21.19,
+       "end_s": 24.65
+      }
+     ],
+     "events": [],
+     "pauses": [],
+     "bar_energy": [
+      0.521,
+      0.952,
+      0.728,
+      0.83,
+      0.639,
+      1.007,
+      0.745,
+      1.008,
+      0.608,
+      0.983,
+      0.733,
+      0.794,
+      0.547,
+      0.878
+     ],
+     "active": {
+      "drums": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "bass": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "other": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "vocals": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "phrase_bars": 2
+    },
+    "production": {
+     "stems_db": {
+      "drums": -33.4,
+      "bass": -30.7,
+      "other": -39.1,
+      "vocals": -120.0
+     },
+     "dynamics_db": 15.7
+    },
+    "stems": {
+     "analyzed": [
+      "drums",
+      "bass",
+      "other"
+     ],
+     "method": "dsp_fallback",
+     "stored": false
+    },
+    "warnings": [
+     "A voz NÃO foi separada (servidor sem o modelo Demucs): a análise de melodia e harmonia pode ser contaminada pelo canto."
+    ],
+    "suggestion": {
+     "bpm": 136.1,
+     "tonic": "A",
+     "mode": "major",
+     "bars": 16,
+     "note": "Perfil completo da música; gere as quatro caixas a partir dela."
+    }
+   },
+   "boxes": [
+    {
+     "file": "admiralbob77_-_Choice_-_Drum-bass__box1_reference.mp3",
+     "name": "Funk · Fiel à referência",
+     "bpm": 136.1,
+     "key": {
+      "tonic": "A",
+      "mode": "major"
+     },
+     "bars": 14,
+     "duration_s": 24.7,
+     "peak": 0.98,
+     "rms_dbfs": -15.4,
+     "onsets_per_s": 3.24,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 45
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 38
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 44
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 39
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 3
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 2
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.808",
+       "notes": 61
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:piano.keys",
+       "notes": 63
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.square",
+       "notes": 16
+      }
+     ],
+     "parts": [
+      "Refrão",
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.785,
+      "melody_pitch_match": 0.0,
+      "melody_longest_same_interval_run": 1
+     },
+     "notes_hash": "122b8e056190",
+     "render_s": 1.6
+    },
+    {
+     "file": "admiralbob77_-_Choice_-_Drum-bass__box2_commercial.mp3",
+     "name": "Funk · Timbres e instrumentação",
+     "bpm": 136.1,
+     "key": {
+      "tonic": "A",
+      "mode": "major"
+     },
+     "bars": 14,
+     "duration_s": 24.7,
+     "peak": 0.98,
+     "rms_dbfs": -14.9,
+     "onsets_per_s": 3.2,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 41
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 34
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 45
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 39
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 3
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 2
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.synth",
+       "notes": 61
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:piano.keys",
+       "notes": 63
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.square",
+       "notes": 16
+      }
+     ],
+     "parts": [
+      "Refrão",
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.769,
+      "melody_pitch_match": 0.0,
+      "melody_longest_same_interval_run": 1
+     },
+     "notes_hash": "a17b627788d0",
+     "render_s": 1.8
+    },
+    {
+     "file": "admiralbob77_-_Choice_-_Drum-bass__box3_creative.mp3",
+     "name": "Funk · Bateria e baixo",
+     "bpm": 136.1,
+     "key": {
+      "tonic": "A",
+      "mode": "major"
+     },
+     "bars": 14,
+     "duration_s": 24.7,
+     "peak": 0.98,
+     "rms_dbfs": -14.2,
+     "onsets_per_s": 3.56,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 41
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 37
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 73
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 39
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 3
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 2
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.808",
+       "notes": 63
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:piano.keys",
+       "notes": 63
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.square",
+       "notes": 14
+      }
+     ],
+     "parts": [
+      "Refrão",
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.338,
+      "melody_pitch_match": 0.056,
+      "melody_longest_same_interval_run": 1
+     },
+     "notes_hash": "31c0c5ad47b3",
+     "render_s": 1.7
+    },
+    {
+     "file": "admiralbob77_-_Choice_-_Drum-bass__box4_experimental.mp3",
+     "name": "Funk · Arranjo e produção",
+     "bpm": 136.1,
+     "key": {
+      "tonic": "A",
+      "mode": "major"
+     },
+     "bars": 14,
+     "duration_s": 24.7,
+     "peak": 0.98,
+     "rms_dbfs": -13.7,
+     "onsets_per_s": 3.52,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.punch",
+       "notes": 39
+      },
+      {
+       "role": "clap",
+       "instrument": "builtin:clap.classic",
+       "notes": 32
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 44
+      },
+      {
+       "role": "tambor",
+       "instrument": "builtin:tamborzao.atabaque",
+       "notes": 37
+      },
+      {
+       "role": "open_hat",
+       "instrument": "builtin:hat.open",
+       "notes": 2
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 2
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.808_dist",
+       "notes": 59
+      },
+      {
+       "role": "harmony",
+       "instrument": "builtin:piano.keys",
+       "notes": 63
+      },
+      {
+       "role": "melody",
+       "instrument": "builtin:lead.saw",
+       "notes": 15
+      }
+     ],
+     "parts": [
+      "Refrão",
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.677,
+      "melody_pitch_match": 0.0,
+      "melody_longest_same_interval_run": 0
+     },
+     "notes_hash": "bdbc08b5c435",
+     "render_s": 1.8
+    }
+   ],
+   "_grids": {
+    "ref": [
+     0.6375355777355073,
+     0.09107651110507248,
+     0.12143534814009663,
+     0.0,
+     0.2125118592451691,
+     0.030358837035024157,
+     0.2125118592451691,
+     0.030358837035024157,
+     0.4857413925603865,
+     0.09107651110507248,
+     0.09107651110507248,
+     0.0,
+     0.2125118592451691,
+     0.0,
+     0.4250237184903382,
+     0.0
+    ],
+    "box1": [
+     0.6858276550060246,
+     0.093521952955367,
+     0.12469593727382267,
+     0.0,
+     0.187043905910734,
+     0.031173984318455666,
+     0.187043905910734,
+     0.031173984318455666,
+     0.43643578045837933,
+     0.093521952955367,
+     0.093521952955367,
+     0.0,
+     0.187043905910734,
+     0.0,
+     0.43643578045837933,
+     0.0
+    ]
+   },
+   "_bpm": 136.1,
+   "_key": "A major",
+   "_box_bpm": 136.1,
+   "cross_drum_similarity": [
+    0.758,
+    0.718,
+    0.997,
+    0.896
+   ],
+   "own_reference_is_most_similar": true
+  },
+  {
+   "reference": "spleeter_audio_example",
+   "style": "sertanejo",
+   "style_suggestions": [
+    {
+     "style": "sertanejo",
+     "score": 0.519
+    },
+    {
+     "style": "funk",
+     "score": 0.229
+    },
+    {
+     "style": "trap",
+     "score": 0.109
+    }
+   ],
+   "analysis_s": 1.0,
+   "generation_s": 0.1,
+   "max_rss_mb": 976,
+   "profile": {
+    "status": "done",
+    "profile_version": "fb.refprofile/1",
+    "engine": {
+     "version": "refengine-1.0",
+     "separation": {
+      "method": "dsp_fallback",
+      "model": null
+     },
+     "transcription": "basic_pitch_onnx",
+     "timings": {
+      "separation_s": 0.2,
+      "rhythm_s": 0.0,
+      "drums_s": 0.0,
+      "bass_s": 0.2,
+      "melodic_s": 0.1,
+      "harmony_s": 0.0,
+      "structure_s": 0.0,
+      "timbre_s": 0.2,
+      "total_s": 0.9
+     }
+    },
+    "duration_s": 10.89,
+    "analyzed_s": 10.89,
+    "tempo": {
+     "bpm": 110.6,
+     "confidence": 0.7,
+     "alternatives": [
+      147.5,
+      73.5,
+      126.0
+     ],
+     "first_beat_s": 0.104,
+     "bars_in_audio": 5,
+     "downbeat_confidence": 0.67,
+     "stable": true,
+     "variation_pct": 2.5,
+     "range_bpm": [
+      107.7,
+      110.4
+     ],
+     "map": [
+      [
+       0,
+       111.0
+      ]
+     ]
+    },
+    "meter": {
+     "time_signature": [
+      4,
+      4
+     ],
+     "downbeat_confidence": 0.67
+    },
+    "key": {
+     "tonic": "F",
+     "mode": "major",
+     "confidence": 1.0,
+     "ambiguous_relative": false,
+     "candidates": [
+      {
+       "tonic": "F",
+       "mode": "major",
+       "score": 2.454
+      },
+      {
+       "tonic": "A#",
+       "mode": "major",
+       "score": 1.934
+      },
+      {
+       "tonic": "D",
+       "mode": "minor",
+       "score": 1.187
+      }
+     ],
+     "method": "croma+acordes",
+     "relative": {
+      "tonic": "D",
+      "mode": "minor"
+     }
+    },
+    "sections": [
+     {
+      "start": 0.1,
+      "end": 4.35,
+      "label": "A",
+      "energy_db": -0.9,
+      "name": "Verso"
+     },
+     {
+      "start": 4.35,
+      "end": 10.91,
+      "label": "B",
+      "energy_db": -0.9,
+      "name": "Refrão"
+     }
+    ],
+    "rhythm": {
+     "onsets_per_second": 8.72,
+     "syncopation": 0.59,
+     "swing": 0.0,
+     "feel": "reto",
+     "timing_spread_ms": 24.7
+    },
+    "loudness": {
+     "rms_dbfs": -12.8,
+     "peak_dbfs": -0.3,
+     "range_db": 5.2
+    },
+    "spectrum": {
+     "centroid_hz": 755,
+     "low_share": 0.47
+    },
+    "grid": {
+     "first_beat_s": 0.104,
+     "bars": 5,
+     "bar_starts_s": [
+      0.104,
+      2.171,
+      4.354,
+      6.525,
+      8.719,
+      10.913
+     ]
+    },
+    "drums": {
+     "present": true,
+     "source": "stem:drums",
+     "summary": {
+      "kick": {
+       "hits_per_bar": 3.0,
+       "bars_active": 5,
+       "grid16": [
+        0.8,
+        0.0,
+        0.4,
+        0.0,
+        0.0,
+        0.0,
+        0.8,
+        0.0,
+        0.2,
+        0.0,
+        0.0,
+        0.0,
+        0.4,
+        0.0,
+        0.4,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "snare": {
+       "hits_per_bar": 5.8,
+       "bars_active": 5,
+       "grid16": [
+        0.6,
+        0.4,
+        0.2,
+        0.2,
+        0.6,
+        0.2,
+        0.0,
+        0.6,
+        0.8,
+        0.2,
+        0.2,
+        0.4,
+        0.2,
+        0.6,
+        0.4,
+        0.2
+       ],
+       "bars_with_rolls": 0
+      },
+      "hat": {
+       "hits_per_bar": 1.8,
+       "bars_active": 3,
+       "grid16": [
+        0.67,
+        0.0,
+        0.0,
+        0.33,
+        0.33,
+        0.0,
+        0.0,
+        0.33,
+        0.0,
+        0.0,
+        0.33,
+        0.33,
+        0.33,
+        0.0,
+        0.33,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "open_hat": {
+       "hits_per_bar": 1.6,
+       "bars_active": 4,
+       "grid16": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.25,
+        0.0,
+        0.0,
+        0.25,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.75,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      },
+      "perc": {
+       "hits_per_bar": 6.0,
+       "bars_active": 5,
+       "grid16": [
+        0.8,
+        0.2,
+        0.2,
+        0.6,
+        0.4,
+        0.2,
+        0.2,
+        0.0,
+        1.0,
+        0.0,
+        0.6,
+        0.0,
+        0.2,
+        0.8,
+        0.8,
+        0.0
+       ],
+       "bars_with_rolls": 0
+      }
+     },
+     "groove": {
+      "offset_ms_16": [
+       -11.5,
+       -11.3,
+       -22.6,
+       2.8,
+       -11.6,
+       0.0,
+       -24.7,
+       0.0,
+       0.0,
+       0.0,
+       -22.6,
+       20.2,
+       0.0,
+       -17.7,
+       -11.8,
+       0.0
+      ],
+      "velocity_16": [
+       99.4,
+       101.3,
+       106.8,
+       82.8,
+       83.3,
+       81.5,
+       110.2,
+       103.0,
+       103.3,
+       0.0,
+       85.2,
+       80.0,
+       90.7,
+       86.2,
+       79.2,
+       0.0
+      ],
+      "spread_ms": 24.7
+     },
+     "fills": [
+      {
+       "bar": 1,
+       "hits": 19,
+       "section_end": true
+      }
+     ],
+     "repetition": {
+      "main_pattern_share": 0.2,
+      "variants": 5
+     }
+    },
+    "bass": {
+     "present": true,
+     "source": "stem:bass",
+     "summary": {
+      "notes_per_bar": 4.0,
+      "range": [
+       29,
+       55
+      ],
+      "median_pitch": 41,
+      "mean_duration_beats": 0.812,
+      "syncopation": 0.3,
+      "kick_lock": 0.45,
+      "step_share": 0.211,
+      "octave_jumps": 8,
+      "pitch_classes": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       12,
+       0,
+       2,
+       0,
+       0,
+       5,
+       0
+      ]
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "harmony": {
+     "source": "stem:bass+other",
+     "loops": [],
+     "harmonic_rhythm_beats": 6.67,
+     "chords": [
+      {
+       "beat": 0,
+       "root": 10,
+       "quality": "maj",
+       "name": "A#",
+       "confidence": 1.4,
+       "beats": 4
+      },
+      {
+       "beat": 4,
+       "root": 5,
+       "quality": "maj",
+       "name": "F",
+       "confidence": 1.35,
+       "beats": 14
+      },
+      {
+       "beat": 18,
+       "root": 7,
+       "quality": "dom7",
+       "name": "Gdom7",
+       "confidence": 1.0,
+       "beats": 2
+      }
+     ]
+    },
+    "melody": {
+     "present": true,
+     "source": "stem:other",
+     "summary": {
+      "melody_notes_per_bar": 6.6,
+      "harmony_notes_per_bar": 11.0,
+      "melody_range": [
+       60,
+       79
+      ],
+      "melody_median": 62,
+      "polyphony": 1.69,
+      "contour": {
+       "steps": 0.656,
+       "leaps": 0.25,
+       "up": 0.312,
+       "down": 0.25,
+       "repeat": 0.438
+      }
+     },
+     "method": "basic_pitch_onnx"
+    },
+    "vocals": {
+     "present": false,
+     "source": null,
+     "transcribed": false
+    },
+    "instruments": {
+     "kick": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.5383,
+       "flatness": 0.6695,
+       "low_share": 0.1651,
+       "decay": -5.2486,
+       "attack": 0.0195,
+       "sustain": 0.0702,
+       "pitch": 45.7
+      },
+      "hits": 15
+     },
+     "snare": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.6294,
+       "flatness": 0.7047,
+       "low_share": 0.1073,
+       "decay": -5.5643,
+       "attack": 0.3,
+       "sustain": 0.6172
+      },
+      "hits": 31
+     },
+     "hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.454,
+       "flatness": 0.6278,
+       "low_share": 0.1557,
+       "decay": -5.9773,
+       "attack": 0.3,
+       "sustain": 0.5872
+      },
+      "hits": 9
+     },
+     "open_hat": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.687,
+       "flatness": 0.7312,
+       "low_share": 0.0635,
+       "decay": -3.6972,
+       "attack": 0.2729,
+       "sustain": 0.4823
+      },
+      "hits": 8
+     },
+     "perc": {
+      "present": true,
+      "descriptor": {
+       "centroid": 11.4489,
+       "flatness": 0.6425,
+       "low_share": 0.1182,
+       "decay": -2.2054,
+       "attack": 0.0086,
+       "sustain": 0.199
+      },
+      "hits": 32
+     },
+     "bass": {
+      "present": true,
+      "descriptor": {
+       "tilt": 0.5703,
+       "odd_even": 0.8493,
+       "attack_ms": 191.5646,
+       "decay_db_s": -4.2821,
+       "sustain": 0.6734,
+       "notes_measured": 20,
+       "long_notes": 0.4
+      },
+      "kind": "harmonic",
+      "register": 41
+     },
+     "melody": {
+      "present": true,
+      "descriptor": {
+       "tilt": 1.4864,
+       "odd_even": 0.3031,
+       "attack_ms": 197.3696,
+       "decay_db_s": -10.8732,
+       "sustain": 0.3022,
+       "notes_measured": 33
+      },
+      "kind": "harmonic",
+      "register": 62
+     },
+     "harmony": {
+      "present": true,
+      "descriptor": {
+       "tilt": 1.8973,
+       "odd_even": 0.1628,
+       "attack_ms": 139.3197,
+       "decay_db_s": -9.9108,
+       "sustain": 0.6814,
+       "notes_measured": 55
+      },
+      "kind": "harmonic",
+      "register": 59
+     },
+     "note": "Timbre medido por descritores e comparado com a biblioteca na geração; não é identificação exata do instrumento."
+    },
+    "arrangement": {
+     "sections": [
+      {
+       "start_bar": 0,
+       "bars": 2,
+       "energy": 0.9,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "A",
+       "name": "Verso",
+       "start_s": 0.1,
+       "end_s": 4.35
+      },
+      {
+       "start_bar": 2,
+       "bars": 3,
+       "energy": 0.903,
+       "active": {
+        "drums": 1.0,
+        "bass": 1.0,
+        "other": 1.0,
+        "vocals": 0.0
+       },
+       "label": "B",
+       "name": "Refrão",
+       "start_s": 4.35,
+       "end_s": 10.91
+      }
+     ],
+     "events": [],
+     "pauses": [],
+     "bar_energy": [
+      0.847,
+      0.952,
+      0.883,
+      1.032,
+      0.793
+     ],
+     "active": {
+      "drums": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "bass": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "other": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "vocals": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "phrase_bars": 2
+    },
+    "production": {
+     "stems_db": {
+      "drums": -19.9,
+      "bass": -18.7,
+      "other": -18.5,
+      "vocals": -120.0
+     },
+     "dynamics_db": 5.2
+    },
+    "stems": {
+     "analyzed": [
+      "drums",
+      "bass",
+      "other"
+     ],
+     "method": "dsp_fallback",
+     "stored": false
+    },
+    "warnings": [
+     "A voz NÃO foi separada (servidor sem o modelo Demucs): a análise de melodia e harmonia pode ser contaminada pelo canto."
+    ],
+    "suggestion": {
+     "bpm": 110.6,
+     "tonic": "F",
+     "mode": "major",
+     "bars": 4,
+     "note": "Perfil completo da música; gere as quatro caixas a partir dela."
+    }
+   },
+   "boxes": [
+    {
+     "file": "spleeter_audio_example__box1_reference.mp3",
+     "name": "Sertanejo · Fiel à referência",
+     "bpm": 110.6,
+     "key": {
+      "tonic": "F",
+      "mode": "major"
+     },
+     "bars": 5,
+     "duration_s": 10.8,
+     "peak": 0.98,
+     "rms_dbfs": -14.2,
+     "onsets_per_s": 3.59,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.pop",
+       "notes": 14
+      },
+      {
+       "role": "snare",
+       "instrument": "builtin:snare.pop",
+       "notes": 26
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 16
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 27
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 16
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.nylon",
+       "notes": 28
+      },
+      {
+       "role": "teclado",
+       "instrument": "builtin:piano.keys",
+       "notes": 18
+      },
+      {
+       "role": "guitarra",
+       "instrument": "builtin:lead.saw",
+       "notes": 27
+      }
+     ],
+     "parts": [
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 1.0,
+      "melody_pitch_match": 0.0,
+      "melody_longest_same_interval_run": 4
+     },
+     "notes_hash": "0156a783d984",
+     "render_s": 1.2
+    },
+    {
+     "file": "spleeter_audio_example__box2_commercial.mp3",
+     "name": "Sertanejo · Timbres e instrumentação",
+     "bpm": 110.6,
+     "key": {
+      "tonic": "F",
+      "mode": "major"
+     },
+     "bars": 5,
+     "duration_s": 10.8,
+     "peak": 0.98,
+     "rms_dbfs": -14.1,
+     "onsets_per_s": 2.86,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.pop",
+       "notes": 13
+      },
+      {
+       "role": "snare",
+       "instrument": "builtin:snare.pop",
+       "notes": 27
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 16
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 26
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 17
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.steel",
+       "notes": 28
+      },
+      {
+       "role": "teclado",
+       "instrument": "builtin:pad.warm",
+       "notes": 18
+      },
+      {
+       "role": "guitarra",
+       "instrument": "builtin:accordion.reed",
+       "notes": 27
+      }
+     ],
+     "parts": [
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.95,
+      "melody_pitch_match": 0.0,
+      "melody_longest_same_interval_run": 2
+     },
+     "notes_hash": "278dc69d8cf0",
+     "render_s": 1.1
+    },
+    {
+     "file": "spleeter_audio_example__box3_creative.mp3",
+     "name": "Sertanejo · Bateria e baixo",
+     "bpm": 110.6,
+     "key": {
+      "tonic": "F",
+      "mode": "major"
+     },
+     "bars": 5,
+     "duration_s": 10.8,
+     "peak": 0.98,
+     "rms_dbfs": -15.5,
+     "onsets_per_s": 3.04,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.pop",
+       "notes": 13
+      },
+      {
+       "role": "snare",
+       "instrument": "builtin:snare.pop",
+       "notes": 27
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 16
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 26
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 19
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.nylon",
+       "notes": 28
+      },
+      {
+       "role": "teclado",
+       "instrument": "builtin:piano.keys",
+       "notes": 18
+      },
+      {
+       "role": "guitarra",
+       "instrument": "builtin:lead.saw",
+       "notes": 25
+      }
+     ],
+     "parts": [
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.75,
+      "melody_pitch_match": 0.0,
+      "melody_longest_same_interval_run": 2
+     },
+     "notes_hash": "3b91337dfd5c",
+     "render_s": 1.1
+    },
+    {
+     "file": "spleeter_audio_example__box4_experimental.mp3",
+     "name": "Sertanejo · Arranjo e produção",
+     "bpm": 110.6,
+     "key": {
+      "tonic": "F",
+      "mode": "major"
+     },
+     "bars": 5,
+     "duration_s": 10.8,
+     "peak": 0.98,
+     "rms_dbfs": -13.8,
+     "onsets_per_s": 2.67,
+     "tracks": [
+      {
+       "role": "kick",
+       "instrument": "builtin:kick.pop",
+       "notes": 10
+      },
+      {
+       "role": "snare",
+       "instrument": "builtin:snare.pop",
+       "notes": 21
+      },
+      {
+       "role": "hat",
+       "instrument": "builtin:hat.closed",
+       "notes": 11
+      },
+      {
+       "role": "perc",
+       "instrument": "builtin:perc.rim",
+       "notes": 22
+      },
+      {
+       "role": "bass",
+       "instrument": "builtin:bass.electric",
+       "notes": 14
+      },
+      {
+       "role": "violao",
+       "instrument": "builtin:guitar.steel",
+       "notes": 28
+      },
+      {
+       "role": "teclado",
+       "instrument": "builtin:pad.warm",
+       "notes": 18
+      },
+      {
+       "role": "guitarra",
+       "instrument": "builtin:lead.saw",
+       "notes": 24
+      }
+     ],
+     "parts": [
+      "Verso",
+      "Refrão"
+     ],
+     "similarity": {
+      "bass_pitch_match": 0.95,
+      "melody_pitch_match": 0.0,
+      "melody_longest_same_interval_run": 1
+     },
+     "notes_hash": "79ac9b8545d0",
+     "render_s": 1.3
+    }
+   ],
+   "_grids": {
+    "ref": [
+     0.5466081665674383,
+     0.15617376187641094,
+     0.23426064281461642,
+     0.07808688093820547,
+     0.23426064281461642,
+     0.07808688093820547,
+     0.3123475237528219,
+     0.23426064281461642,
+     0.39043440469102736,
+     0.07808688093820547,
+     0.07808688093820547,
+     0.15617376187641094,
+     0.23426064281461642,
+     0.23426064281461642,
+     0.3123475237528219,
+     0.07808688093820547
+    ],
+    "box1": [
+     0.5958795714803994,
+     0.17025130613725697,
+     0.17025130613725697,
+     0.08512565306862849,
+     0.17025130613725697,
+     0.08512565306862849,
+     0.25537695920588543,
+     0.25537695920588543,
+     0.34050261227451395,
+     0.08512565306862849,
+     0.08512565306862849,
+     0.17025130613725697,
+     0.25537695920588543,
+     0.25537695920588543,
+     0.34050261227451395,
+     0.08512565306862849
+    ]
+   },
+   "_bpm": 110.6,
+   "_key": "F major",
+   "_box_bpm": 110.6,
+   "cross_drum_similarity": [
+    0.889,
+    0.799,
+    0.897,
+    0.99
+   ],
+   "own_reference_is_most_similar": true
+  }
+ ],
+ "cross_drum_similarity": {
+  "rows_box1": [
+   "Karissa_Hobbs_-_Lets_Go_Fishin",
+   "Kevin_MacLeod_-_Vibe_Ace",
+   "admiralbob77_-_Choice_-_Drum-bass",
+   "spleeter_audio_example"
+  ],
+  "cols_reference": [
+   "Karissa_Hobbs_-_Lets_Go_Fishin",
+   "Kevin_MacLeod_-_Vibe_Ace",
+   "admiralbob77_-_Choice_-_Drum-bass",
+   "spleeter_audio_example"
+  ],
+  "matrix": [
+   [
+    1.0,
+    0.819,
+    0.775,
+    0.912
+   ],
+   [
+    0.821,
+    0.998,
+    0.701,
+    0.773
+   ],
+   [
+    0.758,
+    0.718,
+    0.997,
+    0.896
+   ],
+   [
+    0.889,
+    0.799,
+    0.897,
+    0.99
+   ]
+  ]
+ }
+}

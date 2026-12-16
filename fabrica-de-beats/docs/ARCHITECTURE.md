@@ -43,3 +43,26 @@ Estados de geração: `queued → running → succeeded | failed` (`cancelled` r
 - **Painel admin** (`app/routes/admin.py`) e CLI (`create-admin`, `billing-reconcile`, `recover-stale-jobs`, `cleanup-data`).
 - Migrações: 0003 (cobrança), 0004 (referências), 0005 (assistente).
 - Rotas novas (prefixo `/api/v1`): `billing/*`, `admin/*`, `references/*`, `assistant/*`, `users/me/export`, `DELETE users/me`, `beat-boxes/{id}/regenerate`, `/regenerate-group`, `/levels`, `/parts/{grupo}/audio`.
+
+## Motor de referência (etapa atual)
+- `app/music/refengine/`:
+
+  | Arquivo | O que faz |
+  |---|---|
+  | `audio.py` | decodificação e STFT em blocos |
+  | `separation.py` | DSP / Demucs |
+  | `rhythm.py` | grade rítmica |
+  | `drums.py` | bateria |
+  | `pitched.py` | baixo, melodia e voz |
+  | `harmony.py` | acordes e tom |
+  | `structure.py` | seções |
+  | `timbre.py` | timbre |
+  | `analyze.py` | perfil `fb.refprofile/1` |
+  | `reconstruct.py` | quatro documentos `fb.beatbox/1` |
+- `ReferenceService` (`app/services/reference.py`):
+  - `upload` valida, guarda o original e a prévia, e enfileira `reference_analysis`;
+  - `run` analisa com progresso real no banco;
+  - `retry`, `recover_stale` e `for_generation`.
+- `GenerationService` aceita `reference_id`/`reference_mode`/`rights_confirmed`. `_from_reference` gera; o resto (render, artefatos, créditos) é o caminho de sempre.
+- Migração **0006**: colunas de estado, hash e autorização em `reference_assets`.
+- Rotas novas: `POST /references/<id>/retry`. O `POST /projects/<id>/references` passa a exigir `authorized=true` e responde 202 enquanto analisa.

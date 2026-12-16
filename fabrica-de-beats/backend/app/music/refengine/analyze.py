@@ -194,10 +194,9 @@ def _instruments(stems: Stems, dr: dict, bass: dict, layers: dict, grid: rhythm.
         d["long_notes"] = round(float(np.mean(np.array(durs) >= 1.0)), 3) if durs else 0.0
         out["bass"] = {"present": True, "descriptor": d, "kind": "harmonic", "register": int(np.median([n[3] for n in bass["notes"]]))}
     if layers["present"]:
-        mag = timbre._stft_mag(stems.other)
         for role, notes in (("melody", layers["melody"]), ("harmony", layers["harmony"])):
             if len(notes) >= 4:
-                out[role] = {"present": True, "descriptor": timbre.harmonic_descriptor(stems.other, secs(notes), mag=mag), "kind": "harmonic",
+                out[role] = {"present": True, "descriptor": timbre.harmonic_descriptor(stems.other, secs(notes)), "kind": "harmonic",
                              "register": int(np.median([n[3] for n in notes]))}
     out["note"] = "Timbre medido por descritores e comparado com a biblioteca na geração; não é identificação exata do instrumento."
     return out

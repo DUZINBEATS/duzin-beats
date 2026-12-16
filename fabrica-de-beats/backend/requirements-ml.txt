@@ -1,0 +1,13 @@
+# OPCIONAL — separação Demucs (PyTorch). NÃO instale num PC de 4 GB de RAM:
+# a separação Demucs usou ~1,5 GB de RAM por música nos testes (pico de 1527 MB).
+# Sem este arquivo o sistema usa a separação DSP (mais fraca; veja os números em docs/REFERENCE_ENGINE.md).
+# A transcrição Basic Pitch NÃO está aqui: ela já vem na instalação padrão (requirements.txt + setup.ps1).
+# Licenças e riscos: docs/REFERENCE_ENGINE.md (os PESOS do Demucs não têm licença clara).
+#
+# 1) PyTorch CPU (o índice CPU evita baixar CUDA de vários GB):
+#    pip install torch==2.15.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
+# 2) Este arquivo (o demucs 4.0.1 só existe como código-fonte; é Python puro, não precisa de compilador):
+#    pip install -r requirements-ml.txt
+# 3) Baixar os pesos uma vez:  flask --app run prepare-models
+# 4) No .env:  SEPARATION_BACKEND=demucs
+demucs==4.0.1

@@ -1,5 +1,58 @@
 # O que mudou nesta etapa
 
+## Motor de referência: música inteira → quatro caixas (etapa "Professional Type Beat Engine")
+- **Novo pacote `app/music/refengine`**:
+  - separação trocável: DSP leve (padrão) ou Demucs opcional;
+  - grade rítmica com tempos fortes e mapa de andamento;
+  - bateria por NMF;
+  - baixo e melodia por Basic Pitch (ONNX) ou pYIN;
+  - acordes por Viterbi e tom por função harmônica;
+  - estrutura por seções, com entradas e saídas;
+  - timbre por papel.
+
+  O resultado é um perfil versionado `fb.refprofile/1` da música inteira. Detalhes: `docs/REFERENCE_ENGINE.md`.
+- **Geração a partir do perfil** (`reconstruct.py`):
+  - quatro caixas com a forma da música, partes e marcadores;
+  - groove medido, acordes e linha de baixo da referência, melodia nova com teto de semelhança;
+  - instrumentos escolhidos por timbre e gênero;
+  - modo "fiel" só com declaração de direitos.
+- **Fluxo assíncrono**:
+  - o envio exige confirmar a autorização;
+  - a análise roda em segundo plano, com progresso real, nova tentativa, recuperação de travadas e cache por SHA-256;
+  - o original é guardado, mas os stems nunca são gravados.
+
+  Migração **0006**.
+- **Interface** (sem redesenho, mesmos componentes):
+  - caixa de autorização e progresso da análise;
+  - resumo do perfil;
+  - botão "Gerar quatro caixas desta referência";
+  - escolha inspirado/fiel na geração;
+  - Piano Roll que não some em músicas longas.
+- **Memória (PC de 4 GB)**:
+  - análise de 133 s caiu de 1,56 GB para cerca de 0,5 GB de pico. STFTs em blocos com resultado idêntico e separação DSP em trechos;
+  - render de música inteira caiu de 3,7 GB para cerca de 1,4 GB (7 min). Reverb por blocos, cache de notas com teto e buffers liberados por faixa;
+  - a caixa reconstruída fica limitada a 4 min (a análise continua inteira).
+- **Correções**:
+  - `parts` do documento aceitavam só até o compasso 63, e músicas inteiras falhavam;
+  - violão e cavaquinho podiam sair com o mesmo timbre (parte dobrada);
+  - vazamento do stem virava "melodia" de 4 notas;
+  - Demucs não era determinístico (mesma música, seções diferentes);
+  - `rq` faltava no `requirements.txt` (o modo de produção não importava);
+  - build do Vite quebrava com um `postcss.config` de pasta acima;
+  - teste de migração esperava uma tabela "media" inexistente;
+  - **Basic Pitch "disponível" mas quebrando**: a checagem importava só o pacote raiz. Num venv novo do Python 3.12 (sem setuptools), a análise falhava depois em `pkg_resources`. Agora a checagem importa a cadeia inteira, registra o motivo no log e usa pYIN;
+  - `scripts/verify_reference.py` não rodava no Windows (`resource`, caminho `C:\...:estilo`);
+  - `ruff check app` (usado no `test.ps1` e no CI) falhava com 10 avisos antigos;
+  - **celular**: com um Piano Roll largo aberto, a página inteira rolava 169 px para o lado em 390 px de largura. A coluna da sessão (`.session-body`) crescia até a largura do Piano Roll. Agora é `minmax(0, 1fr)`, e a rolagem fica só dentro do Piano Roll;
+  - o painel da referência mostrava o nome técnico `dsp_fallback`. Agora mostra o rótulo em português;
+  - o teste de ponta a ponta usava `waitForFunction`, que a CSP do próprio app bloqueia (sem `unsafe-eval`). Foi trocado por uma espera que consulta a página sem `eval`.
+- **Teste de ponta a ponta** com verificações novas (85 no total):
+  - as quatro caixas da referência saem no tom da referência;
+  - a caixa da referência abre no Piano Roll com as notas desenhadas;
+  - o método de separação aparece em português.
+- **Basic Pitch na instalação padrão.** Medido com gabarito no modo DSP: acordes 0,84 contra 0,67 do pYIN, baixo 0,26 contra 0,02, e análise 2× mais rápida, com a mesma memória. Modelo ONNX de 230 KB, Apache-2.0. O `setup.ps1`, o Dockerfile e o CI instalam `basic-pitch` com `--no-deps`. O `requirements.txt` agora traz NumPy, SciPy, librosa, onnxruntime e `resampy` 0.4.3, que não usa o `pkg_resources`. A primeira tentativa fixava `setuptools==81.0.0`, mas o `pip-audit` acusou falhas nessa versão, e a fixação foi descartada. Só o Demucs/PyTorch ficou em `requirements-ml.txt`.
+- **Novo `scripts/accuracy_reference.py`**: precisão contra gabarito em 10 músicas sintéticas (números em `docs/REFERENCE_ENGINE.md`).
+
 ## Planos e cobrança
 - Cotas novas: **Starter 3 · Pro 5 · Studio 10 gerações/mês** (cada uma = 4 Beat Boxes); exportações Pro 30/Studio 80, stems 5/15, **IA 50/100** comandos; IA por texto no Pro, texto e voz no Studio.
 - Nova cota **"novas versões de caixa"** (3/10/20) para que regenerar a caixa inteira não burle as gerações (decisão minha, a confirmar).

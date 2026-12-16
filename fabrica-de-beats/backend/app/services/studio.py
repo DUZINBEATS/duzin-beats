@@ -25,7 +25,7 @@ from app.music.export import BIT_DEPTHS, MP3_BITRATES, SAMPLE_RATES, ExportError
 from app.music.document import notes_hash
 from app.music.generation import GenerationError, GenerationRequest, derive_seed, generate_beat_boxes, new_master_seed, regenerate_box, regenerate_group, regenerate_track
 from app.music.instruments import BUILTIN, KITS, InstrumentCatalog, list_builtin, list_kits
-from app.music.instruments.sampler import MAX_BYTES, SampleData, SampleError, encode_canonical_wav, parse_wav
+from app.music.instruments.sampler import SampleData, SampleError, encode_canonical_wav, parse_wav
 from app.music.instruments.synth import Voice
 from app.music.render import RenderOptions, render_document
 from app.music.styles.builders import STYLES as STYLE_SPECS
@@ -306,7 +306,9 @@ class GenerationService(Base):
                 request["style"] = suggest_style(ref.analysis)[0]["style"]
             if request["reference_mode"] == "fiel" and getattr(ref, "rights_confirmed_at", None) is None:
                 ref.rights_confirmed_at = self.d.clock()  # declaração de direitos registrada (e auditada abaixo)
-            request["bars"] = int(min(160, max(4, (ref.analysis.get("grid") or {}).get("bars") or 8)))
+            from app.music.refengine.reconstruct import box_bars
+
+            request["bars"] = box_bars(ref.analysis, request.get("bpm"))
         seed = request["master_seed"] if request["master_seed"] is not None else new_master_seed()
         request["master_seed"] = seed
         request["charge"] = self._charge(_uid(principal), "generation")  # 403 plan_limit/plan_required se não puder gerar
@@ -357,7 +359,7 @@ class GenerationService(Base):
             self.d.uow.commit()
         except GenerationError as exc:
             self._fail(job, saved, exc.code, exc.message)
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             logger.exception("generation_failed", extra={"job_id": str(job.id)})
             self.d.uow.rollback()
             self._cleanup(saved)

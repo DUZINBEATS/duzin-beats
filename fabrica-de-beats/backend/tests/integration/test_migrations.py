@@ -7,7 +7,10 @@ from pathlib import Path
 
 from tests.integration.support import BACKEND_DIR, HAS_STACK, SKIP_REASON, database_url, make_real_app
 
-EXPECTED_TABLES = {"users", "sessions", "refresh_tokens", "email_tokens", "audit_logs", "media"}
+# "media" constava aqui, mas nenhuma migração nem modelo cria essa tabela (expectativa antiga: o teste só era
+# pulado no ambiente original). Lista atual: tabelas reais das migrações 0001–0006.
+EXPECTED_TABLES = {"users", "sessions", "refresh_tokens", "email_tokens", "audit_logs", "projects", "beat_boxes", "beat_box_versions",
+                   "generation_jobs", "render_artifacts", "reference_assets", "plans", "subscriptions", "payments", "assistant_actions"}
 
 
 @unittest.skipUnless(HAS_STACK, SKIP_REASON)
@@ -38,7 +41,9 @@ class MigrationTests(unittest.TestCase):
 
         with self.app.app_context():
             upgrade(directory=self.directory)
-            self.assertTrue(EXPECTED_TABLES <= set(inspect(db.engine).get_table_names()))
+            self.assertTrue(EXPECTED_TABLES <= set(inspect(db.engine).get_table_names()), EXPECTED_TABLES - set(inspect(db.engine).get_table_names()))
+            cols = {c["name"] for c in inspect(db.engine).get_columns("reference_assets")}  # 0006: motor de referência
+            self.assertTrue({"status", "progress", "stage", "error_code", "source_key", "sha256", "authorized_at", "rights_confirmed_at", "updated_at"} <= cols, cols)
             downgrade(directory=self.directory, revision="base")
             self.assertFalse(EXPECTED_TABLES & set(inspect(db.engine).get_table_names()))
 

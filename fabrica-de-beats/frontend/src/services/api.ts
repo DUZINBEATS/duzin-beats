@@ -73,7 +73,9 @@ export const accountApi = {
 
 export const referenceApi = {
   list: (projectId: string) => client.request<{ references: ReferenceView[] }>(`/projects/${projectId}/references`),
-  upload: (projectId: string, file: File) => { const form = new FormData(); form.append("file", file); return client.request<{ reference: ReferenceView }>(`/projects/${projectId}/references`, { method: "POST", form }); },
+  upload: (projectId: string, file: File, authorized: boolean) => { const form = new FormData(); form.append("file", file); form.append("authorized", authorized ? "true" : "false"); return client.request<{ reference: ReferenceView }>(`/projects/${projectId}/references`, { method: "POST", form }); },
+  get: (id: string) => client.request<{ reference: ReferenceView }>(`/references/${id}`),
+  retry: (id: string) => client.request<{ reference: ReferenceView }>(`/references/${id}/retry`, { method: "POST" }),
   audio: (id: string) => client.blob(`/references/${id}/audio`),
   remove: (id: string) => client.request<unknown>(`/references/${id}`, { method: "DELETE" }),
 };

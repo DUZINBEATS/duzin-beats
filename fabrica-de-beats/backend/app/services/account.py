@@ -10,7 +10,6 @@ import uuid
 from typing import Any
 
 from app.errors import AuthenticationError, PermissionDenied, ValidationFailed
-from app.security.audit import AuditEvent
 
 
 def _iso(value: Any) -> Any:

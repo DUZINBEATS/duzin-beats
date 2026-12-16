@@ -27,7 +27,9 @@ export function PianoRoll({ notes, lengthBeats, grid, zoom, onChange, label }: {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
+    // músicas inteiras (até 160 compassos) passam do limite de canvas do navegador (~32 mil px por lado):
+    // a resolução interna cai o necessário para o desenho não sumir
+    const dpr = Math.min(window.devicePixelRatio || 1, 32000 / width, Math.sqrt(2.5e8 / (width * height)));
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;

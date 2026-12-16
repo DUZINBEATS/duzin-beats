@@ -5,10 +5,9 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
 ## 1. BLOQUEADO neste ambiente (não pude verificar — rode no seu computador/servidor)
 | Item | Por quê | Como verificar |
 |---|---|---|
-| **PostgreSQL, Redis, RQ/workers, migrações Alembic 0001–0005, repositórios SQLAlchemy, Argon2 real** | sem esses serviços/pacotes aqui. **52 testes ficam pulados** (48 de integração + 4 de Argon2) | `.\scripts\test.ps1` (com `docker compose up -d db redis db-test`) |
-| **Build do Vite, `tsc` (tipos), ESLint, `npm audit`** | sem rede para instalar dependências. O frontend foi empacotado com esbuild e testado no Chromium com React 19 (o `package.json` fixa 18.3.1) | `npm run typecheck; npm run lint; npm run build` |
+| **PostgreSQL e Redis reais, worker RQ rodando de verdade** | sem esses serviços aqui. Migrações 0001–0006, repositórios SQLAlchemy e Argon2 **rodaram** (SQLite). A fila RQ só foi testada com fakeredis (enfileira com timeout de 1800 s e 2 novas tentativas). **1 teste pulado**: comparação modelos × migrações, só no PostgreSQL | `.\scripts\test.ps1` (com `docker compose up -d db redis db-test`) |
+| **`pip-audit -r requirements.txt` completo** | rodado só sobre as versões fixadas, sem resolver dependências (`--no-deps`). Veja a seção 5 | `pip-audit -r requirements.txt` |
 | **Scripts PowerShell, Dockerfiles, Nginx, CI** | sem PowerShell/Docker | `setup.ps1`, `docker build`, `nginx -t` |
-| **`pip-audit` das dependências Python** | sem rede | `pip-audit -r requirements.txt` |
 | **Testes em celular/tablet reais** | só viewport de 390 px e 1440 px (sem rolagem horizontal) | abrir no aparelho |
 | **Voz do assistente** (microfone e fala) | o Chromium sem cabeça não tem reconhecimento de voz | testar no Chrome/Edge/Safari |
 
@@ -34,17 +33,33 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
 - **Cartão recorrente automático**, cupons, pacotes de créditos, nota fiscal, reembolso pela interface.
 - **2FA do administrador** (recomendado: restringir `/admin` por IP no Nginx).
 - **Fila prioritária** do Studio (a tela marca "em breve").
-- Análise de áudio de referência de **estrutura em compassos** (as seções vêm de mudança de timbre/harmonia, não de compasso) e referência do YouTube além do **player oficial** (BPM/tom manuais).
+- **Postar no YouTube automaticamente** (pedido inicial): não há integração com a API/OAuth do YouTube. Depende da sua conta Google, da aprovação do app e da decisão sobre direitos.
+- Referência por **link** (YouTube etc.): proibido por regra. Só arquivo enviado com autorização. O player oficial continua só como guia de ouvido.
+- Motor de referência: **nome** do instrumento da gravação (só timbre medido), **separador hospedado** (API paga) e **worker com GPU** (a interface existe, falta o adaptador e as credenciais), **SoundFonts/FluidSynth** para timbres melhores e compasso diferente de 4/4.
 - Marketplace (nada foi inventado: veja `BUSINESS_DECISIONS.md`).
 - Voz do assistente por serviço de nuvem (STT/TTS de provedor): a voz usa o navegador.
 
 ## 4. Qualidade e honestidade dos números
 - **Ninguém ouviu os beats** (eu não escuto): as medições provam áudio válido, sem estouro/silêncio, graves controlados (energia abaixo de 150 Hz: média 72,6%, máx. 84,5%, antes ~90%), humanização, swing e viradas. Não provam que "soa profissional": **o produtor precisa ouvir `evidence/audio`**.
-- **Análise de referência**: BPM certo em 20/20 beats de teste (dentro de 2%); **tom exato em 10/20** (13/20 contando a tonalidade relativa). Trate o tom como sugestão; os `warnings` e a `confiança` aparecem na tela.
+- **Análise de referência** (motor novo, música inteira; números completos em `docs/REFERENCE_ENGINE.md`). Com gabarito, em 10 músicas sintéticas, na configuração padrão (DSP + Basic Pitch):
+  - BPM 10/10 e tom exato 6/10 (9/10 contando o relativo);
+  - raiz dos acordes 0,84 e notas do baixo só 0,26;
+  - um pagode com a grade de tempo deslocada.
+
+  Com Demucs (opcional): tom 9/10, acordes 0,96, baixo 0,59. Em músicas reais não há gabarito, só consistência. Trate tom e acordes como sugestão.
+- **Ninguém ouviu as caixas geradas por referência** (`evidence/reference*/`). Não há avaliação de produtores. Não dá para afirmar qualidade profissional.
 - Instrumentos embutidos são **sintetizados** (33), não gravações. Importar samples WAV exige plano Pro/Studio.
 - O **assistente** foi testado com provedor roteirizado e servidor HTTP local; a qualidade real da conversa depende do modelo configurado.
 
 ## 5. Riscos operacionais
+- **Dependências com falhas conhecidas** (`pip-audit` de 16/12/2026, versões fixadas **antes** desta etapa):
+  - **PyJWT 2.10.1**: 17 alertas, corrigidos na 2.15.0;
+  - **python-dotenv 1.0.1**: corrigido na 1.2.2;
+  - pytest 8.3.3 (só desenvolvimento): corrigido na 9.0.3.
+
+  O CI roda `pip-audit` e **vai falhar** até a atualização. Ela não foi feita porque mexe na autenticação, que ficou fora do escopo desta etapa. **Faça antes de publicar.** O `npm audit --omit=dev` não acusou nada.
+- **PC de 4 GB**: o pico medido foi de ~1 GB (música de 2 min) a ~1,5 GB (10 min), no Linux. Num Windows com navegador aberto fica no limite. Os testes não rodaram num PC de 4 GB de verdade.
+- **Demucs em produção** é decisão jurídica: os pesos não têm licença clara. O padrão é o DSP.
 - Renderização e exportação rodam na requisição da API (com limites); em produção use workers.
 - Contas descartáveis no Starter: há confirmação de e-mail e limite por IP, **sem captcha**.
 - Nada expira no armazenamento privado.
@@ -65,7 +80,7 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
 | 16 | isolamento de usuários | **atendido** |
 | 17 | celular e desktop | **parcial** (viewports) |
 | 18 | instalação em ambiente limpo testada | **NÃO** (documentada) |
-| 19 | testes automatizados passam | **atendido** onde rodam (268 executados, 0 falhas); 52 pulados por falta de serviços |
+| 19 | testes automatizados passam | **atendido** onde rodam (334 aprovados, 0 falhas, 1 pulado só PostgreSQL; frontend 14; ponta a ponta 85 verificações) |
 | 20 | implantação documentada sem dependências ocultas | **documentada**, **não executada** |
 
 **Conclusão: o produto NÃO está 100% finalizado.** Está funcional e testado no que o ambiente permitiu; os itens das seções 1–3 ainda precisam de você ou de uma próxima etapa.

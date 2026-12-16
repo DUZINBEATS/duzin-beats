@@ -158,12 +158,22 @@ def _stft_mag(x: np.ndarray) -> np.ndarray:
     return np.abs(z)
 
 
+def _local_mag(x: np.ndarray, a: int, b: int) -> tuple[np.ndarray, int]:
+    """Magnitude só em volta dos quadros [a, b) — idêntica à da STFT da música inteira nesses quadros
+    (segmento alinhado ao hop e com meia janela de folga), sem alocar a STFT inteira (centenas de MB)."""
+    lead = -(-(_NFFT // 2) // _HOP) + 4
+    g0 = max(0, a - lead)
+    i0, i1 = g0 * _HOP, min(len(x), (b + 1) * _HOP + _NFFT)
+    _, _, z = signal.stft(np.asarray(x[i0:i1], dtype=np.float64), nperseg=_NFFT, noverlap=_NFFT - _HOP, window="hann", boundary="zeros", padded=True)
+    return np.abs(z), g0
+
+
 def harmonic_descriptor(x: np.ndarray, notes_s: list[tuple[float, float, int]], max_notes: int = 80, mag: np.ndarray | None = None) -> dict:
     if x is None or not notes_s:
         return {}
-    mag = _stft_mag(x) if mag is None else mag
     fps = SR / _HOP
     df = SR / _NFFT
+    n_frames = len(x) // _HOP + 1 if mag is None else mag.shape[1]
     rows = []
     for s, e, p in sorted(notes_s, key=lambda n: -(n[1] - n[0]))[:max_notes]:
         f0 = 440.0 * 2 ** ((p - 69) / 12)
@@ -171,17 +181,23 @@ def harmonic_descriptor(x: np.ndarray, notes_s: list[tuple[float, float, int]], 
         if len(ks) < 3:
             continue
         a, b = int(s * fps), int(min(e, s + 0.8) * fps) + 1
-        if b - a < 4 or b > mag.shape[1]:
+        if b - a < 4 or b > n_frames:
             continue
+        if mag is None:  # padrão: STFT local por nota (memória constante, qualquer duração de música)
+            m_loc, g0 = _local_mag(x, a, b)
+            a, b = a - g0, b - g0
+        else:
+            m_loc = mag
+        mag_n = m_loc
         bins = [int(round(k * f0 / df)) for k in ks]
-        H = np.array([mag[max(0, bn - 1): bn + 2, a:b].max(axis=0) for bn in bins])  # (harmônicos, quadros)
+        H = np.array([mag_n[max(0, bn - 1): bn + 2, a:b].max(axis=0) for bn in bins])  # (harmônicos, quadros)
         prof = H[:, : max(2, (b - a) // 2)].mean(axis=1) + 1e-9
         tilt = float(np.log2(np.sum(np.array(ks) * prof) / np.sum(prof)))
         odd = prof[0::2].sum() / (prof[1::2].sum() + 1e-9)
         env = H.sum(axis=0)
         pk = int(np.argmax(env[: max(3, int(0.3 * fps))]))
         attack = pk / fps * 1000.0
-        pre = float(np.mean([mag[max(0, bn - 1): bn + 2, max(0, a - 3): max(1, a - 1)].max() for bn in bins])) if a >= 3 else 0.0
+        pre = float(np.mean([mag_n[max(0, bn - 1): bn + 2, max(0, a - 3): max(1, a - 1)].max() for bn in bins])) if a >= 3 else 0.0
         if pre > 0.5 * float(env[pk]) / len(bins):  # nota "picotada" no meio de outra (pad sustentado): ataque não confiável
             attack = np.nan
         tail = env[pk:]

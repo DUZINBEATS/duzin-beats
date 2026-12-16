@@ -205,6 +205,35 @@ class ReconstructionTests(unittest.TestCase):
             ky = {round(n["s"] % 4, 2) for t in y["tracks"] if t["role"] == "kick" for n in t["notes"]}
             self.assertNotEqual(kx, ky)
 
+    def test_pitched_layers_never_double_the_same_timbre_and_leakage_is_not_a_melody(self):
+        _, a = analyzed("sertanejo", "G", "major", 7)
+        for style in ("pagode", "sertanejo"):
+            for d in generate_from_reference(a, style=style, master_seed=5, mode="inspirado", catalog=CAT):
+                tonal = [t["instrument"]["ref"] for t in d["tracks"] if t["group"] in ("harmony", "melody")]
+                self.assertEqual(len(tonal), len(set(tonal)), (style, d["meta"]["profile"], tonal))
+                cav = next((t for t in d["tracks"] if t["role"] == "cavaquinho"), None)
+                vio = next((t for t in d["tracks"] if t["role"] == "violao"), None)
+                if cav and vio:  # centrador do gênero, não cópia do ritmo do violão
+                    self.assertNotEqual({round(n["s"], 2) for n in cav["notes"]}, {round(n["s"], 2) for n in vio["notes"]})
+        # só 3 notas soltas no stem "other" em 16 compassos: no modo fiel não se inventa melodia
+        b = dict(a, transcription=dict(a["transcription"], melody=a["transcription"]["melody"][:3]))
+        fiel = generate_from_reference(b, style="trap", master_seed=5, mode="fiel", catalog=CAT)[0]
+        self.assertFalse([t for t in fiel["tracks"] if t["role"] == "melody"])
+
+    def test_long_songs_keep_parts_after_bar_64_and_boxes_are_capped_at_four_minutes(self):
+        from app.music.refengine.reconstruct import MAX_BOX_SECONDS, box_bars
+
+        _, a = analyzed("trap", "A", "minor", 11)
+        d = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)[0]
+        # música inteira de referência: seção começando depois do compasso 64 (antes o documento recusava)
+        long_doc = dict(d, length_bars=120, parts=[{"name": "Intro", "start_bar": 0, "length_bars": 8}, {"name": "Refrão", "start_bar": 96, "length_bars": 24}])
+        self.assertEqual(validate_document(long_doc)["parts"][1]["start_bar"], 96)
+        huge = {"grid": {"bars": 220}, "tempo": {"bpm": 88.0}}
+        bars = box_bars(huge)
+        self.assertEqual(bars % 4, 0)
+        self.assertLessEqual(bars * 4 * 60.0 / 88.0, MAX_BOX_SECONDS + 1e-9)
+        self.assertEqual(box_bars({"grid": {"bars": 47}, "tempo": {"bpm": 88.8}}), 47)  # música curta: inteira
+
     def test_rendered_audio_matches_the_midi_notes(self):
         _, a = analyzed("trap", "A", "minor", 11)
         d = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)[0]
@@ -254,6 +283,7 @@ class ReferenceGenerationApiTests(ApiScenarios, StudioScenarios, unittest.TestCa
             self.assertEqual(doc["meta"]["reference"]["id"], ref["id"])
             self.assertAlmostEqual(doc["tempo"]["bpm"], ref["analysis"]["tempo"]["bpm"], delta=0.05)
             self.assertEqual(doc["length_bars"], ref["analysis"]["grid"]["bars"])
+            self.assertEqual((doc["key"]["tonic"], doc["key"]["mode"]), (ref["analysis"]["key"]["tonic"], ref["analysis"]["key"]["mode"]), "a caixa sai no tom da referência")
         self.assertEqual(len({notes_hash(d) for d in docs}), 4)
         self.audio(token, boxes[0]["id"])  # áudio renderizado da caixa existe (200)
         # outra conta não usa a referência alheia (nem no próprio projeto)

@@ -32,8 +32,13 @@ def _mel_fb() -> np.ndarray:
 
 
 def _spec(x: np.ndarray) -> np.ndarray:
-    _, _, z = signal.stft(x, nperseg=N_FFT, noverlap=N_FFT - HOP, window="hann", boundary="zeros", padded=True)
-    return _mel_fb() @ np.abs(z)
+    from app.music.refengine.audio import stft_frames, stft_mag_blocks
+
+    fb = _mel_fb()
+    out = np.empty((fb.shape[0], stft_frames(len(x), N_FFT, HOP)))
+    for k0, mag in stft_mag_blocks(x, N_FFT, HOP):  # em blocos: memória constante com a duração da música
+        out[:, k0: k0 + mag.shape[1]] = fb @ mag
+    return out
 
 
 def library_templates() -> np.ndarray:

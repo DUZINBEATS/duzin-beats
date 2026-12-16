@@ -7,7 +7,6 @@ suavização por Viterbi (troca de acorde custa; acordes mudam em geral no tempo
 from __future__ import annotations
 
 import numpy as np
-from scipy import signal
 
 from app.music.refengine.audio import SR
 from app.music.refengine.rhythm import Grid
@@ -20,16 +19,19 @@ QUALITIES = ("maj", "min", "dim", "sus4", "maj7", "min7", "dom7")
 
 def chroma_per_beat(x: np.ndarray, grid: Grid, fmin: float = 55.0, fmax: float = 2000.0) -> np.ndarray:
     """(n_batidas_da_grade, 12). Linha i = batida i a partir do compasso 0."""
+    from app.music.refengine.audio import stft_frames, stft_mag_blocks
+
     n_fft, hop = 4096, 512
-    _, _, z = signal.stft(x, nperseg=n_fft, noverlap=n_fft - hop, window="hann")
-    s = np.abs(z)
     freqs = np.fft.rfftfreq(n_fft, 1.0 / SR)
     keep = (freqs >= fmin) & (freqs <= fmax)
     pcs = np.round(12 * np.log2(freqs[keep] / 440.0) + 69).astype(int) % 12
-    sk = np.log1p(50.0 * s[keep] / (s[keep].max() + 1e-12))
-    chroma = np.zeros((12, s.shape[1]))
-    for pc in range(12):
-        chroma[pc] = sk[pcs == pc].sum(axis=0)
+    # duas passadas em blocos (máximo global, depois croma): sem alocar o espectrograma inteiro
+    peak = max((float(mag[keep].max()) for _, mag in stft_mag_blocks(x, n_fft, hop)), default=0.0)
+    chroma = np.zeros((12, stft_frames(len(x), n_fft, hop)))
+    for k0, mag in stft_mag_blocks(x, n_fft, hop):
+        sk = np.log1p(50.0 * mag[keep] / (peak + 1e-12))
+        for pc in range(12):
+            chroma[pc, k0: k0 + mag.shape[1]] = sk[pcs == pc].sum(axis=0)
     fps = SR / hop
     n = grid.bars * 4
     t = grid.time(np.arange(n + 1, dtype=np.float64))

@@ -85,3 +85,32 @@ def rms_db(x: np.ndarray | None) -> float:
     if x is None or len(x) == 0:
         return -120.0
     return round(20 * math.log10(float(np.sqrt(np.mean(np.square(x, dtype=np.float64)))) + 1e-9), 1)
+
+
+def stft_frames(n: int, n_fft: int, hop: int) -> int:
+    """Número de quadros de scipy.signal.stft(boundary='zeros', padded=True) — o padrão do scipy."""
+    length = n + 2 * (n_fft // 2)
+    extra = (-(length - n_fft) % hop) % n_fft
+    return (length + extra - n_fft) // hop + 1
+
+
+def stft_mag_blocks(x: np.ndarray, n_fft: int, hop: int, block: int = 1024):
+    """Magnitude da STFT em blocos de quadros: (k0, mag[bins, quadros]). Mesmos números de
+    scipy.signal.stft(window='hann') — mesma janela, escala e convenção de bordas —, sem alocar o
+    espectrograma inteiro. Uma música de 10 min cabe num PC de 4 GB."""
+    from numpy.lib.stride_tricks import sliding_window_view
+
+    n = len(x)
+    total = stft_frames(n, n_fft, hop)
+    win = signal.get_window("hann", n_fft)
+    scale = 1.0 / win.sum()
+    half = n_fft // 2
+    for k0 in range(0, total, block):
+        k1 = min(total, k0 + block)
+        a, b = k0 * hop - half, (k1 - 1) * hop - half + n_fft
+        seg = np.zeros(b - a, dtype=np.float64)
+        lo, hi = max(0, a), min(n, b)
+        if hi > lo:
+            seg[lo - a: hi - a] = x[lo:hi]
+        frames = sliding_window_view(seg, n_fft)[::hop]
+        yield k0, np.abs(np.fft.rfft(frames * win, axis=1)).T * scale

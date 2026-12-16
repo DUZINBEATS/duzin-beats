@@ -1,6 +1,6 @@
 # Fábrica de Beats
 
-Plataforma de criação de beats. Cada geração produz **exatamente quatro Beat Boxes independentes** (Funk, Trap, Drill, Pagode ou Sertanejo). Você ouve, edita (Piano Roll, Mixer, efeitos), refaz caixas ou grupos, combina partes das quatro caixas na **Bancada de Combinação** (sem alterar as originais), analisa uma **referência de áudio** e exporta em **WAV, MP3, MIDI e stems**. Há **planos** (Starter 3 · Pro 5 · Studio 10 gerações por mês) com limites verificados no servidor, um **assistente de IA** que propõe alterações e só as aplica com a sua autorização, e um **modo proprietário** (um único e-mail) com Premium ilimitado para testes.
+Plataforma de criação de beats. Cada geração produz **exatamente quatro Beat Boxes independentes** (Funk, Trap, Drill, Pagode ou Sertanejo). Você ouve, edita (Piano Roll, Mixer, efeitos), refaz caixas ou grupos, combina partes das quatro caixas na **Bancada de Combinação** (sem alterar as originais), envia uma **música de referência** (com autorização) para o sistema analisar a música inteira e montar as quatro caixas a partir dela, e exporta em **WAV, MP3, MIDI e stems**. Há **planos** (Starter 3 · Pro 5 · Studio 10 gerações por mês) com limites verificados no servidor, um **assistente de IA** que propõe alterações e só as aplica com a sua autorização, e um **modo proprietário** (um único e-mail) com Premium ilimitado para testes.
 
 > **Estado real:** funcional e testado no que o ambiente permitiu — **não está 100% finalizado**. Leia `docs/KNOWN_ISSUES.md` (o que está bloqueado, o que depende das suas credenciais e o que não existe) antes de colocar no ar. Os instrumentos embutidos são **sintetizados**; ninguém ouviu os beats ainda (`evidence/audio`).
 
@@ -39,13 +39,37 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 copy .env.example .env                              # preencha SECRET_KEY, JWT_SECRET_KEY, CSRF_SECRET (python -c "import secrets; print(secrets.token_urlsafe(64))" x3)
-flask --app run db upgrade                          # cria as tabelas (migrações 0001 a 0005)
+flask --app run db upgrade                          # cria as tabelas (migrações 0001 a 0006)
 python run.py                                       # backend em http://127.0.0.1:5000
 
 # em OUTRO terminal:
 cd frontend; npm install; npm run dev               # http://localhost:5173
 ```
 Em desenvolvimento os e-mails (confirmação, recuperação) **aparecem no terminal do backend**. Todas as variáveis: `docs/ENVIRONMENT.md`.
+
+## Referência → quatro caixas (motor de referência)
+No estúdio, aba **Referência**: marque "Confirmo que tenho autorização…", envie WAV/MP3/OGG/FLAC/M4A e espere a barra de progresso (é real, por etapa). O sistema analisa a música **inteira** (andamento, compasso, groove, bateria, baixo, melodia, acordes, instrumentação e seções) e mostra o resumo. Toque em **Gerar quatro caixas desta referência**: as caixas saem no mesmo andamento, tom, groove e arranjo, com **melodia nova** (modo "Inspirado", o padrão). O modo "Reconstrução fiel" só libera com a declaração de direitos sobre a música. Como funciona, licenças e limites: `docs/REFERENCE_ENGINE.md`.
+
+**PC de 4 GB de RAM:** não instale nada extra. O padrão (separação DSP + transcrição Basic Pitch) usa só o que o `setup.ps1` já instala. Pico de memória medido (Linux): ~1 GB para analisar uma música de 2 min e gerar as quatro caixas; ~1,5 GB para uma de 10 min (análise + quatro caixas de 4 min). Num Windows de 4 GB com navegador aberto isso fica no limite: feche outros programas. Para conferir: `flask --app run prepare-models` deve dizer "Basic Pitch (ONNX): disponível".
+
+**Opcional, com 8 GB ou mais** (separação Demucs: acordes, tom e baixo bem mais precisos, mas ~10× mais lenta e mais pesada; leia antes a seção de licenças do `docs/REFERENCE_ENGINE.md`, porque os pesos do Demucs não têm licença clara):
+```powershell
+cd backend; .\.venv\Scripts\Activate.ps1
+pip install torch==2.15.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-ml.txt
+flask --app run prepare-models        # baixa os pesos uma vez
+# no backend\.env: SEPARATION_BACKEND=demucs   (e reinicie o backend)
+```
+
+**Testar com músicas reais** (Creative Commons, só para teste; o áudio não vem no ZIP):
+```powershell
+cd backend; .\.venv\Scripts\Activate.ps1
+python scripts\fetch_test_references.py ..\referencias-teste
+python scripts\verify_reference.py --out ..\evidence\minha-verificacao --separator dsp `
+  --ref "..\referencias-teste\Kevin_MacLeod_-_Vibe_Ace.hq.ogg:auto" `
+  --ref "..\referencias-teste\spleeter_audio_example.mp3:auto"
+```
+O script gera as quatro caixas de cada música em MP3 e um `report.json` com as medições. Atribuições: `evidence/reference/SOURCES.md`.
 
 ## Testes (números reais desta entrega)
 
@@ -56,16 +80,16 @@ cd frontend; npm test; npm run build; npm run e2e   # antes: npx playwright inst
 ```
 | Suíte | Resultado aqui |
 |---|---|
-| Backend (Python) | **320 testes: 268 executados e aprovados, 0 falhas, 52 pulados** (precisam de PostgreSQL/Redis/Argon2 reais) |
+| Backend (Python) | **335 testes: 334 aprovados, 0 falhas, 1 pulado** (o pulado só roda com PostgreSQL real) |
 | Frontend (unitários) | 14 aprovados |
-| Ponta a ponta (Chromium real, app completo) | **79 verificações aprovadas** (cadastro, geração, áudio tocando, edição, bancada, planos e limites, compra com webhook assinado, referência, assistente propor/autorizar, proprietário, admin, LGPD) |
+| Ponta a ponta (Chromium real, app completo) | **85 verificações aprovadas** (cadastro, geração, áudio tocando, edição, bancada, planos e limites, compra com webhook assinado, referência → quatro caixas no tom da referência, caixa da referência no Piano Roll, celular sem rolagem lateral, assistente propor/autorizar, proprietário, admin, LGPD) |
 Relatório completo: `docs/TEST_REPORT.md`.
 
 ## Evidências incluídas
 `evidence/audio/` (20 beats: 5 estilos × 4 caixas, medidos em `evidence/REPORT.md`) e `evidence/screenshots/` (capturas reais do teste de ponta a ponta). **Ouça os beats**: a avaliação musical final é sua.
 
 ## Documentos
-`docs/KNOWN_ISSUES.md` (leia primeiro) · `IMPLEMENTATION_PLAN.md` · `ARCHITECTURE.md` · `SECURITY.md` · `ENVIRONMENT.md` · `PAYMENTS.md` · `AI_ASSISTANT.md` · `OWNER_MODE.md` · `PRICING_ANALYSIS.md` · `BUSINESS_DECISIONS.md` · `INSTALL_PRODUCTION.md` · `PROJECT_AUDIT.md` · `TECHNICAL_DECISIONS.md` · `TEST_REPORT.md` · `CHANGELOG.md` · `BRAND.md`.
+`docs/KNOWN_ISSUES.md` (leia primeiro) · `REFERENCE_ENGINE.md` · `IMPLEMENTATION_PLAN.md` · `ARCHITECTURE.md` · `SECURITY.md` · `ENVIRONMENT.md` · `PAYMENTS.md` · `AI_ASSISTANT.md` · `OWNER_MODE.md` · `PRICING_ANALYSIS.md` · `BUSINESS_DECISIONS.md` · `INSTALL_PRODUCTION.md` · `PROJECT_AUDIT.md` · `TECHNICAL_DECISIONS.md` · `TEST_REPORT.md` · `CHANGELOG.md` · `BRAND.md`.
 
 ## Problemas comuns
 
@@ -77,6 +101,8 @@ Relatório completo: `docs/TEST_REPORT.md`.
 | `ffmpeg_missing` / MP3 falha | instale o ffmpeg e coloque no PATH (ou `FFMPEG_PATH`) |
 | Assistente: "não configurado" | falta `AI_PROVIDER`/`AI_API_KEY`/`AI_MODEL` |
 | Checkout: "pagamentos não configurados" | falta Mercado Pago (`docs/PAYMENTS.md`) |
+| Referência MP3/OGG/FLAC/M4A falha com "precisa do ffmpeg" | instale o ffmpeg e coloque no PATH (sem ele só WAV funciona) |
+| Referência demora ou o PC trava | deixe `SEPARATION_BACKEND=dsp` e `ANALYSIS_THREADS=2` no `.env`; o Demucs é para máquinas com 8 GB+ |
 | Não vejo o link Admin | a conta precisa ser a de `OWNER_EMAIL`, criada com `create-admin`, com e-mail confirmado |
 
 ## Produção

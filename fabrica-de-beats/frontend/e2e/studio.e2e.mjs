@@ -12,6 +12,17 @@ const here = dirname(fileURLToPath(import.meta.url));
 const backend = resolve(here, "..", "..", "backend");
 const dist = resolve(here, "..", "dist");
 const shots = resolve(process.env.E2E_SHOTS ?? join(here, "..", "..", "evidence", "screenshots"));
+// page.waitForFunction avalia o predicado com eval/new Function DENTRO da página, e a CSP do app (sem
+// 'unsafe-eval', de propósito) bloqueia. page.evaluate passa pelo protocolo do navegador e não é afetado.
+async function waitFn(pg, fn, arg = null, { timeout = 30000 } = {}) {
+  const t0 = Date.now();
+  for (;;) {
+    if (await pg.evaluate(fn, arg)) return;
+    if (Date.now() - t0 > timeout) throw new Error(`waitFn: tempo esgotado (${timeout} ms): ${fn}`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
 const PORT = Number(process.env.E2E_PORT ?? 5199);
 const BASE = `http://127.0.0.1:${PORT}`;
 mkdirSync(shots, { recursive: true });
@@ -25,7 +36,8 @@ server.stderr.on("data", (d) => { serverLog += d; });
 await new Promise((ok, fail) => { server.stdout.on("data", (d) => { if (String(d).includes("READY")) ok(); }); server.on("exit", (c) => fail(new Error(`servidor saiu (${c}): ${serverLog.slice(-500)}`))); setTimeout(() => fail(new Error("servidor não iniciou")), 30000); });
 await new Promise((r) => setTimeout(r, 400));
 
-const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+// E2E_CHROMIUM: caminho de um Chromium já instalado (quando o baixado pelo `playwright install` não está disponível)
+const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"], ...(process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {}) });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
 await context.addInitScript(() => {
   window.__audios = [];
@@ -90,7 +102,7 @@ try {
   check("referência do YouTube usa o player oficial (nocookie)", frame === "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ", frame);
   check("projeto sem caixas mostra estado vazio claro", await page.getByText("Ainda não há caixas neste projeto").isVisible());
   await page.getByLabel("Duração").selectOption("4");
-  await page.getByRole("button", { name: "Gerar quatro caixas" }).click();
+  await page.getByRole("button", { name: "Gerar quatro caixas", exact: true }).click();
   await page.locator("article.box").nth(3).waitFor({ timeout: 180000 });
   const boxes = page.locator("article.box");
   check("geração cria EXATAMENTE quatro caixas", (await boxes.count()) === 4, `${await boxes.count()} caixas`);
@@ -104,11 +116,11 @@ try {
 
   // ---------------------------------------------------------------- áudio real tocando
   await boxes.nth(0).getByRole("button", { name: "Ouvir" }).click();
-  await page.waitForFunction(() => window.__audios[0] && !window.__audios[0].paused && window.__audios[0].currentTime > 0.4, null, { timeout: 30000 });
+  await waitFn(page, () => window.__audios[0] && !window.__audios[0].paused && window.__audios[0].currentTime > 0.4, null, { timeout: 30000 });
   const a = await page.evaluate(() => ({ src: window.__audios[0].src.slice(0, 5), duration: window.__audios[0].duration, rate: window.__audios[0].currentTime }));
   check("áudio da caixa 1 toca de verdade (blob WAV)", a.src === "blob:" && a.duration > 3, `duração ${a.duration.toFixed(2)} s`);
   await boxes.nth(1).getByRole("button", { name: "Ouvir" }).click();
-  await page.waitForFunction(() => window.__audios[0].src && !window.__audios[0].paused, null, { timeout: 30000 });
+  await waitFn(page, () => window.__audios[0].src && !window.__audios[0].paused, null, { timeout: 30000 });
   check("tocar outra caixa troca o áudio (só uma toca por vez)", (await page.evaluate(() => window.__audios.length)) === 1);
   await boxes.nth(1).getByRole("button", { name: "Parar" }).click();
 
@@ -126,7 +138,7 @@ try {
   await boxes.nth(0).getByRole("button", { name: "Editar" }).click();
   await page.locator("section.editor h2").filter({ hasText: /./ }).first().waitFor();
   await page.getByRole("tab", { name: "Histórico" }).click();
-  await page.waitForFunction(() => document.querySelectorAll("ol.versions li").length === 1);
+  await waitFn(page, () => document.querySelectorAll("ol.versions li").length === 1);
   check("a caixa 1 NÃO foi alterada pela edição da caixa 2", true);
   await boxes.nth(1).getByRole("button", { name: "Editar" }).click();
   await page.getByRole("tab", { name: "Histórico" }).click();
@@ -160,7 +172,7 @@ try {
   await page.getByLabel("Baixo da Caixa 3 (Criativa)", { exact: true }).check();
   await page.getByLabel("Percussão da Caixa 4 (Experimental)", { exact: true }).check();
   await page.getByRole("button", { name: "Ouvir Bateria da Caixa 1 (Referência)" }).first().click();
-  await page.waitForFunction(() => window.__audios[0] && !window.__audios[0].paused && window.__audios[0].src.startsWith("blob:") && window.__audios[0].currentTime > 0.3, null, { timeout: 30000 });
+  await waitFn(page, () => window.__audios[0] && !window.__audios[0].paused && window.__audios[0].src.startsWith("blob:") && window.__audios[0].currentTime > 0.3, null, { timeout: 30000 });
   check("dá para OUVIR uma parte (só a bateria da caixa 1) antes de combinar", true);
   await page.getByRole("button", { name: "Parar" }).first().click().catch(() => {});
   const card = page.locator(".part-card").first();
@@ -185,7 +197,7 @@ try {
   check("as quatro caixas originais continuam como estavam", (await page.locator("article.box[data-slot]").evaluateAll((e) => e.filter((x) => ["1", "2", "3", "4"].includes(x.getAttribute("data-slot"))).length)) === 4);
   await page.locator("article.box[aria-label^='Caixa 3']").getByRole("button", { name: "Editar" }).click();
   await page.getByRole("tab", { name: "Histórico" }).click();
-  await page.waitForFunction(() => document.querySelectorAll("ol.versions li").length === 1);
+  await waitFn(page, () => document.querySelectorAll("ol.versions li").length === 1);
   check("a caixa 3 NÃO foi alterada pela combinação (continua só na v1)", true);
   await bench.getByRole("button", { name: "Salvar como novo projeto" }).click();
   await bench.getByLabel("Nome do novo projeto").fill("Funk remixado");
@@ -281,22 +293,50 @@ try {
 
   // ---------------------------------------------------------------- referência por arquivo: análise REAL
   await page.locator("details.reference summary", { hasText: "Referência por arquivo" }).click();
+  check("envio de referência exige confirmar a autorização", await page.locator("details.reference input[type=file]").isDisabled());
+  await page.getByLabel(/Confirmo que tenho autorização/).check();
   await page.setInputFiles("details.reference input[type=file]", { name: "minha-referencia.wav", mimeType: "audio/wav", buffer: wav.data });
-  await page.locator("li.ref").first().waitFor({ timeout: 60000 });
+  await page.locator("li.ref .chips").first().waitFor({ timeout: 240000 }); // análise em segundo plano: o painel acompanha o progresso real
   const refText = await page.locator("li.ref").first().textContent();
   const refChip = await page.locator("li.ref .chips li").first().textContent();
+  const refChipKey = await page.locator("li.ref .chips li").nth(1).textContent();
   const refBpm = Number(/(\d+(?:\.\d+)?) BPM/.exec(refChip)?.[1]);
   const trueBpm = Number(/(\d+(?:\.\d+)?) BPM/.exec(await page.locator("article.box[aria-label^='Caixa 1'] .chips").textContent())?.[1]); // a Caixa 1 foi alterada pelo assistente: vale o BPM ATUAL
   check("análise real do arquivo: BPM medido bate com o do beat exportado", Math.abs(refBpm - trueBpm) / trueBpm < 0.03, `medido ${refBpm}, real ${trueBpm}`);
   check("análise mostra tom, seções e confiança (não só 'arquivo carregado')", /confiança/.test(refText) && (await page.locator("li.ref .section").count()) >= 1);
   await page.locator("li.ref").first().getByRole("button", { name: "Ouvir" }).click();
-  await page.waitForFunction(() => window.__audios.some((a) => !a.paused && a.src.startsWith("blob:")), null, { timeout: 30000 });
+  await waitFn(page, () => window.__audios.some((a) => !a.paused && a.src.startsWith("blob:")), null, { timeout: 30000 });
   check("dá para ouvir a referência enviada", true);
   await page.getByRole("button", { name: "Parar" }).first().click().catch(() => {});
   await page.locator("li.ref").first().getByRole("button", { name: "Usar BPM e tom na geração" }).click();
   await page.getByText(/BPM e tom da referência aplicados/).waitFor();
   check("a sugestão da referência preenche BPM e tom da geração", !(await page.getByLabel("BPM automático").isChecked()));
   await page.screenshot({ path: join(shots, "07-referencia-analise.png") });
+  // geração A PARTIR do perfil completo da música: quatro caixas novas, mesma identidade
+  await page.locator("li.ref").first().getByRole("button", { name: "Gerar quatro caixas desta referência" }).click();
+  await page.getByText(/vinculada: as quatro caixas seguem o perfil da música inteira/).waitFor();
+  await page.getByLabel(/Reconstrução fiel/).check();
+  check("modo fiel exige declarar direitos antes de gerar", await page.getByRole("button", { name: "Gerar quatro caixas", exact: true }).isDisabled());
+  await page.getByLabel(/Inspirado \(padrão\)/).check();
+  await page.getByRole("button", { name: "Gerar quatro caixas", exact: true }).click();
+  await page.locator("article.box").nth(8).waitFor({ timeout: 240000 });
+  const refBoxes = await page.locator("article.box").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
+  check("o painel mostra o método de separação em português (sem nome técnico)", (await page.locator("li.ref .chips li").allTextContents()).some((t) => t.startsWith("separação")) && !(await page.locator("li.ref .chips").first().textContent()).includes("dsp_"));
+  check("a referência gera exatamente quatro caixas novas (fiel, timbres, bateria/baixo, arranjo)", refBoxes.length === 9 && ["Fiel à referência", "Timbres e instrumentação", "Bateria e baixo", "Arranjo e produção"].every((n) => refBoxes.some((l) => l.includes(n))), refBoxes.join(" | "));
+  {
+    const refKey = /([A-G]#?) (maior|menor)/.exec(refChipKey ?? "")?.slice(1, 3).join(" ");
+    const refBoxKeys = await page.locator("article.box").evaluateAll((els) => els.filter((e) => (e.getAttribute("aria-label") ?? "").includes("·")).map((e) => /([A-G]#?) (maior|menor)/.exec(e.querySelector(".chips")?.textContent ?? "")?.slice(1, 3).join(" ")));
+    check("as quatro caixas da referência saem no tom da referência", refBoxKeys.length === 4 && refBoxKeys.every((k) => k === refKey), `referência ${refKey}; caixas ${refBoxKeys.join(", ")}`);
+  }
+  await page.locator("article.box").nth(5).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(shots, "08-caixas-da-referencia.png") });
+  // a caixa gerada pela referência abre no Piano Roll como qualquer outra (mesmo documento editável)
+  await page.locator("article.box", { hasText: "Fiel à referência" }).getByRole("button", { name: /^Edit(ar|ando)$/ }).click(); // a caixa nova pode já vir selecionada ("Editando")
+  await page.getByRole("tab", { name: "Sessão" }).click();
+  await page.locator("canvas.roll").waitFor();
+  await page.waitForTimeout(300);
+  const rollInk = await page.locator("canvas.roll").evaluate((c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0 && (d[i] !== d[i + 1] || d[i + 1] !== d[i + 2])) n++; return { w: c.width, h: c.height, colored: n }; });
+  check("caixa da referência abre no Piano Roll com as notas desenhadas", rollInk.w > 0 && rollInk.colored > 200, `canvas ${rollInk.w}×${rollInk.h}, ${rollInk.colored} pixels coloridos`);
 
   // ---------------------------------------------------------------- celular, recarga, sessão e saída
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -307,8 +347,8 @@ try {
   check("layout de 390 px sem rolagem horizontal da página", overflow <= 1, `excesso ${overflow}px`);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.reload();
-  await page.locator("article.box").nth(4).waitFor({ timeout: 60000 });
-  check("recarregar a página mantém a sessão (refresh por cookie HttpOnly) e os dados", (await page.locator("article.box").count()) === 5);
+  await page.locator("article.box").nth(8).waitFor({ timeout: 60000 });
+  check("recarregar a página mantém a sessão (refresh por cookie HttpOnly) e os dados", (await page.locator("article.box").count()) === 9);
   const cookies = await context.cookies();
   const refresh = cookies.find((c) => c.name === "fb_rt");
   check("cookie de refresh é HttpOnly + SameSite=Strict e restrito a /api/v1/auth", refresh?.httpOnly === true && refresh.sameSite === "Strict" && refresh.path === "/api/v1/auth");

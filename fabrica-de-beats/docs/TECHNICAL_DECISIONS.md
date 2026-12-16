@@ -17,3 +17,11 @@
 | 13 | **Combinação zera mudo/solo das faixas copiadas** | Combinar traz partes audíveis | Quem quiser mudo ajusta depois no Mixer |
 | 14 | **YouTube só pelo player oficial (nocookie)** | Termos da API proíbem extrair o áudio | Sem análise de BPM/tom da referência |
 | 15 | **Versões de dependências fixadas offline** | Reprodutibilidade | Rode `pip-audit` e `npm audit`; algumas versões podem ter avisos |
+| R1 | **Análise da música inteira por blocos clássicos de MIR (NumPy/SciPy/librosa) + modelos opcionais trocáveis** | Roda num PC de 4 GB sem GPU; cada etapa tem confiança e fonte; provedores (`Separator`, `Transcriber`) trocáveis por Demucs, GPU ou API | Separação DSP não separa a voz; qualidade de separação inferior ao Demucs |
+| R2 | **Demucs desligado por padrão** (`SEPARATION_BACKEND=dsp`) | Os PESOS do Demucs não têm licença clara para uso comercial (README do autor); MUSDB18 é acadêmico | Liga só por decisão jurídica sua |
+| R3 | **Basic Pitch via ONNX, instalado `--no-deps`** | Apache-2.0 em código e pesos; o pacote puxaria TensorFlow (sem wheel no Python 3.12) | Instalação manual de um passo a mais |
+| R4 | **Reconstrução simbólica (notas) em vez de reaproveitar áudio** | Nada da gravação é reutilizado; resultado editável no Piano Roll/Mixer; MIDI = áudio | Timbre limitado aos instrumentos sintetizados |
+| R5 | **Melodia nova com teto medido** (≤ 30% de alturas iguais, ≤ 4 intervalos iguais seguidos) no modo padrão | Fidelidade de identidade sem copiar melodia protegida | Teto é critério técnico, não parecer jurídico |
+| R6 | **Caixa limitada a 4 min; análise sempre inteira** | Render de 7 min passava de 1,4 GB; type beat raramente passa de 4 min | Músicas longas perdem o trecho final na caixa (o final é recomposto) |
+| R7 | **STFT em blocos com resultado idêntico** (erro relativo ~1e-7) | Memória constante com a duração (10 min cabem em ~1,1 GB) | Código um pouco mais longo |
+| R8 | **Basic Pitch (ONNX) na instalação padrão**, pYIN só como reserva | Com gabarito, no modo DSP: baixo 0,26 contra 0,02 e acordes 0,84 contra 0,67, com a mesma memória e metade do tempo | Instalação com `--no-deps` e `resampy` 0.4.3, fora da faixa declarada pelo pacote: o `pip check` reclama. Se faltar algo, o log avisa e a análise piora |

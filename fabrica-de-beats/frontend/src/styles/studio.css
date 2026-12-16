@@ -43,7 +43,9 @@ progress { width: 100%; height: 14px; accent-color: var(--ink); } .progress p { 
 .editor-head p { margin: 0 0 0.75rem; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: end; margin-bottom: 0.6rem; } .toolbar .field { margin-bottom: 0; min-width: 120px; width: auto; } .toolbar .btn { align-self: end; }
 .inline-field { display: flex; flex-direction: column; gap: 0.25rem; } .inline-field input { width: 100px; }
-.session-body { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+/* minmax(0, …): sem isso a coluna cresce até a largura do Piano Roll e a PÁGINA rola no celular (a rolagem é da .roll-scroll) */
+.session-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.session-body > * { min-width: 0; }
 @media (min-width: 900px) { .session-body { grid-template-columns: 220px minmax(0, 1fr); } }
 .tracklist { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.4rem; overflow-x: auto; }
 @media (min-width: 900px) { .tracklist { flex-direction: column; overflow: visible; } }

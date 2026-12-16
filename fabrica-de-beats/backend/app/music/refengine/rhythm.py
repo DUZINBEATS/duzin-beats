@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy import ndimage, signal
+from scipy import ndimage
 
 from app.music.refengine.audio import SR
 
@@ -18,18 +18,23 @@ FPS = SR / HOP
 
 def onset_env(x: np.ndarray, fmin: float | None = None, fmax: float | None = None) -> np.ndarray:
     """Fluxo espectral (log) numa faixa de frequência. Normalizado 0..1."""
+    from app.music.refengine.audio import stft_frames, stft_mag_blocks
+
     n_fft = 1024
-    _, _, z = signal.stft(x, nperseg=n_fft, noverlap=n_fft - HOP, window="hann", boundary="zeros", padded=True)
-    s = np.abs(z)
     freqs = np.fft.rfftfreq(n_fft, 1.0 / SR)
     keep = np.ones_like(freqs, dtype=bool)
     if fmin is not None:
         keep &= freqs >= fmin
     if fmax is not None:
         keep &= freqs <= fmax
-    logs = np.log1p(30.0 * s[keep])
-    flux = np.maximum(0.0, np.diff(logs, axis=1)).sum(axis=0)
-    flux = np.concatenate([[0.0], flux])
+    flux = np.zeros(stft_frames(len(x), n_fft, HOP))
+    prev = None
+    for k0, mag in stft_mag_blocks(x, n_fft, HOP):  # em blocos (memória constante); o 1º quadro do bloco usa o último do anterior
+        logs = np.log1p(30.0 * mag[keep])
+        both = logs if prev is None else np.concatenate([prev, logs], axis=1)
+        d = np.maximum(0.0, np.diff(both, axis=1)).sum(axis=0)
+        flux[k0 + (1 if prev is None else 0): k0 + logs.shape[1]] = d
+        prev = logs[:, -1:]
     flux = np.maximum(flux - ndimage.uniform_filter1d(flux, size=int(0.4 * FPS) | 1), 0.0)
     return (flux / (flux.max() + 1e-12)).astype(np.float64)
 
@@ -148,15 +153,17 @@ def track(drums: np.ndarray, bass: np.ndarray, other: np.ndarray, duration: floa
 
 def _harmonic_change(x: np.ndarray, beats: np.ndarray) -> np.ndarray:
     """Distância de croma entre a batida anterior e a seguinte (mudança de acorde)."""
+    from app.music.refengine.audio import stft_frames, stft_mag_blocks
+
     n_fft, hop = 4096, 1024
-    _, _, z = signal.stft(x, nperseg=n_fft, noverlap=n_fft - hop, window="hann")
-    s = np.abs(z)
     freqs = np.fft.rfftfreq(n_fft, 1.0 / SR)
     keep = (freqs >= 55) & (freqs <= 2000)
     pcs = np.round(12 * np.log2(freqs[keep] / 440.0) + 69).astype(int) % 12
-    chroma = np.zeros((12, s.shape[1]))
-    for pc in range(12):
-        chroma[pc] = s[keep][pcs == pc].sum(axis=0)
+    chroma = np.zeros((12, stft_frames(len(x), n_fft, hop)))
+    for k0, mag in stft_mag_blocks(x, n_fft, hop):
+        sk = mag[keep]
+        for pc in range(12):
+            chroma[pc, k0: k0 + mag.shape[1]] = sk[pcs == pc].sum(axis=0)
     chroma /= chroma.sum(axis=0, keepdims=True) + 1e-9
     fps = SR / hop
     out = np.zeros(len(beats))

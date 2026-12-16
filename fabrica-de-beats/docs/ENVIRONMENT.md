@@ -28,5 +28,10 @@ Nunca coloque valores reais em arquivos versionados. Em desenvolvimento use `bac
 | `AI_BASE_URL` | — | opcional | endereço do provedor OpenAI-compatível (https; http só em localhost) |
 | `AI_TIMEOUT_S`, `AI_MAX_OUTPUT_TOKENS`, `AI_HISTORY_MESSAGES` | `40`, `1200`, `16` | não | tempo limite, tamanho da resposta e quantas mensagens anteriores vão ao modelo |
 | `TRUSTED_PROXIES` | `0` | atrás de proxy | quantos proxies confiar no `X-Forwarded-For` |
+| `SEPARATION_BACKEND` | `dsp` | não | separação da referência: `dsp` (leve, sem modelo), `demucs` (IA, ~1,5 GB de RAM; **licença dos pesos incerta**, decisão jurídica sua) ou `auto` (Demucs se instalado). Ver `docs/REFERENCE_ENGINE.md` |
+| `DEMUCS_MODEL`, `DEMUCS_DEVICE` | `htdemucs`, `auto` | não | modelo e dispositivo (`cpu`/`cuda`) do Demucs |
+| `TRANSCRIPTION_BACKEND` | `auto` | não | notas de baixo/melodia: `auto` (Basic Pitch ONNX, instalado por padrão; se não carregar, registra o motivo no log e usa pYIN), `basic_pitch` ou `pyin` (bem mais fraco no baixo: veja `docs/REFERENCE_ENGINE.md`) |
+| `ANALYSIS_THREADS` | `2` | não | threads de CPU por análise de referência |
+| `REFERENCE_JOB_TIMEOUT`, `STALE_REFERENCE_SECONDS` | `1800`, `2400` | não | tempo máximo de uma análise e quando uma análise sem sinal de vida vira falha recuperável |
 
 Limites de taxa (`RATE_*`), tamanhos máximos e retenção têm padrões seguros em `backend/app/config/settings.py`.

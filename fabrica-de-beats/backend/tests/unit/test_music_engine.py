@@ -8,7 +8,7 @@ import numpy as np
 
 from app.music import combine, ops, theory
 from app.music.analysis import measure
-from app.music.document import GROUPS, STYLES, DocumentError, document_hash, notes_hash, validate_document
+from app.music.document import GROUPS, LIMITS, STYLES, DocumentError, document_hash, notes_hash, validate_document
 from app.music.generation import GenerationError, GenerationRequest, generate_beat_boxes, regenerate_track
 from app.music.instruments import BUILTIN, KITS, InstrumentCatalog
 from app.music.instruments.synth import Voice
@@ -74,7 +74,7 @@ class DocumentTests(unittest.TestCase):
         bad(lambda d: d["tracks"][0]["effects"].append({"type": "gain", "params": {"db": 999}}))
         bad(lambda d: d["tracks"][0]["mixer"].update(pan=3))
         bad(lambda d: d["tracks"].clear())
-        bad(lambda d: d["tracks"][0].update(notes=[{"s": 0, "d": 1, "p": 36, "v": 90}] * 4001))
+        bad(lambda d: d["tracks"][0].update(notes=[{"s": 0, "d": 1, "p": 36, "v": 90}] * (LIMITS["notes_per_track"] + 1)))  # teto subiu de 4000 para 8000 (músicas inteiras)
 
     def test_note_hash_ignores_mixer_but_not_notes(self):
         a = tiny_doc()

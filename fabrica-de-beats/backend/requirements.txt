@@ -12,3 +12,24 @@ PyJWT==2.10.1
 python-dotenv==1.0.1
 # Gunicorn não roda no Windows (use Docker/Linux em produção).
 gunicorn==23.0.0; sys_platform != "win32"
+# Fila de trabalhos em produção (JOBS_MODE=rq). Faltava: o RqRunner importa `rq`.
+rq==2.12.0
+# Motor musical e análise de referência (CPU, sem modelos pesados; roda num PC de 4 GB).
+numpy==2.5.5
+scipy==1.18.1
+librosa==1.0.1
+numba==0.68.1
+llvmlite==0.50.0
+scikit-learn==1.10.0
+soundfile==0.14.0
+soxr==1.2.0
+# Transcrição de notas (Basic Pitch, modelo ONNX de 230 KB, Apache-2.0). Leve: cabe no PC de 4 GB.
+# O pacote basic-pitch em si é instalado à parte com --no-deps (setup.ps1, Dockerfile e CI), porque as
+# dependências declaradas dele puxariam o TensorFlow no Python >= 3.11. Estas são as que ele usa de verdade:
+onnxruntime==1.32.0
+pretty_midi==0.2.11.post0
+mir_eval==0.8.2
+# 0.4.3 (e não a 0.4.2 que o basic-pitch declara): a 0.4.2 importa pkg_resources, que não vem num venv novo do
+# Python 3.12 e só existe em setuptools vulneráveis (< 82). O basic-pitch só usa o resampy para sonificar, que não usamos.
+# Por isso o `pip check` acusa "basic-pitch requires resampy<0.4.3": é esperado e inofensivo.
+resampy==0.4.3

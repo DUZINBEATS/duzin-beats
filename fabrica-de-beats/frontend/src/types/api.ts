@@ -36,15 +36,27 @@ export interface UsageLine { label: string; used: number; bonus: number; limit: 
 export interface SubscriptionView { owner?: boolean; plan: Plan; state: "free" | "active" | "past_due" | "owner"; period_start: string; period_end: string | null; paid_until: string | null; cancel_at_period_end: boolean; next_plan: string | null; usage: Record<UsageKind, UsageLine>; payments_enabled: boolean; enforced: boolean }
 export interface PaymentView { id: string; plan: string; status: "pending" | "approved" | "rejected" | "cancelled" | "refunded" | "expired" | "mismatch"; method: "pix" | "card"; amount_cents: number; currency: string; checkout_url: string | null; created_at: string; confirmed_at: string | null }
 export interface ReferenceAnalysis {
-  status: string; duration_s: number; analyzed_s: number;
-  tempo: { bpm: number | null; confidence: number; alternatives: number[]; first_beat_s: number; bars_in_audio: number | null };
+  status: string; duration_s: number; analyzed_s: number; profile_version?: string;
+  tempo: { bpm: number | null; confidence: number; alternatives: number[]; first_beat_s: number; bars_in_audio: number | null; stable?: boolean; variation_pct?: number };
   key: { tonic: string | null; mode: string | null; confidence: number; relative: { tonic: string; mode: string } | null; candidates: { tonic: string; mode: string; score: number }[] };
-  sections: { start: number; end: number; label: string; energy_db: number }[];
-  rhythm: { onsets_per_second?: number; syncopation?: number | null; swing?: number | null; timing_spread_ms?: number };
+  sections: { start: number; end: number; label: string; energy_db: number; name?: string }[];
+  rhythm: { onsets_per_second?: number; syncopation?: number | null; swing?: number | null; timing_spread_ms?: number; feel?: string };
   loudness: { rms_dbfs: number; peak_dbfs: number }; spectrum: { centroid_hz: number; low_share: number };
+  engine?: { version: string; separation: { method: string; model: string | null }; transcription: string; timings: Record<string, number> };
+  grid?: { first_beat_s: number; bars: number };
+  drums?: { present: boolean; summary: Record<string, { hits_per_bar?: number }> };
+  bass?: { present: boolean };
+  melody?: { present: boolean };
+  vocals?: { present?: boolean };
+  harmony?: { loops?: { chords: string[]; degrees: string[]; bars: number; count: number }[] };
+  stems?: { analyzed: string[]; method: string; stored: boolean };
   warnings: string[]; suggestion: { bpm: number | null; tonic: string | null; mode: string | null; bars: number; note: string };
 }
-export interface ReferenceView { id: string; project_id: string; name: string; duration_s: number; size_bytes: number; status: string; created_at: string; analysis?: ReferenceAnalysis }
+export interface ReferenceView {
+  id: string; project_id: string; name: string; duration_s: number; size_bytes: number; created_at: string;
+  status: "queued" | "running" | "done" | "failed" | string; progress: number; stage: string; error_code: string | null; rights_confirmed: boolean;
+  analysis?: ReferenceAnalysis | null; style_suggestions?: { style: string; score: number }[]; error?: string;
+}
 export interface AdminUser { id: string; username: string; email: string; display_name: string; role: string; status: string; email_verified: boolean; created_at: string | null }
 export interface AdminOverview { users: number; subscriptions_by_plan: Record<string, number>; mrr_estimate_cents: number; revenue_month_cents: number; usage_month: Record<string, number>; generations_month: Record<string, number>; pending_payments: number; payments_enabled: boolean; note: string }
 

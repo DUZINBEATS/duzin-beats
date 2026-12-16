@@ -26,13 +26,17 @@ def biquad(kind: str, f0: float, sr: int, q: float = 0.707, gain_db: float = 0.0
     alpha = sw / (2 * max(q, 0.05))
     A = 10 ** (gain_db / 40)
     if kind == "lowpass":
-        b = [(1 - cw) / 2, 1 - cw, (1 - cw) / 2]; a = [1 + alpha, -2 * cw, 1 - alpha]
+        b = [(1 - cw) / 2, 1 - cw, (1 - cw) / 2]
+        a = [1 + alpha, -2 * cw, 1 - alpha]
     elif kind == "highpass":
-        b = [(1 + cw) / 2, -(1 + cw), (1 + cw) / 2]; a = [1 + alpha, -2 * cw, 1 - alpha]
+        b = [(1 + cw) / 2, -(1 + cw), (1 + cw) / 2]
+        a = [1 + alpha, -2 * cw, 1 - alpha]
     elif kind == "bandpass":
-        b = [alpha, 0, -alpha]; a = [1 + alpha, -2 * cw, 1 - alpha]
+        b = [alpha, 0, -alpha]
+        a = [1 + alpha, -2 * cw, 1 - alpha]
     elif kind == "peak":
-        b = [1 + alpha * A, -2 * cw, 1 - alpha * A]; a = [1 + alpha / A, -2 * cw, 1 - alpha / A]
+        b = [1 + alpha * A, -2 * cw, 1 - alpha * A]
+        a = [1 + alpha / A, -2 * cw, 1 - alpha / A]
     elif kind == "lowshelf":
         s = 2 * math.sqrt(A) * alpha
         b = [A * ((A + 1) - (A - 1) * cw + s), 2 * A * ((A - 1) - (A + 1) * cw), A * ((A + 1) - (A - 1) * cw - s)]
@@ -89,6 +93,20 @@ def _compressor(x, p, ctx):  # noqa: ANN001
     return x * full[:, None]
 
 
+def _convolve(x: np.ndarray, ir: np.ndarray, block: int = 1 << 18) -> np.ndarray:
+    """Convolução truncada em len(x), por sobreposição e soma em blocos: mesmo resultado do fftconvolve,
+    mas a memória não cresce com a duração (faixas de música inteira, não só loops de 16 compassos)."""
+    n = len(x)
+    if n <= block:
+        return fftconvolve(x, ir)[:n]
+    out = np.zeros(n)
+    for a in range(0, n, block):
+        seg = fftconvolve(x[a: a + block], ir)
+        end = min(n, a + len(seg))
+        out[a:end] += seg[: end - a]
+    return out
+
+
 def _reverb(x, p, ctx):  # noqa: ANN001
     if p["mix"] <= 0:
         return x
@@ -104,8 +122,10 @@ def _reverb(x, p, ctx):  # noqa: ANN001
     pre = int(sr * p["predelay_ms"] / 1000)
     if pre:
         ir = np.concatenate([np.zeros((pre, 2)), ir])
-    wet = np.stack([fftconvolve(x[:, c], ir[:, c])[: len(x)] for c in range(2)], axis=1)
-    return x * (1 - p["mix"] * 0.5) + wet * p["mix"]
+    out = x * (1 - p["mix"] * 0.5)
+    for c in range(2):  # canal a canal, sem matriz "wet" estéreo inteira (memória)
+        out[:, c] += _convolve(x[:, c], ir[:, c]) * p["mix"]
+    return out
 
 
 def _delay(x, p, ctx):  # noqa: ANN001

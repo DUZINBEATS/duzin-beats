@@ -30,6 +30,17 @@ from app.music.refengine import timbre
 
 GENERATOR_VERSION = "ref-1.0"
 MAX_BARS = 160
+# A caixa reconstruída tem no máximo ~4 min (a ANÁLISE continua cobrindo a música inteira). Type beat raramente
+# passa disso, e renderizar 7 min de áudio com efeitos pede ~1,4 GB de RAM — demais para o PC de 4 GB.
+MAX_BOX_SECONDS = 240.0
+
+
+def box_bars(analysis: dict, bpm: float | None = None) -> int:
+    """Compassos da caixa: a música inteira, limitada a MAX_BARS e a MAX_BOX_SECONDS (fechando em frase de 4)."""
+    bars = int(min(MAX_BARS, max(4, (analysis.get("grid") or {}).get("bars") or 8)))
+    tempo = float(bpm or (analysis.get("tempo") or {}).get("bpm") or 120.0)
+    cap = max(8, int(MAX_BOX_SECONDS * tempo / 240.0) // 4 * 4)
+    return min(bars, cap)
 MODES = ("inspirado", "fiel")
 PROFILE_ORDER = ("reference", "commercial", "creative", "experimental")
 BOX_LABELS = {"reference": "Fiel à referência", "commercial": "Timbres e instrumentação", "creative": "Bateria e baixo", "experimental": "Arranjo e produção"}
@@ -46,6 +57,9 @@ LENS = {
 }
 # segunda camada harmônica típica do gênero (só entra se a referência tiver harmonia densa)
 SECOND_HARMONY = {"pagode": "cavaquinho", "sertanejo": "teclado", "trap": None, "drill": None, "funk": None}
+# Segunda camada harmônica fala a língua do gênero (centrador do cavaquinho) sobre os acordes e a forma da referência,
+# em vez de dobrar o ritmo da primeira camada.
+GENRE_COMP = {"cavaquinho": ["x.xxo.xxx.xxo.xx", "X.xxo.xxX.xxo.xx"]}
 TARGET_CANDIDATES = {
     "kick": ["kick.punch", "kick.deep", "kick.tight", "kick.pop"], "snare": ["snare.crisp", "snare.tight", "snare.pop", "clap.classic"],
     "clap": ["clap.classic", "snare.crisp"], "hat": ["hat.closed"], "open_hat": ["hat.open"],
@@ -401,6 +415,20 @@ class Builder:
             if self.v.get("voicing_up"):
                 voicing = [p + 12 if p + 12 <= 96 else p for p in voicing]
             prev = voicing
+            pat_list = GENRE_COMP.get(role)
+            if pat_list and not density_from_ref:
+                pat = pat_list[(bar // 2) % len(pat_list)]
+                for step, ch in enumerate(pat):
+                    if ch == ".":
+                        continue
+                    s = step * 0.25
+                    down = (step // 2) % 2 == 0 or ch == "X"
+                    vel = int(np.clip(84 + (10 if ch == "X" else -30 if ch == "o" else rng.integers(-5, 6)) - (0 if down else 8), 30, 110))
+                    for j, p in enumerate(voicing if down else list(reversed(voicing))):
+                        x = self.note(bar * 4 + s + self.groove(s, None, self.v["groove_amount"] * 0.5) + j * 0.010, 0.12 if ch == "o" else 0.3, p, vel)
+                        if x:
+                            out.append(x)
+                continue
             hits = []
             if density_from_ref and not self._sustained:
                 # ataque de acorde = 2+ notas começando juntas (nota isolada é melodia interna/fragmento)
@@ -451,8 +479,11 @@ class Builder:
     # ---------------------------------------------------------------- melodia
     def melody(self) -> list[dict]:
         ref = [n for n in self.t.get("melody", []) if n[0] < self.bars]
-        if len(ref) < 4:
-            return self._sparse_hook()
+        active_bars = sum(self._active("other")) or self.bars
+        if len(ref) < max(4, int(0.5 * active_bars)):
+            # sem melodia instrumental de verdade (poucas notas soltas = vazamento/ruído do stem):
+            # no modo fiel não se inventa melodia; no inspirado entra um gancho curto e espaçado
+            return [] if self.mode == "fiel" else self._sparse_hook()
         summ = self.a.get("melody", {}).get("summary", {})
         lo, hi = summ.get("melody_range") or [60, 79]
         lo, hi = int(max(52, lo - 2)), int(min(96, hi + 2))
@@ -635,6 +666,20 @@ def _pick(ranked: dict[str, list[dict]], role: str, which: int, palette: set[str
     return alt["ref"]
 
 
+def _distinct_layers(instruments: dict[str, str], ranked: dict[str, list[dict]], order: list[str | None]) -> None:
+    """Duas camadas tonais com o mesmo timbre viram uma parte dobrada: a de menor prioridade pega o próximo candidato."""
+    used: set[str] = set()
+    roles = [r for r in order if r and r in instruments]
+    # quem tem menos opções escolhe primeiro (o cavaquinho só tem corda de aço; o violão cede o aço e fica no náilon)
+    roles.sort(key=lambda r: (0 if any(x.get("user") or x.get("kit") for x in ranked.get(r, [])[:1]) else 1, len(ranked.get(r, []))))
+    for role in roles:
+        if instruments[role] in used and not (ranked.get(role) or [{}])[0].get("user"):
+            alt = next((x["ref"] for x in ranked.get(role, []) if x["ref"] not in used), None)
+            if alt:
+                instruments[role] = alt
+        used.add(instruments[role])
+
+
 VARIANTS = {
     "reference": {"name": "v1", "consolidate": 0.72, "groove_amount": 0.85, "per_hit_groove": True, "timbre_rank": 0, "clap_layer": False},
     "commercial": {"name": "v2", "consolidate": 0.6, "groove_amount": 0.8, "timbre_rank": 1, "clap_layer": True, "second_harmony": True, "melody_rhythm_variation": False},
@@ -712,9 +757,9 @@ def reconstruct_box(analysis: dict, *, style: str, profile: str, slot: int, seed
         raise ReconstructionError("reference_not_ready", "A análise desta referência não tem a transcrição necessária.")
     spec = STYLES[style]
     variant = VARIANTS[profile]
-    bars = int(min(MAX_BARS, max(4, analysis.get("grid", {}).get("bars") or 8)))
     ref_bpm = float(analysis["tempo"]["bpm"] or spec.bpm[2])
     bpm = float(np.clip(bpm or ref_bpm, 40.0, 220.0))
+    bars = box_bars(analysis, bpm)
     a_key = analysis.get("key", {})
     key = key or ({"tonic": a_key["tonic"], "mode": a_key["mode"]} if a_key.get("tonic") else {"tonic": spec.keys[0][0], "mode": spec.keys[0][1]})
     shift = 0
@@ -731,6 +776,7 @@ def reconstruct_box(analysis: dict, *, style: str, profile: str, slot: int, seed
         ref = _pick(ranked, tgt, rank_i if tgt in ("melody", "harmony", "guitarra", "violao", "teclado", "bass", "snare", "kick") else 0, palette)
         if ref:
             instruments[tgt] = ref
+    _distinct_layers(instruments, ranked, [lens["harmony"], SECOND_HARMONY[style], lens["melody"]])
     b = Builder(a, style, profile, seed, mode, bars, bpm, key, chords, instruments, variant)
     rng = _rng(seed, "ids")
     used: set[str] = set()
@@ -759,7 +805,7 @@ def reconstruct_box(analysis: dict, *, style: str, profile: str, slot: int, seed
     dense = (analysis.get("melody", {}).get("summary", {}).get("harmony_notes_per_bar") or 0) >= 6
     if second and (dense or variant.get("second_harmony")) and second in instruments:
         reg = (62, 79) if second == "cavaquinho" else (52, 72)
-        add(second, b.harmony(second, reg, density_from_ref=second != "teclado"))
+        add(second, b.harmony(second, reg, density_from_ref=False))
     add(lens["melody"], b.melody())
     if variant.get("pre_chorus_drop"):
         _apply_drop(tracks, b.sections)

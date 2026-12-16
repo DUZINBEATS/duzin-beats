@@ -59,27 +59,56 @@ class DspSeparator:
 
     name = "dsp_fallback"
 
-    def separate(self, stereo: np.ndarray, progress: Progress | None = None) -> Stems:
-        progress = progress or _noop
-        mono = to_analysis_rate(stereo, SEP_SR)
-        progress(0.2, "Separando percussão e harmonia (método sem modelo)")
+    CHUNK_S, OVERLAP_S = 30.0, 2.0
+
+    @staticmethod
+    def _hpss(mono: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        from scipy import ndimage
+
         n_fft, hop = 2048, 512
         _, _, z = signal.stft(mono, nperseg=n_fft, noverlap=n_fft - hop, window="hann")
         mag = np.abs(z)
-        from scipy import ndimage
-
         harm = ndimage.median_filter(mag, size=(1, 17))
         perc = ndimage.median_filter(mag, size=(17, 1))
         mask_p = perc**2 / (perc**2 + harm**2 + 1e-12)
         _, drums = signal.istft(z * mask_p, nperseg=n_fft, noverlap=n_fft - hop, window="hann")
         _, harmonic = signal.istft(z * (1 - mask_p), nperseg=n_fft, noverlap=n_fft - hop, window="hann")
-        drums, harmonic = drums[: len(mono)], harmonic[: len(mono)]
+        n = len(mono)
+        fit = lambda a: np.pad(a[:n], (0, max(0, n - len(a)))).astype(np.float32)  # noqa: E731
+        return fit(drums), fit(harmonic)
+
+    def separate(self, stereo: np.ndarray, progress: Progress | None = None) -> Stems:
+        progress = progress or _noop
+        mono = to_analysis_rate(stereo, SEP_SR)
+        n = len(mono)
+        progress(0.2, "Separando percussão e harmonia (método sem modelo)")
+        # em trechos de 30 s com 2 s de sobreposição e rampa nas emendas: memória constante (música de 10 min num PC de 4 GB)
+        chunk, ov = int(self.CHUNK_S * SR), int(self.OVERLAP_S * SR)
+        drums, harmonic, weight = (np.zeros(n, dtype=np.float32) for _ in range(3))
+        starts = list(range(0, max(1, n - ov), chunk - ov)) or [0]
+        for k, a in enumerate(starts):
+            b = min(n, a + chunk)
+            d, h = self._hpss(mono[a:b])
+            w = np.ones(b - a, dtype=np.float32)
+            r = min(ov, b - a)
+            if a > 0:
+                w[:r] = np.linspace(0, 1, r, dtype=np.float32)
+            if b < n:
+                w[-r:] = np.minimum(w[-r:], np.linspace(1, 0, r, dtype=np.float32))
+            drums[a:b] += d * w
+            harmonic[a:b] += h * w
+            weight[a:b] += w
+            progress(0.2 + 0.7 * (k + 1) / len(starts), f"Separando percussão e harmonia (trecho {k + 1} de {len(starts)})")
+            if b >= n:
+                break
+        weight = np.maximum(weight, 1e-6)
+        drums /= weight
+        harmonic /= weight
         sos = signal.butter(4, 180.0, "lowpass", fs=SR, output="sos")
-        bass = signal.sosfiltfilt(sos, harmonic)
-        other = harmonic - bass
+        bass = signal.sosfiltfilt(sos, harmonic).astype(np.float32)
+        other = (harmonic - bass).astype(np.float32)
         progress(1.0, "Separação concluída")
-        f32 = lambda a: np.pad(a, (0, max(0, len(mono) - len(a)))).astype(np.float32)  # noqa: E731
-        return Stems(f32(drums), f32(bass), f32(other), None, mono.astype(np.float32), self.name, None,
+        return Stems(drums, bass, other, None, mono.astype(np.float32), self.name, None,
                      ["A voz NÃO foi separada (servidor sem o modelo Demucs): a análise de melodia e harmonia pode ser contaminada pelo canto."])
 
 
@@ -146,7 +175,7 @@ class DemucsSeparator:
                 ref = seg.mean(0)
                 mean, std = ref.mean(), ref.std() + 1e-8
                 with torch.no_grad():
-                    est = apply_model(model, ((seg - mean) / std)[None].to(device), split=True, overlap=0.25, progress=False, device=device)[0]
+                    est = apply_model(model, ((seg - mean) / std)[None].to(device), shifts=0, split=True, overlap=0.25, progress=False, device=device)[0]  # shifts=0: sem deslocamento aleatório (mesma música = mesmo perfil)
                 est = (est * std + mean).cpu().numpy()
                 # janela de transição (rampa) nas emendas; vira mono 22,05 kHz já aqui (memória baixa)
                 a2 = int(round(a * SR / SEP_SR))

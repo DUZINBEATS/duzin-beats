@@ -4,6 +4,9 @@ import { defineConfig } from "vite";
 // Em desenvolvimento o Vite repassa /api e /health ao Flask (mesma origem: sem CORS, cookies SameSite=Strict funcionam).
 export default defineConfig({
   plugins: [react()],
+  // CSS puro, sem plugins PostCSS. Config explícita impede que um postcss.config de uma pasta acima
+  // (ex.: outro projeto na raiz do repositório) seja carregado e quebre o build.
+  css: { postcss: { plugins: [] } },
   server: {
     port: 5173,
     strictPort: true,

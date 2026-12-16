@@ -9,6 +9,7 @@ A melodia de uma gravação protegida não é copiada para os resultados.
 """
 from __future__ import annotations
 
+import functools
 import logging
 import os
 import tempfile
@@ -30,13 +31,24 @@ class Transcriber(Protocol):
     def notes(self, x: np.ndarray, fmin: float, fmax: float, polyphonic: bool) -> list[Note]: ...
 
 
+@functools.lru_cache(maxsize=1)
 def basic_pitch_available() -> bool:
+    """True só se a cadeia INTEIRA de importação funciona (inference -> note_creation -> resampy -> pkg_resources).
+
+    Importar só o pacote raiz dava "disponível" num venv novo do Python 3.12 sem setuptools e a análise quebrava
+    depois. Se falhar, registra o motivo e a análise usa pYIN (mais fraca: veja docs/REFERENCE_ENGINE.md).
+    """
     try:
         import onnxruntime  # noqa: F401
         from basic_pitch import ICASSP_2022_MODEL_PATH
+        from basic_pitch import inference  # noqa: F401
 
-        return str(ICASSP_2022_MODEL_PATH).endswith(".onnx") and os.path.exists(ICASSP_2022_MODEL_PATH)
-    except Exception:  # noqa: BLE001
+        ok = str(ICASSP_2022_MODEL_PATH).endswith(".onnx") and os.path.exists(ICASSP_2022_MODEL_PATH)
+        if not ok:
+            logger.warning("Basic Pitch sem o modelo ONNX (%s): transcrição cai para pYIN", ICASSP_2022_MODEL_PATH)
+        return ok
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Basic Pitch indisponível (%s: %s): transcrição cai para pYIN. Veja requirements.txt", type(exc).__name__, exc)
         return False
 
 

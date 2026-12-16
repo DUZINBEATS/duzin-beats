@@ -19,6 +19,8 @@ Write-Host "2/5 Criando ambiente Python e instalando dependências..." -Foregrou
 if (-not (Test-Path ".venv")) { python -m venv .venv }
 & .\.venv\Scripts\python.exe -m pip install --upgrade pip
 & .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+# Basic Pitch (transcrição de notas da referência) sem as dependências declaradas, que puxariam o TensorFlow.
+& .\.venv\Scripts\python.exe -m pip install --no-deps basic-pitch==0.4.0
 
 Write-Host "3/5 Configurando o arquivo .env (segredos gerados automaticamente)..." -ForegroundColor Cyan
 if (-not (Test-Path ".env")) {
