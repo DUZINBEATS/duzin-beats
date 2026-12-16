@@ -1,6 +1,6 @@
 ---
 name: studio-ui-design
-description: Identidade visual e regras de interface do estúdio da Fábrica de Beats (React + Vite + TS): as quatro caixas coloridas, waveform real, piano roll, mixer, bancada, estados de carregamento/erro, acessibilidade e mobile. Use sempre que criar ou alterar telas, componentes, CSS, textos de interface ou fluxos do frontend, mesmo que o pedido seja só "melhorar o visual" ou "arrumar o layout".
+description: 'Identidade visual e regras de interface do estúdio da Fábrica de Beats (React + Vite + TS): as quatro caixas coloridas, waveform real, piano roll, mixer, bancada, estados de carregamento/erro, acessibilidade e mobile. Use sempre que criar ou alterar telas, componentes, CSS, textos de interface ou fluxos do frontend, mesmo que o pedido seja só "melhorar o visual" ou "arrumar o layout".'
 ---
 
 # Interface do estúdio

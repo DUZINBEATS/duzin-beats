@@ -7,8 +7,11 @@ Leia as skills em `.claude/skills/` antes de trabalhar:
 - `beat-engine-verification` — como provar que o áudio e a geração funcionam.
 - `studio-ui-design` — identidade visual e regras de interface.
 - `windows-delivery` — como documentar e entregar para o proprietário (Windows + VS Code).
+- `audio-dsp-engineering` — como escrever código de áudio (síntese, efeitos, render, exportação) dentro do orçamento de memória de 4 GB.
+- `reference-analysis` — separação de fontes, análise musical e MIDI da referência, com a precisão medida e como mudar sem regredir.
+- `reference-beat-generation` — como a referência vira quatro caixas, os limites de originalidade e licença e como provar a influência.
 
-Documentos: `docs/PROJECT_AUDIT.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/SECURITY.md`.
+Documentos: `docs/PROJECT_AUDIT.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/SECURITY.md`, `docs/REFERENCE_ENGINE.md`.
 
 Nunca invente resultados de teste, nunca simule geração musical, nunca coloque segredos no código.
 

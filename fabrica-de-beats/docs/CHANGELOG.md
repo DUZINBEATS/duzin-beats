@@ -53,6 +53,17 @@
 - **Basic Pitch na instalação padrão.** Medido com gabarito no modo DSP: acordes 0,84 contra 0,67 do pYIN, baixo 0,26 contra 0,02, e análise 2× mais rápida, com a mesma memória. Modelo ONNX de 230 KB, Apache-2.0. O `setup.ps1`, o Dockerfile e o CI instalam `basic-pitch` com `--no-deps`. O `requirements.txt` agora traz NumPy, SciPy, librosa, onnxruntime e `resampy` 0.4.3, que não usa o `pkg_resources`. A primeira tentativa fixava `setuptools==81.0.0`, mas o `pip-audit` acusou falhas nessa versão, e a fixação foi descartada. Só o Demucs/PyTorch ficou em `requirements-ml.txt`.
 - **Novo `scripts/accuracy_reference.py`**: precisão contra gabarito em 10 músicas sintéticas (números em `docs/REFERENCE_ENGINE.md`).
 
+## Skills do Claude para o motor musical (`.claude/skills/`)
+- **Três skills novas**, com os fatos medidos neste projeto:
+  - `audio-dsp-engineering`: memória, blocos, determinismo e ganho;
+  - `reference-analysis`: separação de fontes, análise musical e MIDI, precisão e licenças;
+  - `reference-beat-generation`: quatro caixas, originalidade e prova de influência.
+
+  Cada caminho, função e comando citado foi conferido contra o código. O comando de precisão da skill foi executado e reproduziu a evidência gravada sem nenhuma diferença.
+- **Antes de criar, procurei nas fontes oficiais**: skills da conta, diretório de plugins da Anthropic, registro de conectores e repositório anthropics/skills. Nada de áudio servia. Os plugins de áudio encontrados são serviços pagos de terceiros (enviam a música do usuário para fora) ou uma biblioteca JavaScript que o projeto não usa. Nada foi instalado.
+- `studio-ui-design`: a descrição tinha "dois-pontos" fora de aspas, um YAML inválido que o claude.ai e a API de Skills recusam. O texto foi posto entre aspas, sem mudar nenhuma palavra.
+- `scripts/fetch_test_references.py`: `--help` virava o nome da pasta de destino e baixava os áudios. Agora usa `argparse`.
+
 ## Planos e cobrança
 - Cotas novas: **Starter 3 · Pro 5 · Studio 10 gerações/mês** (cada uma = 4 Beat Boxes); exportações Pro 30/Studio 80, stems 5/15, **IA 50/100** comandos; IA por texto no Pro, texto e voz no Studio.
 - Nova cota **"novas versões de caixa"** (3/10/20) para que regenerar a caixa inteira não burle as gerações (decisão minha, a confirmar).

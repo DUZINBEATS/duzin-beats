@@ -7,6 +7,7 @@ Uso (Windows, dentro de backend):  .\\.venv\\Scripts\\python.exe scripts\\fetch_
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import sys
 import urllib.request
@@ -39,4 +40,7 @@ def main(dest: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "referencias-teste"))
+    # argparse: "--help" mostra a ajuda em vez de virar o nome da pasta de destino
+    ap = argparse.ArgumentParser(description="Baixa as músicas de teste do motor de referência e confere o SHA-256.")
+    ap.add_argument("dest", nargs="?", default="referencias-teste", help="pasta de destino (padrão: referencias-teste)")
+    sys.exit(main(ap.parse_args().dest))

@@ -60,6 +60,11 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
   O CI roda `pip-audit` e **vai falhar** até a atualização. Ela não foi feita porque mexe na autenticação, que ficou fora do escopo desta etapa. **Faça antes de publicar.** O `npm audit --omit=dev` não acusou nada.
 - **PC de 4 GB**: o pico medido foi de ~1 GB (música de 2 min) a ~1,5 GB (10 min), no Linux. Num Windows com navegador aberto fica no limite. Os testes não rodaram num PC de 4 GB de verdade.
 - **Demucs em produção** é decisão jurídica: os pesos não têm licença clara. O padrão é o DSP.
+- **Linha de baixo sem teto de semelhança** (achado de 16/12/2026, ainda não corrigido):
+  - a melodia nova tem teto: no máximo 30% das notas iguais às da referência;
+  - o baixo não tem. No modo inspirado ele mantém o ritmo e as fundamentais e quintas da referência e troca só parte das notas de passagem (`Builder.bass`, em `refengine/reconstruct.py`). Em música real, `bass_pitch_match` deu de 0,2 a 1,0;
+  - um riff de baixo marcante pode ser elemento protegido;
+  - a decisão é do proprietário: criar um teto para o baixo, variar o ritmo ou aceitar o risco. Não foi alterado sem essa decisão.
 - Renderização e exportação rodam na requisição da API (com limites); em produção use workers.
 - Contas descartáveis no Starter: há confirmação de e-mail e limite por IP, **sem captcha**.
 - Nada expira no armazenamento privado.
