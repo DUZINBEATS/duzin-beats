@@ -48,6 +48,9 @@ if ($owner) {
   Write-Host "Criando a conta do proprietário (o comando pede nome de usuário e uma senha forte)..." -ForegroundColor Cyan
   & .\.venv\Scripts\flask.exe --app run create-admin --email $owner
 }
+Write-Host "Baixando o modelo de separação de voz (Spleeter 4 stems, licença MIT; 146 MB, só na primeira vez)..." -ForegroundColor Cyan
+& .\.venv\Scripts\flask.exe --app run prepare-models
+if ($LASTEXITCODE -ne 0) { Write-Host "AVISO: o modelo não foi baixado. A análise funciona, mas SEM separar a voz. Tente depois: cd backend; .\.venv\Scripts\flask.exe --app run prepare-models" -ForegroundColor Yellow }
 Write-Host "5/5 Instalando o frontend..." -ForegroundColor Cyan
 Set-Location "$root\frontend"
 npm install

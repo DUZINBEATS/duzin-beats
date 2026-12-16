@@ -50,9 +50,9 @@ Em desenvolvimento os e-mails (confirmação, recuperação) **aparecem no termi
 ## Referência → quatro caixas (motor de referência)
 No estúdio, aba **Referência**: marque "Confirmo que tenho autorização…", envie WAV/MP3/OGG/FLAC/M4A e espere a barra de progresso (é real, por etapa). O sistema analisa a música **inteira** (andamento, compasso, groove, bateria, baixo, melodia, acordes, instrumentação e seções) e mostra o resumo. Toque em **Gerar quatro caixas desta referência**: as caixas saem no mesmo andamento, tom, groove e arranjo, com **melodia nova** (modo "Inspirado", o padrão). O modo "Reconstrução fiel" só libera com a declaração de direitos sobre a música. Como funciona, licenças e limites: `docs/REFERENCE_ENGINE.md`.
 
-**PC de 4 GB de RAM:** não instale nada extra. O padrão (separação DSP + transcrição Basic Pitch) usa só o que o `setup.ps1` já instala. Pico de memória medido (Linux): ~1 GB para analisar uma música de 2 min e gerar as quatro caixas; ~1,5 GB para uma de 10 min (análise + quatro caixas de 4 min). Num Windows de 4 GB com navegador aberto isso fica no limite: feche outros programas. Para conferir: `flask --app run prepare-models` deve dizer "Basic Pitch (ONNX): disponível".
+**PC de 4 GB de RAM:** não instale nada extra. O `setup.ps1` já instala a transcrição (Basic Pitch) e baixa uma vez o modelo de **separação de voz** (Spleeter 4 stems, Deezer, licença MIT, 146 MB; roda em NumPy, sem TensorFlow nem PyTorch). Medido (Linux, com as 2 threads padrão do app): separar uma música de 3 min leva ~40 s; analisar uma de 10 min leva ~2 min 41 s, com pico de 1,27 GB (o método leve, que não separa a voz: ~1 min e 1,11 GB). Gerar as quatro caixas de 4 min continua no pico de ~1,5 GB, num trabalho separado. Num Windows de 4 GB com navegador aberto isso fica no limite: feche outros programas. Para conferir: `flask --app run prepare-models` deve dizer "Spleeter 4 stems: já instalado" e "Basic Pitch (ONNX): disponível".
 
-**Opcional, com 8 GB ou mais** (separação Demucs: acordes, tom e baixo bem mais precisos, mas ~10× mais lenta e mais pesada; leia antes a seção de licenças do `docs/REFERENCE_ENGINE.md`, porque os pesos do Demucs não têm licença clara):
+**Opcional, com 8 GB ou mais** (separação Demucs: voz ~3 dB mais limpa que a do Spleeter nos testes, mas ~2,5× mais lenta e mais pesada; leia antes a seção de licenças do `docs/REFERENCE_ENGINE.md`, porque os pesos do Demucs não têm licença clara):
 ```powershell
 cd backend; .\.venv\Scripts\Activate.ps1
 pip install torch==2.15.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
@@ -102,7 +102,8 @@ Relatório completo: `docs/TEST_REPORT.md`.
 | Assistente: "não configurado" | falta `AI_PROVIDER`/`AI_API_KEY`/`AI_MODEL` |
 | Checkout: "pagamentos não configurados" | falta Mercado Pago (`docs/PAYMENTS.md`) |
 | Referência MP3/OGG/FLAC/M4A falha com "precisa do ffmpeg" | instale o ffmpeg e coloque no PATH (sem ele só WAV funciona) |
-| Referência demora ou o PC trava | deixe `SEPARATION_BACKEND=dsp` e `ANALYSIS_THREADS=2` no `.env`; o Demucs é para máquinas com 8 GB+ |
+| Referência demora ou o PC trava | `ANALYSIS_THREADS=2` no `.env`; em último caso `SEPARATION_BACKEND=dsp` (mais leve e rápido, mas **não separa a voz**). O Demucs é para máquinas com 8 GB+ |
+| Aviso "O modelo de separação de voz (Spleeter) não está instalado" | `cd backend; .\.venv\Scripts\flask.exe --app run prepare-models` (baixa 146 MB uma vez) e reinicie o backend |
 | Não vejo o link Admin | a conta precisa ser a de `OWNER_EMAIL`, criada com `create-admin`, com e-mail confirmado |
 
 ## Produção

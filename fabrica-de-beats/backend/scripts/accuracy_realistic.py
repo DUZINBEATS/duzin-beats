@@ -5,8 +5,10 @@ amostrados de verdade) -> mix estéreo. Três condições:
   A: só o instrumental
   B: instrumental + voz cantada (linha nova, timbre de coro amostrado "Choir Aahs"/"Voice Oohs") no mesmo volume
   C: instrumental + fala (LibriSpeech, CC BY 4.0) no mesmo volume (aproxima um rap)
+  D: instrumental + CANTO REAL a cappella (arquivos seus, via --sing; repetidos em sequência) no mesmo volume
 Mede BPM, 1º tempo, tom, raiz dos acordes, baixo (precisão/recall), melodia instrumental (F1) e quanto da
-"melodia" transcrita é na verdade a voz, bateria (F1), instrumento escolhido vs. família verdadeira, voz detectada.
+"melodia" transcrita é na verdade a voz (B: contra a linha cantada; D: notas falsas a mais que em A, mesma música,
+em `melody_false_added_by_voice`), bateria (F1), instrumento escolhido vs. família verdadeira, voz detectada.
 
 Pré-requisitos (só para TESTE; nada disso vai para o produto): o programa `fluidsynth` (LGPL-2.1) no PATH e o
 SoundFont MuseScore General (MIT; no Ubuntu: pacote musescore-general-soundfont-small, arquivo
@@ -15,7 +17,7 @@ Limite honesto: as partituras são do gerador antigo (16 compassos, quantizadas)
 coro amostrado sem letra. Gravações reais (compressão, efeitos, 808 distorcido, vozes dobradas) são mais difíceis.
 
 Uso (na pasta backend): python scripts/accuracy_realistic.py --out ../evidence/audit/x.json --sf MuseScore_General_Lite.sf3 \
-        --speech 198-209-0000.hq.ogg [--separator dsp|demucs] [--songs 10|5] [--conds ABC]
+        --speech 198-209-0000.hq.ogg [--separator dsp|spleeter|demucs] [--songs 10|5] [--conds ABCD --sing voz1.wav,voz2.wav]
 """
 from __future__ import annotations
 
@@ -136,7 +138,11 @@ def main() -> int:
     ap.add_argument("--songs", type=int, default=10)
     ap.add_argument("--conds", default="ABC")
     ap.add_argument("--bars", type=int, default=16)
+    ap.add_argument("--sing", default="", help="condição D: gravações a cappella reais, separadas por vírgula")
     args = ap.parse_args()
+    if "D" in args.conds and not args.sing:
+        ap.error("a condição D exige --sing (gravações a cappella)")
+    sing_clips = [decode_stereo(Path(p).read_bytes()) for p in args.sing.split(",") if p]
     cat = InstrumentCatalog()
     speech = decode_stereo(Path(args.speech).read_bytes())
     rows = []
@@ -156,6 +162,15 @@ def main() -> int:
         sp = fit(np.concatenate([np.zeros((2, lead), dtype=np.float32), speech], axis=1), inst.shape[1])
         voc *= rms(inst) / rms(voc[:, lead:]) * 1.0
         sp *= rms(inst) / rms(sp[:, lead:]) * 1.0
+        sing = np.zeros_like(inst)
+        if sing_clips:
+            pos, k = lead, 0
+            while pos < inst.shape[1]:
+                clip = sing_clips[k % len(sing_clips)]
+                e = min(inst.shape[1], pos + clip.shape[1])
+                sing[:, pos:e] = clip[:, : e - pos]
+                pos, k = e + int(0.8 * SR), k + 1
+            sing *= rms(inst) / rms(sing[:, lead:])
         truth_mel = [(PAD_S + n["s"] * spb, n["p"]) for t in doc["tracks"] if t["role"] == "melody" for n in t["notes"]]
         truth_bass = [(PAD_S + n["s"] * spb, n["p"]) for t in doc["tracks"] if t["role"] == "bass" for n in t["notes"]]
         truth_voc = [(PAD_S + n["s"] * spb, n["p"]) for n in voc_notes]
@@ -165,7 +180,7 @@ def main() -> int:
                 truth_root[b] = c["root"] % 12
         fam = {t["role"]: FAMILY.get(t["instrument"]["ref"].split(":", 1)[-1]) for t in doc["tracks"]}
         for cond in args.conds:
-            mix = inst + (voc if cond == "B" else sp if cond == "C" else 0)
+            mix = inst + (voc if cond == "B" else sp if cond == "C" else sing if cond == "D" else 0)
             peak = float(np.abs(mix).max())
             if peak > 0.98:
                 mix = mix * (0.98 / peak)
@@ -219,6 +234,11 @@ def main() -> int:
                                       "nearest_by_timbre_only": {r: FAMILY.get(nearest[r].split(":", 1)[-1], nearest[r]) for r in nearest}},
                 "vocals_reported": a.get("vocals"), "stems_analyzed": a.get("stems", {}).get("analyzed"), "analysis_s": round(secs, 1),
             }
+            if cond == "D":  # notas falsas de melodia que a voz real acrescentou (D contra A da mesma música, mesmo separador)
+                base = next((r for r in rows if r["style"] == style and r["truth"] == row["truth"] and r["cond"] == "A"), None)
+                if base and base["melody"] and row["melody"]:
+                    fp = lambda r: r["melody_notes"] - round(r["melody"]["precision"] * r["melody_notes"])  # noqa: E731
+                    row["melody_false_added_by_voice"] = fp(row) - fp(base)
             rows.append(row)
             print(f"{style:9s} {cond} bpm={row['bpm_ok']} key={row['key_exact']} ch={row['chord_root_acc']} bassF1={row['bass']['f1']} "
                   f"mel={row['melody'] and row['melody']['f1']} melIsVoc={row['melody_is_vocal']} drums={row['drums_f1']} fam={row['instrument_family']} {secs:.1f}s", flush=True)

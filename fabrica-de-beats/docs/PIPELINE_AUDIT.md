@@ -1,10 +1,90 @@
 # Auditoria do pipeline "música de referência → quatro type beats"
 
-Data: 2026-12-16. Código auditado: commit `bc0f824`. Esta auditoria não muda o produto.
+Data: 2026-12-16. Código auditado: commit `bc0f824`. A auditoria em si não mudou o produto. A **Fase 1** (separação de voz) foi implementada depois. O resultado dela está na seção "Fase 1", logo abaixo, e as tabelas da auditoria original ficam como o "antes".
 
 O documento responde três perguntas: o que o motor **realmente** extrai do áudio, o que ele **não** consegue extrair e que tecnologia falta para cada etapa.
 
 Os números saíram de execuções reais. Os scripts e os JSON estão no repositório (ver "Como reproduzir").
+
+## Fase 1 (implementada em 16/12/2026): separação de voz de verdade
+
+**O que mudou:**
+- **Separação padrão**: Spleeter 4 stems (Deezer, código e pesos MIT), rodando em NumPy, com os pesos oficiais baixados uma vez. Detalhes em `TECHNICAL_DECISIONS.md` R9.
+- **Voz presente**: o stem de voz precisa ter, compasso a compasso, ≥ −15 dB da música (R10). Sem separação, a resposta é "desconhecido".
+- **Melodia e harmonia**: as notas saem do instrumental do modelo (música − voz). O stem "outros" do modelo decide em que compassos há instrumento melódico (R11).
+- **Cache**: uma análise antiga não é reaproveitada (R12).
+
+**Como foi medido:**
+- O mesmo benchmark realista da auditoria, mais uma condição **D**: o instrumental com **canto real a cappella** no mesmo volume. Os clipes são `singing-female.wav` (6,2 s) e `vignesh.wav` (3,1 s), do repositório `MTG/sms-tools-materials`, com licença **não informada**. Por isso foram usados só no teste e **não estão no repositório**.
+- A métrica nova, "notas falsas de melodia trazidas pela voz", compara a mesma música com e sem canto (D contra A). Ela não depende de gabarito da voz.
+
+**Antes e depois** (10 músicas, 2 por estilo; o Demucs em 5, uma por estilo). Fontes:
+- `evidence/audit/analysis_realistic_dsp.json`, `analysis_realistic_dsp_AD.json`;
+- `analysis_realistic_spleeter.json`;
+- `analysis_realistic_spleeter_v0_other.json` (Spleeter com melodia tirada do "outros" do modelo, versão descartada);
+- `analysis_realistic_demucs.json`, `analysis_realistic_demucs_AD.json`.
+
+| Métrica | Antes: DSP | Depois: Spleeter | Demucs (opcional, 5 músicas) |
+|---|---|---|---|
+| Voz relatada num instrumental (A) | 0/10, porque **não separa** (a tela dizia isso) | **0/10**, separando | 0/5 (antes da regra nova: 3/5 falsos) |
+| Voz relatada com voz (B, C, D) | 0/10 (não separa) | **10/10** em cada condição | 5/5 |
+| Notas falsas de melodia trazidas por **canto real** (D) | **299 de 823** (36%) | **50 de 555 (9,0%)** | 16 de 215 (7,4%). Nas mesmas 5 músicas: Spleeter 15 de 276 (5,4%), DSP 135 de 405 |
+| Notas de "melodia" que são a linha de **coro sintético** (B, "Voice Oohs") | 13,4% | **10,6%** | 0,6% |
+| Melodia F1: sem voz / fala / canto real (A / C / D) | 0,57 / 0,46 / 0,43 | **0,57 / 0,53 / 0,52** | 0,49 / 0,48 / 0,49 |
+| BPM certo com fala (C) | **6/10** | **9/10** (a única falha é um drill que erra também sem voz) | 5/5 |
+| Raiz do acorde: sem voz / fala / canto (A / C / D) | 0,90 / **0,76** / 0,88 | 0,88 / **0,84** / 0,89 | 1,00 / 0,99 / 0,99 |
+| Baixo F1: sem voz / canto (A / D) | 0,59 / 0,50 | **0,64 / 0,60** | 0,79 / 0,78 |
+| Caixa F1 (A) | 0,41 | **0,50** | 0,43 |
+| Chimbal F1 com fala (C) | **0,34** | **0,69** | 0,76 |
+| Bumbo F1 (A) | 0,86 | **0,82** (piora; num dos pagodes, o surdo cai de 0,49 para 0,29) | 0,94 |
+| Tom exato: A / D | 9 / 9 | 9 / **8** | 5 / 5 |
+| Tempo de análise (~35 s de música, 4 núcleos) | 3,5 s | **10,7 s** | 20,8 s |
+
+**Separação medida por SDR** (5 músicas; sinal conhecido, mixado e separado):
+
+| Condição | Spleeter: instrumental | Spleeter: voz | Demucs: instrumental | Demucs: voz |
+|---|---|---|---|---|
+| Instrumental (A) | 31,2 dB (voz a ≤ −49,8 dB da música) | — | 29,4 dB | — |
+| Canto real (D) | 16,9 dB | **16,8 dB** (14,4–21,5) | 19,6 dB | **19,7 dB** |
+| Fala (C) | 13,9 dB | 13,5 dB | 17,1 dB | 16,6 dB |
+| Coro sintético (B) | 1,7 dB | **1,3 dB** (não reconhecido como voz) | 15,4 dB | 15,2 dB |
+
+**Memória e tempo da análise de uma música de 10 min** (Linux, decodificação incluída):
+
+| Separador | Tempo total | Separação | Pico de RAM |
+|---|---|---|---|
+| DSP | 60 s | 17 s | 1,11 GB |
+| Spleeter, 4 threads | 148 s | 112 s | 1,26 GB |
+| Spleeter, 2 threads (padrão do app) | 161 s | 119 s | 1,27 GB |
+
+**Músicas reais** (4 faixas CC, sem gabarito):
+- **Vibe Ace** (instrumental): voz ausente (nível máximo −44 dB da música). 130 BPM, Mi maior, como no DSP e no Demucs.
+- **Choice** (só bateria e baixo):
+  - voz ausente; melodia **ausente** (1 compasso acima do limiar; antes: "presente" por vazamento);
+  - o tom passou de Ré maior para **Lá maior**, que é o que DSP e Demucs também dizem.
+- **Let's Go Fishin'** (cantada): voz presente em 79% dos compassos, a −3,1 dB da música. 88,8 BPM, Lá# maior.
+- **Exemplo oficial do Spleeter**: voz presente em 60% dos compassos.
+
+Os arquivos de escuta da voz e do instrumental separados ficaram fora do repositório: duas faixas são CC BY-NC.
+
+**O que a Fase 1 NÃO resolveu (honesto):**
+- **A meta "< 3% de notas da voz na melodia" não foi atingida.** Com canto real, 9% das notas de melodia são falsas trazidas pela voz: 4× menos que antes, mas não < 3%.
+- Coro sintético ("Voice Oohs") **não é reconhecido como voz** pelo Spleeter. Isso vale também para vozes muito processadas ou de timbre parecido com instrumento: ponto cego conhecido.
+- O Demucs continua melhor nas mesmas 5 músicas sem voz:
+  - baixo: 0,79 contra 0,63;
+  - raiz do acorde: 1,00 contra 0,82;
+  - bumbo: 0,94 contra 0,78;
+  - BPM: 5/5 contra 4/5.
+
+  A licença dos pesos dele segue sem clareza.
+- **Pioras medidas:**
+  - bumbo F1 0,86 → 0,82 (num pagode: 0,49 → 0,29);
+  - raiz do acorde sem voz 0,90 → 0,88;
+  - tom exato com canto real 9 → 8;
+  - análise ~3× mais lenta.
+- **A voz separada não é oferecida ao usuário** (item da "Ordem proposta"). Isso exigiria gravar áudio derivado da música do usuário, um endpoint novo e cobrança de stems pelo plano, ou seja, mexer no resto do site. Fica para decisão sua. Hoje a voz separada só serve para **medir** (onde há voz) e para tirar a voz antes de transcrever melodia e harmonia.
+- A regra de "melodia presente" está perto do limiar em "Choice": 5 compassos entre −19,4 e −21,2 dB, contra um limiar de −20 dB. Precisa de escuta humana.
+- Não há música brasileira real no teste. Faltam faixas autorizadas de funk, trap, drill, pagode e sertanejo.
 
 ## Como foi medido (e por que o benchmark antigo não bastava)
 
@@ -113,7 +193,7 @@ Conclusões da geração:
 
 | Para quê | Tecnologia | Licença (fonte) | Custo no PC de 4 GB | Situação |
 |---|---|---|---|---|
-| Separar voz, bateria, baixo e resto | **Spleeter 4 stems** (Deezer) | Código **e modelos pré-treinados sob MIT**: "Spleeter source code and pre-trained models are available on github and distributed under a MIT license". Treino em dados internos da Deezer, **sem MUSDB**. Fonte: artigo JOSS 10.21105/joss.02154, revisado por pares, escrito pela Deezer. O README diz "The code of Spleeter is MIT-licensed" | Download único de **146 MB** (`4stems.tar.gz`, release v1.4.0, acesso conferido). O original exige TensorFlow; o plano é ler o checkpoint e rodar a U-Net em **NumPy**, sem TensorFlow. RAM e tempo estimados, **ainda não medidos** | Qualidade publicada: voz SDR **6,55–6,86 dB** no MUSDB18. O Demucs de 2019 tinha 7,05; o htdemucs atual tem ~9,0. **Pior que o Demucs, mas com licença clara** |
+| Separar voz, bateria, baixo e resto | **Spleeter 4 stems** (Deezer) | Código **e modelos pré-treinados sob MIT**: "Spleeter source code and pre-trained models are available on github and distributed under a MIT license". Treino em dados internos da Deezer, **sem MUSDB**. Fonte: artigo JOSS 10.21105/joss.02154, revisado por pares, escrito pela Deezer. O README diz "The code of Spleeter is MIT-licensed" | Download único de **146 MB** (`4stems.tar.gz`, release v1.4.0). **Implementado** (Fase 1): U-Net em NumPy, sem TensorFlow. Medido: separação ~0,2× a duração da música (4 núcleos); música de 10 min: análise em 161 s e pico de 1,27 GB com 2 threads | **Padrão desde a Fase 1.** Qualidade publicada: voz SDR 6,55–6,86 dB no MUSDB18 (Demucs 2019: 7,05; htdemucs: ~9,0). Medido aqui: voz 16,8 dB com canto real, ~3 dB abaixo do Demucs |
 | Separação de alta qualidade (opcional) | Demucs htdemucs | Código MIT. O README do autor diz "The license of the weights is not clear" | ~1,5 GB de RAM, ~0,7× o tempo real em CPU | Fica **opcional e desligado**: só com decisão jurídica do proprietário ou em servidor GPU |
 | Separação por serviço externo (opcional) | LALAL.AI / AudioShake / Music.AI | Termos comerciais e preço da API por minuto **não verificados** | Zero no PC; custo por minuto de áudio | **DEPENDENTE DE SERVIÇO EXTERNO** (chave e contrato) |
 | Notas de baixo, melodia e harmonia | Basic Pitch (Spotify), já instalado | Apache-2.0 | Já em uso | Mantém; o ganho vem do stem limpo |
@@ -138,7 +218,7 @@ Conclusões da geração:
 
 ## Ordem proposta (a raiz primeiro)
 
-1. **Separação** (Spleeter 4 stems em NumPy):
+1. **Separação** (Spleeter 4 stems em NumPy), **feita na Fase 1**. Resultado e o que faltou na seção "Fase 1":
    - corrigir o falso "voz presente";
    - voz separada disponível ao usuário só quando aconteceu;
    - se não aconteceu, dizer claramente.
@@ -165,5 +245,9 @@ Pré-requisitos de teste: `fluidsynth` no PATH, o SoundFont `MuseScore_General_L
 ```
 python scripts/accuracy_realistic.py --out ../evidence/audit/analysis_realistic_dsp.json --sf MuseScore_General_Lite.sf3 --speech 198-209-0000.hq.ogg --separator dsp --songs 10 --conds ABC
 python scripts/accuracy_realistic.py --out ../evidence/audit/analysis_realistic_demucs.json --sf MuseScore_General_Lite.sf3 --speech 198-209-0000.hq.ogg --separator demucs --songs 5 --conds ABC
+# Fase 1 (canto real em --sing: clipes a cappella seus ou de licença conhecida)
+python scripts/accuracy_realistic.py --out ../evidence/audit/analysis_realistic_spleeter.json --sf MuseScore_General_Lite.sf3 --speech 198-209-0000.hq.ogg --sing voz1.wav,voz2.wav --separator spleeter --songs 10 --conds ABCD
+python scripts/accuracy_realistic.py --out ../evidence/audit/analysis_realistic_dsp_AD.json --sf MuseScore_General_Lite.sf3 --speech 198-209-0000.hq.ogg --sing voz1.wav,voz2.wav --separator dsp --songs 10 --conds AD
+python scripts/accuracy_realistic.py --out ../evidence/audit/analysis_realistic_demucs_AD.json --sf MuseScore_General_Lite.sf3 --speech 198-209-0000.hq.ogg --sing voz1.wav,voz2.wav --separator demucs --songs 5 --conds AD
 python scripts/audit_generation.py --ref Kevin_MacLeod_-_Vibe_Ace.hq.ogg --out ../evidence/audit/generation_vibe_ace.json
 ```

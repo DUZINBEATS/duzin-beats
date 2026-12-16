@@ -13,7 +13,10 @@ Defina `OWNER_EMAIL` (seu e-mail) e, para o assistente, `AI_PROVIDER`/`AI_API_KE
 cd backend && pip install -r requirements.txt
 flask --app run db upgrade            # migrações 0001..0005
 flask --app run create-admin          # cria a conta do PROPRIETÁRIO: só aceita o e-mail de OWNER_EMAIL (e-mail já confirmado)
+MODELS_DIR=/var/lib/fabrica/models flask --app run prepare-models   # separação de voz (Spleeter, MIT): baixa 146 MB uma vez, confere o SHA-256
 ```
+`MODELS_DIR` precisa ser um diretório **persistente** (volume) visível para os workers de análise, com a mesma variável no ambiente deles. Sem os pesos, a análise continua funcionando, mas **sem separar a voz**: o perfil e a interface avisam isso.
+Na imagem Docker (`backend/Dockerfile`, não testada neste ambiente), `MODELS_DIR` já vale `/srv/models`: monte um volume ali e rode uma vez `docker run --rm -v modelos:/srv/models <imagem> flask --app run prepare-models`.
 Planos Starter/Pro/Studio são criados na primeira consulta (valores de lançamento, editáveis no painel admin).
 
 ## 4. Processos

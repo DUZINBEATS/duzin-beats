@@ -6,6 +6,7 @@ qualidade da separação; o caminho completo (mix -> separação DSP -> perfil) 
 """
 from __future__ import annotations
 
+import contextlib
 import io
 import tempfile
 import unittest
@@ -17,9 +18,9 @@ import numpy as np
 from app.music.document import notes_hash, validate_document
 from app.music.generation import GenerationRequest, generate_beat_boxes
 from app.music.instruments import InstrumentCatalog
-from app.music.refengine import rhythm
+from app.music.refengine import pitched, rhythm
 from app.music.refengine.analyze import analyze_stereo, public_view
-from app.music.refengine.audio import to_analysis_rate
+from app.music.refengine.audio import SR, to_analysis_rate
 from app.music.refengine.reconstruct import MELODY_PITCH_CEILING, generate_from_reference
 from app.music.refengine.separation import DspSeparator, Stems
 from app.music.render import RenderOptions, render_document
@@ -142,6 +143,42 @@ class AnalysisAccuracyTests(unittest.TestCase):
         self.assertAlmostEqual(rhythm.quantize(1.33)[0], 1.3333, places=3)
         straight = np.arange(0, 32, 0.25)
         self.assertEqual(rhythm.swing_of(straight)["feel"], "reto")
+
+
+class _BrokenStdout(io.TextIOBase):
+    """Stdout de um processo cujo leitor já fechou (servidor órfão, worker sem console): toda escrita falha."""
+
+    def write(self, s: str) -> int:
+        raise BrokenPipeError(32, "Broken pipe")
+
+
+@unittest.skipUnless(pitched.basic_pitch_available(), "Basic Pitch (ONNX) não instalado")
+class TranscriberRobustnessTests(unittest.TestCase):
+    def test_basic_pitch_transcribes_with_closed_stdout_and_matches_the_library_predict(self):
+        from basic_pitch import ICASSP_2022_MODEL_PATH
+        from basic_pitch.inference import predict
+
+        t = np.arange(int(2.0 * SR)) / SR
+        x = np.zeros_like(t)
+        for i, midi in enumerate((60, 64, 67, 72)):  # quatro notas de 0,5 s
+            seg = (t >= i * 0.5) & (t < i * 0.5 + 0.45)
+            x[seg] = 0.5 * np.sin(2 * np.pi * 440 * 2 ** ((midi - 69) / 12) * t[seg])
+        x = x.astype(np.float32)
+        with contextlib.redirect_stdout(_BrokenStdout()):
+            got = pitched.BasicPitchTranscriber().notes(x, 100.0, 2000.0, polyphonic=True)
+        self.assertEqual(sorted({p for _, _, p, _ in got}), [60, 64, 67, 72])
+        # mesmo resultado que a função pública da biblioteca (que imprime no stdout)
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+            path = f.name
+        try:
+            from scipy.io import wavfile
+            wavfile.write(path, SR, (x / (float(np.abs(x).max()) + 1e-9) * 0.9 * 32767).astype(np.int16))  # mesma escrita do transcritor
+            with contextlib.redirect_stdout(io.StringIO()):
+                _, _, events = predict(path, ICASSP_2022_MODEL_PATH, onset_threshold=0.5, frame_threshold=0.3, minimum_note_length=70,
+                                       minimum_frequency=100.0, maximum_frequency=2000.0, melodia_trick=True)
+        finally:
+            Path(path).unlink()
+        self.assertEqual(got, sorted((float(s), float(e), int(p), float(a)) for s, e, p, a, _ in events))
 
 
 class ReconstructionTests(unittest.TestCase):
@@ -299,6 +336,28 @@ class ReferenceGenerationApiTests(ApiScenarios, StudioScenarios, unittest.TestCa
         self.assertEqual(doc["meta"]["reference"]["id"], ref["id"])
         self.assertNotEqual(notes_hash(doc), notes_hash(docs[0]))
         self.assertTrue(uuid.UUID(ref["id"]))
+
+    def test_cached_analysis_is_reused_only_for_same_engine_and_separator(self):
+        token = self.new_account()
+        project = self.new_project(token)
+        wav = to_wav_bytes(song("funk", "C#", "minor", 3, bars=4)["mix"].T, 44100, 16)
+
+        def upload() -> dict:
+            r = self.client.post(f"/api/v1/projects/{project['id']}/references", data={"file": (io.BytesIO(wav), "ref.wav"), "authorized": "true"}, headers=bearer(token))
+            self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+            return r.get_json()["reference"]
+
+        first = upload()
+        self.assertEqual(first["status"], "done")
+        self.assertEqual(first["analysis"]["engine"]["separation"]["method"], "dsp_fallback")  # testes: SEPARATION_BACKEND=dsp
+        self.assertIn("reaproveitada", upload()["stage"])  # mesmo arquivo, mesmo motor, mesmo separador
+        repo = self.app.extensions["fabrica"].references.refs
+        for r in repo.items.values():  # análise feita por outro separador (ex.: o leve, antes de instalar o modelo de voz)
+            r.analysis = {**r.analysis, "engine": {**r.analysis["engine"], "separation": {"method": "spleeter:4stems"}}}
+        self.assertNotIn("reaproveitada", upload()["stage"])
+        for r in repo.items.values():  # análise de uma versão anterior do motor
+            r.analysis = {**r.analysis, "engine": {**r.analysis["engine"], "version": "refengine-1.0"}}
+        self.assertNotIn("reaproveitada", upload()["stage"])
 
 
 if __name__ == "__main__":

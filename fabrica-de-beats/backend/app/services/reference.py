@@ -84,9 +84,7 @@ class ReferenceService(Base):
         self.d.storage.save(key, preview)
         self.d.storage.save(src_key, data)
         name = clean_text(os.path.basename(filename or "referencia"), max_len=80) or "referência"
-        from app.music.refengine.analyze import PROFILE_VERSION
-
-        reuse = cached is not None and (cached.analysis or {}).get("profile_version") == PROFILE_VERSION
+        reuse = cached is not None and self._reusable(cached.analysis)
         try:
             ref = self.refs.add(project_id=project.id, owner_id=_uid(principal), name=name, duration_s=round(duration, 2), size_bytes=len(preview) + len(data), storage_key=key,
                                 analysis=dict(cached.analysis) if reuse else {"status": "queued"}, created_at=now, status="done" if reuse else "queued", progress=100 if reuse else 0,
@@ -103,6 +101,28 @@ class ReferenceService(Base):
             ref = self.refs.get(ref.id) or ref
         return self.view(ref)
 
+    def _separator(self):  # noqa: ANN202
+        from app.music.refengine.separation import get_separator
+
+        s = self.d.settings
+        return get_separator(s.separation_backend, model=s.demucs_model, device=s.demucs_device, threads=s.analysis_threads, models_dir=s.models_dir)
+
+    def _reusable(self, analysis: dict | None) -> bool:
+        """Uma análise guardada só é reaproveitada se foi feita pelo mesmo formato de perfil, a mesma versão do motor e o
+        mesmo separador que este servidor usaria agora (ex.: uma análise sem separação de voz não é reaproveitada depois
+        que o modelo de voz foi instalado)."""
+        from app.music.refengine.analyze import ENGINE_VERSION, PROFILE_VERSION
+
+        a = analysis or {}
+        engine = a.get("engine") or {}
+        if a.get("profile_version") != PROFILE_VERSION or engine.get("version") != ENGINE_VERSION:
+            return False
+        try:
+            method = self._separator().method
+        except (RuntimeError, ValueError):
+            return False
+        return (engine.get("separation") or {}).get("method") == method
+
     # ------------------------------------------------------------------ trabalho em segundo plano
     def _set(self, ref: Any, **fields: Any) -> None:
         for k, v in fields.items():
@@ -115,8 +135,6 @@ class ReferenceService(Base):
         from app.music.refengine.analyze import analyze_stereo
         from app.music.refengine.audio import decode_stereo
         from app.music.refengine.pitched import get_transcriber
-        from app.music.refengine.separation import get_separator
-
         rid = uuid.UUID(ref_id) if isinstance(ref_id, str) else ref_id
         ref = self.refs.get(rid)
         if ref is None or getattr(ref, "status", "done") != "queued":
@@ -136,8 +154,7 @@ class ReferenceService(Base):
             data = self.d.storage.read(ref.source_key) if getattr(ref, "source_key", None) else self.d.storage.read(ref.storage_key)
             stereo = decode_stereo(data, s.ffmpeg_path)
             del data
-            separator = get_separator(s.separation_backend, model=s.demucs_model, device=s.demucs_device, threads=s.analysis_threads)
-            analysis = analyze_stereo(stereo, separator, get_transcriber(s.transcription_backend), progress)
+            analysis = analyze_stereo(stereo, self._separator(), get_transcriber(s.transcription_backend), progress)
             del stereo
             if analysis.get("status") != "done":
                 self._set(ref, status="failed", progress=100, stage="Falhou", error_code=analysis.get("reason", "analysis_failed"), analysis=analysis)

@@ -5,6 +5,7 @@ Uso: python tests/e2e_server.py PORTA CAMINHO_DO_DIST
 """
 from __future__ import annotations
 
+import socket
 import sys
 import tempfile
 from pathlib import Path
@@ -71,6 +72,8 @@ def main(port: int, dist: Path) -> None:
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    with socket.socket() as probe:  # porta ocupada (ex.: servidor órfão de outra rodada) => falha ANTES do READY, não testa o servidor errado
+        probe.bind(("127.0.0.1", port))
     print("READY", flush=True)
     app.run(host="127.0.0.1", port=port, threaded=True, use_reloader=False)
 

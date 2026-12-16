@@ -1,0 +1,280 @@
+{
+ "generated_at": "2026-12-16 17:43:24",
+ "separator": "spleeter",
+ "transcriber": "auto",
+ "bars": 16,
+ "summary": {
+  "songs": 10,
+  "bpm_within_1pct": 10,
+  "first_beat_within_50ms": 8,
+  "key_exact": 8,
+  "key_exact_or_relative": 10,
+  "chord_root_accuracy": {
+   "n": 10,
+   "mean": 0.944,
+   "min": 0.75
+  },
+  "bass_note_accuracy": {
+   "n": 10,
+   "mean": 0.325,
+   "min": 0.142
+  },
+  "kick_f1": {
+   "n": 8,
+   "mean": 0.961,
+   "min": 0.901
+  },
+  "snare_clap_f1": {
+   "n": 8,
+   "mean": 0.703,
+   "min": 0.453
+  },
+  "hats_f1": {
+   "n": 8,
+   "mean": 0.754,
+   "min": 0.404
+  }
+ },
+ "songs": [
+  {
+   "style": "funk",
+   "truth": {
+    "bpm": 131.0,
+    "key": "C# minor"
+   },
+   "estimated": {
+    "bpm": 131.0,
+    "key": "C# minor",
+    "key_confidence": 0.41
+   },
+   "bpm_error_pct": 0.0,
+   "first_beat_error_ms": 0.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 0.938,
+   "bass_note_accuracy": 0.31,
+   "drum_f1_50ms": {
+    "kick": 0.901,
+    "snare_clap": 0.484,
+    "hats": 0.574
+   },
+   "analysis_s": 10.5
+  },
+  {
+   "style": "funk",
+   "truth": {
+    "bpm": 129.0,
+    "key": "F major"
+   },
+   "estimated": {
+    "bpm": 129.0,
+    "key": "F major",
+    "key_confidence": 1.0
+   },
+   "bpm_error_pct": 0.0,
+   "first_beat_error_ms": 0.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 1.0,
+   "bass_note_accuracy": 0.259,
+   "drum_f1_50ms": {
+    "kick": 0.924,
+    "snare_clap": 0.453,
+    "hats": 0.404
+   },
+   "analysis_s": 9.5
+  },
+  {
+   "style": "trap",
+   "truth": {
+    "bpm": 138.0,
+    "key": "A minor"
+   },
+   "estimated": {
+    "bpm": 138.3,
+    "key": "C major",
+    "key_confidence": 0.27
+   },
+   "bpm_error_pct": 0.22,
+   "first_beat_error_ms": 0.0,
+   "key_exact": false,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 0.75,
+   "bass_note_accuracy": 0.231,
+   "drum_f1_50ms": {
+    "kick": 1.0,
+    "snare_clap": 0.554,
+    "hats": 0.748
+   },
+   "analysis_s": 9.2
+  },
+  {
+   "style": "trap",
+   "truth": {
+    "bpm": 142.0,
+    "key": "D# minor"
+   },
+   "estimated": {
+    "bpm": 142.3,
+    "key": "F# major",
+    "key_confidence": 0.64
+   },
+   "bpm_error_pct": 0.21,
+   "first_beat_error_ms": 0.0,
+   "key_exact": false,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 0.812,
+   "bass_note_accuracy": 0.298,
+   "drum_f1_50ms": {
+    "kick": 1.0,
+    "snare_clap": 0.657,
+    "hats": 0.743
+   },
+   "analysis_s": 8.9
+  },
+  {
+   "style": "drill",
+   "truth": {
+    "bpm": 144.0,
+    "key": "F# minor"
+   },
+   "estimated": {
+    "bpm": 144.0,
+    "key": "F# minor",
+    "key_confidence": 1.0
+   },
+   "bpm_error_pct": 0.0,
+   "first_beat_error_ms": 0.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 0.938,
+   "bass_note_accuracy": 0.152,
+   "drum_f1_50ms": {
+    "kick": 1.0,
+    "snare_clap": 0.639,
+    "hats": 0.899
+   },
+   "analysis_s": 9.2
+  },
+  {
+   "style": "drill",
+   "truth": {
+    "bpm": 140.0,
+    "key": "B minor"
+   },
+   "estimated": {
+    "bpm": 140.3,
+    "key": "B minor",
+    "key_confidence": 1.0
+   },
+   "bpm_error_pct": 0.21,
+   "first_beat_error_ms": 0.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 1.0,
+   "bass_note_accuracy": 0.31,
+   "drum_f1_50ms": {
+    "kick": 1.0,
+    "snare_clap": 0.898,
+    "hats": 0.876
+   },
+   "analysis_s": 9.2
+  },
+  {
+   "style": "pagode",
+   "truth": {
+    "bpm": 100.0,
+    "key": "D major"
+   },
+   "estimated": {
+    "bpm": 100.1,
+    "key": "D major",
+    "key_confidence": 1.0
+   },
+   "bpm_error_pct": 0.1,
+   "first_beat_error_ms": 302.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 1.0,
+   "bass_note_accuracy": 0.142,
+   "drum_f1_50ms": {
+    "kick": null,
+    "snare_clap": null,
+    "hats": null
+   },
+   "analysis_s": 12.4
+  },
+  {
+   "style": "pagode",
+   "truth": {
+    "bpm": 100.0,
+    "key": "A# major"
+   },
+   "estimated": {
+    "bpm": 100.1,
+    "key": "A# major",
+    "key_confidence": 0.46
+   },
+   "bpm_error_pct": 0.1,
+   "first_beat_error_ms": 302.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 1.0,
+   "bass_note_accuracy": 0.149,
+   "drum_f1_50ms": {
+    "kick": null,
+    "snare_clap": null,
+    "hats": null
+   },
+   "analysis_s": 11.5
+  },
+  {
+   "style": "sertanejo",
+   "truth": {
+    "bpm": 102.0,
+    "key": "G major"
+   },
+   "estimated": {
+    "bpm": 102.0,
+    "key": "G major",
+    "key_confidence": 1.0
+   },
+   "bpm_error_pct": 0.0,
+   "first_beat_error_ms": 0.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 1.0,
+   "bass_note_accuracy": 0.778,
+   "drum_f1_50ms": {
+    "kick": 0.923,
+    "snare_clap": 0.961,
+    "hats": 0.921
+   },
+   "analysis_s": 11.3
+  },
+  {
+   "style": "sertanejo",
+   "truth": {
+    "bpm": 104.0,
+    "key": "E minor"
+   },
+   "estimated": {
+    "bpm": 104.0,
+    "key": "E minor",
+    "key_confidence": 0.78
+   },
+   "bpm_error_pct": 0.0,
+   "first_beat_error_ms": 0.0,
+   "key_exact": true,
+   "key_exact_or_relative": true,
+   "chord_root_accuracy": 1.0,
+   "bass_note_accuracy": 0.622,
+   "drum_f1_50ms": {
+    "kick": 0.939,
+    "snare_clap": 0.975,
+    "hats": 0.87
+   },
+   "analysis_s": 11.3
+  }
+ ]
+}

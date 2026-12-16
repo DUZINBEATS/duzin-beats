@@ -9,15 +9,19 @@ import { STYLE_LABELS, clock } from "../../utils/format";
 export interface Guide { bpm: number | null; tonic: string | null; mode: string | null; bars: number; referenceId?: string; referenceName?: string; style?: string | null }
 
 const PENDING = new Set(["queued", "running"]);
-const SEPARATION: Record<string, string> = { demucs: "separação por IA (voz, bateria, baixo, outros)", dsp: "separação leve por DSP (voz não separada)" };
+const SEPARATION: Record<string, string> = {
+  spleeter: "separação por IA, Spleeter (voz, bateria, baixo, outros)",
+  demucs: "separação por IA, Demucs (voz, bateria, baixo, outros)",
+  dsp: "separação leve por DSP (voz não separada)",
+};
 
 function minor(mode: string | null | undefined) { return mode === "minor" ? "menor" : "maior"; }
 
 function profileChips(a: ReferenceAnalysis): string[] {
   const out: string[] = [];
   const sep = a.engine?.separation?.method;
-  // o servidor manda "dsp_fallback" ou "demucs:<modelo>": o rótulo vem pelo prefixo, nunca o nome técnico cru
-  if (sep) out.push(sep.startsWith("demucs") ? SEPARATION.demucs : SEPARATION.dsp);
+  // o servidor manda "dsp_fallback", "spleeter:4stems" ou "demucs:<modelo>": o rótulo vem pelo prefixo, nunca o nome técnico cru
+  if (sep) out.push(sep.startsWith("spleeter") ? SEPARATION.spleeter : sep.startsWith("demucs") ? SEPARATION.demucs : SEPARATION.dsp);
   const parts = [a.drums?.present ? "bateria" : null, a.bass?.present ? "baixo" : null, a.melody?.present ? "melodia/harmonia" : null, a.vocals?.present ? "voz (só medida, não usada)" : null].filter(Boolean);
   if (parts.length) out.push(`Detectado: ${parts.join(", ")}`);
   const loop = a.harmony?.loops?.[0];

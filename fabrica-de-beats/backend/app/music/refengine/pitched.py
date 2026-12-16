@@ -60,15 +60,21 @@ class BasicPitchTranscriber:
 
         logging.getLogger("root").setLevel(logging.ERROR)  # o pacote avisa que o TensorFlow não está instalado
         from basic_pitch import ICASSP_2022_MODEL_PATH
-        from basic_pitch.inference import predict
+        from basic_pitch import note_creation
+        from basic_pitch.constants import AUDIO_SAMPLE_RATE, FFT_HOP
+        from basic_pitch.inference import run_inference
 
         peak = float(np.abs(x).max()) + 1e-9
         fd, path = tempfile.mkstemp(suffix=".wav")
         os.close(fd)
         try:
             wavfile.write(path, SR, (x / peak * 0.9 * 32767).astype(np.int16))
-            _, _, events = predict(path, ICASSP_2022_MODEL_PATH, onset_threshold=0.5, frame_threshold=0.3, minimum_note_length=70,
-                                   minimum_frequency=fmin, maximum_frequency=fmax, melodia_trick=True)
+            # Mesmo cálculo de basic_pitch.inference.predict(), SEM o print() que ela faz: num processo com o stdout
+            # fechado (worker sem console, servidor cujo log caiu) aquele print levanta BrokenPipeError e derruba a análise.
+            output = run_inference(path, ICASSP_2022_MODEL_PATH)
+            _, events = note_creation.model_output_to_notes(
+                output, onset_thresh=0.5, frame_thresh=0.3, min_note_len=int(np.round(70 / 1000 * (AUDIO_SAMPLE_RATE / FFT_HOP))),
+                min_freq=fmin, max_freq=fmax, multiple_pitch_bends=False, melodia_trick=True, midi_tempo=120)
         finally:
             os.unlink(path)
         out = [(float(s), float(e), int(p), float(a)) for s, e, p, a, _ in events]
@@ -192,15 +198,47 @@ def bass_line(bass: np.ndarray, grid: Grid, kick_beats: list[float], transcriber
     return {"present": True, "notes": notes, "summary": summary, "method": transcriber.name}
 
 
-def melodic_layers(other: np.ndarray, grid: Grid, transcriber: Transcriber) -> dict:
-    """Notas dos instrumentos melódicos/harmônicos. Separa a linha superior (melodia) do resto (harmonia)."""
-    if float(np.sqrt(np.mean(other**2))) < 3e-4:
-        return {"present": False, "melody": [], "harmony": [], "summary": {}}
+OTHER_BAR_DB = -20.0  # compasso com instrumento melódico/harmônico: o stem "outros" do MODELO tem >= 1% da energia da música
+
+
+def bar_presence(stem: np.ndarray, mix: np.ndarray | None, grid: Grid, bar_db: float, floor_db: float = -55.0) -> tuple[np.ndarray, np.ndarray | None, int]:
+    """Compassos em que um stem está de fato tocando: nível do stem relativo à MÚSICA naquele compasso (>= `bar_db`) e
+    acima do ruído de fundo (`floor_db`). Devolve (máscara por compasso, dB relativo ou None, mínimo de compassos)."""
+    from app.music.refengine.structure import bar_energy
+
+    v = bar_energy(stem, grid)
+    active = 20 * np.log10(v + 1e-9) >= floor_db
+    ratio_db = None
+    if mix is not None:
+        ratio_db = 20 * np.log10((v + 1e-9) / (bar_energy(mix, grid) + 1e-9))
+        active &= ratio_db >= bar_db
+    return active, ratio_db, max(2, int(np.ceil(0.05 * grid.bars)))
+
+
+def melodic_layers(signal_: np.ndarray, grid: Grid, transcriber: Transcriber, *, gate: np.ndarray | None = None, mix: np.ndarray | None = None) -> dict:
+    """Notas dos instrumentos melódicos/harmônicos. Separa a linha superior (melodia) do resto (harmonia).
+
+    `gate` (o stem "outros" de um MODELO de separação) + `mix`: só valem as notas dos compassos em que esse stem tem
+    pelo menos `OTHER_BAR_DB` da energia da música, e a parte só é "presente" se isso acontece em pelo menos
+    max(2, 5% dos compassos). Sem isso, numa faixa só de bateria e baixo o vazamento virava "melodia presente". Sem
+    `gate` (método leve, sem modelo), não há como distinguir vazamento: nada é filtrado."""
+    empty = {"present": False, "melody": [], "harmony": [], "summary": {}}
+    gating: dict = {"gated": False}
+    active = None
+    if gate is not None and mix is not None:
+        active, ratio_db, need = bar_presence(gate, mix, grid, OTHER_BAR_DB)
+        gating = {"gated": True, "bars_active": int(active.sum()), "rule": {"bar_db_vs_mix": OTHER_BAR_DB, "min_bars": need}}
+        if int(active.sum()) < need:
+            return {**empty, "presence": gating}
+    if float(np.sqrt(np.mean(signal_**2))) < 3e-4:
+        return {**empty, "presence": gating}
     poly = isinstance(transcriber, BasicPitchTranscriber)
-    raw = transcriber.notes(other, 65.0, 2100.0, polyphonic=poly)
+    raw = transcriber.notes(signal_, 65.0, 2100.0, polyphonic=poly)
     notes = to_grid(raw, grid, min_dur=0.125)
+    if active is not None:
+        notes = [n for n in notes if n[0] < len(active) and active[n[0]]]
     if not notes:
-        return {"present": False, "melody": [], "harmony": [], "summary": {}}
+        return {**empty, "presence": gating}
     melody, harmony = [], []
     # linha superior: em cada ataque, a nota mais aguda; vira melodia se estiver acima da harmonia vizinha
     by_onset: dict[tuple, list] = {}
@@ -227,7 +265,7 @@ def melodic_layers(other: np.ndarray, grid: Grid, transcriber: Transcriber) -> d
         "polyphony": round(len(notes) / max(1, len(by_onset)), 2),
         "contour": contour_stats(melody),
     }
-    return {"present": True, "melody": melody, "harmony": harmony, "summary": summary, "method": transcriber.name}
+    return {"present": True, "melody": melody, "harmony": harmony, "summary": summary, "method": transcriber.name, "presence": gating}
 
 
 def contour_stats(notes: list[list]) -> dict:
@@ -239,21 +277,23 @@ def contour_stats(notes: list[list]) -> dict:
             "up": round(float(np.mean(iv > 0)), 3), "down": round(float(np.mean(iv < 0)), 3), "repeat": round(float(np.mean(iv == 0)), 3)}
 
 
-def vocal_profile(vocals: np.ndarray | None, grid: Grid) -> dict:
-    """Só DESCRITORES da voz (onde está, registro, densidade). A melodia cantada não é guardada nota a nota."""
-    if vocals is None or float(np.sqrt(np.mean(vocals**2))) < 5e-4:
-        return {"present": False}
-    import librosa
+VOCAL_BAR_DB = -15.0  # compasso com voz: o stem de voz tem pelo menos ~3% da energia da música naquele compasso
+VOCAL_ABS_DB = -55.0  # e não é ruído de fundo (nível absoluto do stem de voz)
 
-    hop = 1024
-    rms = librosa.feature.rms(y=vocals, frame_length=2048, hop_length=hop)[0]
-    active = rms > max(1e-4, 0.15 * float(np.percentile(rms, 95)))
-    times = np.arange(len(rms)) * hop / SR
-    bars = np.floor(grid.pos(times) / 4.0)
-    per_bar = np.zeros(grid.bars)
-    for b, a in zip(bars, active):
-        if np.isfinite(b) and 0 <= b < grid.bars:
-            per_bar[int(b)] += a
-    counts = np.bincount(np.clip(np.nan_to_num(bars, nan=-1).astype(int), 0, None), minlength=grid.bars)[: grid.bars]
-    share = per_bar / np.maximum(1, counts)
-    return {"present": True, "bars_active": [int(i) for i in np.where(share > 0.3)[0]], "coverage": round(float(np.mean(share > 0.3)), 3)}
+
+def vocal_profile(vocals: np.ndarray | None, grid: Grid, mix: np.ndarray | None = None) -> dict:
+    """Onde há voz e com que nível. Só DESCRITORES: a melodia cantada não é guardada nota a nota.
+
+    A decisão compara, compasso a compasso, a energia do stem de voz com a da MÚSICA (`mix`). Antes ela era relativa
+    ao próprio stem de voz, e num instrumental o vazamento de outros instrumentos virava "voz presente" (auditoria de
+    16/12/2026). Sem separação de voz (`vocals is None`), a presença é DESCONHECIDA (`present: None`), não "ausente"."""
+    if vocals is None:
+        return {"present": None, "separated": False}
+    active, ratio_db, need = bar_presence(vocals, mix, grid, VOCAL_BAR_DB, VOCAL_ABS_DB)
+    present = int(active.sum()) >= need
+    out = {"present": bool(present), "separated": True, "bars_active": [int(i) for i in np.where(active)[0]] if present else [],
+           "coverage": round(float(np.mean(active)), 3) if present and grid.bars else 0.0,
+           "rule": {"bar_db_vs_mix": VOCAL_BAR_DB, "floor_db": VOCAL_ABS_DB, "min_bars": need}}
+    if ratio_db is not None and grid.bars:
+        out["level_db_vs_mix"] = round(float(np.median(ratio_db[active])), 1) if present else round(float(np.max(ratio_db)), 1)
+    return out

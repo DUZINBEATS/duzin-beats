@@ -25,6 +25,7 @@ MIN_SECRET_LENGTH = 32
 _WEAK_MARKERS = ("change-me", "changeme", "troque", "example", "exemplo", "your-secret", "password", "senha")
 # backend/app/config/settings.py -> parents[3] é a raiz do repositório
 DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parents[3] / "storage" / "private"
+DEFAULT_MODELS_DIR = Path(__file__).resolve().parents[3] / "storage" / "models"  # pesos de modelos (fora do Git)
 
 # Valores iniciais de referência (configuráveis por RATE_LIMIT_<NOME>=LIMITE/SEGUNDOS).
 DEFAULT_RATE_RULES: dict[str, RateRule] = {
@@ -135,9 +136,11 @@ class Settings:
     jobs_mode: str = "thread"  # thread | inline | rq
     ffmpeg_path: str = "ffmpeg"
     # motor de referência (análise da música inteira + Type Beat por referência)
-    # dsp (padrão) | demucs | auto. O Demucs só entra por decisão explícita: a licença dos PESOS dele não é clara
-    # para uso comercial (docs/REFERENCE_ENGINE.md). auto = Demucs se instalado, senão DSP.
-    separation_backend: str = "dsp"
+    # auto (padrão) | spleeter | demucs | dsp. auto = Spleeter 4 stems (MIT) se os pesos estiverem em MODELS_DIR
+    # (flask --app run prepare-models), senão o método leve sem voz (com aviso no resultado). O Demucs só entra por
+    # decisão explícita: a licença dos PESOS dele não é clara para uso comercial (docs/REFERENCE_ENGINE.md).
+    separation_backend: str = "auto"
+    models_dir: Path = DEFAULT_MODELS_DIR
     demucs_model: str = "htdemucs"
     demucs_device: str = "auto"  # auto | cpu | cuda
     transcription_backend: str = "auto"  # auto | basic_pitch | pyin
@@ -267,7 +270,8 @@ class Settings:
             stale_job_seconds=_as_int("STALE_JOB_SECONDS", get("STALE_JOB_SECONDS"), 600),
             jobs_mode=get("JOBS_MODE", "inline" if testing else "thread").lower(),
             ffmpeg_path=get("FFMPEG_PATH", "ffmpeg"),
-            separation_backend=get("SEPARATION_BACKEND", "dsp").lower(),
+            separation_backend=get("SEPARATION_BACKEND", "dsp" if testing else "auto").lower(),  # testes não dependem dos 157 MB de pesos
+            models_dir=Path(get("MODELS_DIR")) if get("MODELS_DIR") else DEFAULT_MODELS_DIR,
             demucs_model=get("DEMUCS_MODEL", "htdemucs"),
             demucs_device=get("DEMUCS_DEVICE", "auto").lower(),
             transcription_backend=get("TRANSCRIPTION_BACKEND", "auto").lower(),
@@ -351,8 +355,8 @@ def validate_settings(s: Settings) -> list[str]:
         problems.append("O assistente exige AI_API_KEY e AI_MODEL.")
     if s.ai_provider == "openai" and s.ai_base_url and not s.ai_base_url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         problems.append("AI_BASE_URL precisa usar https (http só para localhost).")
-    if s.separation_backend not in {"auto", "demucs", "dsp"}:
-        problems.append("SEPARATION_BACKEND deve ser auto, demucs ou dsp.")
+    if s.separation_backend not in {"auto", "spleeter", "demucs", "dsp"}:
+        problems.append("SEPARATION_BACKEND deve ser auto, spleeter, demucs ou dsp.")
     if s.transcription_backend not in {"auto", "basic_pitch", "pyin"}:
         problems.append("TRANSCRIPTION_BACKEND deve ser auto, basic_pitch ou pyin.")
     if s.demucs_device not in {"auto", "cpu", "cuda"}:

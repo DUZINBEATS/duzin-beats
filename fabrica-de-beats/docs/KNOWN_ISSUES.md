@@ -35,18 +35,19 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
 - **Fila prioritária** do Studio (a tela marca "em breve").
 - **Postar no YouTube automaticamente** (pedido inicial): não há integração com a API/OAuth do YouTube. Depende da sua conta Google, da aprovação do app e da decisão sobre direitos.
 - Referência por **link** (YouTube etc.): proibido por regra. Só arquivo enviado com autorização. O player oficial continua só como guia de ouvido.
+- **Voz separada para o usuário ouvir ou baixar**: a voz é separada (Spleeter), mas só serve para medir onde há voz e para tirá-la antes de transcrever melodia e harmonia. Oferecer o arquivo exigiria gravar áudio derivado da música do usuário, rota nova e cobrança de stems pelo plano: decisão sua.
 - Motor de referência: **nome** do instrumento da gravação (só timbre medido), **separador hospedado** (API paga) e **worker com GPU** (a interface existe, falta o adaptador e as credenciais), **SoundFonts/FluidSynth** para timbres melhores e compasso diferente de 4/4.
 - Marketplace (nada foi inventado: veja `BUSINESS_DECISIONS.md`).
 - Voz do assistente por serviço de nuvem (STT/TTS de provedor): a voz usa o navegador.
 
 ## 4. Qualidade e honestidade dos números
 - **Ninguém ouviu os beats** (eu não escuto): as medições provam áudio válido, sem estouro/silêncio, graves controlados (energia abaixo de 150 Hz: média 72,6%, máx. 84,5%, antes ~90%), humanização, swing e viradas. Não provam que "soa profissional": **o produtor precisa ouvir `evidence/audio`**.
-- **Análise de referência** (motor novo, música inteira; números completos em `docs/REFERENCE_ENGINE.md`). Com gabarito, em 10 músicas sintéticas, na configuração padrão (DSP + Basic Pitch):
-  - BPM 10/10 e tom exato 6/10 (9/10 contando o relativo);
-  - raiz dos acordes 0,84 e notas do baixo só 0,26;
-  - um pagode com a grade de tempo deslocada.
+- **Análise de referência** (motor novo, música inteira; números completos em `docs/REFERENCE_ENGINE.md`). Com gabarito, em 10 músicas sintéticas, na configuração padrão (Spleeter + Basic Pitch):
+  - BPM 10/10 e tom exato 8/10 (10/10 contando o relativo);
+  - raiz dos acordes 0,94 e notas do baixo só 0,33;
+  - sem os pesos do Spleeter (DSP): tom 6/10, acordes 0,84, baixo 0,26.
 
-  Com Demucs (opcional): tom 9/10, acordes 0,96, baixo 0,59. Em músicas reais não há gabarito, só consistência. Trate tom e acordes como sugestão.
+  Com instrumentos amostrados (benchmark realista), os números caem: acordes 0,88, baixo F1 0,64, caixa 0,50. Com Demucs (opcional): tom 9/10, acordes 0,96, baixo 0,59. Em músicas reais não há gabarito, só consistência. Trate tom e acordes como sugestão.
 - **Ninguém ouviu as caixas geradas por referência** (`evidence/reference*/`). Não há avaliação de produtores. Não dá para afirmar qualidade profissional.
 - Instrumentos embutidos são **sintetizados** (33), não gravações. Importar samples WAV exige plano Pro/Studio.
 - O **assistente** foi testado com provedor roteirizado e servidor HTTP local; a qualidade real da conversa depende do modelo configurado.
@@ -58,15 +59,24 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
   - pytest 8.3.3 (só desenvolvimento): corrigido na 9.0.3.
 
   O CI roda `pip-audit` e **vai falhar** até a atualização. Ela não foi feita porque mexe na autenticação, que ficou fora do escopo desta etapa. **Faça antes de publicar.** O `npm audit --omit=dev` não acusou nada.
-- **PC de 4 GB**: o pico medido foi de ~1 GB (música de 2 min) a ~1,5 GB (10 min), no Linux. Num Windows com navegador aberto fica no limite. Os testes não rodaram num PC de 4 GB de verdade.
-- **Demucs em produção** é decisão jurídica: os pesos não têm licença clara. O padrão é o DSP.
+- **PC de 4 GB**: o pico medido foi de ~1 GB (música de 2 min) a ~1,5 GB (10 min), no Linux. Só a análise com o Spleeter, numa música de 10 min: 1,27 GB e 161 s com as 2 threads padrão. Num Windows com navegador aberto fica no limite. Os testes não rodaram num PC de 4 GB de verdade.
+- **Demucs em produção** é decisão jurídica: os pesos não têm licença clara. O padrão é o Spleeter (MIT). Sem os pesos do Spleeter instalados (`prepare-models`), a análise cai no método leve, que não separa a voz, e avisa.
+- **Limites do Spleeter** (medidos na Fase 1, `docs/PIPELINE_AUDIT.md`):
+  - voz ~3 dB pior que a do Demucs;
+  - coro sintético ou voz de timbre instrumental **não é reconhecido** como voz;
+  - com canto real, ~9% das notas de melodia ainda vêm da voz (meta era < 3%);
+  - bumbo F1 0,86 → 0,82 em relação ao método leve;
+  - análise ~3× mais lenta que o método leve.
 - **Linha de baixo sem teto de semelhança** (achado de 16/12/2026, ainda não corrigido):
   - a melodia nova tem teto: no máximo 30% das notas iguais às da referência;
   - o baixo não tem. No modo inspirado ele mantém o ritmo e as fundamentais e quintas da referência e troca só parte das notas de passagem (`Builder.bass`, em `refengine/reconstruct.py`). Em música real, `bass_pitch_match` deu de 0,2 a 1,0;
   - um riff de baixo marcante pode ser elemento protegido;
   - a decisão é do proprietário: criar um teto para o baixo, variar o ritmo ou aceitar o risco. Não foi alterado sem essa decisão.
-- **Achados da auditoria de 16/12/2026** (`docs/PIPELINE_AUDIT.md`, ainda não corrigidos):
-  - **Falso "voz presente"**: com o Demucs, 3 de 5 músicas puramente instrumentais saíram com voz em 100% dos compassos (vazamento do lead no stem vocal + limiar só relativo). O DSP não separa voz e diz isso;
+- **Achados da auditoria de 16/12/2026** (`docs/PIPELINE_AUDIT.md`; só o primeiro foi corrigido):
+  - ~~**Falso "voz presente"**~~ **CORRIGIDO na Fase 1**:
+    - antes, com o Demucs, 3 de 5 músicas instrumentais saíam com voz em 100% dos compassos;
+    - agora a regra compara o stem de voz com a música, compasso a compasso, e mostra 0/10 instrumentais com voz (Spleeter) e 0/5 (Demucs), com 10/10 detectadas quando há voz (`evidence/audit/analysis_realistic_spleeter.json`);
+    - sem separação, a presença é "desconhecida", não "ausente";
   - **o baixo do modo inspirado é a linha da referência**: em "Vibe Ace", 100% dos ataques e ~77% das notas são iguais, com trechos de até 54 notas seguidas. A métrica interna `bass_pitch_match` compara por índice e subestima a cópia (0,49 registrado contra 0,76 real na caixa 3);
   - **as quatro caixas não são quatro interpretações**: a bateria tem o mesmo padrão nas quatro, a harmonia é idêntica nas caixas 1–3 e as caixas 1 e 3 usam os mesmos instrumentos;
   - **melodia nova sem estrutura**: 0% de motivos repetidos e ~50% de notas do acorde nos tempos fortes;
@@ -94,7 +104,7 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
 | 16 | isolamento de usuários | **atendido** |
 | 17 | celular e desktop | **parcial** (viewports) |
 | 18 | instalação em ambiente limpo testada | **NÃO** (documentada) |
-| 19 | testes automatizados passam | **atendido** onde rodam (334 aprovados, 0 falhas, 1 pulado só PostgreSQL; frontend 14; ponta a ponta 85 verificações) |
+| 19 | testes automatizados passam | **atendido** onde rodam (357 aprovados, 0 falhas, 1 pulado só PostgreSQL; frontend 14; ponta a ponta 85 verificações) |
 | 20 | implantação documentada sem dependências ocultas | **documentada**, **não executada** |
 
 **Conclusão: o produto NÃO está 100% finalizado.** Está funcional e testado no que o ambiente permitiu; os itens das seções 1–3 ainda precisam de você ou de uma próxima etapa.

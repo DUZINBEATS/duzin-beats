@@ -29,3 +29,7 @@ backups/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Pesos de modelos baixados por prepare-models (grandes; nunca vão para o Git)
+storage/models/*
+!storage/models/.gitkeep

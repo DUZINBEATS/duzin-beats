@@ -18,7 +18,7 @@ from app.music.refengine.audio import SEP_SR, SR, rms_db, to_analysis_rate
 from app.music.refengine.separation import Separator, Stems
 
 PROFILE_VERSION = "fb.refprofile/1"
-ENGINE_VERSION = "refengine-1.0"
+ENGINE_VERSION = "refengine-1.1"  # 1.1: Spleeter padrão, regra de voz presente, melodia do instrumental
 Progress = Callable[[float, str], None]
 PUBLIC_DROP = ("transcription",)
 
@@ -73,8 +73,9 @@ def analyze_stereo(stereo: np.ndarray, separator: Separator, transcriber: pitche
 
     progress(0.82, "Transcrevendo melodias e camadas harmônicas")
     t = time.time()
-    layers = pitched.melodic_layers(stems.other, grid, transcriber)
-    vocals = pitched.vocal_profile(stems.vocals, grid)
+    layers = pitched.melodic_layers(stems.melodic_signal, grid, transcriber,
+                                    gate=stems.other if stems.gate_other else None, mix=stems.mix)
+    vocals = pitched.vocal_profile(stems.vocals, grid, stems.mix)
     timings["melodic_s"] = round(time.time() - t, 1)
 
     progress(0.88, "Tonalidade, acordes e progressões")
@@ -140,7 +141,7 @@ def analyze_stereo(stereo: np.ndarray, separator: Separator, transcriber: pitche
     return {
         "status": "done",
         "profile_version": PROFILE_VERSION,
-        "engine": {"version": ENGINE_VERSION, "separation": {"method": stems.method, "model": stems.model}, "transcription": transcriber.name, "timings": timings},
+        "engine": {"version": ENGINE_VERSION, "separation": {"method": stems.method, "model": stems.model, "melodic_source": stems.melodic_source}, "transcription": transcriber.name, "timings": timings},
         "duration_s": round(duration, 2), "analyzed_s": round(duration, 2),
         "tempo": {**tempo, "map": tempo_map},
         "meter": {"time_signature": [4, 4], "downbeat_confidence": tempo["downbeat_confidence"]},
@@ -155,7 +156,8 @@ def analyze_stereo(stereo: np.ndarray, separator: Separator, transcriber: pitche
         "bass": {"present": bass["present"], "source": "stem:bass", "summary": bass["summary"], "method": bass.get("method")},
         "harmony": {"source": "stem:bass+other", "loops": harmony.loops(bar_chords, key), "harmonic_rhythm_beats": harmony.harmonic_rhythm(segs),
                     "chords": [{k: v for k, v in s.items() if k != "beats"} | {"beats": s["beats"]} for s in segs[:400]]},
-        "melody": {"present": layers["present"], "source": "stem:other", "summary": layers["summary"], "method": layers.get("method")},
+        "melody": {"present": layers["present"], "source": "stem:other" if stems.melodic_source == "other" else stems.melodic_source,
+                   "presence": layers.get("presence"), "summary": layers["summary"], "method": layers.get("method")},
         "vocals": {**vocals, "source": "stem:vocals" if stems.vocals is not None else None, "transcribed": False},
         "instruments": instruments,
         "arrangement": arrangement,

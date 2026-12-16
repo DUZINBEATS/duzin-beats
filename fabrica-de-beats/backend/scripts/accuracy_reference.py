@@ -9,7 +9,7 @@ Limite honesto: o timbre destas músicas é o dos instrumentos sintetizados do p
 num caso controlado; NÃO prova a mesma precisão em gravações reais (para isso: verify_reference.py).
 
 Uso (na pasta backend):  python scripts/accuracy_reference.py --out ../evidence/reference_accuracy.json
-                         [--separator dsp|demucs] [--transcriber auto|pyin|basic_pitch]
+                         [--separator dsp|spleeter|demucs] [--transcriber auto|pyin|basic_pitch]
 """
 from __future__ import annotations
 

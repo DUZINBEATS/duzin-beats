@@ -74,15 +74,36 @@ def register_cli(app: "Flask") -> None:
         click.echo(f"Análises de referência recuperadas: {app.extensions['fabrica'].references.recover_stale()}")
 
     @app.cli.command("prepare-models")
-    def prepare_models() -> None:
-        """Baixa/verifica os modelos opcionais do motor de referência (Demucs e Basic Pitch), se instalados."""
+    @click.option("--from-file", "from_file", type=click.Path(exists=True, dir_okay=False), default=None,
+                  help="Usa um 4stems.tar.gz já baixado (o SHA-256 é conferido do mesmo jeito).")
+    def prepare_models(from_file: str | None) -> None:
+        """Baixa e confere os modelos do motor de referência: Spleeter 4 stems (separação de voz), Basic Pitch e Demucs."""
+        import hashlib
+        from pathlib import Path
+
+        from app.music.refengine import spleeter
         from app.music.refengine.pitched import basic_pitch_available
-        from app.music.refengine.separation import demucs_available, get_separator
+        from app.music.refengine.separation import demucs_available, get_separator, spleeter_weights
 
         s = app.extensions["fabrica"].settings
+        target = spleeter_weights(s.models_dir)
+        if target.is_file():
+            click.echo(f"Spleeter 4 stems: já instalado em {target}")
+        elif from_file:
+            digest = hashlib.sha256(Path(from_file).read_bytes()).hexdigest()
+            if digest != spleeter.MODEL_SHA256:
+                raise click.ClickException(f"SHA-256 do arquivo não confere com o modelo oficial ({digest}).")
+            spleeter.convert_from_archive(Path(from_file), target)
+            click.echo(f"Spleeter 4 stems: convertido de {from_file} para {target}")
+        else:
+            spleeter.prepare_weights(s.models_dir, progress=click.echo)
+            click.echo(f"Spleeter 4 stems: pronto em {target} (licença MIT, Deezer Research)")
         click.echo(f"Basic Pitch (ONNX): {'disponível' if basic_pitch_available() else 'NÃO instalado (usa pYIN)'}")
+        if s.separation_backend != "demucs":
+            click.echo(f"Separação configurada: {s.separation_backend} (o Demucs só é usado com SEPARATION_BACKEND=demucs).")
+            return
         if not demucs_available():
-            click.echo("Demucs: NÃO instalado (a separação usa o modo DSP leve). Veja requirements-ml.txt.")
+            click.echo("Demucs: NÃO instalado. Veja requirements-ml.txt.")
             return
         sep = get_separator("demucs", model=s.demucs_model, device=s.demucs_device, threads=s.analysis_threads)
         sep._model()  # baixa os pesos para TORCH_HOME na primeira vez

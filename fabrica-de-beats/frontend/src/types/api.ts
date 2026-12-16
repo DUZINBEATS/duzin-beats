@@ -47,7 +47,7 @@ export interface ReferenceAnalysis {
   drums?: { present: boolean; summary: Record<string, { hits_per_bar?: number }> };
   bass?: { present: boolean };
   melody?: { present: boolean };
-  vocals?: { present?: boolean };
+  vocals?: { present?: boolean | null; separated?: boolean; coverage?: number };
   harmony?: { loops?: { chords: string[]; degrees: string[]; bars: number; count: number }[] };
   stems?: { analyzed: string[]; method: string; stored: boolean };
   warnings: string[]; suggestion: { bpm: number | null; tonic: string | null; mode: string | null; bars: number; note: string };

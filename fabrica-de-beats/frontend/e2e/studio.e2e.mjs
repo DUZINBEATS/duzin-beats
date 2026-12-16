@@ -31,6 +31,7 @@ const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? "OK   " : "FALHA"} ${name}${detail ? " — " + detail : ""}`); if (!ok) throw new Error(`Falhou: ${name} ${detail}`); };
 
 const server = spawn(process.env.PYTHON ?? "python3", ["tests/e2e_server.py", String(PORT), dist], { cwd: backend, stdio: ["ignore", "pipe", "pipe"] });
+process.on("exit", () => server.kill()); // também se o navegador nem abrir: um servidor órfão seguraria a porta e a próxima rodada testaria contra ele
 let serverLog = "";
 server.stderr.on("data", (d) => { serverLog += d; });
 await new Promise((ok, fail) => { server.stdout.on("data", (d) => { if (String(d).includes("READY")) ok(); }); server.on("exit", (c) => fail(new Error(`servidor saiu (${c}): ${serverLog.slice(-500)}`))); setTimeout(() => fail(new Error("servidor não iniciou")), 30000); });
