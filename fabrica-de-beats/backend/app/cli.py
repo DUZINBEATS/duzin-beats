@@ -71,3 +71,19 @@ def register_cli(app: "Flask") -> None:
     def recover_stale_jobs() -> None:
         """Marca como interrompidas as gerações paradas e devolve o crédito de cada uma."""
         click.echo(f"Gerações recuperadas: {app.extensions['fabrica'].generations.recover_stale()}")
+        click.echo(f"Análises de referência recuperadas: {app.extensions['fabrica'].references.recover_stale()}")
+
+    @app.cli.command("prepare-models")
+    def prepare_models() -> None:
+        """Baixa/verifica os modelos opcionais do motor de referência (Demucs e Basic Pitch), se instalados."""
+        from app.music.refengine.pitched import basic_pitch_available
+        from app.music.refengine.separation import demucs_available, get_separator
+
+        s = app.extensions["fabrica"].settings
+        click.echo(f"Basic Pitch (ONNX): {'disponível' if basic_pitch_available() else 'NÃO instalado (usa pYIN)'}")
+        if not demucs_available():
+            click.echo("Demucs: NÃO instalado (a separação usa o modo DSP leve). Veja requirements-ml.txt.")
+            return
+        sep = get_separator("demucs", model=s.demucs_model, device=s.demucs_device, threads=s.analysis_threads)
+        sep._model()  # baixa os pesos para TORCH_HOME na primeira vez
+        click.echo(f"Demucs: modelo {s.demucs_model} pronto.")

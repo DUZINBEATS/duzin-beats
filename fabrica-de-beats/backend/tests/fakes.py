@@ -285,9 +285,10 @@ def build_fake_app(tmp_root, **overrides):  # noqa: ANN001, ANN003, ANN201
 
     deps = studio.pop("deps")
     account = AccountService(users=env.users, sessions=env.sessions, hasher=env.hasher, projects=studio["projects"], boxes=studio["boxes"], library=studio["library"], billing=studio["billing"], deps=deps, assistant=studio["assistant"])
-    tasks = {"generation": studio["generations"].run}
+    tasks = {"generation": studio["generations"].run, "reference_analysis": studio["references"].run}
     runner = LateRunner()
     studio["generations"].bind_runner(runner)
+    studio["references"].bind_runner(runner)
     services = Services(settings=s, store=env.store, limiter=env.limiter, tokens=env.tokens, csrf=CsrfProtector(s.csrf_secret, s.cors_origins), hasher=env.hasher, audit=env.audit, uow=env.uow,
                         users=env.users, auth=env.service, storage=storage, mail_transport=env.mail, runner=runner, tasks=tasks, readiness={"database": lambda: True, "redis": lambda: True}, account=account, **studio)
     app = build_app("testing", overrides, services=services, init_database=False)

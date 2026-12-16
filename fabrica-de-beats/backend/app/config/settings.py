@@ -134,6 +134,14 @@ class Settings:
     stale_job_seconds: int = 600
     jobs_mode: str = "thread"  # thread | inline | rq
     ffmpeg_path: str = "ffmpeg"
+    # motor de referência (análise da música inteira + Type Beat por referência)
+    separation_backend: str = "auto"  # auto | demucs | dsp  (auto = Demucs se instalado, senão DSP leve)
+    demucs_model: str = "htdemucs"
+    demucs_device: str = "auto"  # auto | cpu | cuda
+    transcription_backend: str = "auto"  # auto | basic_pitch | pyin
+    analysis_threads: int = 2
+    reference_job_timeout_s: int = 1800
+    stale_reference_seconds: int = 2400
     plans_enforced: bool = True  # limites de plano (em produção SEMPRE verdadeiro)
     payments_provider: str = "none"  # none | mercadopago
     mp_access_token: str = ""
@@ -257,6 +265,13 @@ class Settings:
             stale_job_seconds=_as_int("STALE_JOB_SECONDS", get("STALE_JOB_SECONDS"), 600),
             jobs_mode=get("JOBS_MODE", "inline" if testing else "thread").lower(),
             ffmpeg_path=get("FFMPEG_PATH", "ffmpeg"),
+            separation_backend=get("SEPARATION_BACKEND", "dsp" if testing else "auto").lower(),
+            demucs_model=get("DEMUCS_MODEL", "htdemucs"),
+            demucs_device=get("DEMUCS_DEVICE", "auto").lower(),
+            transcription_backend=get("TRANSCRIPTION_BACKEND", "auto").lower(),
+            analysis_threads=_as_int("ANALYSIS_THREADS", get("ANALYSIS_THREADS"), 2),
+            reference_job_timeout_s=_as_int("REFERENCE_JOB_TIMEOUT", get("REFERENCE_JOB_TIMEOUT"), 1800),
+            stale_reference_seconds=_as_int("STALE_REFERENCE_SECONDS", get("STALE_REFERENCE_SECONDS"), 2400),
             plans_enforced=_as_bool(get("PLANS_ENFORCED"), not testing),
             payments_provider=get("PAYMENTS_PROVIDER", "none").lower(),
             mp_access_token=get("MP_ACCESS_TOKEN"),
@@ -334,6 +349,12 @@ def validate_settings(s: Settings) -> list[str]:
         problems.append("O assistente exige AI_API_KEY e AI_MODEL.")
     if s.ai_provider == "openai" and s.ai_base_url and not s.ai_base_url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         problems.append("AI_BASE_URL precisa usar https (http só para localhost).")
+    if s.separation_backend not in {"auto", "demucs", "dsp"}:
+        problems.append("SEPARATION_BACKEND deve ser auto, demucs ou dsp.")
+    if s.transcription_backend not in {"auto", "basic_pitch", "pyin"}:
+        problems.append("TRANSCRIPTION_BACKEND deve ser auto, basic_pitch ou pyin.")
+    if s.demucs_device not in {"auto", "cpu", "cuda"}:
+        problems.append("DEMUCS_DEVICE deve ser auto, cpu ou cuda.")
     if s.jobs_mode not in {"thread", "inline", "rq"}:
         problems.append("JOBS_MODE deve ser thread, inline ou rq.")
     if s.render_sample_rate not in (44100, 48000):

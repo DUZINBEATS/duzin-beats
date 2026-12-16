@@ -31,8 +31,10 @@ def upload_reference(project_id: str):
     if file is None or not file.filename:
         raise ValidationFailed(details=[{"field": "file", "code": "required"}])
     data = file.stream.read(41 * 1024 * 1024)
-    ref = get_services().references.upload(g.principal, _id(project_id), data, file.filename, request_context())
-    return jsonify(reference=iso_all(ref)), 201
+    authorized = str(request.form.get("authorized", "")).lower() in ("1", "true", "on", "sim")
+    ref = get_services().references.upload(g.principal, _id(project_id), data, file.filename, request_context(), authorized=authorized)
+    # 201 = análise pronta (cache ou processamento imediato); 202 = aceita, analisando em segundo plano
+    return jsonify(reference=iso_all(ref)), 201 if ref["status"] in ("done", "failed") else 202
 
 
 @reference_bp.get("/projects/<project_id>/references")
@@ -45,6 +47,13 @@ def list_references(project_id: str):
 @require_auth
 def get_reference(ref_id: str):
     return jsonify(reference=iso_all(get_services().references.get(g.principal, _id(ref_id))))
+
+
+@reference_bp.post("/references/<ref_id>/retry")
+@require_auth
+@rate_limited("sample_imports", by="user")
+def retry_reference(ref_id: str):
+    return jsonify(reference=iso_all(get_services().references.retry(g.principal, _id(ref_id), request_context()))), 202
 
 
 @reference_bp.get("/references/<ref_id>/audio")

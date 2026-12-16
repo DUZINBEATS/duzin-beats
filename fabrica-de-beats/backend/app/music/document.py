@@ -28,7 +28,7 @@ ROLE_GROUP = {
     "harmony": "harmony", "pad": "harmony", "violao": "harmony", "cavaquinho": "harmony", "teclado": "harmony",
     "melody": "melody", "lead": "melody", "guitarra": "melody", "sanfona": "melody",
 }
-LIMITS = {"tracks": 32, "notes_per_track": 4000, "bars": (1, 64), "bpm": (40.0, 220.0), "effects": 8, "markers": 64, "parts": 32}
+LIMITS = {"tracks": 32, "notes_per_track": 8000, "bars": (1, 192), "bpm": (40.0, 220.0), "effects": 8, "markers": 64, "parts": 32}
 _ID_RE = re.compile(r"^[a-z0-9_]{3,40}$")
 _REF_RE = re.compile(r"^(builtin|sample):[A-Za-z0-9_.\-]{1,100}$")
 _CUSTOM_ROLE_RE = re.compile(r"^custom\.[a-z0-9_]{1,24}$")
@@ -134,6 +134,7 @@ def validate_document(doc: Any) -> dict:
         "kit": meta_in.get("kit"),
         "combination": meta_in.get("combination"),
         "progression": meta_in.get("progression"),
+        "reference": meta_in.get("reference"),
     }
     if meta["style"] not in STYLES:
         errors.append({"path": "meta.style", "code": "style_unknown"})
@@ -146,6 +147,9 @@ def validate_document(doc: Any) -> dict:
         _num(meta["slot"], 1, 4, "meta.slot", errors, integer=True)
     if meta["combination"] is not None and len(json.dumps(meta["combination"])) > 20000:
         errors.append({"path": "meta.combination", "code": "too_large"})
+    # caixa gerada a partir de uma referência: de onde veio, modo, semelhança medida e por que cada instrumento
+    if meta["reference"] is not None and (not isinstance(meta["reference"], dict) or len(json.dumps(meta["reference"], default=str)) > 20000):
+        errors.append({"path": "meta.reference", "code": "reference_meta_invalid"})
 
     prog = meta["progression"]
     if prog is not None:

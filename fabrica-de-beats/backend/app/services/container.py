@@ -67,10 +67,13 @@ def make_studio(*, settings: "Settings", repos: dict, storage: Any, audit: Any, 
     boxes = BoxService(d)
     from app.services.reference import ReferenceService
 
+    references = ReferenceService(d, repos["references"])
+    d.references = references  # a geração por referência lê o perfil musical por aqui
+
     from app.services.assistant import AssistantService
 
     bench = BenchService(d, boxes)
-    return {"billing": billing, "deps": d, "references": ReferenceService(d, repos["references"]), "assistant": AssistantService(d, repos["assistant"], provider, boxes, bench), "projects": ProjectService(d), "generations": GenerationService(d), "boxes": boxes, "bench": bench, "library": LibraryService(d), "exports": ExportService(d, boxes)}
+    return {"billing": billing, "deps": d, "references": references, "assistant": AssistantService(d, repos["assistant"], provider, boxes, bench), "projects": ProjectService(d), "generations": GenerationService(d), "boxes": boxes, "bench": bench, "library": LibraryService(d), "exports": ExportService(d, boxes)}
 
 
 def build_runner(settings: "Settings", tasks: dict, app: Any, redis_client: Any) -> Any:
@@ -79,7 +82,7 @@ def build_runner(settings: "Settings", tasks: dict, app: Any, redis_client: Any)
     if settings.jobs_mode == "inline":
         return InlineRunner(tasks)
     if settings.jobs_mode == "rq":
-        return RqRunner(redis_client)
+        return RqRunner(redis_client, timeout_s=max(900, settings.reference_job_timeout_s))
     return ThreadRunner(tasks, app)
 
 
@@ -141,8 +144,9 @@ def build_services(settings: "Settings", *, hasher: Any = None, app: Any = None)
 
     deps = studio.pop("deps")
     account = AccountService(users=users, sessions=sessions, hasher=hasher, projects=studio["projects"], boxes=studio["boxes"], library=studio["library"], billing=studio["billing"], deps=deps, assistant=studio["assistant"])
-    tasks = {"generation": studio["generations"].run}
+    tasks = {"generation": studio["generations"].run, "reference_analysis": studio["references"].run}
     runner = build_runner(settings, tasks, app, redis_client)
     studio["generations"].bind_runner(runner)
+    studio["references"].bind_runner(runner)
     return Services(settings=settings, store=store, limiter=limiter, tokens=tokens, csrf=csrf, hasher=hasher, audit=audit, uow=uow, users=users, auth=auth, storage=storage, mail_transport=transport,
                     runner=runner, tasks=tasks, redis=redis_client, readiness={"database": _database_ready, "redis": store.ping}, account=account, **studio)

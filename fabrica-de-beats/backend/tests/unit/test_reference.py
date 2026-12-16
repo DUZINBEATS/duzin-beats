@@ -159,7 +159,7 @@ class ReferenceApiTests(ApiScenarios, StudioScenarios, unittest.TestCase):
         self.tmp.cleanup()
 
     def send(self, token, project_id, content, filename="ref.wav", client=None):  # noqa: ANN001
-        return (client or self.client).post(f"/api/v1/projects/{project_id}/references", data={"file": (io.BytesIO(content), filename)}, headers=bearer(token))
+        return (client or self.client).post(f"/api/v1/projects/{project_id}/references", data={"file": (io.BytesIO(content), filename), "authorized": "true"}, headers=bearer(token))
 
     def beat_wav(self, bars=8, seed=3):  # noqa: ANN001
         d = generate_beat_boxes(GenerationRequest(style="trap", master_seed=seed, bars=bars))[0]
@@ -177,8 +177,15 @@ class ReferenceApiTests(ApiScenarios, StudioScenarios, unittest.TestCase):
         self.assertEqual(ref["status"], "done")
         a = ref["analysis"]
         self.assertTrue(abs(a["tempo"]["bpm"] - bpm) / bpm < 0.02)
-        self.assertEqual(set(a), {"status", "duration_s", "analyzed_s", "tempo", "key", "sections", "rhythm", "loudness", "spectrum", "warnings", "suggestion"})
+        # perfil musical completo (fb.refprofile/1): os campos antigos continuam, os novos foram acrescentados
+        legacy = {"status", "duration_s", "analyzed_s", "tempo", "key", "sections", "rhythm", "loudness", "spectrum", "warnings", "suggestion"}
+        profile = {"profile_version", "engine", "meter", "grid", "drums", "bass", "harmony", "melody", "vocals", "instruments", "arrangement", "production", "stems"}
+        self.assertTrue(legacy | profile <= set(a), set(a) ^ (legacy | profile))
+        self.assertNotIn("transcription", a)  # transcrição nota a nota é interna (nunca sai pela API)
+        self.assertEqual(a["stems"]["stored"], False)
         self.assertEqual(a["suggestion"]["bpm"], a["tempo"]["bpm"])
+        self.assertEqual((ref["progress"], ref["rights_confirmed"]), (100, False))
+        self.assertTrue(ref["style_suggestions"])
         listing = self.api("get", f"/api/v1/projects/{project['id']}/references", token).get_json()["references"]
         self.assertEqual([x["id"] for x in listing], [ref["id"]])
         audio = self.api("get", f"/api/v1/references/{ref['id']}/audio", token)
@@ -205,7 +212,11 @@ class ReferenceApiTests(ApiScenarios, StudioScenarios, unittest.TestCase):
             r = self.send(token, project["id"], content, name)
             self.assertIn(r.status_code, (400, 422), label)
         self.assertEqual(self.api("get", f"/api/v1/projects/{project['id']}/references", token).get_json()["references"], [])
-        self.assertEqual(list(Path(self.tmp.name, "private").rglob("*.wav")), [])  # nada ficou no armazenamento
+        self.assertEqual(list(Path(self.tmp.name, "private").rglob("*.*")), [])  # nada ficou no armazenamento
+        wav0, _ = self.beat_wav(bars=4)
+        no_auth = self.client.post(f"/api/v1/projects/{project['id']}/references", data={"file": (io.BytesIO(wav0), "ref.wav")}, headers=bearer(token))
+        self.assertEqual((no_auth.status_code, no_auth.get_json()["error"]["details"][0]["code"]), (422, "authorization_required"))
+        self.assertEqual(list(Path(self.tmp.name, "private").rglob("*.*")), [])  # sem autorização: nada guardado
         self.assertEqual(self.client.post(f"/api/v1/projects/{project['id']}/references", headers=bearer(token)).status_code, 422)  # sem arquivo
         wav, _ = self.beat_wav(bars=4)
         for _ in range(5):
@@ -220,8 +231,9 @@ class ReferenceApiTests(ApiScenarios, StudioScenarios, unittest.TestCase):
         wav, _ = self.beat_wav(bars=4)
         self.assertEqual(self.send(token, project["id"], wav).status_code, 201)
         self.assertEqual(len(list(Path(self.tmp.name, "private").rglob("*.wav"))), 1)
+        self.assertEqual(len(list(Path(self.tmp.name, "private").rglob("*.bin"))), 1)  # o original enviado também é preservado
         self.assertEqual(self.api("delete", f"/api/v1/projects/{project['id']}", token).status_code, 200)
-        self.assertEqual(list(Path(self.tmp.name, "private").rglob("*.wav")), [])
+        self.assertEqual(list(Path(self.tmp.name, "private").rglob("*.*")), [])
 
 
 if __name__ == "__main__":

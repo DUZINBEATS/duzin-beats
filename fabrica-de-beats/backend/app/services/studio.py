@@ -19,7 +19,7 @@ from app.errors import BadRequest, ConflictError, NotFoundError, PayloadTooLarge
 from app.music import combine as combine_mod
 from app.music import ops as ops_mod
 from app.music import theory
-from app.music.document import GROUPS, ROLE_GROUP, STYLES, DocumentError, document_hash, validate_document
+from app.music.document import GROUPS, LIMITS, ROLE_GROUP, STYLES, DocumentError, document_hash, validate_document
 from app.music.analysis import audio_problems
 from app.music.export import BIT_DEPTHS, MP3_BITRATES, SAMPLE_RATES, ExportError, peaks as make_peaks, resample, stems_zip, to_midi_bytes, to_mp3_bytes, to_wav_bytes
 from app.music.document import notes_hash
@@ -104,6 +104,7 @@ class Deps:
     clock: Callable[[], Any]
     settings: Any
     billing: Any = None  # BillingService: limites e créditos do plano (None = sem controle de plano)
+    references: Any = None  # ReferenceService: perfil musical para a geração por referência
 
     def log(self, event: str, principal: Principal, ctx: RequestContext, *, target_type: str | None = None, target_id: Any = None, outcome: str = "success", details: dict | None = None) -> None:
         self.audit.record(event, outcome=outcome, actor_id=uuid.UUID(principal.user_id), target_type=target_type, target_id=str(target_id) if target_id else None,
@@ -245,10 +246,22 @@ class GenerationService(Base):
         self.runner = runner
 
     def _parse(self, principal: Principal, params: dict) -> dict:
-        extra = set(params) - {"style", "bpm", "tonic", "mode", "bars", "kit", "instruments", "master_seed"}
+        extra = set(params) - {"style", "bpm", "tonic", "mode", "bars", "kit", "instruments", "master_seed", "reference_id", "reference_mode", "rights_confirmed"}
         if extra:
             raise ValidationFailed(details=[{"field": k, "code": "extra_forbidden"} for k in sorted(extra)])
-        if params.get("style") not in STYLES:
+        ref_id = None
+        if params.get("reference_id") is not None:
+            ref_id = parse_uuid_v4(params["reference_id"]) if isinstance(params["reference_id"], str) else None
+            if ref_id is None:
+                raise issue("reference_id", "reference_invalid")
+        ref_mode = params.get("reference_mode") or "inspirado"
+        if ref_mode not in ("inspirado", "fiel") or (ref_mode != "inspirado" and ref_id is None):
+            raise issue("reference_mode", "reference_mode_invalid")
+        if ref_mode == "fiel" and params.get("rights_confirmed") is not True:
+            raise issue("rights_confirmed", "rights_required")
+        if ref_id is not None and params.get("style") == "auto":
+            params = {**params, "style": None}
+        if params.get("style") not in STYLES and not (ref_id is not None and params.get("style") is None):
             raise issue("style", "style_unknown")
         bpm = None if params.get("bpm") is None else _num(params, "bpm", 40, 220)
         bars = 8 if params.get("bars") is None else _num(params, "bars", 4, 16, integer=True)
@@ -275,7 +288,8 @@ class GenerationService(Base):
                 user_kit, kit = kit, None
             else:
                 raise issue("kit", "kit_unknown")
-        return {"style": params["style"], "bpm": bpm, "tonic": tonic, "mode": mode, "bars": bars, "kit": kit, "kit_user": user_kit, "instruments": merged, "master_seed": seed}
+        return {"style": params["style"], "bpm": bpm, "tonic": tonic, "mode": mode, "bars": bars, "kit": kit, "kit_user": user_kit, "instruments": merged, "master_seed": seed,
+                "reference_id": str(ref_id) if ref_id else None, "reference_mode": ref_mode if ref_id else None, "rights_confirmed": bool(params.get("rights_confirmed")) if ref_id else None}
 
     def start(self, principal: Principal, project_id: uuid.UUID, params: dict, ctx: RequestContext) -> Any:
         project = _own(self.d.projects.get(project_id), principal)
@@ -284,11 +298,22 @@ class GenerationService(Base):
         if self.d.boxes.count_in_project(project.id) + 4 > self._box_cap(_uid(principal)):
             raise ConflictError("Este projeto atingiu o limite de caixas. Exclua algumas antes de gerar.", code="box_limit")
         request = self._parse(principal, params)
+        if request["reference_id"]:
+            ref = self.d.references.for_generation(_uid(principal), project.id, uuid.UUID(request["reference_id"]))
+            if request["style"] is None:
+                from app.music.refengine.reconstruct import suggest_style
+
+                request["style"] = suggest_style(ref.analysis)[0]["style"]
+            if request["reference_mode"] == "fiel" and getattr(ref, "rights_confirmed_at", None) is None:
+                ref.rights_confirmed_at = self.d.clock()  # declaração de direitos registrada (e auditada abaixo)
+            request["bars"] = int(min(160, max(4, (ref.analysis.get("grid") or {}).get("bars") or 8)))
         seed = request["master_seed"] if request["master_seed"] is not None else new_master_seed()
         request["master_seed"] = seed
         request["charge"] = self._charge(_uid(principal), "generation")  # 403 plan_limit/plan_required se não puder gerar
         job = self.d.generations.create(project_id=project.id, owner_id=_uid(principal), request=request, master_seed=seed, now=self.d.clock())
-        self.d.log("studio.generation.start", principal, ctx, target_type="generation", target_id=job.id, details={"style": request["style"], "bars": request["bars"]})
+        self.d.log("studio.generation.start", principal, ctx, target_type="generation", target_id=job.id,
+                   details={"style": request["style"], "bars": request["bars"], "reference_id": request["reference_id"], "reference_mode": request["reference_mode"],
+                            "rights_confirmed": request["rights_confirmed"]})
         self.d.uow.commit()
         self.runner.submit("generation", str(job.id))
         return job
@@ -308,9 +333,12 @@ class GenerationService(Base):
         owner, saved = job.owner_id, []
         try:
             r = job.request
-            self._progress(job, 8, "Compondo as quatro caixas")
-            docs = generate_beat_boxes(GenerationRequest(style=r["style"], bpm=r["bpm"], tonic=r["tonic"], mode=r["mode"], bars=r["bars"], kit=r["kit"], instruments=r["instruments"], master_seed=job.master_seed))
             catalog, outs = self.catalog_for(owner), []
+            if r.get("reference_id"):
+                docs = self._from_reference(job, r, catalog)
+            else:
+                self._progress(job, 8, "Compondo as quatro caixas")
+                docs = generate_beat_boxes(GenerationRequest(style=r["style"], bpm=r["bpm"], tonic=r["tonic"], mode=r["mode"], bars=r["bars"], kit=r["kit"], instruments=r["instruments"], master_seed=job.master_seed))
             for i, doc in enumerate(docs):
                 self._progress(job, 15 + 20 * i, f"Renderizando a caixa {i + 1} de 4")
                 out = self.render_output(doc, catalog)
@@ -355,6 +383,24 @@ class GenerationService(Base):
         self.d.generations.mark_failed(job, code, message, self.d.clock())
         self._refund(job.owner_id, (job.request or {}).get("charge"), str(job.id))  # falhou: devolve o crédito
         self.d.uow.commit()
+
+    def _from_reference(self, job: Any, r: dict, catalog: InstrumentCatalog) -> list[dict]:
+        """Quatro caixas reconstruídas a partir do perfil musical da referência (motor refengine)."""
+        from app.music.refengine.reconstruct import ReconstructionError, generate_from_reference
+
+        ref = self.d.references.refs.get(uuid.UUID(r["reference_id"]))
+        if ref is None or getattr(ref, "status", "done") != "done" or not (ref.analysis or {}).get("profile_version"):
+            raise GenerationError("reference_unavailable", "A referência foi excluída ou ainda não foi analisada.")
+        self._progress(job, 8, "Lendo o perfil musical da referência")
+        samples = [{"ref": f"sample:{s.id}", "category": s.category} for s in self.d.library.list_samples(job.owner_id)]
+        key = {"tonic": r["tonic"], "mode": r["mode"]} if r.get("tonic") and r.get("mode") else None
+        self._progress(job, 10, "Escolhendo instrumentos e reconstruindo as quatro caixas")
+        try:
+            return generate_from_reference(ref.analysis, style=r["style"], master_seed=job.master_seed, mode=r.get("reference_mode") or "inspirado", catalog=catalog,
+                                           user_samples=samples, kit=r.get("kit"), instruments=r.get("instruments") or None, bpm=r.get("bpm"), key=key,
+                                           reference_id=str(ref.id), reference_name=ref.name)
+        except ReconstructionError as exc:
+            raise GenerationError(exc.code, exc.message) from exc
 
     def recover_stale(self) -> int:
         """Marca como falhas as gerações 'em execução' sem sinal de vida (processo caiu)."""
@@ -439,7 +485,7 @@ class BoxService(Base):
             return ops_mod.swap_instrument(doc, tid(), args["ref"])
         if op == "set_notes":
             notes = args.get("notes")
-            if not isinstance(notes, list) or len(notes) > 4000:
+            if not isinstance(notes, list) or len(notes) > LIMITS["notes_per_track"]:
                 raise issue("args.notes", "notes_invalid")
             return ops_mod.set_notes(doc, tid(), notes)
         if op == "set_mixer":
@@ -461,7 +507,7 @@ class BoxService(Base):
             if args["role"] not in ROLE_GROUP and group is None:
                 raise issue("args.group", "missing")
             notes = args.get("notes") or []
-            if not isinstance(notes, list) or len(notes) > 4000:
+            if not isinstance(notes, list) or len(notes) > LIMITS["notes_per_track"]:
                 raise issue("args.notes", "notes_invalid")
             return ops_mod.add_track(doc, args["role"], _text(args, "name", 40), args["ref"], notes, group)
         if op == "remove_track":
@@ -505,6 +551,30 @@ class BoxService(Base):
         self._commit_version(principal, box, new_doc, {"op": "regenerate_track", "args": {"track_id": track_id, "seed": seed}, "summary": f"Faixa regenerada: {name}"}, f"Faixa regenerada: {name}", ctx)
         return self.view(principal, box_id)
 
+    def _regenerate_reference_box(self, box: Any, doc: dict, seed: int, avoid: set[str]) -> dict | None:
+        """Caixa feita por referência: nova versão continua presa ao perfil da referência (se ela ainda existir)."""
+        from app.music.refengine.reconstruct import ReconstructionError, choose_instruments, reconstruct_box
+
+        meta = doc["meta"]
+        refs = getattr(self.d, "references", None)
+        ref = refs.refs.get(uuid.UUID(meta["reference"]["id"])) if refs is not None else None
+        if ref is None or getattr(ref, "status", "done") != "done" or ref.owner_id != box.owner_id or not (ref.analysis or {}).get("profile_version"):
+            return None  # referência excluída: cai no regenerador do estilo (mesma harmonia guardada)
+        catalog = self.catalog_for(box.owner_id)
+        samples = [{"ref": f"sample:{s.id}", "category": s.category} for s in self.d.library.list_samples(box.owner_id)]
+        ranked = choose_instruments(ref.analysis, meta["style"], catalog, samples, meta.get("kit"))
+        avoid = set(avoid) | {notes_hash(doc)}
+        for attempt in range(6):
+            try:
+                cand = reconstruct_box(ref.analysis, style=meta["style"], profile=meta["profile"], slot=meta["slot"], seed=derive_seed(seed, meta["slot"] or 1, attempt),
+                                       master_seed=meta.get("master_seed") or seed, mode=meta["reference"].get("mode") or "inspirado", ranked=ranked, bpm=doc["tempo"]["bpm"],
+                                       key=doc["key"], kit=meta.get("kit"), reference_id=str(ref.id), reference_name=ref.name)
+            except ReconstructionError as exc:
+                raise GenerationError(exc.code, exc.message) from exc
+            if notes_hash(cand) not in avoid:
+                return cand
+        raise GenerationError("boxes_not_distinct", "Não foi possível gerar uma versão diferente. Tente novamente.")
+
     def regenerate_whole(self, principal: Principal, box_id: uuid.UUID, seed: Any, keep_tempo_key: Any, ctx: RequestContext) -> dict:
         """Nova versão da caixa INTEIRA. Histórico preservado (dá para desfazer); as outras caixas não são tocadas."""
         box = self.load(principal, box_id)
@@ -523,7 +593,9 @@ class BoxService(Base):
         box_id = box.id
         siblings = {notes_hash(self.version(b).document) for b in self.d.boxes.list_for_generation(box.generation_id) if b.id != box.id and b.deleted_at is None} if box.generation_id else set()
         try:
-            new_doc = regenerate_box(doc, seed, keep_tempo_key=True if keep_tempo_key is None else keep_tempo_key, avoid_hashes=siblings)
+            new_doc = self._regenerate_reference_box(box, doc, seed, siblings) if (doc["meta"].get("reference") or {}).get("id") else None
+            if new_doc is None:
+                new_doc = regenerate_box(doc, seed, keep_tempo_key=True if keep_tempo_key is None else keep_tempo_key, avoid_hashes=siblings)
         except GenerationError as exc:
             raise ConflictError(exc.message, code=exc.code) from exc
         new_doc["meta"]["name"] = box.name

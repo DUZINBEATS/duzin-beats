@@ -1,0 +1,275 @@
+"""Motor de referência: análise da música inteira -> perfil -> quatro caixas. Tudo medido contra gabarito conhecido.
+
+As "músicas de referência" destes testes são renderizadas pelo próprio motor a partir de partituras conhecidas
+(gabarito exato de BPM, tom, acordes, bateria e baixo). Os stems "oráculo" isolam a qualidade da transcrição da
+qualidade da separação; o caminho completo (mix -> separação DSP -> perfil) também é testado.
+"""
+from __future__ import annotations
+
+import io
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+
+import numpy as np
+
+from app.music.document import notes_hash, validate_document
+from app.music.generation import GenerationRequest, generate_beat_boxes
+from app.music.instruments import InstrumentCatalog
+from app.music.refengine import rhythm
+from app.music.refengine.analyze import analyze_stereo, public_view
+from app.music.refengine.audio import to_analysis_rate
+from app.music.refengine.reconstruct import MELODY_PITCH_CEILING, generate_from_reference
+from app.music.refengine.separation import DspSeparator, Stems
+from app.music.render import RenderOptions, render_document
+from app.music.export import to_wav_bytes
+from tests.api_scenarios import HIGH_REGISTER, ApiScenarios
+from tests.fakes import build_fake_app
+from tests.studio_scenarios import StudioScenarios, bearer
+from tests.unit.test_billing import helpers_only
+
+CAT = InstrumentCatalog()
+PAD_S = 1.3
+_CACHE: dict = {}
+
+
+def song(style: str, tonic: str, mode: str, seed: int, bars: int = 16) -> dict:
+    """Música sintética com gabarito: documento, mix estéreo (com 1,3 s de silêncio antes) e stems oráculo."""
+    k = (style, tonic, mode, seed, bars)
+    if k in _CACHE:
+        return _CACHE[k]
+    doc = generate_beat_boxes(GenerationRequest(style=style, tonic=tonic, mode=mode, bars=bars, master_seed=seed))[0]
+    res = render_document(doc, CAT, RenderOptions(want_stems=True, fold_tail=False))
+    pad = int(PAD_S * 44100)
+    groups: dict[str, list] = {"drums": [], "bass": [], "other": []}
+    for t in doc["tracks"]:
+        groups[{"drums": "drums", "percussion": "drums", "bass": "bass"}.get(t["group"], "other")].append(res.stems[t["id"]])
+    stems = {g: np.concatenate([np.zeros((2, pad)), sum(v).T], axis=1).astype(np.float32) for g, v in groups.items()}
+    mix = stems["drums"] + stems["bass"] + stems["other"]
+    _CACHE[k] = {"doc": doc, "mix": mix, "stems": stems}
+    return _CACHE[k]
+
+
+class Oracle:
+    def __init__(self, stems: dict, mix: np.ndarray) -> None:
+        self.s, self.mix = stems, mix
+
+    def separate(self, stereo, progress=None):  # noqa: ANN001, ANN201
+        m = lambda x: to_analysis_rate(x, 44100)  # noqa: E731
+        return Stems(drums=m(self.s["drums"]), bass=m(self.s["bass"]), other=m(self.s["other"]), vocals=None, mix=m(self.mix), method="oracle")
+
+
+def analyzed(style: str, tonic: str, mode: str, seed: int) -> tuple[dict, dict]:
+    k = ("a", style, tonic, mode, seed)
+    if k not in _CACHE:
+        s = song(style, tonic, mode, seed)
+        _CACHE[k] = analyze_stereo(s["mix"], Oracle(s["stems"], s["mix"]))
+    return song(style, tonic, mode, seed), _CACHE[k]
+
+
+def f1(est: list[float], ref: list[float], tol: float) -> float:
+    used, tp = set(), 0
+    for r in ref:
+        c = [i for i, e in enumerate(est) if i not in used and abs(e - r) <= tol]
+        if c:
+            used.add(min(c, key=lambda i: abs(est[i] - r)))
+            tp += 1
+    p, rc = tp / max(1, len(est)), tp / max(1, len(ref))
+    return 2 * p * rc / max(1e-9, p + rc)
+
+
+def truth_times(doc: dict, roles: tuple[str, ...]) -> list[float]:
+    spb = 60.0 / doc["tempo"]["bpm"]
+    return sorted({round(PAD_S + n["s"] * spb, 3) for t in doc["tracks"] if t["role"] in roles for n in t["notes"]})
+
+
+class AnalysisAccuracyTests(unittest.TestCase):
+    def test_tempo_downbeat_key_and_bars_against_ground_truth(self):
+        for style, tonic, mode, seed in (("trap", "A", "minor", 11), ("sertanejo", "G", "major", 7), ("drill", "F#", "minor", 9)):
+            s, a = analyzed(style, tonic, mode, seed)
+            with self.subTest(style=style):
+                bpm = s["doc"]["tempo"]["bpm"]
+                self.assertLess(abs(a["tempo"]["bpm"] - bpm) / bpm, 0.01, a["tempo"])
+                self.assertAlmostEqual(a["tempo"]["first_beat_s"], PAD_S, delta=0.05)  # compasso 0 no lugar certo
+                self.assertIn(a["grid"]["bars"], (16, 17))
+                self.assertEqual((a["key"]["tonic"], a["key"]["mode"]), (tonic, mode), a["key"])
+
+    def test_drum_events_are_found_where_they_were_played(self):
+        s, a = analyzed("trap", "A", "minor", 11)
+        hits = a["transcription"]["drums"]
+        starts = a["grid"]["bar_starts_s"]
+        spb = 60.0 / a["tempo"]["bpm"]
+        est = {r: [starts[b] + e[0] * spb for b, bar in enumerate(hits) for e in bar.get(r, [])] for r in ("kick", "snare")}
+        self.assertGreaterEqual(f1(est["kick"], truth_times(s["doc"], ("kick",)), 0.05), 0.9)
+        self.assertGreaterEqual(f1(est["snare"], truth_times(s["doc"], ("snare", "clap")), 0.05), 0.7)
+
+    def test_bass_line_and_chords_follow_the_score(self):
+        s, a = analyzed("sertanejo", "G", "major", 7)
+        prog = s["doc"]["meta"]["progression"]
+        truth = {}
+        for c in prog:
+            for b in range(c["bar"], c["bar"] + c["bars"]):
+                truth[b] = c["root"] % 12
+        got = a["transcription"]["bar_chords"]
+        roots_ok = np.mean([got[b] is not None and got[b]["root"] == truth[b] for b in range(16)])
+        self.assertGreaterEqual(roots_ok, 0.8, got)
+        ref_bass = [n for t in s["doc"]["tracks"] if t["role"] == "bass" for n in t["notes"]]
+        est = a["transcription"]["bass"]
+        on = {round(n["s"] * 4) / 4: n["p"] for n in ref_bass}
+        matched = [on.get(round((n[0] * 4 + n[1]) * 4) / 4) == n[3] for n in est]
+        self.assertGreaterEqual(np.mean(matched), 0.7)
+
+    def test_whole_song_is_analyzed_not_an_excerpt(self):
+        s, a = analyzed("trap", "A", "minor", 11)
+        self.assertAlmostEqual(a["analyzed_s"], a["duration_s"], delta=0.01)
+        last = max(b for b, bar in enumerate(a["transcription"]["drums"]) if bar)
+        self.assertGreaterEqual(last, 15)  # ataques transcritos até o último compasso
+        self.assertTrue(a["arrangement"]["sections"])
+        self.assertEqual(sum(x["bars"] for x in a["arrangement"]["sections"]), a["grid"]["bars"])
+
+    def test_full_mix_path_with_dsp_separation_and_public_view(self):
+        s = song("trap", "A", "minor", 11)
+        a = analyze_stereo(s["mix"], DspSeparator())
+        self.assertEqual(a["status"], "done")
+        self.assertEqual(a["engine"]["separation"]["method"], "dsp_fallback")
+        self.assertTrue(any("voz" in w.lower() for w in a["warnings"]))  # declara que a voz NÃO foi separada
+        self.assertLess(abs(a["tempo"]["bpm"] - 138) / 138, 0.02)
+        self.assertNotIn("transcription", public_view(a))
+
+    def test_quantize_and_swing_helpers(self):
+        self.assertEqual(rhythm.quantize(1.26)[0], 1.25)
+        self.assertAlmostEqual(rhythm.quantize(1.33)[0], 1.3333, places=3)
+        straight = np.arange(0, 32, 0.25)
+        self.assertEqual(rhythm.swing_of(straight)["feel"], "reto")
+
+
+class ReconstructionTests(unittest.TestCase):
+    def test_exactly_four_valid_distinct_full_length_boxes(self):
+        _, a = analyzed("trap", "A", "minor", 11)
+        docs = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)
+        self.assertEqual(len(docs), 4)
+        self.assertEqual(len({notes_hash(d) for d in docs}), 4)
+        for d in docs:
+            validate_document(d)
+            self.assertEqual(d["length_bars"], a["grid"]["bars"])  # música inteira, não um loop
+            self.assertAlmostEqual(d["tempo"]["bpm"], a["tempo"]["bpm"], delta=0.05)
+            self.assertEqual(d["key"], {"tonic": a["key"]["tonic"], "mode": a["key"]["mode"]})
+            self.assertGreaterEqual(len(d["parts"]), 2)
+            self.assertEqual(d["meta"]["reference"]["mode"], "inspirado")
+        self.assertEqual([d["meta"]["profile"] for d in docs], ["reference", "commercial", "creative", "experimental"])
+
+    def test_box_one_reproduces_the_reference_drum_grid(self):
+        s, a = analyzed("trap", "A", "minor", 11)
+        d = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)[0]
+        for role in ("kick", "snare"):
+            truth = sorted(n["s"] for t in s["doc"]["tracks"] if t["role"] == role for n in t["notes"])
+            got = sorted(n["s"] for t in d["tracks"] if t["role"] == role for n in t["notes"])
+            beats_shift = 0.0  # compasso 0 da caixa = compasso 0 da música (o silêncio inicial fica fora)
+            self.assertGreaterEqual(f1([g + beats_shift for g in got], truth, 0.13), 0.85 if role == "kick" else 0.7, role)
+
+    def test_original_melody_respects_similarity_ceiling_and_fiel_mode_keeps_notes(self):
+        _, a = analyzed("trap", "A", "minor", 11)
+        insp = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)
+        for d in insp:
+            sim = d["meta"]["reference"]["similarity"]
+            if "melody_pitch_match" in sim:
+                self.assertLessEqual(sim["melody_pitch_match"], MELODY_PITCH_CEILING + 1e-9)
+        fiel = generate_from_reference(a, style="trap", master_seed=5, mode="fiel", catalog=CAT)[0]
+        mel = [n["p"] for t in fiel["tracks"] if t["role"] == "melody" for n in t["notes"]]
+        ref = [n[3] for n in a["transcription"]["melody"]]
+        self.assertEqual(mel[: len(ref) - 1], ref[: len(mel)][: len(ref) - 1])
+
+    def test_instruments_are_chosen_by_timbre_not_all_of_them(self):
+        _, a = analyzed("trap", "A", "minor", 11)
+        d = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)[0]
+        refs = {t["role"]: t["instrument"]["ref"] for t in d["tracks"]}
+        # a referência foi tocada com kick.deep, snare.tight, perc.rim, 808 distorcido e lead.pluck
+        self.assertEqual(refs.get("kick"), "builtin:kick.deep")
+        self.assertEqual(refs.get("snare"), "builtin:snare.tight")
+        self.assertEqual(refs.get("bass"), "builtin:bass.808_dist")
+        self.assertEqual(refs.get("melody"), "builtin:lead.pluck")
+        self.assertLess(len(d["tracks"]), 12)
+
+    def test_contrasting_references_produce_contrasting_profiles_and_boxes(self):
+        _, a = analyzed("trap", "A", "minor", 11)
+        _, b = analyzed("sertanejo", "G", "major", 7)
+        self.assertNotEqual((a["key"]["tonic"], a["key"]["mode"]), (b["key"]["tonic"], b["key"]["mode"]))
+        self.assertGreater(abs(a["tempo"]["bpm"] - b["tempo"]["bpm"]), 20)
+        da = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)
+        db = generate_from_reference(b, style="trap", master_seed=5, mode="inspirado", catalog=CAT)  # MESMO estilo e semente
+        for x, y in zip(da, db):
+            self.assertNotEqual(x["tempo"]["bpm"], y["tempo"]["bpm"])
+            self.assertNotEqual(x["key"], y["key"])
+            kx = {round(n["s"] % 4, 2) for t in x["tracks"] if t["role"] == "kick" for n in t["notes"]}
+            ky = {round(n["s"] % 4, 2) for t in y["tracks"] if t["role"] == "kick" for n in t["notes"]}
+            self.assertNotEqual(kx, ky)
+
+    def test_rendered_audio_matches_the_midi_notes(self):
+        _, a = analyzed("trap", "A", "minor", 11)
+        d = generate_from_reference(a, style="trap", master_seed=5, mode="inspirado", catalog=CAT)[0]
+        res = render_document(d, CAT, RenderOptions(want_stems=True, fold_tail=False))
+        kick = next(t for t in d["tracks"] if t["role"] == "kick")
+        x = to_analysis_rate(res.stems[kick["id"]].T, res.sample_rate)
+        env = rhythm.onset_env(x)
+        from scipy import signal as sg
+
+        peaks, _ = sg.find_peaks(env, height=0.2, distance=int(0.06 * rhythm.FPS))
+        spb = 60.0 / d["tempo"]["bpm"]
+        self.assertGreaterEqual(f1(list(peaks / rhythm.FPS), [n["s"] * spb for n in kick["notes"]], 0.04), 0.95)
+        self.assertLess(res.peak, 1.0)
+        self.assertAlmostEqual(res.duration_s, d["length_bars"] * 4 * spb, delta=3.0)
+
+
+@helpers_only
+class ReferenceGenerationApiTests(ApiScenarios, StudioScenarios, unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.app = build_fake_app(Path(self.tmp.name), rate_rules=HIGH_REGISTER)
+        self.client, self.mail = self.app.test_client(), self.app.env_.mail
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_upload_profile_generate_four_boxes_regenerate_and_rules(self):
+        token = self.new_account()
+        project = self.new_project(token)
+        s = song("trap", "A", "minor", 11, bars=8)
+        wav = to_wav_bytes(s["mix"].T, 44100, 16)
+        r = self.client.post(f"/api/v1/projects/{project['id']}/references", data={"file": (io.BytesIO(wav), "ref.wav"), "authorized": "true"}, headers=bearer(token))
+        self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+        ref = r.get_json()["reference"]
+        self.assertEqual(ref["status"], "done")
+        # modo fiel sem declaração de direitos: recusado
+        bad = self.api("post", f"/api/v1/projects/{project['id']}/generations", token, {"style": "trap", "reference_id": ref["id"], "reference_mode": "fiel"})
+        self.assertEqual(bad.status_code, 422, self.txt(bad))
+        job = self.generate(token, project["id"], style="auto", reference_id=ref["id"], master_seed=9, bars=None)
+        self.assertEqual(job["status"], "succeeded", job)
+        boxes = job["boxes"]
+        self.assertEqual(len(boxes), 4)
+        docs = []
+        for b in boxes:
+            doc = self.box(token, b["id"])["document"]
+            docs.append(doc)
+            self.assertEqual(doc["meta"]["reference"]["id"], ref["id"])
+            self.assertAlmostEqual(doc["tempo"]["bpm"], ref["analysis"]["tempo"]["bpm"], delta=0.05)
+            self.assertEqual(doc["length_bars"], ref["analysis"]["grid"]["bars"])
+        self.assertEqual(len({notes_hash(d) for d in docs}), 4)
+        self.audio(token, boxes[0]["id"])  # áudio renderizado da caixa existe (200)
+        # outra conta não usa a referência alheia (nem no próprio projeto)
+        other = self.app.test_client()
+        t2 = self.new_account("bia", "bia@exemplo.com", client=other, ip="198.51.100.9")
+        p2 = self.new_project(t2, client=other)
+        r2 = self.api("post", f"/api/v1/projects/{p2['id']}/generations", t2, {"style": "trap", "reference_id": ref["id"]}, other)
+        self.assertEqual(r2.status_code, 404, self.txt(r2))
+        # nova versão da caixa continua presa à referência
+        regen = self.api("post", f"/api/v1/beat-boxes/{boxes[0]['id']}/regenerate", token, {"seed": 77})
+        self.assertEqual(regen.status_code, 200, self.txt(regen))
+        doc = self.box(token, boxes[0]["id"])["document"]
+        self.assertEqual(doc["meta"]["reference"]["id"], ref["id"])
+        self.assertNotEqual(notes_hash(doc), notes_hash(docs[0]))
+        self.assertTrue(uuid.UUID(ref["id"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -175,6 +175,8 @@ class FakeReferences:
     def get(self, ref_id): return self.items.get(ref_id)  # noqa: ANN001, ANN201, E704
     def list_for_project(self, project_id): return sorted((r for r in self.items.values() if r.project_id == project_id), key=lambda r: r.created_at, reverse=True)  # noqa: ANN001, ANN201, E704
     def count_for_project(self, project_id): return len(self.list_for_project(project_id))  # noqa: ANN001, ANN201, E704
-    def keys_for_project(self, project_id): return [r.storage_key for r in self.list_for_project(project_id)]  # noqa: ANN001, ANN201, E704
+    def keys_for_project(self, project_id): return [k for r in self.list_for_project(project_id) for k in (r.storage_key, getattr(r, "source_key", None)) if k]  # noqa: ANN001, ANN201, E704
+    def find_done_by_hash(self, owner_id, sha256): return next((r for r in sorted(self.items.values(), key=lambda r: r.created_at, reverse=True) if r.owner_id == owner_id and getattr(r, "sha256", None) == sha256 and getattr(r, "status", "done") == "done"), None)  # noqa: ANN001, ANN201, E501, E704
+    def stale_running(self, before): return [r for r in self.items.values() if getattr(r, "status", "done") in ("queued", "running") and r.updated_at is not None and r.updated_at < before]  # noqa: ANN001, ANN201, E704
     def delete(self, ref): self.items.pop(ref.id, None)  # noqa: ANN001, ANN201, E704
     def total_bytes(self, owner_id): return sum(r.size_bytes for r in self.items.values() if r.owner_id == owner_id)  # noqa: ANN001, ANN201, E704
