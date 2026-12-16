@@ -49,6 +49,11 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
 
   Com instrumentos amostrados (benchmark realista), os números caem: acordes 0,88, baixo F1 0,64, caixa 0,50. Com Demucs (opcional): tom 9/10, acordes 0,96, baixo 0,59. Em músicas reais não há gabarito, só consistência. Trate tom e acordes como sugestão.
 - **Ninguém ouviu as caixas geradas por referência** (`evidence/reference*/`). Não há avaliação de produtores. Não dá para afirmar qualidade profissional.
+- **Teste com 3 funks reais enviados pelo proprietário** (16/12/2026, pelo site, em modo de desenvolvimento): os três passaram de ponta a ponta (envio do MP4, análise, 4 caixas, exportação). Medido nesse teste:
+  - **o site sugeriu "Trap" para os três funks**: a sugestão de estilo erra o funk. O usuário precisa trocar para Funk antes de gerar;
+  - o site avisou "andamento varia" (±5% a ±12%) nos três. Funk produzido em DAW tem andamento fixo: o mais provável é erro da grade, não variação real (sem gabarito para provar);
+  - confiança do tom 43% (300 no 7) e 27% (clipe de 40 s): baixa;
+  - volume das caixas ~−15 LUFS, contra −8,8 LUFS da faixa comercial (300 no 7): as caixas soam bem mais baixas e menos "prontas" que um funk masterizado. O master com limitador continua pendente.
 - Instrumentos embutidos são **sintetizados** (33), não gravações. Importar samples WAV exige plano Pro/Studio.
 - O **assistente** foi testado com provedor roteirizado e servidor HTTP local; a qualidade real da conversa depende do modelo configurado.
 

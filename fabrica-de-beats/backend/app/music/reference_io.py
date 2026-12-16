@@ -1,9 +1,13 @@
 """Leitura SEGURA de arquivos de áudio de referência: identifica pelo conteúdo, limita tamanho/duração, decodifica sem shell."""
 from __future__ import annotations
 
+import contextlib
 import io
+import os
 import shutil
 import subprocess
+import tempfile
+from collections.abc import Iterator
 
 import numpy as np
 from scipy.io import wavfile
@@ -43,13 +47,36 @@ def _to_float(arr: np.ndarray) -> np.ndarray:
     return arr.astype(np.float32)
 
 
+@contextlib.contextmanager
+def ffmpeg_input(data: bytes) -> Iterator[tuple[list[str], dict]]:
+    """Argumentos de entrada do ffmpeg e o que entregar no stdin.
+
+    Quase tudo vai por pipe (nada em disco). A exceção é MP4/M4A (caixa "ftyp"): o índice "moov" pode estar no FIM
+    do arquivo (vídeo gravado no celular, muitos downloads), e pela pipe o ffmpeg não volta ao começo para lê-lo.
+    Esses vão por um arquivo temporário privado (0600), apagado logo depois, com o formato forçado (mov), só o
+    protocolo "file" liberado e as referências externas do MP4 ("drefs") desligadas, que é o padrão do ffmpeg.
+    """
+    if sniff(data) != "m4a":
+        yield ["-protocol_whitelist", "pipe", "-i", "pipe:0"], {"input": data}
+        return
+    fd, path = tempfile.mkstemp(prefix="fb-ref-", suffix=".mp4")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        yield ["-nostdin", "-protocol_whitelist", "file", "-f", "mov", "-i", path], {"stdin": subprocess.DEVNULL}
+    finally:
+        with contextlib.suppress(OSError):
+            os.unlink(path)
+
+
 def _ffmpeg(data: bytes, ffmpeg_path: str) -> np.ndarray:
     exe = shutil.which(ffmpeg_path) or (ffmpeg_path if ffmpeg_path and shutil.os.path.isfile(ffmpeg_path) else None)
     if exe is None:
-        raise AudioError("ffmpeg_missing", "Para ler MP3, M4A, OGG ou FLAC o servidor precisa do ffmpeg. Envie um arquivo WAV ou peça ao administrador para instalar o ffmpeg.")
-    cmd = [exe, "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "pipe", "-i", "pipe:0", "-t", str(int(MAX_SECONDS) + 1), "-vn", "-ac", "1", "-ar", str(SR), "-f", "s16le", "pipe:1"]
+        raise AudioError("ffmpeg_missing", "Para ler MP3, M4A, MP4, OGG ou FLAC o servidor precisa do ffmpeg. Envie um arquivo WAV ou peça ao administrador para instalar o ffmpeg.")
     try:
-        run = subprocess.run(cmd, input=data, capture_output=True, timeout=90, check=False)  # noqa: S603 (argumentos fixos, sem shell, entrada por pipe)
+        with ffmpeg_input(data) as (source, feed):
+            cmd = [exe, "-hide_banner", "-loglevel", "error", *source, "-t", str(int(MAX_SECONDS) + 1), "-vn", "-ac", "1", "-ar", str(SR), "-f", "s16le", "pipe:1"]
+            run = subprocess.run(cmd, capture_output=True, timeout=90, check=False, **feed)  # noqa: S603 (argumentos fixos, sem shell)
     except subprocess.TimeoutExpired as exc:
         raise AudioError("audio_invalid", "O arquivo demorou demais para ser lido.") from exc
     if run.returncode != 0 or not run.stdout:
@@ -63,7 +90,7 @@ def decode_reference(data: bytes, ffmpeg_path: str = "ffmpeg") -> np.ndarray:
         raise AudioError("audio_too_large", f"O arquivo precisa ter até {MAX_BYTES // (1024 * 1024)} MB.")
     kind = sniff(data)
     if kind is None:
-        raise AudioError("unsupported_audio", "Formato não suportado. Envie WAV, MP3, M4A, OGG ou FLAC.")
+        raise AudioError("unsupported_audio", "Formato não suportado. Envie WAV, MP3, M4A, MP4 (vídeo), OGG ou FLAC.")
     audio: np.ndarray | None = None
     if kind == "wav":
         try:

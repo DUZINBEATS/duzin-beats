@@ -63,11 +63,11 @@ export function ReferencePanel({ projectId, onGuide }: { projectId: string; onGu
   return (
     <details className="reference">
       <summary>Referência por arquivo de áudio (análise real)</summary>
-      <p className="hint">Envie um áudio que você tem autorização para usar (WAV, MP3, M4A, OGG ou FLAC, até 40 MB e 10 min). O servidor analisa a música inteira — andamento, tom, acordes, bateria, baixo, melodia, seções e instrumentação — e gera quatro caixas originais com essa identidade. Nada da gravação é reaproveitado. Estimativas: confira de ouvido.</p>
+      <p className="hint">Envie um áudio que você tem autorização para usar (WAV, MP3, M4A, OGG, FLAC ou vídeo MP4 — só o áudio é usado; até 40 MB e 10 min). O servidor analisa a música inteira — andamento, tom, acordes, bateria, baixo, melodia, seções e instrumentação — e gera quatro caixas originais com essa identidade. Nada da gravação é reaproveitado. Estimativas: confira de ouvido.</p>
       {error ? <Alert kind="error">{error}</Alert> : null}
       <label className="check"><input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} /> Confirmo que tenho autorização para enviar e usar esta música como referência.</label>
       <label className={`btn btn-ghost file-btn${authorized ? "" : " disabled"}`}>{busy ? "Enviando…" : "Enviar arquivo de áudio"}
-        <input type="file" accept=".wav,.mp3,.m4a,.ogg,.flac,audio/*" disabled={busy || !authorized} onChange={(e) => { void send(e.target.files?.[0]); e.target.value = ""; }} />
+        <input type="file" accept=".wav,.mp3,.m4a,.mp4,.ogg,.flac,audio/*,video/mp4" disabled={busy || !authorized} onChange={(e) => { void send(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
       {refs.length === 0 ? <p className="hint">Nenhuma referência neste projeto.</p> : (
         <ul className="refs">

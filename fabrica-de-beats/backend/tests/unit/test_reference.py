@@ -225,6 +225,38 @@ class ReferenceApiTests(ApiScenarios, StudioScenarios, unittest.TestCase):
         self.assertEqual((full.status_code, full.get_json()["error"]["code"]), (409, "reference_limit"))
         self.assertIsNotNone(storage)
 
+    def test_mp4_video_and_files_above_the_general_upload_cap_are_accepted_as_reference(self):
+        """Vídeo MP4 (o que se baixa do YouTube/TikTok) vira referência pelo áudio; o limite é o da referência (40 MB), não o geral."""
+        import shutil
+        import subprocess
+
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg indisponível")
+        token = self.new_account()
+        project = self.new_project(token)
+        d = generate_beat_boxes(GenerationRequest(style="trap", master_seed=3, bars=16))[0]
+        res = render_document(d, CAT)
+        stereo = np.tile(res.audio, (2, 1))
+        wav = to_wav_bytes(np.concatenate([stereo, stereo], axis=1), res.sample_rate, 16)  # ~55 s, ~9,7 MB (como um MP3/MP4 de música inteira)
+        self.assertGreater(len(wav), self.app.config["MAX_CONTENT_LENGTH"], "o WAV precisa passar do limite geral de envio")
+        big = self.send(token, project["id"], wav)
+        self.assertEqual(big.status_code, 201, self.txt(big))
+        with tempfile.TemporaryDirectory() as tmp:
+            src, mp4 = Path(tmp, "a.wav"), Path(tmp, "clip.mp4")
+            src.write_bytes(self.beat_wav(bars=8, seed=5)[0])
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=320x240:r=10", "-i", str(src),
+                            "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", str(mp4)], check=True, timeout=120)
+            data = mp4.read_bytes()
+        self.assertEqual(sniff(data), "m4a")
+        r = self.send(token, project["id"], data, "clipe do tiktok.MP4")
+        self.assertEqual(r.status_code, 201, self.txt(r))
+        self.assertEqual(r.get_json()["reference"]["status"], "done")
+        audio = self.api("get", f"/api/v1/references/{r.get_json()['reference']['id']}/audio", token)
+        self.assertEqual((audio.status_code, audio.mimetype), (200, "audio/wav"))  # o player do site recebe só o áudio, não o vídeo
+        # o limite geral continua valendo nas outras rotas de envio
+        other = self.client.post("/api/v1/instruments/import", data={"file": (io.BytesIO(wav), "x.wav"), "name": "x"}, headers=bearer(token))
+        self.assertEqual(other.status_code, 413, self.txt(other))
+
     def test_deleting_the_project_removes_its_reference_files(self):
         token = self.new_account()
         project = self.new_project(token)

@@ -6,6 +6,7 @@ import io
 from flask import Blueprint, g, jsonify, request, send_file
 
 from app.errors import NotFoundError, ValidationFailed
+from app.music.reference_io import MAX_BYTES as REFERENCE_MAX_BYTES
 from app.routes.billing import iso_all
 from app.security.limits import rate_limited
 from app.security.permissions import require_auth
@@ -27,10 +28,13 @@ def _id(raw: str):  # noqa: ANN202
 @require_auth
 @rate_limited("sample_imports", by="user")
 def upload_reference(project_id: str):
+    # Uma música inteira (MP3, WAV, vídeo MP4) passa fácil do limite geral de envio (MAX_UPLOAD_BYTES, 5 MB por padrão).
+    # Só esta rota aceita até o limite da referência (40 MB); o resto continua com o limite geral.
+    request.max_content_length = REFERENCE_MAX_BYTES + 512 * 1024
     file = request.files.get("file")
     if file is None or not file.filename:
         raise ValidationFailed(details=[{"field": "file", "code": "required"}])
-    data = file.stream.read(41 * 1024 * 1024)
+    data = file.stream.read(REFERENCE_MAX_BYTES + 1)  # 1 byte a mais: o decodificador recusa com a mensagem certa
     authorized = str(request.form.get("authorized", "")).lower() in ("1", "true", "on", "sim")
     ref = get_services().references.upload(g.principal, _id(project_id), data, file.filename, request_context(), authorized=authorized)
     # 201 = análise pronta (cache ou processamento imediato); 202 = aceita, analisando em segundo plano

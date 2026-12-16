@@ -1,7 +1,8 @@
 """Decodificação da referência em qualidade de separação (estéreo 44,1 kHz) e conversão para a taxa de análise.
 
 Segurança: o tipo vem do CONTEÚDO (reference_io.sniff), o ffmpeg roda sem shell, com protocolo restrito a pipe,
-tempo e duração limitados. Nada aqui escreve em disco.
+tempo e duração limitados. A única escrita em disco é a de MP4/M4A, num arquivo temporário privado apagado em
+seguida (o índice desses arquivos pode estar no fim; veja reference_io.ffmpeg_input).
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ import numpy as np
 from scipy import signal
 from scipy.io import wavfile
 
-from app.music.reference_io import MAX_BYTES, MAX_SECONDS, AudioError, _to_float, sniff
+from app.music.reference_io import MAX_BYTES, MAX_SECONDS, AudioError, _to_float, ffmpeg_input, sniff
 
 SEP_SR = 44100
 SR = 22050
@@ -23,15 +24,16 @@ SR = 22050
 def _ffmpeg_exe(ffmpeg_path: str) -> str:
     exe = shutil.which(ffmpeg_path) or (ffmpeg_path if ffmpeg_path and shutil.os.path.isfile(ffmpeg_path) else None)
     if exe is None:
-        raise AudioError("ffmpeg_missing", "Para ler MP3, M4A, OGG ou FLAC o servidor precisa do ffmpeg. Envie um arquivo WAV ou peça ao administrador para instalar o ffmpeg.")
+        raise AudioError("ffmpeg_missing", "Para ler MP3, M4A, MP4, OGG ou FLAC o servidor precisa do ffmpeg. Envie um arquivo WAV ou peça ao administrador para instalar o ffmpeg.")
     return exe
 
 
 def _ffmpeg_stereo(data: bytes, ffmpeg_path: str, max_seconds: float) -> np.ndarray:
     exe = _ffmpeg_exe(ffmpeg_path)
-    cmd = [exe, "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "pipe", "-i", "pipe:0", "-t", str(int(max_seconds) + 1), "-vn", "-ac", "2", "-ar", str(SEP_SR), "-f", "f32le", "pipe:1"]
     try:
-        run = subprocess.run(cmd, input=data, capture_output=True, timeout=180, check=False)  # noqa: S603 (argumentos fixos, sem shell)
+        with ffmpeg_input(data) as (source, feed):
+            cmd = [exe, "-hide_banner", "-loglevel", "error", *source, "-t", str(int(max_seconds) + 1), "-vn", "-ac", "2", "-ar", str(SEP_SR), "-f", "f32le", "pipe:1"]
+            run = subprocess.run(cmd, capture_output=True, timeout=180, check=False, **feed)  # noqa: S603 (argumentos fixos, sem shell)
     except subprocess.TimeoutExpired as exc:
         raise AudioError("audio_invalid", "O arquivo demorou demais para ser lido.") from exc
     if run.returncode != 0 or len(run.stdout) < 8:
@@ -46,7 +48,7 @@ def decode_stereo(data: bytes, ffmpeg_path: str = "ffmpeg", max_seconds: float =
         raise AudioError("audio_too_large", f"O arquivo precisa ter até {MAX_BYTES // (1024 * 1024)} MB.")
     kind = sniff(data)
     if kind is None:
-        raise AudioError("unsupported_audio", "Formato não suportado. Envie WAV, MP3, M4A, OGG ou FLAC.")
+        raise AudioError("unsupported_audio", "Formato não suportado. Envie WAV, MP3, M4A, MP4 (vídeo), OGG ou FLAC.")
     audio: np.ndarray | None = None
     if kind == "wav":
         try:

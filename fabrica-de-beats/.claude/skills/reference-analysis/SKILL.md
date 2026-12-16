@@ -13,7 +13,7 @@ O usuário envia uma música e o sistema analisa a **música inteira** para gera
    - guarda o original;
    - reaproveita a análise pronta pelo SHA-256;
    - põe na fila a tarefa `reference_analysis` (`JobRunner`: inline, thread ou RQ).
-2. `refengine/audio.py`: `decode_stereo` via ffmpeg. Limites de 40 MB e 600 s (`reference_io.py`).
+2. `refengine/audio.py`: `decode_stereo` via ffmpeg. Limites de 40 MB e 600 s (`reference_io.py`); a rota de envio sobe o limite da requisição só para ela (`request.max_content_length`), senão o `MAX_UPLOAD_BYTES` geral (5 MB) recusa a música. MP4/M4A (inclusive vídeo) vão por arquivo temporário (`ffmpeg_input`): pela pipe, o ffmpeg não lê o índice "moov" quando ele está no fim.
 3. `separation.get_separator` produz os `Stems`: drums, bass, other, vocals (Spleeter/Demucs; `None` no DSP) e `melodic` (de onde saem as notas de melodia e harmonia).
 4. `rhythm.track`: grade, BPM e primeiro tempo.
 5. `drums.transcribe`: NMF com modelos de bumbo, caixa, chimbal e percussão.
