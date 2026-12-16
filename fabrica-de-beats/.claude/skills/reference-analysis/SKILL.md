@@ -64,12 +64,23 @@ Medida com `scripts/accuracy_reference.py`: 10 músicas sintéticas com gabarito
 
 Em todas as configurações, o BPM acertou 10 de 10 (±1%) e o primeiro tempo 9 de 10 (±50 ms).
 
+**Atenção: a tabela acima é otimista.** As músicas daquele benchmark são tocadas pelos mesmos sintetizadores que servem de molde para a análise. O benchmark realista (`scripts/accuracy_realistic.py`, instrumentos amostrados via FluidSynth + MuseScore General, com e sem voz) dá números piores e mais honestos:
+
+| Separação | Baixo F1 | Caixa F1 | Chimbal F1 (com fala) | Acordes (com fala) | Notas de "melodia" que são voz |
+|---|---|---|---|---|---|
+| DSP | 0,59 | 0,41 | 0,34 | 0,76 | 14% |
+| Demucs | 0,79 | 0,43 | 0,77 | 0,99 | 0,6% |
+
+Detalhes e limites em `docs/PIPELINE_AUDIT.md` e `evidence/audit/`. Use esse benchmark como referência de antes e depois em qualquer mudança de análise.
+
 Pontos fracos conhecidos, onde vale investir:
 - no modo DSP, o tom é confundido com o relativo;
 - num pagode, a grade saiu deslocada 2,5 tempos (o Demucs também erra essa música);
 - o baixo erra no modo DSP, por causa do vazamento do bumbo;
 - a caixa tem F1 baixo;
-- o instrumento não é nomeado: há só descritores de timbre.
+- o instrumento não é nomeado: há só descritores de timbre;
+- com Demucs, o lead de música instrumental vaza para o stem de voz e o motor relata "voz presente" (3/5 no benchmark realista);
+- a melodia é a "nota mais aguda de cada ataque": em arranjo denso (pagode) o F1 fica em 0,11–0,20.
 
 ## Como mudar sem regredir
 1. Antes e depois, com a mesma configuração (rode dentro de `backend/`, com o venv ativo):

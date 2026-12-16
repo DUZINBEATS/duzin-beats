@@ -1,0 +1,2192 @@
+{
+ "generated_at": "2026-12-16 15:46:11",
+ "separator": "dsp",
+ "transcriber": "auto",
+ "soundfont": "MuseScore_General_Lite.sf3",
+ "rows": [
+  {
+   "style": "funk",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 131.0,
+    "key": "C# minor"
+   },
+   "estimated": {
+    "bpm": 130.8,
+    "key": "C# minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.559,
+    "recall": 0.647,
+    "f1": 0.6,
+    "n_est": 59,
+    "n_ref": 51
+   },
+   "bass_pc": {
+    "precision": 0.559,
+    "recall": 0.647,
+    "f1": 0.6,
+    "n_est": 59,
+    "n_ref": 51
+   },
+   "melody": {
+    "precision": 0.648,
+    "recall": 0.937,
+    "f1": 0.766,
+    "n_est": 91,
+    "n_ref": 63
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 91,
+   "harmony_notes": 75,
+   "truth_melody_notes": 63,
+   "truth_vocal_notes": 50,
+   "drums_f1": {
+    "kick": 0.895,
+    "snare": 0.472,
+    "hats": 0.556
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 5.7
+  },
+  {
+   "style": "funk",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 131.0,
+    "key": "C# minor"
+   },
+   "estimated": {
+    "bpm": 130.8,
+    "key": "C# minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.518,
+    "recall": 0.569,
+    "f1": 0.542,
+    "n_est": 56,
+    "n_ref": 51
+   },
+   "bass_pc": {
+    "precision": 0.518,
+    "recall": 0.569,
+    "f1": 0.542,
+    "n_est": 56,
+    "n_ref": 51
+   },
+   "melody": {
+    "precision": 0.433,
+    "recall": 0.873,
+    "f1": 0.579,
+    "n_est": 127,
+    "n_ref": 63
+   },
+   "melody_is_vocal": 0.126,
+   "harmony_is_vocal": 0.333,
+   "melody_notes": 127,
+   "harmony_notes": 63,
+   "truth_melody_notes": 63,
+   "truth_vocal_notes": 50,
+   "drums_f1": {
+    "kick": 0.865,
+    "snare": 0.545,
+    "hats": 0.418
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 2.9
+  },
+  {
+   "style": "funk",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 131.0,
+    "key": "C# minor"
+   },
+   "estimated": {
+    "bpm": 130.8,
+    "key": "C# minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.469,
+    "recall": 0.588,
+    "f1": 0.522,
+    "n_est": 64,
+    "n_ref": 51
+   },
+   "bass_pc": {
+    "precision": 0.469,
+    "recall": 0.588,
+    "f1": 0.522,
+    "n_est": 64,
+    "n_ref": 51
+   },
+   "melody": {
+    "precision": 0.578,
+    "recall": 0.937,
+    "f1": 0.715,
+    "n_est": 102,
+    "n_ref": 63
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 102,
+   "harmony_notes": 71,
+   "truth_melody_notes": 63,
+   "truth_vocal_notes": 50,
+   "drums_f1": {
+    "kick": 0.832,
+    "snare": 0.467,
+    "hats": 0.234
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.2
+  },
+  {
+   "style": "funk",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 129.0,
+    "key": "F major"
+   },
+   "estimated": {
+    "bpm": 129.0,
+    "key": "F major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.561,
+    "recall": 0.755,
+    "f1": 0.643,
+    "n_est": 66,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.561,
+    "recall": 0.755,
+    "f1": 0.643,
+    "n_est": 66,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.655,
+    "recall": 0.95,
+    "f1": 0.776,
+    "n_est": 87,
+    "n_ref": 60
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 87,
+   "harmony_notes": 59,
+   "truth_melody_notes": 60,
+   "truth_vocal_notes": 43,
+   "drums_f1": {
+    "kick": 0.946,
+    "snare": 0.488,
+    "hats": 0.526
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.4
+  },
+  {
+   "style": "funk",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 129.0,
+    "key": "F major"
+   },
+   "estimated": {
+    "bpm": 129.0,
+    "key": "F major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.557,
+    "recall": 0.694,
+    "f1": 0.618,
+    "n_est": 61,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.574,
+    "recall": 0.714,
+    "f1": 0.636,
+    "n_est": 61,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.407,
+    "recall": 0.767,
+    "f1": 0.532,
+    "n_est": 113,
+    "n_ref": 60
+   },
+   "melody_is_vocal": 0.15,
+   "harmony_is_vocal": 0.206,
+   "melody_notes": 113,
+   "harmony_notes": 63,
+   "truth_melody_notes": 60,
+   "truth_vocal_notes": 43,
+   "drums_f1": {
+    "kick": 0.952,
+    "snare": 0.535,
+    "hats": 0.339
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  },
+  {
+   "style": "funk",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 129.0,
+    "key": "F major"
+   },
+   "estimated": {
+    "bpm": 129.0,
+    "key": "F major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.438,
+    "recall": 0.653,
+    "f1": 0.525,
+    "n_est": 73,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.438,
+    "recall": 0.653,
+    "f1": 0.525,
+    "n_est": 73,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.643,
+    "recall": 0.9,
+    "f1": 0.75,
+    "n_est": 84,
+    "n_ref": 60
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 84,
+   "harmony_notes": 74,
+   "truth_melody_notes": 60,
+   "truth_vocal_notes": 43,
+   "drums_f1": {
+    "kick": 0.872,
+    "snare": 0.554,
+    "hats": 0.189
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.6
+  },
+  {
+   "style": "trap",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 138.0,
+    "key": "A minor"
+   },
+   "estimated": {
+    "bpm": 137.6,
+    "key": "A minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.595,
+    "recall": 0.51,
+    "f1": 0.549,
+    "n_est": 42,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.595,
+    "recall": 0.51,
+    "f1": 0.549,
+    "n_est": 42,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.575,
+    "recall": 0.902,
+    "f1": 0.702,
+    "n_est": 80,
+    "n_ref": 51
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 80,
+   "harmony_notes": 57,
+   "truth_melody_notes": 51,
+   "truth_vocal_notes": 45,
+   "drums_f1": {
+    "kick": 1.0,
+    "snare": 0.322,
+    "hats": 0.628
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.1
+  },
+  {
+   "style": "trap",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 138.0,
+    "key": "A minor"
+   },
+   "estimated": {
+    "bpm": 137.6,
+    "key": "A minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.444,
+    "recall": 0.408,
+    "f1": 0.426,
+    "n_est": 45,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.467,
+    "recall": 0.429,
+    "f1": 0.447,
+    "n_est": 45,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.371,
+    "recall": 0.765,
+    "f1": 0.5,
+    "n_est": 105,
+    "n_ref": 51
+   },
+   "melody_is_vocal": 0.143,
+   "harmony_is_vocal": 0.25,
+   "melody_notes": 105,
+   "harmony_notes": 60,
+   "truth_melody_notes": 51,
+   "truth_vocal_notes": 45,
+   "drums_f1": {
+    "kick": 1.0,
+    "snare": 0.368,
+    "hats": 0.524
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.1
+  },
+  {
+   "style": "trap",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 138.0,
+    "key": "A minor"
+   },
+   "estimated": {
+    "bpm": 136.2,
+    "key": "A minor"
+   },
+   "bpm_ok": false,
+   "first_beat_err_ms": 429.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.5,
+    "recall": 0.449,
+    "f1": 0.473,
+    "n_est": 44,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.5,
+    "recall": 0.449,
+    "f1": 0.473,
+    "n_est": 44,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.45,
+    "recall": 0.706,
+    "f1": 0.55,
+    "n_est": 80,
+    "n_ref": 51
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 80,
+   "harmony_notes": 60,
+   "truth_melody_notes": 51,
+   "truth_vocal_notes": 45,
+   "drums_f1": {
+    "kick": 0.764,
+    "snare": 0.351,
+    "hats": 0.162
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  },
+  {
+   "style": "trap",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 142.0,
+    "key": "D# minor"
+   },
+   "estimated": {
+    "bpm": 142.3,
+    "key": "F# major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": false,
+   "chord_root_acc": 0.875,
+   "bass": {
+    "precision": 0.597,
+    "recall": 0.587,
+    "f1": 0.592,
+    "n_est": 62,
+    "n_ref": 63
+   },
+   "bass_pc": {
+    "precision": 0.597,
+    "recall": 0.587,
+    "f1": 0.592,
+    "n_est": 62,
+    "n_ref": 63
+   },
+   "melody": {
+    "precision": 0.625,
+    "recall": 0.769,
+    "f1": 0.69,
+    "n_est": 64,
+    "n_ref": 52
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 64,
+   "harmony_notes": 107,
+   "truth_melody_notes": 52,
+   "truth_vocal_notes": 50,
+   "drums_f1": {
+    "kick": 0.989,
+    "snare": 0.336,
+    "hats": 0.654
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 4.0
+  },
+  {
+   "style": "trap",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 142.0,
+    "key": "D# minor"
+   },
+   "estimated": {
+    "bpm": 142.3,
+    "key": "F# major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": false,
+   "chord_root_acc": 0.812,
+   "bass": {
+    "precision": 0.59,
+    "recall": 0.571,
+    "f1": 0.581,
+    "n_est": 61,
+    "n_ref": 63
+   },
+   "bass_pc": {
+    "precision": 0.607,
+    "recall": 0.587,
+    "f1": 0.597,
+    "n_est": 61,
+    "n_ref": 63
+   },
+   "melody": {
+    "precision": 0.426,
+    "recall": 0.769,
+    "f1": 0.548,
+    "n_est": 94,
+    "n_ref": 52
+   },
+   "melody_is_vocal": 0.17,
+   "harmony_is_vocal": 0.241,
+   "melody_notes": 94,
+   "harmony_notes": 83,
+   "truth_melody_notes": 52,
+   "truth_vocal_notes": 50,
+   "drums_f1": {
+    "kick": 0.989,
+    "snare": 0.426,
+    "hats": 0.557
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 4.1
+  },
+  {
+   "style": "trap",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 142.0,
+    "key": "D# minor"
+   },
+   "estimated": {
+    "bpm": 144.1,
+    "key": "F# major"
+   },
+   "bpm_ok": false,
+   "first_beat_err_ms": 1254.0,
+   "key_exact": false,
+   "chord_root_acc": 0.438,
+   "bass": {
+    "precision": 0.479,
+    "recall": 0.54,
+    "f1": 0.507,
+    "n_est": 71,
+    "n_ref": 63
+   },
+   "bass_pc": {
+    "precision": 0.493,
+    "recall": 0.556,
+    "f1": 0.522,
+    "n_est": 71,
+    "n_ref": 63
+   },
+   "melody": {
+    "precision": 0.451,
+    "recall": 0.712,
+    "f1": 0.552,
+    "n_est": 82,
+    "n_ref": 52
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 82,
+   "harmony_notes": 88,
+   "truth_melody_notes": 52,
+   "truth_vocal_notes": 50,
+   "drums_f1": {
+    "kick": 0.812,
+    "snare": 0.336,
+    "hats": 0.255
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "synth_lead",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  },
+  {
+   "style": "drill",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 144.0,
+    "key": "F# minor"
+   },
+   "estimated": {
+    "bpm": 182.5,
+    "key": "F# minor"
+   },
+   "bpm_ok": false,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 0.25,
+   "bass": {
+    "precision": 0.6,
+    "recall": 0.551,
+    "f1": 0.574,
+    "n_est": 45,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.622,
+    "recall": 0.571,
+    "f1": 0.596,
+    "n_est": 45,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.605,
+    "recall": 0.852,
+    "f1": 0.708,
+    "n_est": 76,
+    "n_ref": 54
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 76,
+   "harmony_notes": 98,
+   "truth_melody_notes": 54,
+   "truth_vocal_notes": 55,
+   "drums_f1": {
+    "kick": 0.812,
+    "snare": 0.166,
+    "hats": 0.801
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.7
+  },
+  {
+   "style": "drill",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 144.0,
+    "key": "F# minor"
+   },
+   "estimated": {
+    "bpm": 182.5,
+    "key": "F# minor"
+   },
+   "bpm_ok": false,
+   "first_beat_err_ms": 313.0,
+   "key_exact": true,
+   "chord_root_acc": 0.25,
+   "bass": {
+    "precision": 0.458,
+    "recall": 0.449,
+    "f1": 0.454,
+    "n_est": 48,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.458,
+    "recall": 0.449,
+    "f1": 0.454,
+    "n_est": 48,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.308,
+    "recall": 0.741,
+    "f1": 0.435,
+    "n_est": 130,
+    "n_ref": 54
+   },
+   "melody_is_vocal": 0.292,
+   "harmony_is_vocal": 0.067,
+   "melody_notes": 130,
+   "harmony_notes": 75,
+   "truth_melody_notes": 54,
+   "truth_vocal_notes": 55,
+   "drums_f1": {
+    "kick": 0.833,
+    "snare": 0.164,
+    "hats": 0.773
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "piano",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.2
+  },
+  {
+   "style": "drill",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 144.0,
+    "key": "F# minor"
+   },
+   "estimated": {
+    "bpm": 97.2,
+    "key": "F# minor"
+   },
+   "bpm_ok": false,
+   "first_beat_err_ms": 1254.0,
+   "key_exact": true,
+   "chord_root_acc": 0.25,
+   "bass": {
+    "precision": 0.4,
+    "recall": 0.367,
+    "f1": 0.383,
+    "n_est": 45,
+    "n_ref": 49
+   },
+   "bass_pc": {
+    "precision": 0.422,
+    "recall": 0.388,
+    "f1": 0.404,
+    "n_est": 45,
+    "n_ref": 49
+   },
+   "melody": {
+    "precision": 0.24,
+    "recall": 0.333,
+    "f1": 0.279,
+    "n_est": 75,
+    "n_ref": 54
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 75,
+   "harmony_notes": 101,
+   "truth_melody_notes": 54,
+   "truth_vocal_notes": 55,
+   "drums_f1": {
+    "kick": 0.449,
+    "snare": 0.275,
+    "hats": 0.222
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.5
+  },
+  {
+   "style": "drill",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 140.0,
+    "key": "B minor"
+   },
+   "estimated": {
+    "bpm": 138.8,
+    "key": "B minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.641,
+    "recall": 0.521,
+    "f1": 0.575,
+    "n_est": 39,
+    "n_ref": 48
+   },
+   "bass_pc": {
+    "precision": 0.641,
+    "recall": 0.521,
+    "f1": 0.575,
+    "n_est": 39,
+    "n_ref": 48
+   },
+   "melody": {
+    "precision": 0.52,
+    "recall": 0.722,
+    "f1": 0.605,
+    "n_est": 75,
+    "n_ref": 54
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 75,
+   "harmony_notes": 104,
+   "truth_melody_notes": 54,
+   "truth_vocal_notes": 48,
+   "drums_f1": {
+    "kick": 0.936,
+    "snare": 0.221,
+    "hats": 0.823
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.4
+  },
+  {
+   "style": "drill",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 140.0,
+    "key": "B minor"
+   },
+   "estimated": {
+    "bpm": 138.8,
+    "key": "B minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.659,
+    "recall": 0.562,
+    "f1": 0.607,
+    "n_est": 41,
+    "n_ref": 48
+   },
+   "bass_pc": {
+    "precision": 0.659,
+    "recall": 0.562,
+    "f1": 0.607,
+    "n_est": 41,
+    "n_ref": 48
+   },
+   "melody": {
+    "precision": 0.37,
+    "recall": 0.685,
+    "f1": 0.481,
+    "n_est": 100,
+    "n_ref": 54
+   },
+   "melody_is_vocal": 0.25,
+   "harmony_is_vocal": 0.106,
+   "melody_notes": 100,
+   "harmony_notes": 94,
+   "truth_melody_notes": 54,
+   "truth_vocal_notes": 48,
+   "drums_f1": {
+    "kick": 0.936,
+    "snare": 0.227,
+    "hats": 0.785
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "piano",
+     "synth_lead"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.4
+  },
+  {
+   "style": "drill",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 140.0,
+    "key": "B minor"
+   },
+   "estimated": {
+    "bpm": 138.8,
+    "key": "B minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 0.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.5,
+    "recall": 0.479,
+    "f1": 0.489,
+    "n_est": 46,
+    "n_ref": 48
+   },
+   "bass_pc": {
+    "precision": 0.5,
+    "recall": 0.479,
+    "f1": 0.489,
+    "n_est": 46,
+    "n_ref": 48
+   },
+   "melody": {
+    "precision": 0.48,
+    "recall": 0.667,
+    "f1": 0.558,
+    "n_est": 75,
+    "n_ref": 54
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 75,
+   "harmony_notes": 94,
+   "truth_melody_notes": 54,
+   "truth_vocal_notes": 48,
+   "drums_f1": {
+    "kick": 0.804,
+    "snare": 0.33,
+    "hats": 0.333
+   },
+   "instrument_family": {
+    "bass": [
+     "synth_bass",
+     "synth_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "synth_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  },
+  {
+   "style": "pagode",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 100.0,
+    "key": "D major"
+   },
+   "estimated": {
+    "bpm": 100.2,
+    "key": "D major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.462,
+    "recall": 0.833,
+    "f1": 0.595,
+    "n_est": 119,
+    "n_ref": 66
+   },
+   "bass_pc": {
+    "precision": 0.471,
+    "recall": 0.848,
+    "f1": 0.605,
+    "n_est": 119,
+    "n_ref": 66
+   },
+   "melody": {
+    "precision": 0.176,
+    "recall": 0.097,
+    "f1": 0.125,
+    "n_est": 34,
+    "n_ref": 62
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 34,
+   "harmony_notes": 882,
+   "truth_melody_notes": 62,
+   "truth_vocal_notes": 43,
+   "drums_f1": {
+    "kick": 0.489,
+    "snare": 0.622,
+    "hats": 0.771
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": "synth_lead"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.8
+  },
+  {
+   "style": "pagode",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 100.0,
+    "key": "D major"
+   },
+   "estimated": {
+    "bpm": 100.2,
+    "key": "D major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.442,
+    "recall": 0.803,
+    "f1": 0.57,
+    "n_est": 120,
+    "n_ref": 66
+   },
+   "bass_pc": {
+    "precision": 0.45,
+    "recall": 0.818,
+    "f1": 0.581,
+    "n_est": 120,
+    "n_ref": 66
+   },
+   "melody": {
+    "precision": 0.194,
+    "recall": 0.21,
+    "f1": 0.202,
+    "n_est": 67,
+    "n_ref": 62
+   },
+   "melody_is_vocal": 0.015,
+   "harmony_is_vocal": 0.067,
+   "melody_notes": 67,
+   "harmony_notes": 578,
+   "truth_melody_notes": 62,
+   "truth_vocal_notes": 43,
+   "drums_f1": {
+    "kick": 0.462,
+    "snare": 0.561,
+    "hats": 0.765
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 4.1
+  },
+  {
+   "style": "pagode",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 100.0,
+    "key": "D major"
+   },
+   "estimated": {
+    "bpm": 100.7,
+    "key": "D major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 0.938,
+   "bass": {
+    "precision": 0.365,
+    "recall": 0.758,
+    "f1": 0.493,
+    "n_est": 137,
+    "n_ref": 66
+   },
+   "bass_pc": {
+    "precision": 0.372,
+    "recall": 0.773,
+    "f1": 0.502,
+    "n_est": 137,
+    "n_ref": 66
+   },
+   "melody": {
+    "precision": 0.175,
+    "recall": 0.161,
+    "f1": 0.168,
+    "n_est": 57,
+    "n_ref": 62
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 57,
+   "harmony_notes": 734,
+   "truth_melody_notes": 62,
+   "truth_vocal_notes": 43,
+   "drums_f1": {
+    "kick": 0.496,
+    "snare": 0.389,
+    "hats": 0.752
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.5
+  },
+  {
+   "style": "pagode",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 100.0,
+    "key": "A# major"
+   },
+   "estimated": {
+    "bpm": 100.2,
+    "key": "A# major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.514,
+    "recall": 0.905,
+    "f1": 0.655,
+    "n_est": 111,
+    "n_ref": 63
+   },
+   "bass_pc": {
+    "precision": 0.532,
+    "recall": 0.937,
+    "f1": 0.678,
+    "n_est": 111,
+    "n_ref": 63
+   },
+   "melody": {
+    "precision": 0.242,
+    "recall": 0.121,
+    "f1": 0.162,
+    "n_est": 33,
+    "n_ref": 66
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 33,
+   "harmony_notes": 896,
+   "truth_melody_notes": 66,
+   "truth_vocal_notes": 40,
+   "drums_f1": {
+    "kick": 0.563,
+    "snare": 0.543,
+    "hats": 0.796
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  },
+  {
+   "style": "pagode",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 100.0,
+    "key": "A# major"
+   },
+   "estimated": {
+    "bpm": 100.2,
+    "key": "A# major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.474,
+    "recall": 0.873,
+    "f1": 0.615,
+    "n_est": 116,
+    "n_ref": 63
+   },
+   "bass_pc": {
+    "precision": 0.491,
+    "recall": 0.905,
+    "f1": 0.637,
+    "n_est": 116,
+    "n_ref": 63
+   },
+   "melody": {
+    "precision": 0.154,
+    "recall": 0.152,
+    "f1": 0.153,
+    "n_est": 65,
+    "n_ref": 66
+   },
+   "melody_is_vocal": 0.015,
+   "harmony_is_vocal": 0.06,
+   "melody_notes": 65,
+   "harmony_notes": 605,
+   "truth_melody_notes": 66,
+   "truth_vocal_notes": 40,
+   "drums_f1": {
+    "kick": 0.53,
+    "snare": 0.489,
+    "hats": 0.77
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  },
+  {
+   "style": "pagode",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 100.0,
+    "key": "A# major"
+   },
+   "estimated": {
+    "bpm": 100.7,
+    "key": "A# major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.43,
+    "recall": 0.825,
+    "f1": 0.565,
+    "n_est": 121,
+    "n_ref": 63
+   },
+   "bass_pc": {
+    "precision": 0.438,
+    "recall": 0.841,
+    "f1": 0.576,
+    "n_est": 121,
+    "n_ref": 63
+   },
+   "melody": {
+    "precision": 0.154,
+    "recall": 0.121,
+    "f1": 0.136,
+    "n_est": 52,
+    "n_ref": 66
+   },
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 52,
+   "harmony_notes": 754,
+   "truth_melody_notes": 66,
+   "truth_vocal_notes": 40,
+   "drums_f1": {
+    "kick": 0.533,
+    "snare": 0.307,
+    "hats": 0.707
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     "piano",
+     "piano"
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": "piano"
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.7
+  },
+  {
+   "style": "sertanejo",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 102.0,
+    "key": "G major"
+   },
+   "estimated": {
+    "bpm": 102.0,
+    "key": "G major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.469,
+    "recall": 0.938,
+    "f1": 0.625,
+    "n_est": 64,
+    "n_ref": 32
+   },
+   "bass_pc": {
+    "precision": 0.469,
+    "recall": 0.938,
+    "f1": 0.625,
+    "n_est": 64,
+    "n_ref": 32
+   },
+   "melody": null,
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 45,
+   "harmony_notes": 643,
+   "truth_melody_notes": 0,
+   "truth_vocal_notes": 46,
+   "drums_f1": {
+    "kick": 0.989,
+    "snare": 0.476,
+    "hats": 0.882
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     null,
+     ""
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": ""
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  },
+  {
+   "style": "sertanejo",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 102.0,
+    "key": "G major"
+   },
+   "estimated": {
+    "bpm": 102.0,
+    "key": "G major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.449,
+    "recall": 0.969,
+    "f1": 0.614,
+    "n_est": 69,
+    "n_ref": 32
+   },
+   "bass_pc": {
+    "precision": 0.449,
+    "recall": 0.969,
+    "f1": 0.614,
+    "n_est": 69,
+    "n_ref": 32
+   },
+   "melody": null,
+   "melody_is_vocal": 0.132,
+   "harmony_is_vocal": 0.056,
+   "melody_notes": 68,
+   "harmony_notes": 447,
+   "truth_melody_notes": 0,
+   "truth_vocal_notes": 46,
+   "drums_f1": {
+    "kick": 1.0,
+    "snare": 0.476,
+    "hats": 0.672
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     null,
+     ""
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": ""
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.7
+  },
+  {
+   "style": "sertanejo",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 102.0,
+    "key": "G major"
+   },
+   "estimated": {
+    "bpm": 102.2,
+    "key": "G major"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.359,
+    "recall": 0.875,
+    "f1": 0.509,
+    "n_est": 78,
+    "n_ref": 32
+   },
+   "bass_pc": {
+    "precision": 0.359,
+    "recall": 0.875,
+    "f1": 0.509,
+    "n_est": 78,
+    "n_ref": 32
+   },
+   "melody": null,
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 55,
+   "harmony_notes": 569,
+   "truth_melody_notes": 0,
+   "truth_vocal_notes": 46,
+   "drums_f1": {
+    "kick": 0.846,
+    "snare": 0.477,
+    "hats": 0.322
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     null,
+     ""
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": ""
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.4
+  },
+  {
+   "style": "sertanejo",
+   "cond": "A",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 104.0,
+    "key": "E minor"
+   },
+   "estimated": {
+    "bpm": 104.0,
+    "key": "E minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.391,
+    "recall": 0.818,
+    "f1": 0.529,
+    "n_est": 69,
+    "n_ref": 33
+   },
+   "bass_pc": {
+    "precision": 0.406,
+    "recall": 0.848,
+    "f1": 0.549,
+    "n_est": 69,
+    "n_ref": 33
+   },
+   "melody": null,
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 35,
+   "harmony_notes": 657,
+   "truth_melody_notes": 0,
+   "truth_vocal_notes": 52,
+   "drums_f1": {
+    "kick": 0.979,
+    "snare": 0.49,
+    "hats": 0.844
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     null,
+     ""
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": ""
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 4.0
+  },
+  {
+   "style": "sertanejo",
+   "cond": "B",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 104.0,
+    "key": "E minor"
+   },
+   "estimated": {
+    "bpm": 104.0,
+    "key": "E minor"
+   },
+   "bpm_ok": true,
+   "first_beat_err_ms": 12.0,
+   "key_exact": true,
+   "chord_root_acc": 1.0,
+   "bass": {
+    "precision": 0.389,
+    "recall": 0.848,
+    "f1": 0.533,
+    "n_est": 72,
+    "n_ref": 33
+   },
+   "bass_pc": {
+    "precision": 0.389,
+    "recall": 0.848,
+    "f1": 0.533,
+    "n_est": 72,
+    "n_ref": 33
+   },
+   "melody": null,
+   "melody_is_vocal": 0.048,
+   "harmony_is_vocal": 0.093,
+   "melody_notes": 84,
+   "harmony_notes": 410,
+   "truth_melody_notes": 0,
+   "truth_vocal_notes": 52,
+   "drums_f1": {
+    "kick": 0.979,
+    "snare": 0.481,
+    "hats": 0.638
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     null,
+     ""
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": ""
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.4
+  },
+  {
+   "style": "sertanejo",
+   "cond": "C",
+   "separator": "dsp",
+   "truth": {
+    "bpm": 104.0,
+    "key": "E minor"
+   },
+   "estimated": {
+    "bpm": 105.3,
+    "key": "E minor"
+   },
+   "bpm_ok": false,
+   "first_beat_err_ms": 1730.0,
+   "key_exact": true,
+   "chord_root_acc": 0.062,
+   "bass": {
+    "precision": 0.307,
+    "recall": 0.697,
+    "f1": 0.426,
+    "n_est": 75,
+    "n_ref": 33
+   },
+   "bass_pc": {
+    "precision": 0.32,
+    "recall": 0.727,
+    "f1": 0.444,
+    "n_est": 75,
+    "n_ref": 33
+   },
+   "melody": null,
+   "melody_is_vocal": null,
+   "harmony_is_vocal": null,
+   "melody_notes": 65,
+   "harmony_notes": 551,
+   "truth_melody_notes": 0,
+   "truth_vocal_notes": 52,
+   "drums_f1": {
+    "kick": 0.693,
+    "snare": 0.444,
+    "hats": 0.267
+   },
+   "instrument_family": {
+    "bass": [
+     "electric_bass",
+     "electric_bass"
+    ],
+    "melody": [
+     null,
+     ""
+    ],
+    "nearest_by_timbre_only": {
+     "bass": "electric_bass",
+     "melody": ""
+    }
+   },
+   "vocals_reported": {
+    "present": false,
+    "source": null,
+    "transcribed": false
+   },
+   "stems_analyzed": [
+    "drums",
+    "bass",
+    "other"
+   ],
+   "analysis_s": 3.3
+  }
+ ]
+}

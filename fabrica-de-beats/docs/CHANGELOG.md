@@ -1,5 +1,10 @@
 # O que mudou nesta etapa
 
+## Auditoria do pipeline de referência (sem mudança no produto)
+- `docs/PIPELINE_AUDIT.md`: o que cada uma das 8 etapas extrai de verdade, o que não extrai e a tecnologia necessária, com licença conferida na fonte primária.
+- Benchmark realista `backend/scripts/accuracy_realistic.py`: partituras com gabarito tocadas por instrumentos amostrados (FluidSynth + MuseScore General, só para teste), sem voz, com voz cantada e com fala. Resultados em `evidence/audit/`.
+- Auditoria da geração `backend/scripts/audit_generation.py`: cópia do baixo (ataque + nota, trechos seguidos), coerência da melodia, loudness BS.1770 e true peak.
+
 ## Motor de referência: música inteira → quatro caixas (etapa "Professional Type Beat Engine")
 - **Novo pacote `app/music/refengine`**:
   - separação trocável: DSP leve (padrão) ou Demucs opcional;

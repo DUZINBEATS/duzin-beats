@@ -1,0 +1,209 @@
+{
+ "reference": "Kevin_MacLeod_-_Vibe_Ace.hq.ogg",
+ "style": "funk",
+ "bpm": 130.0,
+ "key": {
+  "tonic": "E",
+  "mode": "major",
+  "confidence": 1.0,
+  "ambiguous_relative": false,
+  "candidates": [
+   {
+    "tonic": "E",
+    "mode": "major",
+    "score": 1.962
+   },
+   {
+    "tonic": "A",
+    "mode": "major",
+    "score": 0.851
+   },
+   {
+    "tonic": "A",
+    "mode": "minor",
+    "score": 0.477
+   }
+  ],
+  "method": "croma+acordes",
+  "relative": {
+   "tonic": "C#",
+   "mode": "minor"
+  }
+ },
+ "ref_bass_notes": 183,
+ "ref_melody_notes": 181,
+ "boxes": [
+  {
+   "profile": "reference",
+   "instruments": {
+    "kick": "builtin:kick.punch",
+    "tambor": "builtin:tamborzao.atabaque",
+    "clap": "builtin:clap.classic",
+    "hat": "builtin:hat.closed",
+    "open_hat": "builtin:hat.open",
+    "perc": "builtin:perc.agogo",
+    "bass": "builtin:bass.808",
+    "harmony": "builtin:piano.keys",
+    "melody": "builtin:lead.pluck"
+   },
+   "similarity_meta": {
+    "bass_pitch_match": 0.781,
+    "melody_pitch_match": 0.011,
+    "melody_longest_same_interval_run": 3
+   },
+   "bass": {
+    "notes": 182,
+    "onset_copied": 1.0,
+    "onset_and_pitchclass_copied": 0.78,
+    "longest_copied_run_notes": 54
+   },
+   "melody": {
+    "notes": 180,
+    "range": [
+     59,
+     83
+    ],
+    "stepwise_share": 0.698,
+    "leaps_over_7_share": 0.123,
+    "chord_tone_on_strong_beats": 0.455,
+    "bars_with_repeated_motif_share": 0.0
+   },
+   "render": {
+    "seconds": 60.9,
+    "lufs": -13.07,
+    "true_peak_dbtp": -0.17,
+    "peak_norm_gain": 0.774,
+    "render_s": 4.7
+   }
+  },
+  {
+   "profile": "commercial",
+   "instruments": {
+    "kick": "builtin:kick.punch",
+    "tambor": "builtin:tamborzao.atabaque",
+    "clap": "builtin:clap.classic",
+    "hat": "builtin:hat.closed",
+    "open_hat": "builtin:hat.open",
+    "perc": "builtin:perc.agogo",
+    "bass": "builtin:bass.synth",
+    "harmony": "builtin:guitar.clean",
+    "melody": "builtin:piano.keys"
+   },
+   "similarity_meta": {
+    "bass_pitch_match": 0.781,
+    "melody_pitch_match": 0.017,
+    "melody_longest_same_interval_run": 2
+   },
+   "bass": {
+    "notes": 182,
+    "onset_copied": 1.0,
+    "onset_and_pitchclass_copied": 0.78,
+    "longest_copied_run_notes": 45
+   },
+   "melody": {
+    "notes": 180,
+    "range": [
+     59,
+     83
+    ],
+    "stepwise_share": 0.615,
+    "leaps_over_7_share": 0.117,
+    "chord_tone_on_strong_beats": 0.491,
+    "bars_with_repeated_motif_share": 0.0
+   },
+   "render": {
+    "seconds": 60.9,
+    "lufs": -13.97,
+    "true_peak_dbtp": -0.15,
+    "peak_norm_gain": 0.825,
+    "render_s": 6.1
+   }
+  },
+  {
+   "profile": "creative",
+   "instruments": {
+    "kick": "builtin:kick.punch",
+    "tambor": "builtin:tamborzao.atabaque",
+    "clap": "builtin:clap.classic",
+    "hat": "builtin:hat.closed",
+    "open_hat": "builtin:hat.open",
+    "perc": "builtin:perc.agogo",
+    "bass": "builtin:bass.808",
+    "harmony": "builtin:piano.keys",
+    "melody": "builtin:lead.pluck"
+   },
+   "similarity_meta": {
+    "bass_pitch_match": 0.492,
+    "melody_pitch_match": 0.006,
+    "melody_longest_same_interval_run": 2
+   },
+   "bass": {
+    "notes": 183,
+    "onset_copied": 0.995,
+    "onset_and_pitchclass_copied": 0.76,
+    "longest_copied_run_notes": 43
+   },
+   "melody": {
+    "notes": 164,
+    "range": [
+     59,
+     83
+    ],
+    "stepwise_share": 0.577,
+    "leaps_over_7_share": 0.129,
+    "chord_tone_on_strong_beats": 0.66,
+    "bars_with_repeated_motif_share": 0.0
+   },
+   "render": {
+    "seconds": 60.9,
+    "lufs": -12.48,
+    "true_peak_dbtp": -0.17,
+    "peak_norm_gain": 0.814,
+    "render_s": 4.7
+   }
+  },
+  {
+   "profile": "experimental",
+   "instruments": {
+    "kick": "builtin:kick.punch",
+    "tambor": "builtin:tamborzao.atabaque",
+    "clap": "builtin:clap.classic",
+    "hat": "builtin:hat.closed",
+    "open_hat": "builtin:hat.open",
+    "perc": "builtin:perc.agogo",
+    "bass": "builtin:bass.808_dist",
+    "harmony": "builtin:piano.keys",
+    "melody": "builtin:lead.saw"
+   },
+   "similarity_meta": {
+    "bass_pitch_match": 0.76,
+    "melody_pitch_match": 0.018,
+    "melody_longest_same_interval_run": 3
+   },
+   "bass": {
+    "notes": 176,
+    "onset_copied": 1.0,
+    "onset_and_pitchclass_copied": 0.767,
+    "longest_copied_run_notes": 42
+   },
+   "melody": {
+    "notes": 168,
+    "range": [
+     59,
+     95
+    ],
+    "stepwise_share": 0.623,
+    "leaps_over_7_share": 0.096,
+    "chord_tone_on_strong_beats": 0.442,
+    "bars_with_repeated_motif_share": 0.0
+   },
+   "render": {
+    "seconds": 60.9,
+    "lufs": -12.31,
+    "true_peak_dbtp": -0.17,
+    "peak_norm_gain": 0.793,
+    "render_s": 6.1
+   }
+  }
+ ]
+}

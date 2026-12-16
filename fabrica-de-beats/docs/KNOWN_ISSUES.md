@@ -65,6 +65,15 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
   - o baixo não tem. No modo inspirado ele mantém o ritmo e as fundamentais e quintas da referência e troca só parte das notas de passagem (`Builder.bass`, em `refengine/reconstruct.py`). Em música real, `bass_pitch_match` deu de 0,2 a 1,0;
   - um riff de baixo marcante pode ser elemento protegido;
   - a decisão é do proprietário: criar um teto para o baixo, variar o ritmo ou aceitar o risco. Não foi alterado sem essa decisão.
+- **Achados da auditoria de 16/12/2026** (`docs/PIPELINE_AUDIT.md`, ainda não corrigidos):
+  - **Falso "voz presente"**: com o Demucs, 3 de 5 músicas puramente instrumentais saíram com voz em 100% dos compassos (vazamento do lead no stem vocal + limiar só relativo). O DSP não separa voz e diz isso;
+  - **o baixo do modo inspirado é a linha da referência**: em "Vibe Ace", 100% dos ataques e ~77% das notas são iguais, com trechos de até 54 notas seguidas. A métrica interna `bass_pitch_match` compara por índice e subestima a cópia (0,49 registrado contra 0,76 real na caixa 3);
+  - **as quatro caixas não são quatro interpretações**: a bateria tem o mesmo padrão nas quatro, a harmonia é idêntica nas caixas 1–3 e as caixas 1 e 3 usam os mesmos instrumentos;
+  - **melodia nova sem estrutura**: 0% de motivos repetidos e ~50% de notas do acorde nos tempos fortes;
+  - **master sem limitador**: true peak −0,15 dBTP, que estoura na conversão para MP3/streaming;
+  - **caixa/palma**: F1 0,41–0,46 em instrumentos amostrados, **mesmo com stem de bateria limpo**. O transcritor usa moldes dos sons da própria biblioteca;
+  - **instrumentos não são identificados**: o motor só escolhe o sintetizador mais parecido entre 3 e 7 opções. Por timbre puro, acertou a família da melodia em 4 de 8 músicas;
+  - **pagode**: melodia com F1 de 0,11–0,20 (o cavaquinho denso vira "melodia").
 - Renderização e exportação rodam na requisição da API (com limites); em produção use workers.
 - Contas descartáveis no Starter: há confirmação de e-mail e limite por IP, **sem captcha**.
 - Nada expira no armazenamento privado.

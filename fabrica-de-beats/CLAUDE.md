@@ -11,7 +11,7 @@ Leia as skills em `.claude/skills/` antes de trabalhar:
 - `reference-analysis` — separação de fontes, análise musical e MIDI da referência, com a precisão medida e como mudar sem regredir.
 - `reference-beat-generation` — como a referência vira quatro caixas, os limites de originalidade e licença e como provar a influência.
 
-Documentos: `docs/PROJECT_AUDIT.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/SECURITY.md`, `docs/REFERENCE_ENGINE.md`.
+Documentos: `docs/PROJECT_AUDIT.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/SECURITY.md`, `docs/REFERENCE_ENGINE.md`, `docs/PIPELINE_AUDIT.md`.
 
 Nunca invente resultados de teste, nunca simule geração musical, nunca coloque segredos no código.
 
