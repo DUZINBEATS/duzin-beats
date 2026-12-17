@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from app.music.dsp.effects import FxContext, apply_chain
+from app.music.dsp.loudness import finalize_master
 from app.music.instruments import InstrumentCatalog
 from app.music.instruments.synth import Voice
 
@@ -32,6 +33,7 @@ class RenderResult:
     duration_s: float
     peak: float
     gain_applied: float
+    master: dict | None = None  # medições do limitador do master (LUFS de entrada e saída, pico real, redução de ganho)
 
 
 def _seed(*parts: object) -> int:
@@ -125,14 +127,24 @@ def render_document(doc: dict, catalog: InstrumentCatalog, options: RenderOption
             stems[track["id"]] = stereo
         del stereo  # a faixa anterior não fica viva enquanto a próxima é renderizada (músicas inteiras)
     master = doc["master"]
-    mix = apply_chain(mix * _db(master["volume_db"]), master["effects"], fx_ctx)
+    # o limitador roda por último, depois de dobrar a cauda: é ele que garante o teto na música final
+    limiter = next((fx for fx in master["effects"] if fx["type"] == "limiter" and not fx.get("bypass")), None)
+    chain = [fx for fx in master["effects"] if fx["type"] != "limiter"]
+    mix = apply_chain(mix * _db(master["volume_db"]), chain, fx_ctx)
     if options.fold_tail:
         mix = _fold(mix, total)
         stems = {k: _fold(v, total) for k, v in stems.items()}
     else:
         mix, stems = mix[: total + tail], stems
     peak = float(np.abs(mix).max()) if mix.size else 0.0
-    gain = SAFE_PEAK / peak if peak > SAFE_PEAK else 1.0  # só reduz: nunca estoura 0 dBFS
-    mix = (mix * gain).astype(np.float32)
+    gain = SAFE_PEAK / peak if peak > SAFE_PEAK else 1.0  # sem limitador o master só reduz: nunca estoura 0 dBFS
+    # stems saem sem o master (padrão de entrega), com o mesmo ganho de segurança entre si
     stems = {k: (v * gain).astype(np.float32) for k, v in stems.items()}
-    return RenderResult(mix, stems, sr, len(mix) / sr, float(np.abs(mix).max()) if mix.size else 0.0, gain)
+    info = None
+    if limiter is not None and mix.size:
+        mix, info = finalize_master(mix, sr, limiter["params"])
+        gain = 10 ** (info["gain_db"] / 20)
+        mix = mix.astype(np.float32)
+    else:
+        mix = (mix * gain).astype(np.float32)
+    return RenderResult(mix, stems, sr, len(mix) / sr, float(np.abs(mix).max()) if mix.size else 0.0, gain, info)

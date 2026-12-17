@@ -19,9 +19,9 @@ from app.music.document import notes_hash, validate_document
 from app.music.generation import GenerationRequest, generate_beat_boxes
 from app.music.instruments import InstrumentCatalog
 from app.music.refengine import pitched, rhythm
-from app.music.refengine.analyze import analyze_stereo, public_view
+from app.music.refengine.analyze import analyze_stereo, harmony_reliability, public_view
 from app.music.refengine.audio import SR, to_analysis_rate
-from app.music.refengine.reconstruct import MELODY_PITCH_CEILING, generate_from_reference
+from app.music.refengine.reconstruct import MELODY_PITCH_CEILING, generate_from_reference, suggest_style
 from app.music.refengine.separation import DspSeparator, Stems
 from app.music.render import RenderOptions, render_document
 from app.music.export import to_wav_bytes
@@ -120,6 +120,20 @@ class AnalysisAccuracyTests(unittest.TestCase):
         on = {round(n["s"] * 4) / 4: n["p"] for n in ref_bass}
         matched = [on.get(round((n[0] * 4 + n[1]) * 4) / 4) == n[3] for n in est]
         self.assertGreaterEqual(np.mean(matched), 0.7)
+
+    def test_drums_and_bass_only_song_reports_no_chords_as_fact(self):
+        s = song("trap", "A", "minor", 11)
+        stems = {**s["stems"], "other": np.zeros_like(s["stems"]["other"])}
+        mix = stems["drums"] + stems["bass"]
+        a = analyze_stereo(mix, Oracle(stems, mix))
+        h = a["harmony"]
+        self.assertFalse(h["reliable"], h)
+        self.assertIn("abaixo de -20 dB", h["reason"])
+        self.assertEqual((h["chords"], h["loops"], h["harmonic_rhythm_beats"]), ([], [], None))
+        self.assertNotIn("harmony", a["instruments"])
+        self.assertTrue(any("Sem harmonia confiável" in w for w in a["warnings"]), a["warnings"])
+        self.assertEqual(len(a["transcription"]["bar_chords"]), a["grid"]["bars"])  # leitura do baixo continua interna
+        self.assertNotIn("transcription", public_view(a))
 
     def test_whole_song_is_analyzed_not_an_excerpt(self):
         s, a = analyzed("trap", "A", "minor", 11)
@@ -256,6 +270,50 @@ class ReconstructionTests(unittest.TestCase):
         b = dict(a, transcription=dict(a["transcription"], melody=a["transcription"]["melody"][:3]))
         fiel = generate_from_reference(b, style="trap", master_seed=5, mode="fiel", catalog=CAT)[0]
         self.assertFalse([t for t in fiel["tracks"] if t["role"] == "melody"])
+
+    def test_no_chord_layer_is_invented_when_the_reference_has_no_measured_harmony(self):
+        # regra medida: funk real com o stem "outros" a -25,8 dB da música e presente em 13 de 104 compassos
+        self.assertFalse(harmony_reliability({"gated": True, "bars_active": 13}, 104, -25.8)["reliable"])
+        self.assertFalse(harmony_reliability({"gated": True, "bars_active": 13}, 104, -12.0)["reliable"])  # pouca cobertura
+        self.assertFalse(harmony_reliability({"gated": False}, 16, -24.0)["reliable"])  # sem modelo: só o nível global
+        self.assertTrue(harmony_reliability({"gated": True, "bars_active": 17}, 19, -13.4)["reliable"])
+        s, a = analyzed("trap", "A", "minor", 11)
+        self.assertTrue(a["harmony"]["reliable"], a["harmony"])  # a música sintética tem pad de verdade
+        self.assertTrue(a["harmony"]["chords"])
+        # mesma análise sem harmonia medida: nada de camada de acordes nem progressão; baixo idêntico (usa a leitura do baixo)
+        b = dict(a, harmony={**a["harmony"], "reliable": False, "chords": [], "loops": []}, transcription=dict(a["transcription"], harmony_notes=[]))
+        for style in ("trap", "funk", "pagode"):
+            with_h = generate_from_reference(a, style=style, master_seed=5, mode="inspirado", catalog=CAT)
+            without = generate_from_reference(b, style=style, master_seed=5, mode="inspirado", catalog=CAT)
+            for x, y in zip(with_h, without):
+                with self.subTest(style=style, box=y["meta"]["profile"]):
+                    self.assertFalse([t["role"] for t in y["tracks"] if t["group"] == "harmony"])
+                    self.assertIsNone(y["meta"]["progression"])
+                    self.assertFalse(y["meta"]["reference"]["harmony_measured"])
+                    bx = [(n["s"], n["p"]) for t in x["tracks"] if t["role"] == "bass" for n in t["notes"]]
+                    by = [(n["s"], n["p"]) for t in y["tracks"] if t["role"] == "bass" for n in t["notes"]]
+                    self.assertEqual(bx, by)
+                    # melodia nova só na escala do tom
+                    tonic = a["key"]["tonic"]
+                    from app.music import theory
+                    scale = {p % 12 for p in theory.scale_pitches(theory.tonic_to_pc(tonic), a["key"]["mode"], 0, 127)}
+                    mel = [n["p"] % 12 for t in y["tracks"] if t["group"] == "melody" for n in t["notes"]]
+                    self.assertTrue(mel)
+                    self.assertTrue(set(mel) <= scale, (sorted(set(mel)), sorted(scale)))
+            self.assertTrue(any(t["group"] == "harmony" for t in with_h[0]["tracks"]))
+
+    def test_style_suggestion_tells_funk_from_trap_by_where_the_snare_falls(self):
+        # antes: funk a 128-135 BPM saía "trap" (faixas de andamento sobrepostas). A caixa no tempo 3 decide.
+        for style, seed in (("funk", 3), ("trap", 11)):
+            _, a = analyzed(style, "A", "minor", seed)
+            with self.subTest(style=style):
+                self.assertEqual(suggest_style(a)[0]["style"], style, suggest_style(a))
+        grid = lambda steps: [0.9 if i in steps else 0.0 for i in range(16)]  # noqa: E731
+        base = {"tempo": {"bpm": 132.0}, "key": {"mode": "minor"}, "spectrum": {"low_share": 0.6}, "rhythm": {"syncopation": 0.55, "feel": "reto"}}
+        funk = dict(base, drums={"summary": {"snare": {"grid16": grid({4, 12})}, "kick": {"hits_per_bar": 5.0}}})
+        trap = dict(base, drums={"summary": {"snare": {"grid16": grid({8})}, "kick": {"hits_per_bar": 3.0}}}, rhythm={"syncopation": 0.35, "feel": "reto"})
+        self.assertEqual(suggest_style(funk)[0]["style"], "funk")
+        self.assertEqual(suggest_style(trap)[0]["style"], "trap")
 
     def test_long_songs_keep_parts_after_bar_64_and_boxes_are_capped_at_four_minutes(self):
         from app.music.refengine.reconstruct import MAX_BOX_SECONDS, box_bars

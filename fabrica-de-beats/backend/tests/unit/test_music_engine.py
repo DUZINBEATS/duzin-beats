@@ -13,7 +13,8 @@ from app.music.generation import GenerationError, GenerationRequest, generate_be
 from app.music.instruments import BUILTIN, KITS, InstrumentCatalog
 from app.music.instruments.synth import Voice
 from app.music.dsp.effects import FxContext, apply_chain
-from app.music.fx_specs import EFFECT_SPECS, default_params
+from app.music.dsp.loudness import MAX_MEAN_GR_DB, finalize_master, integrated_lufs, true_peak_db
+from app.music.fx_specs import EFFECT_SPECS, MASTER_CEILING_DBTP, MASTER_ONLY, MASTER_TARGET_LUFS, default_params
 from app.music.render import RenderOptions, render_document
 
 SEED = 777
@@ -363,7 +364,7 @@ class RenderAndDspTests(unittest.TestCase):
         d = ops.set_master(tiny_doc(), effects=[])[0]
         d = ops.set_mixer(d, "trk_bbbb02", volume_db=-12.0)[0]
         base = render_document(d, CATALOG, RenderOptions(only_tracks=("trk_bbbb02",))).audio
-        for etype in EFFECT_SPECS:
+        for etype in [t for t in EFFECT_SPECS if t not in MASTER_ONLY]:  # o limitador só vale no master (teste próprio)
             params = default_params(etype)
             params.update({"reverb": {"mix": 0.7}, "delay": {"mix": 0.6}, "saturation": {"drive_db": 18.0}, "eq": {"low_db": 12.0}, "filter": {"cutoff_hz": 300.0}, "gain": {"db": 6.0}, "stereo": {"width": 0.0}, "compressor": {"threshold_db": -40.0, "ratio": 10.0}}.get(etype, {}))
             on = ops.set_effects(d, "trk_bbbb02", [{"type": etype, "params": params}])[0]
@@ -375,6 +376,90 @@ class RenderAndDspTests(unittest.TestCase):
             self.assertTrue(np.allclose(a_off[:n], render_document(d, CATALOG, RenderOptions(only_tracks=("trk_bbbb02",), fold_tail=False)).audio[:n], atol=1e-6), f"bypass de {etype} alterou o som")
             if etype != "stereo":  # largura estéreo só muda sinais com conteúdo estéreo (testado em test_effect_physics)
                 self.assertGreater(np.abs(a_on[:n] - a_off[:n]).max(), 1e-4, f"{etype} não alterou o som")
+
+    def test_loudness_meter_matches_bs1770_reference_values(self):
+        sr = 44100
+        t = np.arange(sr * 10) / sr
+        sine = np.sin(2 * np.pi * 1000 * t) * 0.1  # 1 kHz a -20 dBFS: o BS.1770 calibra a ponderação K para dar -20 LUFS em estéreo
+        self.assertAlmostEqual(integrated_lufs(np.stack([sine, sine], 1), sr), -20.0, delta=0.1)
+        self.assertAlmostEqual(integrated_lufs(np.stack([sine, np.zeros_like(sine)], 1), sr), -23.01, delta=0.1)  # um canal só: 3 dB a menos
+        self.assertAlmostEqual(true_peak_db(np.stack([sine, sine], 1)), -20.0, delta=0.05)
+        self.assertEqual(integrated_lufs(np.zeros((sr * 2, 2)), sr), -70.0)
+        # pico entre amostras: seno em fs/4 com fase de 45°: as amostras ficam em 0,707 e o pico real é 1,0
+        n = np.arange(sr)
+        inter = np.sin(np.pi / 2 * n + np.pi / 4) * 0.5
+        self.assertAlmostEqual(20 * np.log10(np.abs(inter).max()), -9.03, delta=0.05)
+        self.assertAlmostEqual(true_peak_db(np.stack([inter, inter], 1)), -6.02, delta=0.15)
+
+    def test_master_limiter_reaches_target_under_true_peak_ceiling_and_stays_smooth(self):
+        sr = 44100
+        rng = np.random.default_rng(7)
+        t = np.arange(sr * 8) / sr
+        x = np.zeros((len(t), 2))
+        for b in range(0, len(t), sr // 2):  # bumbo forte a cada meio segundo + chimbal: muito pico, pouco volume
+            k = np.arange(min(sr // 3, len(t) - b))
+            x[b:b + len(k)] += (0.6 * np.sin(2 * np.pi * (48 + 90 * np.exp(-k / 500)) * k / sr) * np.exp(-k / 5000))[:, None]
+        x += 0.06 * rng.standard_normal(x.shape)
+        params = {"target_lufs": -10.0, "ceiling_db": -1.0, "max_gain_db": 12.0, "release_ms": 80.0}
+        y, info = finalize_master(x, sr, params)
+        self.assertLess(info["lufs_in"], -14.0)
+        self.assertAlmostEqual(info["lufs"], -10.0, delta=0.5)
+        self.assertAlmostEqual(integrated_lufs(y, sr), info["lufs"], delta=0.05)  # o relatório é a medida real da saída
+        self.assertLessEqual(true_peak_db(y), -1.0)
+        self.assertLessEqual(float(np.abs(y).max()), 10 ** (-1.0 / 20))
+        self.assertTrue(info["reached_target"])
+        # sem degrau: a variação entre amostras não passa do que o ganho estático daria ao sinal original
+        g = 10 ** (info["gain_db"] / 20)
+        self.assertLessEqual(float(np.abs(np.diff(y, axis=0)).max()), float(np.abs(np.diff(x, axis=0)).max()) * g * 1.02)
+        # determinístico
+        self.assertTrue(np.array_equal(y, finalize_master(x, sr, params)[0]))
+        # o teto de ganho é respeitado e o relatório diz que o alvo não foi atingido (não disfarça)
+        yc, infoc = finalize_master(x, sr, {**params, "max_gain_db": 3.0})
+        self.assertEqual(infoc["gain_db"], 3.0)
+        self.assertFalse(infoc["reached_target"])
+        self.assertEqual(infoc["limited_by"], "max_gain")
+        self.assertLess(infoc["lufs"], -11.0)
+        # orçamento de compressão: alvo alto demais para esse sinal não vira esmagamento; para no orçamento de redução média (MAX_MEAN_GR_DB)
+        yb, infob = finalize_master(x, sr, {**params, "target_lufs": -6.0, "max_gain_db": 18.0})
+        self.assertFalse(infob["reached_target"])
+        self.assertEqual(infob["limited_by"], "compression_budget")
+        self.assertLessEqual(infob["gain_reduction_mean_db"], MAX_MEAN_GR_DB + 0.1)
+        self.assertGreater(infob["lufs"], info["lufs"])  # ainda assim sobe o que o orçamento permite
+        self.assertLessEqual(true_peak_db(yb), -1.0)
+        # sem ganho disponível não inventa volume: max_gain_db=0 só pode reduzir
+        y0, info0 = finalize_master(x, sr, {**params, "max_gain_db": 0.0})
+        self.assertLessEqual(info0["lufs"], info0["lufs_in"] + 0.01)
+        self.assertFalse(info0["reached_target"])
+        # silêncio continua silêncio
+        z, zi = finalize_master(np.zeros((sr, 2)), sr, params)
+        self.assertEqual(float(np.abs(z).max()), 0.0)
+        self.assertEqual(zi["gain_db"], 0.0)
+
+    def test_limiter_lives_only_in_the_master_and_generated_boxes_use_it(self):
+        lim = {"type": "limiter", "params": default_params("limiter")}
+        with self.assertRaises(DocumentError) as e:
+            ops.set_effects(tiny_doc(), "trk_bbbb02", [lim])
+        self.assertIn("effect_master_only", str(e.exception))
+        with self.assertRaises(DocumentError) as e:
+            ops.set_master(tiny_doc(), effects=[lim, lim])
+        self.assertIn("limiter_duplicated", str(e.exception))
+        d = ops.set_master(tiny_doc(), effects=[lim])[0]
+        r = render_document(d, CATALOG)
+        self.assertIsNotNone(r.master)
+        self.assertLessEqual(r.master["true_peak_db"], -1.0)
+        off = ops.set_master(tiny_doc(), effects=[{**lim, "bypass": True}])[0]
+        self.assertTrue(np.array_equal(render_document(off, CATALOG).audio, render_document(ops.set_master(tiny_doc(), effects=[])[0], CATALOG).audio))
+        for style in STYLES:
+            fx = boxes(style)[0]["master"]["effects"]
+            self.assertEqual([e["type"] for e in fx], ["compressor", "limiter"], style)
+            self.assertEqual(fx[-1]["params"]["target_lufs"], MASTER_TARGET_LUFS[style])
+        res = cached_render(boxes("funk")[0])
+        m = res.master
+        # chega ao alvo ou para no orçamento de compressão (e diz isso); antes do limitador as caixas ficavam em ~-15 LUFS
+        self.assertTrue(m["reached_target"] or m["limited_by"] == "compression_budget", m)
+        self.assertGreater(m["lufs"], MASTER_TARGET_LUFS["funk"] - 1.5)
+        self.assertLessEqual(m["gain_reduction_mean_db"], MAX_MEAN_GR_DB + 0.1)
+        self.assertLessEqual(m["true_peak_db"], MASTER_CEILING_DBTP)
 
     def test_effect_physics(self):
         sr, ctx = 44100, FxContext(44100, 120.0)

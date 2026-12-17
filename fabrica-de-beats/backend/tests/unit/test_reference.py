@@ -98,6 +98,8 @@ class AnalysisTests(unittest.TestCase):
                 self.assertGreater(len(r["sections"]), 0)
                 join[(style, d["meta"]["slot"])] = audio
         # Valores medidos: BPM 20/20, tom exato 10/20 e 13/20 com a relativa. Os limites abaixo ficam um pouco abaixo do medido (sem maquiar).
+        # As caixas saem com limitador no master (17/12/2026): a confiança do andamento cai de ~0,89 para ~0,85 e, com orçamento
+        # de compressão de 2,5 dB, o drill 4 (145 BPM) era lido como 116. Com 2,0 dB: 20/20 aqui e 40/40 em outras duas sementes.
         self.assertGreaterEqual(bpm_ok, 18, f"BPM exato {bpm_ok}/20")
         self.assertEqual(octave_ok, 20)
         self.assertGreaterEqual(key_exact, 8, f"tom exato {key_exact}/20")

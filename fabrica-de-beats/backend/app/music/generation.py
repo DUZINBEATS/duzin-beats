@@ -14,6 +14,7 @@ import numpy as np
 
 from app.music import theory
 from app.music.document import ROLE_GROUP, STYLES as VALID_STYLES, DocumentError, clone, find_track, new_id, notes_hash, validate_document
+from app.music.fx_specs import master_chain
 from app.music.instruments import KITS
 from app.music.styles.builders import STYLES, PROFILE_ORDER
 from app.music.styles.common import PROFILE_PARAMS, Chord, Ctx, bar_patterns, build_chords, hits
@@ -21,6 +22,7 @@ from app.music.styles.finish import finish_track, profile_swing, turnaround
 
 GENERATOR_VERSION = "1.0.0"
 BOXES_PER_GENERATION = 4
+# cadeia antiga (sem limitador): continua sendo o padrão da bancada quando a caixa-base não tem master
 MASTER_FX = [{"type": "compressor", "bypass": False, "params": {"threshold_db": -12.0, "ratio": 2.0, "attack_ms": 20.0, "release_ms": 160.0, "makeup_db": 1.5}}]
 
 
@@ -137,7 +139,7 @@ def _build_box(req: GenerationRequest, spec, slot: int, profile: str, seed: int,
         "meta": {"name": f"{spec.label} {prof['label'].lower()}", "style": req.style, "profile": profile, "seed": seed, "master_seed": master_seed, "slot": slot,
                  "generator_version": GENERATOR_VERSION, "kit": req.kit, "combination": None, "progression": [c.as_dict() for c in chords]},
         "tempo": {"bpm": bpm, "time_signature": [4, 4], "swing": profile_swing(spec.swing, profile)}, "key": key, "length_bars": req.bars, "tracks": tracks,
-        "master": {"volume_db": 0.0, "effects": copy.deepcopy(MASTER_FX)}, "markers": [{"beat": p["start_bar"] * 4.0, "name": p["name"]} for p in parts], "parts": parts,
+        "master": {"volume_db": 0.0, "effects": master_chain(req.style)}, "markers": [{"beat": p["start_bar"] * 4.0, "name": p["name"]} for p in parts], "parts": parts,
     }
     try:
         return validate_document(doc)

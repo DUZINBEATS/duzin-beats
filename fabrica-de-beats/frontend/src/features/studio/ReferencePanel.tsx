@@ -25,7 +25,8 @@ function profileChips(a: ReferenceAnalysis): string[] {
   const parts = [a.drums?.present ? "bateria" : null, a.bass?.present ? "baixo" : null, a.melody?.present ? "melodia/harmonia" : null, a.vocals?.present ? "voz (só medida, não usada)" : null].filter(Boolean);
   if (parts.length) out.push(`Detectado: ${parts.join(", ")}`);
   const loop = a.harmony?.loops?.[0];
-  if (loop) out.push(`Progressão: ${loop.chords.join(" – ")} (${loop.degrees.join(" ")})`);
+  if (a.harmony?.reliable === false) out.push("Acordes: não medidos (sem instrumento harmônico claro na música)");
+  else if (loop) out.push(`Progressão: ${loop.chords.join(" – ")} (${loop.degrees.join(" ")})`);
   if (a.rhythm.feel) out.push(`Divisão: ${a.rhythm.feel}`);
   if (a.grid?.bars) out.push(`${a.grid.bars} compassos analisados`);
   return out;

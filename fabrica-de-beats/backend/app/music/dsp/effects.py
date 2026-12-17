@@ -153,8 +153,13 @@ def _stereo(x, p, ctx):  # noqa: ANN001
     return np.stack([mid + side, mid - side], axis=1)
 
 
+def _limiter(x, p, ctx):  # noqa: ANN001
+    from app.music.dsp.loudness import finalize_master  # import local: loudness usa o biquad deste módulo
+    return finalize_master(x, ctx.sr, p)[0]
+
+
 _FX = {"gain": _gain, "eq": _eq, "filter": _filter, "compressor": _compressor, "reverb": _reverb,
-       "delay": _delay, "saturation": _saturation, "stereo": _stereo}
+       "delay": _delay, "saturation": _saturation, "stereo": _stereo, "limiter": _limiter}
 assert set(_FX) == set(EFFECT_SPECS)
 
 

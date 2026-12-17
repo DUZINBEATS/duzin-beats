@@ -18,7 +18,7 @@ O usuário envia uma música e o sistema analisa a **música inteira** para gera
 4. `rhythm.track`: grade, BPM e primeiro tempo.
 5. `drums.transcribe`: NMF com modelos de bumbo, caixa, chimbal e percussão.
 6. `pitched.bass_line`, `melodic_layers` (com a regra de presença por compasso) e `vocal_profile`: transcrição de notas e voz presente.
-7. `harmony`: chroma do áudio mais chroma das notas, acordes por Viterbi e `key_from_chords`.
+7. `harmony`: chroma do áudio mais chroma das notas, acordes por Viterbi e `key_from_chords`. Depois, `analyze.harmony_reliability` decide se os acordes são fato: exige o stem "outros" presente (≥ −20 dB da música) em pelo menos 25% dos compassos e, na música inteira, ≥ −20 dB. Sem isso (`harmony.reliable: false`, com motivo e evidência): `harmony.chords`, `loops` e `harmonic_rhythm_beats` ficam vazios, `instruments.harmony` some, sai um aviso e `transcription.bar_chords` fica só como leitura do baixo (o gerador usa para o baixo, nunca como acorde). Motivo, medido no funk real "300 no 7": "outros" a −25,8 dB, presente em 13 de 104 compassos, 168 "acordes" trocando em 82 compassos — eram as notas do 808 com maior/menor chutado. Não baixe os limiares para "recuperar" acordes sem medir em música real.
 8. `structure.segment`: novidade de Foote em blocos de 4 compassos.
 9. `timbre`: descritores por papel.
 10. `analyze.analyze_stereo` monta o perfil `fb.refprofile/1` (`PROFILE_VERSION`, `ENGINE_VERSION`), com confiança e stem de origem em cada estimativa.

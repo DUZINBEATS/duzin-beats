@@ -56,11 +56,14 @@ def ffmpeg_available(path: str = "ffmpeg") -> bool:
     return shutil.which(path) is not None
 
 
-def to_mp3_bytes(audio: np.ndarray, sr: int, bitrate_kbps: int = 192, ffmpeg_path: str = "ffmpeg", title: str = "", artist: str = "Fábrica de Beats") -> bytes:
-    if bitrate_kbps not in MP3_BITRATES:
-        raise ExportError("bitrate_invalid", f"Bitrate inválido. Use {MP3_BITRATES}.")
-    if not ffmpeg_available(ffmpeg_path):
-        raise ExportError("ffmpeg_missing", "A exportação MP3 depende do ffmpeg instalado no servidor (variável FFMPEG_PATH).")
+# O MP3 (com perdas) cria picos entre amostras que o PCM não tinha: medido no funk "300 no 7" com o master a -1,1 dBTP,
+# o MP3 saiu a -0,8 (192 kbps) e +0,3 dBTP (320 kbps), acima de 0 dBFS. Por isso o MP3 é decodificado e medido; se passar do
+# teto, os PICOS do PCM descem o que o MP3 passou (limitador, não ganho geral: abaixar tudo custava 1 a 1,6 dB de volume)
+# e o arquivo é codificado de novo (no máximo duas vezes). Só reduz, nunca aumenta.
+MP3_TRUE_PEAK_CEILING_DB = -1.0
+
+
+def _encode_mp3(audio: np.ndarray, sr: int, bitrate_kbps: int, ffmpeg_path: str, title: str, artist: str) -> bytes:
     wav = to_wav_bytes(audio, sr, 16, dither=True)
     cmd = [ffmpeg_path, "-hide_banner", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", "-codec:a", "libmp3lame", "-b:a", f"{bitrate_kbps}k",
            "-metadata", f"title={title[:80]}", "-metadata", f"artist={artist}", "-f", "mp3", "pipe:1"]
@@ -72,6 +75,42 @@ def to_mp3_bytes(audio: np.ndarray, sr: int, bitrate_kbps: int = 192, ffmpeg_pat
         raise ExportError("ffmpeg_failed", "Falha ao converter para MP3.")
     return done.stdout
 
+
+def _decoded_true_peak_db(mp3: bytes, sr: int, channels: int, ffmpeg_path: str) -> float | None:
+    """Pico real (8x) do MP3 decodificado, como um player o toca. None se o ffmpeg não decodificar (não bloqueia a exportação)."""
+    from app.music.dsp.loudness import true_peak_db
+
+    cmd = [ffmpeg_path, "-hide_banner", "-loglevel", "error", "-f", "mp3", "-i", "pipe:0", "-f", "f32le", "-ac", str(channels), "-ar", str(sr), "pipe:1"]
+    try:
+        done = subprocess.run(cmd, input=mp3, capture_output=True, timeout=120, check=False)
+    except subprocess.TimeoutExpired:
+        return None
+    if done.returncode != 0 or len(done.stdout) < 4 * channels:
+        return None
+    pcm = np.frombuffer(done.stdout, dtype="<f4")
+    return true_peak_db(pcm[: len(pcm) // channels * channels].reshape(-1, channels))
+
+
+def to_mp3_bytes(audio: np.ndarray, sr: int, bitrate_kbps: int = 192, ffmpeg_path: str = "ffmpeg", title: str = "", artist: str = "Fábrica de Beats") -> bytes:
+    if bitrate_kbps not in MP3_BITRATES:
+        raise ExportError("bitrate_invalid", f"Bitrate inválido. Use {MP3_BITRATES}.")
+    if not ffmpeg_available(ffmpeg_path):
+        raise ExportError("ffmpeg_missing", "A exportação MP3 depende do ffmpeg instalado no servidor (variável FFMPEG_PATH).")
+    data = _encode_mp3(audio, sr, bitrate_kbps, ffmpeg_path, title, artist)
+    pcm_tp = None
+    for _ in range(2):
+        tp = _decoded_true_peak_db(data, sr, audio.shape[1], ffmpeg_path)
+        if tp is None or tp <= MP3_TRUE_PEAK_CEILING_DB:
+            break
+        from app.music.dsp.loudness import limit, true_peak_db
+
+        if pcm_tp is None:
+            pcm_tp = true_peak_db(audio)
+        pcm_tp = min(pcm_tp, MP3_TRUE_PEAK_CEILING_DB) - (tp - MP3_TRUE_PEAK_CEILING_DB) - 0.1
+        limited, _ = limit(np.asarray(audio, dtype=np.float64), sr, pcm_tp, 80.0)
+        audio = limited.astype(np.float32)
+        data = _encode_mp3(audio, sr, bitrate_kbps, ffmpeg_path, title, artist)
+    return data
 
 def peaks(audio: np.ndarray, buckets: int = 600) -> list[float]:
     """Envelope de pico por trecho (0..1) para desenhar a waveform real no navegador."""

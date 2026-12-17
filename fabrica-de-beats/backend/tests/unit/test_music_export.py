@@ -13,7 +13,9 @@ import zipfile
 import numpy as np
 
 from app.music import ops
-from app.music.export import ExportError, ffmpeg_available, peaks, resample, stems_zip, to_midi_bytes, to_mp3_bytes, to_wav_bytes
+from app.music.dsp.loudness import true_peak_db
+from app.music.export import (MP3_TRUE_PEAK_CEILING_DB, ExportError, _decoded_true_peak_db, ffmpeg_available, peaks, resample, stems_zip, to_midi_bytes,
+                              to_mp3_bytes, to_wav_bytes)
 from app.music.generation import GenerationRequest, generate_beat_boxes
 from app.music.instruments import InstrumentCatalog
 from app.music.instruments.sampler import SampleData, SampleError, encode_canonical_wav, parse_wav
@@ -104,6 +106,34 @@ class Mp3Tests(unittest.TestCase):
             self.assertEqual(info["streams"][0]["codec_name"], "mp3")
             self.assertAlmostEqual(float(info["format"]["duration"]), len(RES.audio) / 44100, delta=0.15)
         self.assertGreater(len(to_mp3_bytes(RES.audio, 44100, 320)), len(to_mp3_bytes(RES.audio, 44100, 96)))
+
+    def test_mp3_never_passes_the_true_peak_ceiling_and_never_gets_louder(self):
+        # master a -1 dBTP (o teto antigo): o MP3 cru passava do teto (medido: +0,77 dBTP a 128 kbps nesta caixa)
+        doc = generate_beat_boxes(GenerationRequest(style="trap", master_seed=11, bars=4))[0]
+        fx = [dict(e, params={**e["params"], "ceiling_db": -1.0}) if e["type"] == "limiter" else e for e in doc["master"]["effects"]]
+        res = render_document(ops.set_master(doc, effects=fx)[0], CAT)
+        self.assertLessEqual(true_peak_db(res.audio), -1.0)
+        from app.music.dsp.loudness import integrated_lufs
+        from app.music.export import _encode_mp3
+
+        def decode(mp3: bytes) -> np.ndarray:
+            out = subprocess.run(["ffmpeg", "-v", "error", "-f", "mp3", "-i", "pipe:0", "-f", "f32le", "-ac", "2", "-ar", "44100", "pipe:1"],
+                                 input=mp3, capture_output=True, check=True).stdout
+            return np.frombuffer(out, dtype="<f4").reshape(-1, 2).astype(np.float64)
+
+        raw = _decoded_true_peak_db(_encode_mp3(res.audio, 44100, 128, "ffmpeg", "", "x"), 44100, 2, "ffmpeg")
+        self.assertGreater(raw, MP3_TRUE_PEAK_CEILING_DB)  # o problema existe sem a correção
+        lufs_pcm = integrated_lufs(res.audio.astype(np.float64), 44100)
+        for kbps in (128, 320):
+            with self.subTest(kbps=kbps):
+                mp3 = to_mp3_bytes(res.audio, 44100, kbps)
+                self.assertLessEqual(_decoded_true_peak_db(mp3, 44100, 2, "ffmpeg"), MP3_TRUE_PEAK_CEILING_DB + 0.05)
+                lufs_mp3 = integrated_lufs(decode(mp3), 44100)
+                self.assertLessEqual(lufs_mp3, lufs_pcm + 0.1)  # só reduz picos, nunca aumenta o volume
+                # o que se perde é o que o MP3 passou do teto: medido até ~1,9 dB a 128 kbps com o master a -1 dBTP
+                # (por isso o master padrão usa -2 dBTP); a 320 kbps, bem menos
+                self.assertGreater(lufs_mp3, lufs_pcm - (2.5 if kbps == 128 else 1.5))
+                self.assertAlmostEqual(float(ffprobe_bytes(mp3, ".mp3")["format"]["duration"]), len(res.audio) / 44100, delta=0.15)
 
     def test_wav_is_decodable_by_external_software(self):
         for bits in (16, 24, 32):

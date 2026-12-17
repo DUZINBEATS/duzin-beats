@@ -1,18 +1,19 @@
 # Relatório de testes (execução real, neste ambiente)
 
-| Suíte | Comando | Resultado (16/12/2026, neste ambiente Linux) |
+| Suíte | Comando | Resultado (17/12/2026, neste ambiente Linux) |
 |---|---|---|
-| **Backend completo** (motor, qualidade, exportação, API, cobrança, proprietário, LGPD, assistente, segurança, referência, migrações 0001–0006 em SQLite, Argon2) | `python -m pytest -q` | **358 testes: 357 aprovados, 0 falhas, 1 pulado** (comparação modelos × migrações, só PostgreSQL). Depois dessa rodada entrou 1 teste novo (MP4 e limite de envio da referência), rodado só com as suítes de referência: `pytest tests/unit/test_reference.py tests/unit/test_reference_engine.py tests/unit/test_spleeter.py` → 50 aprovados |
+| **Backend completo** (motor, qualidade, exportação, API, cobrança, proprietário, LGPD, assistente, segurança, referência, migrações 0001–0006 em SQLite, Argon2) | `python -m pytest -q` | **366 testes: 365 aprovados, 0 falhas, 1 pulado** (comparação modelos × migrações, só PostgreSQL), 11 min 37 s. A primeira rodada desta etapa teve **1 falha causada pelo limitador novo**: uma caixa de drill de 145 BPM passou a ser lida como 116 BPM. A correção foi baixar o orçamento de compressão de 2,5 para 2,0 dB, medido em 60 caixas (veja `CHANGELOG.md`); o teste não foi afrouxado |
 | Motor de referência (gabarito sintético, perfil, quatro caixas, MIDI = áudio, regras de direitos, tom da caixa = tom da referência) | `pytest tests/unit/test_reference_engine.py tests/unit/test_reference.py` | 17 + 12 aprovados (inclui: cache só vale com o mesmo motor e separador; transcrição com o stdout fechado dá as mesmas notas da biblioteca; vídeo MP4 com índice no fim e arquivo acima do limite geral de envio aceitos como referência) |
 | **Fase 1: Spleeter e voz** (leitor do checkpoint, convoluções contra laço direto, convolução transposta pela adjunta, STFT, regra de voz por compasso, presença de melodia por compasso, escolha do separador, pesos reais) | `pytest tests/unit/test_spleeter.py` | 21 aprovados, com os pesos instalados (sem eles, os testes de pesos reais são pulados) |
-| Frontend (cliente HTTP, utilitários, paridade de efeitos, varredura de código proibido) | `npm test` | 14 aprovados |
+| Frontend (cliente HTTP, utilitários, paridade de efeitos, varredura de código proibido) | `npm test` | 14 aprovados. A paridade de efeitos pegou o limitador que faltava na tabela da interface; corrigido |
 | Tipos, lint e build do frontend | `npm run typecheck; npm run lint; npm run build` | aprovados (antes estavam bloqueados) |
 | Lint do backend | `ruff check app scripts` (+ testes novos) | aprovado |
-| **Ponta a ponta em Chromium** (app completo) | `npm run e2e` | **85 verificações aprovadas**, sem violação de CSP e sem erro de console além dos 401 esperados. A análise da referência no e2e usa o método leve (`dsp`), não o Spleeter |
+| **Ponta a ponta em Chromium** (app completo) | `npm run e2e` (com `E2E_CHROMIUM` apontando para o Chromium instalado) | **85 verificações aprovadas**, sem violação de CSP e sem erro de console além dos 401 esperados. A análise da referência no e2e usa o método leve (`dsp`), não o Spleeter |
 | Auditoria npm | `npm audit --omit=dev` | 0 vulnerabilidades |
 | Auditoria Python | `pip-audit -r requirements.txt --no-deps` | **18 alertas em pacotes fixados antes desta etapa**: PyJWT 2.10.1 (17) e python-dotenv 1.0.1 (1). Veja `KNOWN_ISSUES.md` |
 | Precisão da análise contra gabarito | `python scripts/accuracy_reference.py --separator spleeter` (ou `dsp`, `demucs`) | tabela em `REFERENCE_ENGINE.md`; arquivos `evidence/reference_accuracy_*.json` |
 | **Benchmark realista** (instrumentos amostrados, sem voz, com fala, canto real; 10 músicas) | `python scripts/accuracy_realistic.py ... --separator spleeter --conds ABCD` (comando completo em `PIPELINE_AUDIT.md`) | `evidence/audit/analysis_realistic_*.json`; tabela em `PIPELINE_AUDIT.md`, seção "Fase 1" |
+| **Som das caixas** (limitador, orçamento de compressão, MP3 ≤ −1 dBTP, harmonia só quando medida, sugestão de estilo) | `pytest tests/unit/test_music_engine.py tests/unit/test_music_export.py tests/unit/test_music_quality.py tests/unit/test_reference_engine.py` | aprovados dentro da suíte completa. Pelo site, com os 3 funks reais do proprietário (MP3 192 kbps): caixas de −9,3 a −10,3 LUFS e −1,4 a −2,0 dBTP (antes −13,7 a −15,7 LUFS); estilo sugerido Funk nos 3 (antes Trap); "300 no 7" sem camada de acordes inventada (8 faixas). **Ninguém ouviu** |
 | Áudio real (4 músicas Creative Commons) | `python scripts/verify_reference.py` | `evidence/reference/report.json` (Demucs) e `evidence/reference_dsp/report.json` (padrão) |
 
 ### Motor de referência: as 13 verificações pedidas

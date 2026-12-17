@@ -11,12 +11,11 @@ import time
 from pathlib import Path
 
 import numpy as np
-from scipy import signal
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.music import theory  # noqa: E402
-from app.music.dsp.effects import biquad  # noqa: E402
+from app.music.dsp.loudness import integrated_lufs, true_peak_db  # noqa: E402  (os mesmos medidores do master)
 from app.music.instruments import InstrumentCatalog  # noqa: E402
 from app.music.refengine.analyze import analyze_stereo  # noqa: E402
 from app.music.refengine.audio import decode_stereo  # noqa: E402
@@ -24,27 +23,6 @@ from app.music.refengine.pitched import get_transcriber  # noqa: E402
 from app.music.refengine.reconstruct import generate_from_reference, suggest_style  # noqa: E402
 from app.music.refengine.separation import get_separator  # noqa: E402
 from app.music.render import render_document  # noqa: E402
-
-
-def lufs(x: np.ndarray, sr: int) -> float:
-    """BS.1770-4 integrado (K-weighting, blocos de 400 ms, portas -70 LUFS e -10 LU)."""
-    b1, a1 = biquad("highshelf", 1681.974, sr, 0.7071752, 3.999843)
-    b2, a2 = biquad("highpass", 38.13547, sr, 0.5003270)
-    y = signal.lfilter(b2, a2, signal.lfilter(b1, a1, x, axis=0), axis=0)
-    blk, hop = int(0.4 * sr), int(0.1 * sr)
-    z = np.array([np.mean(y[i:i + blk] ** 2, axis=0).sum() for i in range(0, len(y) - blk + 1, hop)])
-    lk = -0.691 + 10 * np.log10(z + 1e-12)
-    g = z[lk > -70]
-    if not len(g):
-        return -70.0
-    rel = -0.691 + 10 * np.log10(np.mean(g)) - 10
-    g = z[(lk > -70) & (lk > rel)]
-    return round(float(-0.691 + 10 * np.log10(np.mean(g))), 2)
-
-
-def true_peak_db(x: np.ndarray) -> float:
-    up = signal.resample_poly(x, 4, 1, axis=0)
-    return round(float(20 * np.log10(np.abs(up).max() + 1e-12)), 2)
 
 
 def notes_abs(notes: list) -> list[tuple[float, int, float]]:
@@ -103,8 +81,8 @@ def main() -> int:
         t0 = time.time()
         r = render_document(d, cat)
         x = r.audio.astype(np.float64)
-        box["render"] = {"seconds": round(r.duration_s, 1), "lufs": lufs(x, r.sample_rate), "true_peak_dbtp": true_peak_db(x), "peak_norm_gain": round(r.gain_applied, 3),
-                         "render_s": round(time.time() - t0, 1)}
+        box["render"] = {"seconds": round(r.duration_s, 1), "lufs": round(integrated_lufs(x, r.sample_rate), 2), "true_peak_dbtp": round(true_peak_db(x), 2),
+                         "gain_applied": round(r.gain_applied, 3), "master": r.master, "render_s": round(time.time() - t0, 1)}
         out["boxes"].append(box)
         print(json.dumps(box, ensure_ascii=False), flush=True)
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str))

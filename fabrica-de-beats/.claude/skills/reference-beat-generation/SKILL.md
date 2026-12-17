@@ -27,7 +27,7 @@ Esta skill guarda o equilíbrio entre os dois. A análise que alimenta tudo est�
 - **O que vem da referência:**
   - groove por batida, medido;
   - padrões de bateria consolidados por seção (`consolidate_drums`);
-  - acordes por compasso (`bar_chords`);
+  - acordes por compasso (`bar_chords`), **só quando a análise mediu harmonia** (`harmony_reliable`). Sem harmonia medida: nenhuma camada de acordes (nem a segunda harmonia do gênero), `meta.progression` nulo, `meta.reference.harmony_measured: false`, e a melodia/gancho segue a escala do tom apoiada na tônica (`Builder.harm_chords`). O baixo continua igual (usa a leitura do baixo em `self.chords`);
   - ritmo e fundamentais do baixo;
   - ritmo da melodia (posições e durações). Só varia nas caixas 3 e 4 (`melody_rhythm_variation`);
   - forma, seções e marcadores.
@@ -42,6 +42,7 @@ Esta skill guarda o equilíbrio entre os dois. A análise que alimenta tudo est�
 - **Tom:** a caixa sai no tom pedido ou no tom da análise. Só transpõe (`_transposed`) quando os dois diferem. Um teste de API e o e2e conferem que as quatro caixas saem no tom da referência.
 - **Duração:** `box_bars` limita a caixa a 160 compassos e 240 s (`MAX_BARS`, `MAX_BOX_SECONDS`). A análise cobre a música inteira, mas a caixa cobre só o começo das músicas longas. É uma limitação documentada, não um defeito escondido.
 - **Os 5 estilos** (`STYLES`): funk, trap, drill, pagode, sertanejo. Estilo novo precisa de lente, papéis e testes.
+- **Sugestão de estilo** (`suggest_style`, usada como padrão quando o usuário não escolhe): andamento por faixa e, na oitava rápida (110–170 BPM), **onde cai a caixa/palma**: no passo 8 de 16 (meio-tempo) é trap/drill; nos tempos 2 e 4 ou sincopada, funk. Antes, funk a 128–135 BPM saía "trap" (faixas de andamento sobrepostas). Medido em 23 referências (20 sintéticas dos 5 estilos + 3 funks reais): 18 acertos, contra 10 da regra anterior; os 3 funks reais saem funk. Erros que continuam: drill sintético sai trap (mesmos traços), sertanejo em tom menor a 124 BPM sai funk. Mexeu nos pesos? Rode a mesma tabela e registre.
 
 ## Originalidade e licença
 - **Modo `fiel`** só com declaração de direitos. O servidor recusa sem `rights_confirmed` (`services/studio.py`, código `rights_required`) e registra `rights_confirmed_at` na auditoria. O produto comercial padrão é o modo `inspirado`.

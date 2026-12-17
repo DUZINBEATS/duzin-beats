@@ -50,10 +50,16 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
   Com instrumentos amostrados (benchmark realista), os números caem: acordes 0,88, baixo F1 0,64, caixa 0,50. Com Demucs (opcional): tom 9/10, acordes 0,96, baixo 0,59. Em músicas reais não há gabarito, só consistência. Trate tom e acordes como sugestão.
 - **Ninguém ouviu as caixas geradas por referência** (`evidence/reference*/`). Não há avaliação de produtores. Não dá para afirmar qualidade profissional.
 - **Teste com 3 funks reais enviados pelo proprietário** (16/12/2026, pelo site, em modo de desenvolvimento): os três passaram de ponta a ponta (envio do MP4, análise, 4 caixas, exportação). Medido nesse teste:
-  - **o site sugeriu "Trap" para os três funks**: a sugestão de estilo erra o funk. O usuário precisa trocar para Funk antes de gerar;
+  - ~~o site sugeriu "Trap" para os três funks~~ **CORRIGIDO em 17/12/2026**: os três agora saem como Funk. No conjunto de calibração (20 sintéticas + 3 funks reais) a sugestão acerta 18 de 23, contra 10 de 23 antes. **Ainda erra**: drill sintético sai como trap, e uma das músicas de sertanejo sai como funk. Com só 3 funks reais na calibração, não dá para garantir o acerto em outros funks;
   - o site avisou "andamento varia" (±5% a ±12%) nos três. Funk produzido em DAW tem andamento fixo: o mais provável é erro da grade, não variação real (sem gabarito para provar);
   - confiança do tom 43% (300 no 7) e 27% (clipe de 40 s): baixa;
-  - volume das caixas ~−15 LUFS, contra −8,8 LUFS da faixa comercial (300 no 7): as caixas soam bem mais baixas e menos "prontas" que um funk masterizado. O master com limitador continua pendente.
+  - ~~volume das caixas ~−15 LUFS~~ **CORRIGIDO em parte em 17/12/2026** (master com limitador): as caixas agora saem entre −9,3 e −10,3 LUFS no MP3 de 192 kbps, com true peak entre −1,4 e −2,0 dBTP. A faixa comercial "300 no 7" está a −8,8 LUFS. O que falta:
+    - **o volume para no orçamento de compressão** (redução média de 2,0 dB). No "300 no 7" as caixas ficam 1,2 a 1,5 dB abaixo da faixa comercial. Subir mais exige comprimir mais: de 2,0 para 2,5 dB de redução, o volume só subia ~0,25 dB. Ninguém ouviu se 2,0 dB já soa "esmagado";
+    - **comprimir os ataques confunde a análise de andamento**: com o limitador, a confiança do andamento das caixas geradas cai de 0,89 para ~0,85. Com orçamento de 2,5 dB, uma caixa de drill de 145 BPM era lida como 116 BPM. É provável que o mesmo aconteça com músicas muito comprimidas enviadas como referência, mas isso não foi medido;
+    - **ninguém ouviu as caixas com o limitador**: volume e pico estão medidos, mas a escuta não foi feita;
+    - **MP3 de bitrate baixo pode perder volume**: quando o MP3 passa de −1 dBTP, a correção baixa o pico e, com ele, o volume. No teste com teto forçado de −1 dBTP, a perda chegou a ~1,9 dB a 128 kbps (a 320 kbps, menos de 1,5 dB). Com o teto padrão de −2 dBTP, as caixas medidas (funk, trap e pagode, a 128 e 320 kbps) já saíram abaixo de −1 dBTP, sem precisar da correção;
+    - o render de uma caixa de 190 s ficou ~2× mais lento (de ~9 s para 15–18,5 s).
+  - **música sem instrumento harmônico medido não ganha camada de acordes** (desde 17/12/2026): no "300 no 7" (só bateria e baixo em 87% dos compassos), as caixas saem com 8 faixas, sem pad, e o site mostra "Acordes: não medidos". Isso é fiel à referência, mas quem quiser acordes precisa adicionar à mão. A regra (instrumento em ≥ 25% dos compassos e "outros" a ≥ −20 dB da música) foi calibrada com poucas músicas reais.
 - Instrumentos embutidos são **sintetizados** (33), não gravações. Importar samples WAV exige plano Pro/Studio.
 - O **assistente** foi testado com provedor roteirizado e servidor HTTP local; a qualidade real da conversa depende do modelo configurado.
 
@@ -77,7 +83,7 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
   - o baixo não tem. No modo inspirado ele mantém o ritmo e as fundamentais e quintas da referência e troca só parte das notas de passagem (`Builder.bass`, em `refengine/reconstruct.py`). Em música real, `bass_pitch_match` deu de 0,2 a 1,0;
   - um riff de baixo marcante pode ser elemento protegido;
   - a decisão é do proprietário: criar um teto para o baixo, variar o ritmo ou aceitar o risco. Não foi alterado sem essa decisão.
-- **Achados da auditoria de 16/12/2026** (`docs/PIPELINE_AUDIT.md`; só o primeiro foi corrigido):
+- **Achados da auditoria de 16/12/2026** (`docs/PIPELINE_AUDIT.md`; o primeiro e o do master foram corrigidos):
   - ~~**Falso "voz presente"**~~ **CORRIGIDO na Fase 1**:
     - antes, com o Demucs, 3 de 5 músicas instrumentais saíam com voz em 100% dos compassos;
     - agora a regra compara o stem de voz com a música, compasso a compasso, e mostra 0/10 instrumentais com voz (Spleeter) e 0/5 (Demucs), com 10/10 detectadas quando há voz (`evidence/audit/analysis_realistic_spleeter.json`);
@@ -85,7 +91,7 @@ Leia antes de colocar no ar. Estados usados: IMPLEMENTADO E TESTADO · IMPLEMENT
   - **o baixo do modo inspirado é a linha da referência**: em "Vibe Ace", 100% dos ataques e ~77% das notas são iguais, com trechos de até 54 notas seguidas. A métrica interna `bass_pitch_match` compara por índice e subestima a cópia (0,49 registrado contra 0,76 real na caixa 3);
   - **as quatro caixas não são quatro interpretações**: a bateria tem o mesmo padrão nas quatro, a harmonia é idêntica nas caixas 1–3 e as caixas 1 e 3 usam os mesmos instrumentos;
   - **melodia nova sem estrutura**: 0% de motivos repetidos e ~50% de notas do acorde nos tempos fortes;
-  - **master sem limitador**: true peak −0,15 dBTP, que estoura na conversão para MP3/streaming;
+  - ~~**master sem limitador**: true peak −0,15 dBTP, que estoura na conversão para MP3/streaming~~ **CORRIGIDO em 17/12/2026**: limitador com teto de −2 dBTP e conferência do MP3 depois de codificado (≤ −1 dBTP);
   - **caixa/palma**: F1 0,41–0,46 em instrumentos amostrados, **mesmo com stem de bateria limpo**. O transcritor usa moldes dos sons da própria biblioteca;
   - **instrumentos não são identificados**: o motor só escolhe o sintetizador mais parecido entre 3 e 7 opções. Por timbre puro, acertou a família da melodia em 4 de 8 músicas;
   - **pagode**: melodia com F1 de 0,11–0,20 (o cavaquinho denso vira "melodia").

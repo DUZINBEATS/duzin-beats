@@ -18,9 +18,14 @@ from app.music.refengine.audio import SEP_SR, SR, rms_db, to_analysis_rate
 from app.music.refengine.separation import Separator, Stems
 
 PROFILE_VERSION = "fb.refprofile/1"
-ENGINE_VERSION = "refengine-1.1"  # 1.1: Spleeter padrão, regra de voz presente, melodia do instrumental
+ENGINE_VERSION = "refengine-1.2"  # 1.1: Spleeter padrão, regra de voz presente, melodia do instrumental; 1.2: harmonia só com instrumento harmônico medido
 Progress = Callable[[float, str], None]
 PUBLIC_DROP = ("transcription",)
+# Acordes só valem como fato com instrumento harmônico medido. O croma vem de baixo + "outros"; com o "outros" quase mudo os
+# "acordes" são as notas do baixo com maior/menor chutado (funk real "300 no 7": "outros" a -25,8 dB da música, presente
+# em 13 de 104 compassos, 168 acordes trocando em 82 compassos). Mesmo limiar por compasso da presença melódica.
+HARMONY_MIN_COVERAGE = 0.25  # stem "outros" presente (>= OTHER_BAR_DB da música) em pelo menos 1/4 dos compassos
+HARMONY_MIN_OTHER_DB = pitched.OTHER_BAR_DB  # e, na música inteira, com pelo menos 1% da energia
 
 
 def _noop(_: float, __: str) -> None:
@@ -94,6 +99,10 @@ def analyze_stereo(stereo: np.ndarray, separator: Separator, transcriber: pitche
         segs = harmony.chords(beat_chroma, beat_bass, fused)  # acordes de novo com o viés diatônico certo
         bar_chords = harmony.per_bar(segs, grid.bars)
     key = fused
+    harm_rel = harmony_reliability(layers.get("presence"), grid.bars, rms_db(stems.other) - rms_db(stems.mix))
+    if not harm_rel["reliable"]:
+        warnings.append(f"Sem harmonia confiável ({harm_rel['reason']}): acordes não registrados. As caixas não ganham camada de acordes "
+                        "e a melodia segue a escala do tom.")
     timings["harmony_s"] = round(time.time() - t, 1)
 
     progress(0.93, "Estrutura: seções, entradas e pausas")
@@ -105,6 +114,8 @@ def analyze_stereo(stereo: np.ndarray, separator: Separator, transcriber: pitche
     progress(0.96, "Timbres e produção")
     t = time.time()
     instruments = _instruments(stems, dr, bass, layers, grid)
+    if not harm_rel["reliable"]:
+        instruments.pop("harmony", None)  # notas soltas não são instrumento harmônico identificado
     timings["timbre_s"] = round(time.time() - t, 1)
 
     bpm = grid.bpm
@@ -154,8 +165,10 @@ def analyze_stereo(stereo: np.ndarray, separator: Separator, transcriber: pitche
         "drums": {"present": dr["present"], "source": "stem:drums", "summary": dr["summary"], "groove": groove, "fills": fills,
                   "repetition": _repetition(dr["bars"])},
         "bass": {"present": bass["present"], "source": "stem:bass", "summary": bass["summary"], "method": bass.get("method")},
-        "harmony": {"source": "stem:bass+other", "loops": harmony.loops(bar_chords, key), "harmonic_rhythm_beats": harmony.harmonic_rhythm(segs),
-                    "chords": [{k: v for k, v in s.items() if k != "beats"} | {"beats": s["beats"]} for s in segs[:400]]},
+        "harmony": {"source": "stem:bass+other", **harm_rel,
+                    "loops": harmony.loops(bar_chords, key) if harm_rel["reliable"] else [],
+                    "harmonic_rhythm_beats": harmony.harmonic_rhythm(segs) if harm_rel["reliable"] else None,
+                    "chords": [{k: v for k, v in s.items() if k != "beats"} | {"beats": s["beats"]} for s in segs[:400]] if harm_rel["reliable"] else []},
         "melody": {"present": layers["present"], "source": "stem:other" if stems.melodic_source == "other" else stems.melodic_source,
                    "presence": layers.get("presence"), "summary": layers["summary"], "method": layers.get("method")},
         "vocals": {**vocals, "source": "stem:vocals" if stems.vocals is not None else None, "transcribed": False},
@@ -167,9 +180,27 @@ def analyze_stereo(stereo: np.ndarray, separator: Separator, transcriber: pitche
         "suggestion": {"bpm": tempo["bpm"], "tonic": key["tonic"], "mode": key["mode"], "bars": int(min(16, max(4, round(grid.bars / 4) * 4))),
                        "note": "Perfil completo da música; gere as quatro caixas a partir dela." if (tempo["confidence"] >= 0.25 and key["confidence"] >= 0.25)
                        else "Confiança baixa em andamento ou tom: confira de ouvido."},
-        "transcription": {"drums": dr["bars"], "bass": bass["notes"], "melody": layers["melody"], "harmony_notes": layers["harmony"],
+        # bar_chords: sem harmonia confiável são só a leitura do baixo (o gerador usa para o baixo, nunca como acordes)
+        "transcription": {"drums": dr["bars"], "bass": bass["notes"], "melody": layers["melody"], "harmony_notes": layers["harmony"] if harm_rel["reliable"] else [],
                           "bar_chords": bar_chords, "bar_starts_s": grid.bar_start_s()},
     }
+
+
+def harmony_reliability(presence: dict | None, bars: int, other_vs_mix_db: float) -> dict:
+    """Os acordes detectados são fato ou ruído? Exige o stem "outros" presente em parte relevante da música (quando há
+    modelo de separação para medir por compasso) e com nível mínimo no todo. Devolve `reliable`, o motivo e a evidência."""
+    reasons: list[str] = []
+    coverage = None
+    if presence and presence.get("gated"):
+        active = int(presence.get("bars_active") or 0)
+        coverage = round(active / max(1, bars), 3)
+        if coverage < HARMONY_MIN_COVERAGE:
+            reasons.append(f"instrumento melódico/harmônico em só {active} de {bars} compassos")
+    if other_vs_mix_db < HARMONY_MIN_OTHER_DB:
+        reasons.append(f"parte melódica/harmônica a {other_vs_mix_db:.1f} dB da música, abaixo de {HARMONY_MIN_OTHER_DB:.0f} dB")
+    return {"reliable": not reasons, "reason": "; ".join(reasons) or None,
+            "evidence": {"coverage": coverage, "other_vs_mix_db": round(float(other_vs_mix_db), 1),
+                         "rule": {"min_coverage": HARMONY_MIN_COVERAGE, "min_other_vs_mix_db": HARMONY_MIN_OTHER_DB}}}
 
 
 def _instruments(stems: Stems, dr: dict, bass: dict, layers: dict, grid: rhythm.Grid) -> dict:

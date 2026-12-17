@@ -13,7 +13,7 @@ import re
 import uuid
 from typing import Any
 
-from app.music.fx_specs import EFFECT_SPECS
+from app.music.fx_specs import EFFECT_SPECS, MASTER_ONLY
 from app.music.theory import CHORDS, SCALES, VALID_TONICS
 
 SCHEMA_ID = "fb.beatbox/1"
@@ -234,6 +234,10 @@ def validate_document(doc: Any) -> dict:
             errors.append({"path": f"{p}.effects", "code": "effects_count_invalid"})
             effects_in = []
         effects = [e for e in (_validate_effect(x, f"{p}.effects[{k}]", errors) for k, x in enumerate(effects_in)) if e]
+        for k, e in enumerate(effects):
+            if e["type"] in MASTER_ONLY:
+                errors.append({"path": f"{p}.effects[{k}].type", "code": "effect_master_only"})
+        effects = [e for e in effects if e["type"] not in MASTER_ONLY]
         track = {"id": tid, "name": str(t.get("name", role))[:40], "role": role, "group": group,
                  "instrument": {"ref": inst["ref"], "params": iparams}, "notes": notes,
                  "mixer": _validate_mixer(t.get("mixer"), f"{p}.mixer", errors), "effects": effects}
@@ -252,6 +256,8 @@ def validate_document(doc: Any) -> dict:
         m_fx_in = []
     master = {"volume_db": mvol if mvol is not None else 0.0,
               "effects": [e for e in (_validate_effect(x, f"master.effects[{k}]", errors) for k, x in enumerate(m_fx_in)) if e]}
+    if sum(1 for e in master["effects"] if e["type"] == "limiter") > 1:
+        errors.append({"path": "master.effects", "code": "limiter_duplicated"})
 
     markers, parts = [], []
     for k, m in enumerate((doc.get("markers") or [])[: LIMITS["markers"]]):

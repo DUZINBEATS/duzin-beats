@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, SelectField } from "../../components/ui/ui";
 import { boxKey, usePlayer } from "../../hooks/usePlayer";
 import type { BoxView, Catalog, DocTrack, Effect, HistoryItem, Levels, Mixer } from "../../types/api";
-import { FX_LABELS, FX_SPECS, defaultParams } from "../../utils/fx";
+import { FX_LABELS, FX_SPECS, defaultParams, fxLabel } from "../../utils/fx";
 import { studioApi } from "../../services/api";
 import { GROUP_LABELS, keyLabel, whenLabel } from "../../utils/format";
 import { PianoRoll } from "./PianoRoll";
@@ -92,7 +92,7 @@ function EffectsEditor({ effects, onCommit }: { effects: Effect[]; onCommit: (ne
     <div className="fx">
       {local.map((fx, i) => (
         <fieldset key={`${fx.type}-${i}`} className="fx-item">
-          <legend>{FX_LABELS[fx.type] ?? fx.type}</legend>
+          <legend>{fxLabel(fx.type)}</legend>
           <label className="check"><input type="checkbox" checked={fx.bypass} onChange={(e) => { const next = local.map((x, j) => (j === i ? { ...x, bypass: e.target.checked } : x)); setLocal(next); onCommit(next); }} /> Ignorar (bypass)</label>
           {Object.entries(FX_SPECS[fx.type] ?? {}).map(([k, spec]) => "options" in spec ? (
             <SelectField key={k} label={spec.label} value={String(fx.params[k])} onChange={(e) => { const next = local.map((x, j) => (j === i ? { ...x, params: { ...x.params, [k]: e.target.value } } : x)); setLocal(next); onCommit(next); }}>{spec.options.map((o) => <option key={o}>{o}</option>)}</SelectField>
@@ -168,7 +168,7 @@ export function MixerTab({ view, catalog, onMixer, onEffects, onSwap, onMaster }
       <div className="strips">
         {view.document.tracks.map((t) => <Strip key={t.id} track={t} catalog={catalog} onMixer={onMixer} onEffects={onEffects} onSwap={onSwap} meter={levels?.tracks.find((m) => m.track_id === t.id)} />)}
         <section className="strip master" aria-label="Master">
-          <header><strong>Master</strong><LevelMeter meter={levels?.master} label="Saída master" /><small>{view.document.master.effects.map((e) => FX_LABELS[e.type] ?? e.type).join(", ") || "sem efeitos"}</small></header>
+          <header><strong>Master</strong><LevelMeter meter={levels?.master} label="Saída master" /><small>{view.document.master.effects.map((e) => fxLabel(e.type)).join(", ") || "sem efeitos"}</small></header>
           <label className="slider">Volume (dB)
             <input type="range" min={-60} max={6} step={0.5} value={master} onChange={(e) => setMaster(Number(e.target.value))} onPointerUp={() => onMaster(master)} onKeyUp={() => onMaster(master)} />
             <output>{master.toFixed(1)}</output>

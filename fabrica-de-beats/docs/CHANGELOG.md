@@ -1,5 +1,51 @@
 # O que mudou nesta etapa
 
+## Som das caixas: volume de master, funk reconhecido e fim dos acordes inventados
+Três defeitos achados no teste com 3 funks reais (16/12/2026) foram corrigidos e medidos de novo pelo site.
+
+- **Master com limitador e alvo de volume** (`app/music/dsp/loudness.py`, novo):
+  - loudness integrado BS.1770-4 e true peak com sobreamostragem de 8×;
+  - limitador com antecipação de 5 ms;
+  - teto de **−2 dBTP**, como o Spotify recomenda para master acima de −14 LUFS;
+  - alvo por estilo: funk e trap −9, drill −9,5, pagode e sertanejo −10 LUFS.
+
+  O efeito `limiter` só vale no master (`effect_master_only`, `limiter_duplicated`). As caixas novas já saem com compressor + limitador. Os stems exportados não passam pelo limitador.
+- **Orçamento de compressão**: o ganho sobe por aproximação (método da secante) e para quando a redução média chega a **2,0 dB** (`MAX_MEAN_GR_DB`), mesmo sem bater o alvo. O motivo fica em `limited_by`.
+
+  No "300 no 7", cada dB de ganho a mais só rendia ~0,25 dB de volume. Chegar a −9 LUFS exigiria 3,4 dB de redução média e mais de 3 dB em 45% do tempo.
+
+  Por que 2,0 e não 2,5 dB, medido em 60 caixas geradas (3 sementes):
+  - de 2,0 para 2,5 dB de redução, o volume só sobe 0,14 dB em média (~0,25 dB no "300 no 7"), abaixo do que se percebe, e os ataques perdem mais;
+  - a suíte de testes pegou o efeito: com 2,5 dB, uma caixa de drill de 145 BPM passou a ser lida como 116 BPM pela análise de andamento do próprio site.
+
+  Limitar, com qualquer orçamento, baixa a confiança do andamento dessas caixas de 0,89 para ~0,85: é o preço de comprimir os ataques. Ninguém ouviu ainda, então o valor é prudente, não definitivo.
+- **MP3 conferido depois de codificado**: o MP3 é decodificado e o true peak medido. Se passar de −1 dBTP, o PCM passa por um limitador e é recodificado, no máximo duas vezes. O ganho nunca sobe.
+
+  Motivo, medido: com teto de −1 dBTP no WAV, 11 de 12 caixas passavam de −1 no MP3, com até +0,77 dBTP a 128 kbps. Com teto de −2 dBTP, todas as caixas geradas ficaram ≤ −1,07 dBTP no MP3 a 128 e 320 kbps.
+- **Acordes só com instrumento harmônico medido** (`refengine-1.2`, `ref-1.1`):
+  - a função `harmony_reliability` só aceita a harmonia se houver instrumento melódico/harmônico em ≥ 25% dos compassos e se a parte "outros" estiver a ≥ −20 dB da música (a mesma regra da melodia);
+  - sem harmonia confiável, o perfil registra `harmony.reliable=false`, sem acordes nem loops, com aviso;
+  - as caixas **não ganham camada de acordes**, e a melodia nova segue a escala do tom;
+  - o baixo continua igual, guiado pela leitura do próprio baixo.
+
+  Antes, o "300 no 7" (só bateria e baixo em 87% dos compassos, "outros" a −25,8 dB) ganhava um pad de 165 notas, com o acorde trocando em 82 de 104 compassos. Os outros dois funks têm instrumento harmônico medido (cobertura 1,0 e 0,9) e mantêm os acordes. Análises feitas com o motor 1.1 são refeitas.
+- **Sugestão de estilo reconhece funk**: ela mede onde cai a caixa. No trap/drill a caixa cai no tempo 3 (meio-tempo); no funk ela se espalha pela síncope.
+  - Conjunto de calibração (20 músicas sintéticas + os 3 funks reais): **18 de 23 acertos**, contra 10 de 23 antes. Os 3 funks reais agora saem como Funk; antes saíam como Trap.
+  - Erros que continuam: drill sintético sai como trap, e uma das músicas de sertanejo sai como funk.
+- Interface: o resumo da referência mostra "Acordes: não medidos (sem instrumento harmônico claro na música)" quando for o caso. O efeito Limitador aparece com nome em português no master.
+- `scripts/audit_generation.py` passa a usar as mesmas medições de loudness e true peak do motor.
+
+### Medido pelo site (17/12/2026; MP3 de 192 kbps; mesmas 3 referências)
+| Referência | Estilo sugerido (antes → agora) | Caixas antes | Caixas agora | Referência |
+|---|---|---|---|---|
+| 300 no 7 (190 s) | Trap → **Funk** | −15,1 a −15,7 LUFS | −10,0 a −10,3 LUFS, −1,4 a −1,7 dBTP, **8 faixas, sem pad de acordes** | −8,8 LUFS |
+| clipe TikTok (22 s) | Trap → **Funk** | −13,9 a −14,6 LUFS | −9,3 a −9,4 LUFS, −1,7 a −2,0 dBTP | −14,2 LUFS |
+| clipe TikTok (36 s) | Trap → **Funk** | −13,7 a −15,3 LUFS | −9,9 a −10,2 LUFS, −1,4 a −2,0 dBTP | −14,3 LUFS |
+
+Custo: o render de uma caixa de 190 s passou de ~9 s para 15–18,5 s. As 4 caixas do "300 no 7" levaram 69 s pelo site.
+**Ninguém ouviu essas caixas.** Volume e pico estão medidos; se a compressão soa bem, ainda não se sabe.
+
+
 ## Fase 1 do pipeline: separação de voz de verdade (Spleeter) e fim do falso "voz presente"
 - **Separação padrão com voz**: `refengine/spleeter.py` roda o **Spleeter 4 stems** (Deezer, código e modelos sob licença MIT) em NumPy puro, sem TensorFlow. Lê o checkpoint oficial sem TensorFlow, confere a forma de cada uma das 200 matrizes e grava um `.npz`. Separa voz, bateria, baixo e outros, em fluxo, bloco a bloco.
 - `SEPARATION_BACKEND=auto` (novo padrão): usa o Spleeter quando os pesos estão em `MODELS_DIR`; sem eles, usa o método leve e **avisa** que a voz não foi separada. O Demucs nunca é escolhido sozinho.

@@ -1,6 +1,7 @@
 """Qualidade do áudio e do acabamento musical: clipping, silêncio, equilíbrio de frequências, duração, groove, viradas e dinâmica."""
 from __future__ import annotations
 
+import copy
 import unittest
 
 import numpy as np
@@ -74,8 +75,15 @@ class QualityGateTests(unittest.TestCase):
         d = boxes("trap")[0]
         a = audio(d)
         self.assertEqual(len(a), round(d["length_bars"] * 4 * 60 / d["tempo"]["bpm"] * SR))
-        edge = np.abs(a[:8]).max(), np.abs(a[-8:]).max()
+        # a dobra da cauda é medida sem o limitador (ele sobe o volume inteiro e mudaria a escala absoluta da borda)
+        raw = copy.deepcopy(d)
+        raw["master"]["effects"] = [{**e, "bypass": True} if e["type"] == "limiter" else e for e in raw["master"]["effects"]]
+        b = audio(raw)
+        edge = np.abs(b[:8]).max(), np.abs(b[-8:]).max()
         self.assertLess(max(edge), 0.35, "emenda do loop com salto brusco (clique)")
+        # com o limitador o salto da emenda cresce no máximo o ganho estático (o limitador só reduz a partir dele)
+        gain = render_document(d, CAT).gain_applied
+        self.assertLessEqual(float(np.abs(a[0] - a[-1]).max()), float(np.abs(b[0] - b[-1]).max()) * gain + 0.01)
 
 
 class FinishingTests(unittest.TestCase):

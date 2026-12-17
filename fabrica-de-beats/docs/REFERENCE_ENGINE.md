@@ -28,7 +28,7 @@ Status (rótulos de `KNOWN_ISSUES.md`): **IMPLEMENTADO E TESTADO** com músicas 
 | Baixo | `pitched.py` | Basic Pitch (ONNX, padrão) ou pYIN (reserva, bem mais fraca) → linha monofônica, notas, durações, travamento com o bumbo, síncope | baixo |
 | Melodia / harmonia | `pitched.py` | Basic Pitch/pYIN: linha superior = melodia, resto = harmonia; contorno, densidade, extensão. Com o Spleeter, as notas saem da parte harmônica do **instrumental** (música − voz) e só valem nos compassos em que o stem "outros" do modelo tem ≥ −20 dB da música (mín. 2 compassos ou 5%); motivo medido em `TECHNICAL_DECISIONS.md` R11 | instrumental (Spleeter) ou outros (DSP/Demucs) |
 | Voz | `pitched.py` | **só descritores**: compassos com voz = stem de voz ≥ −15 dB da música (piso −55 dBFS, mín. 2 compassos ou 5%), cobertura e nível. Sem separação: `present: null` (desconhecido). A voz **não é transcrita nem usada** | voz (Spleeter ou Demucs) |
-| Harmonia | `harmony.py` | croma por batida + croma simbólico das notas transcritas; moldes de acordes + Viterbi; tom = Krumhansl + função dos acordes; loops de progressão, ritmo harmônico | baixo + outros |
+| Harmonia | `harmony.py`, `analyze.harmony_reliability` | croma por batida + croma simbólico das notas transcritas; moldes de acordes + Viterbi; tom = Krumhansl + função dos acordes; loops de progressão, ritmo harmônico. **Os acordes só são registrados com instrumento harmônico medido**: "outros" presente em ≥ 25% dos compassos e a ≥ −20 dB da música. Sem isso, `harmony.reliable=false`, sem acordes nem loops, com aviso (motor `refengine-1.2`; `TECHNICAL_DECISIONS.md` R14) | baixo + outros |
 | Estrutura | `structure.py` | novidade de Foote em unidades de 4 compassos; rótulos A/B/C; nomes (Intro/Verso/Pré-refrão/Refrão/Ponte/Break/Outro); entradas e saídas de cada stem; pausas | todos |
 | Timbre | `timbre.py` | descritores por golpe (bateria) e por nota (harmônicos: inclinação, pares/ímpares, ataque, decaimento, sustentação) comparados com renders da biblioteca | cada stem |
 
@@ -42,7 +42,9 @@ A transcrição nota a nota (`transcription`) é interna: o servidor a usa para 
 - **Lente do estilo**: os papéis medidos viram papéis do gênero. Exemplos: no pagode, bumbo → surdo, caixa → tantã e chimbal → pandeiro; no funk entra tamborzão. Os cinco estilos mantêm a sua linguagem.
 - **Bateria**: padrão consolidado por seção (Jaccard), com groove medido aplicado nos inícios das notas.
 - **Baixo**: a partir da linha transcrita. No modo inspirado, as notas que não são fundamental nem quinta ganham altura nova.
-- **Harmonia**: os acordes da música, com vozes novas, no ritmo de ataque medido ou sustentados. A segunda camada do gênero (centrador do cavaquinho no pagode, teclado no sertanejo) entra sem dobrar o mesmo timbre.
+- **Harmonia**: os acordes da música, com vozes novas, no ritmo de ataque medido ou sustentados. A segunda camada do gênero (centrador do cavaquinho no pagode, teclado no sertanejo) entra sem dobrar o mesmo timbre. **Sem harmonia medida** (`harmony.reliable=false`), nenhuma camada de acordes é criada, a melodia nova segue a escala do tom e `meta.reference.harmony_measured` fica `false`. O baixo não muda.
+- **Master**: compressor + limitador com teto de −2 dBTP e alvo de volume por estilo (funk e trap −9 LUFS), parando quando a redução média chega a 2,0 dB (`TECHNICAL_DECISIONS.md` R13).
+- **Estilo sugerido**: além de andamento, síncope e graves, mede onde cai a caixa (no tempo 3 = meio-tempo de trap/drill; espalhada = funk). Acerto: 18 de 23 no conjunto de calibração (R15).
 - **Melodia** (modo inspirado):
   - Mantém o mesmo ritmo e cria **alturas novas**, guiadas por escala, acorde e contorno.
   - Teto medido: coincidência de altura ≤ 30% e no máximo 4 intervalos iguais seguidos.

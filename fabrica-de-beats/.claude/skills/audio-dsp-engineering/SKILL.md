@@ -14,7 +14,9 @@ Esta skill diz como escrever código de áudio sem repetir esses erros. Para **p
 ## Mapa (backend/app/music)
 - `render.py`:
   - `render_document(doc, catalog, RenderOptions)`, a 44,1 kHz, devolve `float32` estéreo;
-  - o master só **reduz** o ganho até `SAFE_PEAK = 0.98`, nunca aumenta;
+  - sem limitador no master, o ganho final só **reduz** até `SAFE_PEAK = 0.98`;
+  - com o efeito `limiter` no master (padrão das caixas geradas), `dsp/loudness.finalize_master` leva a mix ao LUFS alvo do estilo (BS.1770-4) sob teto de pico real de −2 dBTP (`MASTER_CEILING_DBTP`) e grava as medições em `RenderResult.master`; os stems saem sem o master;
+  - o limitador para antes do alvo se a redução de ganho MÉDIA passar de `MAX_MEAN_GR_DB` (2,0 dB) ou o ganho passar de `max_gain_db`, e diz isso em `limited_by`;
   - cache de notas renderizadas com teto `CACHE_MAX_BYTES` (128 MiB);
   - cada faixa é liberada (`del`) antes da próxima;
   - `fold_tail` dobra a cauda no início para o loop ficar contínuo.
@@ -40,7 +42,7 @@ Esta skill diz como escrever código de áudio sem repetir esses erros. Para **p
 1. **Tudo que cresce com a duração roda em blocos:** STFT, convolução, separação. Uma matriz inteira de uma música de 10 min estoura 4 GB. Reaproveite `stft_mag_blocks` e `_convolve` em vez de chamar `np.fft`/`signal.stft` na música toda.
 2. **Buffers de áudio em `float32`; libere o que não usa mais** dentro de laços por faixa ou por trecho. `float64` dobra a memória sem ganho audível.
 3. **Determinismo:** todo ruído ou variação vem de um `np.random.Generator` com semente derivada (`_seed` em `render.py`, `_rng` em `synth.py` e `reconstruct.py`). Nada de `np.random.*` global, horário ou ordem de dicionário. Mesmo documento → mesmos bytes: é isso que o teste de determinismo e o cache conferem.
-4. **Ganho honesto:** o master só reduz. Não normalize para cima para esconder uma mixagem fraca. Corrija o volume na faixa ou no estilo. Notas e samples precisam de ataque e fade, ou aparece clique.
+4. **Ganho honesto:** volume só sobe pelo efeito `limiter` do master, que está no documento, aparece no estúdio, pode ser desligado e é medido (LUFS de entrada e saída, pico real, redução de ganho máxima e média, `limited_by`). Nada de normalizar escondido. Dois freios: `max_gain_db` e o orçamento de compressão (redução média ≤ 2,0 dB). No funk "300 no 7" cada dB de ganho a mais só rendia ~0,25 dB de volume: chegar a −9 LUFS custaria 3,4 dB de redução média. De 2,0 para 2,5 dB o volume só sobe ~0,14 dB (60 caixas), e com 2,5 uma caixa de drill de 145 BPM virou 116 BPM na análise de andamento: o teste `test_accuracy_on_all_20_generated_boxes_with_known_bpm_and_key` pega esse tipo de estrago nos ataques. Não afrouxe o teste para subir o volume. Mixagem que não chega ao alvo se corrige na faixa ou no estilo (menos pico no bumbo/808), não afrouxando o orçamento. Teto −2 dBTP porque master acima de −14 LUFS precisa de folga para a codificação com perdas (o MP3 passa o pico do PCM em +0,3 a +1,9 dB, medido). A exportação MP3 ainda decodifica o arquivo e, se passar de −1 dBTP, limita os picos e codifica de novo (`export.MP3_TRUE_PEAK_CEILING_DB`). Medidores `integrated_lufs` e `true_peak_db` conferidos contra o ffmpeg `ebur128` (≤ 0,05 dB em seno, ruído e bateria). Notas e samples precisam de ataque e fade, ou aparece clique.
 5. **Nada de dependência pesada no caminho padrão.** O padrão é NumPy, SciPy, soxr, librosa e onnxruntime. Antes de propor uma biblioteca nova:
    - confira a licença (uso comercial);
    - confira se há wheel para Windows `win_amd64` cp312;

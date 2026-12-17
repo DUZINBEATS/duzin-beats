@@ -25,10 +25,11 @@ import numpy as np
 
 from app.music import theory
 from app.music.document import ROLE_GROUP, DocumentError, new_id, notes_hash, validate_document
+from app.music.fx_specs import master_chain
 from app.music.instruments import BUILTIN, KITS
 from app.music.refengine import timbre
 
-GENERATOR_VERSION = "ref-1.0"
+GENERATOR_VERSION = "ref-1.1"  # 1.1: master com limitador; sem camada de acordes quando a referência não tem harmonia medida
 MAX_BARS = 160
 # A caixa reconstruída tem no máximo ~4 min (a ANÁLISE continua cobrindo a música inteira). Type beat raramente
 # passa disso, e renderizar 7 min de áudio com efeitos pede ~1,4 GB de RAM — demais para o PC de 4 GB.
@@ -118,10 +119,20 @@ def suggest_style(analysis: dict) -> list[dict]:
                 best = max(best, 1.0 if mult == 1.0 else 0.7)
         return best
 
+    # Onde cai a caixa/palma: no tempo 3 (meio-tempo, passo 8 de 16) é a assinatura do trap/drill; no funk ela cai nos
+    # tempos 2 e 4 ou sincopada. Só dá para ler com a grade na oitava rápida (110-170 BPM). Medido: trap/drill sintéticos
+    # 0,89-0,94; funks reais 0,08 / 0,17 / 0,34; funks sintéticos 0,03-0,11. Sem isso, funk a 128-135 BPM virava trap.
+    sn = summ.get("snare", {}).get("grid16") or [0.0] * 16
+    back = sn[4] + sn[8] + sn[12]
+    half = sn[8] / back if (110 <= bpm <= 170 and back >= 0.2) else None
+    ht = 0.0 if half is None else float(np.clip((half - 0.2) / 0.5, 0.0, 1.0))
+    funk_tempo = max(in_range(122, 140), in_range(145, 155))  # funk 130 e funk 150
+    kick_per_bar = summ.get("kick", {}).get("hits_per_bar", 0)
     scores = {
-        "trap": 1.2 * in_range(128, 165) + 0.6 * (rolls > 0) + 0.5 * long_bass + 0.6 * low_share + 0.3 * (mode == "minor"),
-        "drill": 1.1 * in_range(136, 148) + 0.6 * (feel == "tercinas") + 0.4 * long_bass + 0.3 * (mode == "minor") + 0.3 * sync,
-        "funk": 1.2 * in_range(122, 140) + 0.8 * sync + 0.4 * (summ.get("perc", {}).get("hits_per_bar", 0) > 3) + 0.3 * low_share,
+        "trap": 1.2 * in_range(128, 165) + 1.0 * ht + 0.3 * (rolls > 0) + 0.5 * long_bass + 0.4 * low_share + 0.3 * (mode == "minor"),
+        "drill": 1.1 * in_range(136, 148) + 0.8 * ht + 0.6 * (feel == "tercinas") + 0.4 * long_bass + 0.3 * (mode == "minor") + 0.3 * sync,
+        "funk": 1.2 * funk_tempo + (1.0 - ht if half is not None and funk_tempo > 0 else 0.0) + float(np.clip((sync - 0.3) / 0.3, 0.0, 1.0))
+        + 0.3 * (kick_per_bar >= 4) + 0.3 * (summ.get("perc", {}).get("hits_per_bar", 0) > 3) + 0.2 * low_share,
         "pagode": 1.2 * in_range(88, 108) + 0.7 * (swing > 0.06) + 0.4 * (hats > 10) + 0.3 * (mode == "major"),
         "sertanejo": 1.2 * in_range(90, 128) + 0.5 * (mode == "major") + 0.4 * (0.1 < (bass.get("step_share") or 0) < 0.7) + 0.2 * (swing < 0.06),
     }
@@ -183,11 +194,19 @@ def consolidate_drums(bars: list[dict], sections: list[dict], threshold: float) 
 
 
 # ============================================================================== harmonia
+def tonic_chord(key: dict) -> dict:
+    return {"root": theory.tonic_to_pc(key["tonic"]), "quality": "min" if theory.MODE_FAMILY.get(key["mode"], key["mode"]) == "minor" else "maj"}
+
+
+def harmony_reliable(analysis: dict) -> bool:
+    """False quando a análise mediu que a referência não tem instrumento harmônico (perfis antigos: sem o campo, vale)."""
+    return (analysis.get("harmony") or {}).get("reliable") is not False
+
+
 def bar_chords(analysis: dict, bars: int, key: dict) -> list[dict]:
     raw = analysis["transcription"].get("bar_chords", [])[:bars]
     out: list[dict] = []
-    tonic = theory.tonic_to_pc(key["tonic"])
-    fallback = {"root": tonic, "quality": "min" if theory.MODE_FAMILY.get(key["mode"], key["mode"]) == "minor" else "maj"}
+    fallback = tonic_chord(key)
     prev = None
     for i in range(bars):
         c = raw[i] if i < len(raw) else None
@@ -238,7 +257,9 @@ class Builder:
         self.bars = bars
         self.bpm = bpm
         self.key = key
-        self.chords = chords
+        self.chords = chords  # por compasso; sem harmonia confiável é a leitura do baixo e só o baixo usa
+        # acordes que a melodia e as camadas harmônicas seguem: sem harmonia medida, a tônica do tom (nada inventado)
+        self.harm_chords = chords if harmony_reliable(analysis) else [tonic_chord(key)] * bars
         self.instruments = instruments
         self.v = variant
         self.t = analysis["transcription"]
@@ -410,7 +431,7 @@ class Builder:
         for bar in range(self.bars):
             if not active[bar]:
                 continue
-            chord = self.chords[bar]
+            chord = self.harm_chords[bar]
             voicing = voice_chord(chord, register[0], register[1], prev, size)
             if self.v.get("voicing_up"):
                 voicing = [p + 12 if p + 12 <= 96 else p for p in voicing]
@@ -438,7 +459,7 @@ class Builder:
                     k = round(n[1] * 4) / 4
                     durs[k] = max(durs.get(k, 0.0), n[2])
                 hits = sorted((k, durs[k]) for k, c in cnt.items() if c >= 2)
-            elif self._sustained and (bar == 0 or self.chords[bar] != self.chords[bar - 1] or not active[bar - 1]):
+            elif self._sustained and (bar == 0 or self.harm_chords[bar] != self.harm_chords[bar - 1] or not active[bar - 1]):
                 hits = [(0.0, 4.0)]
             elif self._sustained:
                 continue
@@ -455,7 +476,7 @@ class Builder:
                 dur = min(max(0.25, d), max(0.25, nxt - s)) if role not in ("harmony", "teclado") else max(0.5, nxt - s)
                 if self._sustained and role in ("harmony", "teclado"):
                     span = 1
-                    while bar + span < self.bars and self.chords[bar + span] == chord and active[bar + span] and span < 4:
+                    while bar + span < self.bars and self.harm_chords[bar + span] == chord and active[bar + span] and span < 4:
                         span += 1
                     dur = 4.0 * span - 0.05
                 strum = 0.012 if role in ("violao", "cavaquinho", "guitarra") else 0.0
@@ -524,7 +545,7 @@ class Builder:
             cur = int(rng.choice(scale[len(scale) // 3: 2 * len(scale) // 3] or scale))
             for i, (s, _, _) in enumerate(rhythm):
                 bar = min(self.bars - 1, int(s // 4))
-                chord = self.chords[bar]
+                chord = self.harm_chords[bar]
                 tones = {(chord["root"] + iv) % 12 for iv in theory.CHORDS[chord["quality"]]}
                 strong = abs((s % 1.0)) < 0.05
                 w = []
@@ -577,7 +598,7 @@ class Builder:
             for b in range(sec["start_bar"], sec["start_bar"] + sec["bars"]):
                 if (b - sec["start_bar"]) % 2:
                     continue
-                chord = self.chords[b]
+                chord = self.harm_chords[b]
                 tones = [p for p in scale if p % 12 in {(chord["root"] + iv) % 12 for iv in theory.CHORDS[chord["quality"]]}] or scale
                 for k, pos in enumerate(motif_pos):
                     p = int(rng.choice(tones if k == 0 else scale[max(0, len(scale) // 2 - 3): len(scale) // 2 + 4]))
@@ -797,13 +818,15 @@ def reconstruct_box(analysis: dict, *, style: str, profile: str, slot: int, seed
     for role, notes in b.drums().items():
         add(role, notes)
     add("bass", b.bass())
+    harm_ok = harmony_reliable(analysis)
     harm_role = lens["harmony"]
     h_reg = analysis.get("instruments", {}).get("harmony", {}).get("register", 62) if isinstance(analysis.get("instruments", {}).get("harmony"), dict) else 62
     lo = int(np.clip(h_reg - 9, 48, 64))
-    add(harm_role, b.harmony(harm_role, (lo, lo + 19)))
+    if harm_ok:  # sem instrumento harmônico medido na referência não entra camada de acordes (seria acorde inventado)
+        add(harm_role, b.harmony(harm_role, (lo, lo + 19)))
     second = SECOND_HARMONY[style]
     dense = (analysis.get("melody", {}).get("summary", {}).get("harmony_notes_per_bar") or 0) >= 6
-    if second and (dense or variant.get("second_harmony")) and second in instruments:
+    if harm_ok and second and (dense or variant.get("second_harmony")) and second in instruments:
         reg = (62, 79) if second == "cavaquinho" else (52, 72)
         add(second, b.harmony(second, reg, density_from_ref=False))
     add(lens["melody"], b.melody())
@@ -820,9 +843,10 @@ def reconstruct_box(analysis: dict, *, style: str, profile: str, slot: int, seed
     doc = {
         "schema": "fb.beatbox/1",
         "meta": {"name": f"{spec.label} · {BOX_LABELS[profile]}", "style": style, "profile": profile, "seed": seed, "master_seed": master_seed, "slot": slot,
-                 "generator_version": GENERATOR_VERSION, "kit": kit, "combination": None, "progression": progression_meta(chords), "reference": ref_meta},
+                 "generator_version": GENERATOR_VERSION, "kit": kit, "combination": None,
+                 "progression": progression_meta(chords) if harm_ok else None, "reference": ref_meta | {"harmony_measured": harm_ok}},
         "tempo": {"bpm": round(bpm, 2), "time_signature": [4, 4], "swing": 0.0}, "key": key, "length_bars": bars, "tracks": tracks[:32],
-        "master": {"volume_db": 0.0, "effects": [{"type": "compressor", "bypass": False, "params": {"threshold_db": -12.0, "ratio": 2.0, "attack_ms": 20.0, "release_ms": 160.0, "makeup_db": 1.5}}]},
+        "master": {"volume_db": 0.0, "effects": master_chain(style)},
         "markers": [{"beat": p["start_bar"] * 4.0, "name": p["name"]} for p in parts][:64], "parts": parts[:32],
     }
     try:
