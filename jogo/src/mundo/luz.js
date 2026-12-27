@@ -125,7 +125,7 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
   const d = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     for (let c = 0; c < 3; c++) d[i * 4 + c] = Math.min(255, Math.sqrt(luz[i * 3 + c]) * 230);
-    d[i * 4 + 3] = 255 * Math.max(0.2, 1 - o[i] * 0.62 - largo[i] * 0.3);
+    d[i * 4 + 3] = 255 * Math.max(0.27, 1 - o[i] * 0.6 - largo[i] * 0.28);
   }
   const t = new THREE.DataTexture(d, L, C); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   LUZ.mapaLuz.value = t;

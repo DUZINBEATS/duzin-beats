@@ -1,17 +1,49 @@
-// Céu, sol, mar, água parada na rua e pipas.
+// Céu, sol, lua, mar, lagoa, rua alagada e pipas. A hora do dia manda em tudo aqui.
 import * as THREE from 'three';
-import { NIVEL_MAR, NIVEL_ENCHENTE } from './mapa.js';
-import { Malha } from './malha.js';
-import { SOL } from './luz.js';
+import { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA, LAGOA } from './mapa.js';
+import { Malha, nivelDeDetalhe } from './malha.js';
+import { SOL, LUZ, forcaDaSombra } from './luz.js';
+import { reflexoDoCeu } from './texturas.js';
+import { limita, mistura, suave } from '../nucleo/util.js';
 
-const NEVOA = '#dfe3dc', CEU = `
-  uniform sampler2D nuvem; uniform vec3 sol; uniform float t;
+// ---------------------------------------------------------------- a luz de cada hora
+// zenite, meio e horizonte pintam o céu; sol e chao são as luzes; exp = exposição; noite acende os postes.
+const HORAS = [
+  { h: 0, zen: '#050b1e', meio: '#0c1834', hor: '#1b2745', sol: '#8fb0ff', fs: 0.62, alto: '#5f7fc4', baixo: '#3a3550', fh: 0.62, nev: '#151d33', halo: '#2a3a66', exp: 1.12, noite: 1, nuv: '#2a3350', somb: '#0c1226' },
+  { h: 4.6, zen: '#08102a', meio: '#18264a', hor: '#33375a', sol: '#8fb0ff', fs: 0.5, alto: '#6f87c4', baixo: '#403a52', fh: 0.64, nev: '#232a45', halo: '#3a4570', exp: 1.1, noite: 1, nuv: '#3a4262', somb: '#151b33' },
+  { h: 5.7, zen: '#2c4f8c', meio: '#8f8bb0', hor: '#ffae78', sol: '#ffb27a', fs: 1.2, alto: '#a9b8e0', baixo: '#a07a6a', fh: 1.1, nev: '#c9a79a', halo: '#ff9a5a', exp: 1.0, noite: 0.55, nuv: '#ffc9a0', somb: '#8a7a9a' },
+  { h: 7, zen: '#2f78b8', meio: '#8fc3dc', hor: '#ffdcae', sol: '#ffd09a', fs: 3.4, alto: '#cfe2ff', baixo: '#c9a07a', fh: 1.55, nev: '#e2d8c6', halo: '#ffbd70', exp: 0.92, noite: 0, nuv: '#fff0dc', somb: '#b8bccc' },
+  { h: 9.5, zen: '#1b6fc0', meio: '#7cc4e4', hor: '#e9f0e2', sol: '#fff0d2', fs: 4.3, alto: '#d6eaff', baixo: '#cfae84', fh: 1.7, nev: '#d9e4e4', halo: '#ffe0a4', exp: 0.9, noite: 0, nuv: '#ffffff', somb: '#b9c4d4' },
+  { h: 14, zen: '#1a6cbe', meio: '#79c2e6', hor: '#eaf0e4', sol: '#fff1d6', fs: 4.4, alto: '#d6eaff', baixo: '#cfae84', fh: 1.7, nev: '#dbe5e4', halo: '#ffe2a8', exp: 0.9, noite: 0, nuv: '#ffffff', somb: '#b9c4d4' },
+  { h: 16.4, zen: '#1f6db4', meio: '#8cc6da', hor: '#ffe2b4', sol: '#ffdda6', fs: 4.2, alto: '#cfe2ff', baixo: '#cfa67a', fh: 1.65, nev: '#e4dcc8', halo: '#ffc478', exp: 0.92, noite: 0, nuv: '#fff4e2', somb: '#b0b6c8' },
+  { h: 17.7, zen: '#34569a', meio: '#c08f9a', hor: '#ff9a4c', sol: '#ff9a55', fs: 2.6, alto: '#b8b8e0', baixo: '#b07a5e', fh: 1.25, nev: '#d9a27c', halo: '#ff8a3c', exp: 0.98, noite: 0.25, nuv: '#ffb884', somb: '#8a7090' },
+  { h: 18.6, zen: '#16234e', meio: '#54466f', hor: '#c96a4c', sol: '#c98a9a', fs: 0.6, alto: '#8090c4', baixo: '#5f4a5a', fh: 0.86, nev: '#6f5868', halo: '#a5523c', exp: 1.08, noite: 0.85, nuv: '#8a5f78', somb: '#33304c' },
+  { h: 19.6, zen: '#070e24', meio: '#111d3c', hor: '#28304e', sol: '#8fb0ff', fs: 0.55, alto: '#6480c0', baixo: '#3f3a54', fh: 0.66, nev: '#1c243c', halo: '#2f3e68', exp: 1.12, noite: 1, nuv: '#303a58', somb: '#0e142a' },
+  { h: 24 },
+];
+HORAS[HORAS.length - 1] = { ...HORAS[0], h: 24 };
+for (const e of HORAS) for (const k in e) if (typeof e[k] === 'string') e[k] = new THREE.Color(e[k]);
+
+/** Mistura as duas horas vizinhas em `out`. */
+function luzDaHora(h, out) {
+  let i = 1; while (HORAS[i].h < h) i++;
+  const a = HORAS[i - 1], b = HORAS[i], t = suave((h - a.h) / (b.h - a.h));
+  for (const k in a) { if (k === 'h') continue; if (a[k].isColor) (out[k] ??= new THREE.Color()).copy(a[k]).lerp(b[k], t); else out[k] = mistura(a[k], b[k], t); }
+  return out;
+}
+/** De dia o sol vai do leste ao oeste passando pelo norte alto; de noite entra a lua. Devolve a altura. */
+function poeSol(h) {
+  const dia = h > 5.4 && h < 18.35, t = dia ? (h - 5.4) / 12.95 : ((h + 24 - 18.35) % 24) / 11.05, a = Math.PI * t, alt = Math.sin(a);
+  SOL.set(Math.cos(a) * 0.95, dia ? 0.14 + alt * 0.98 : 0.3 + alt * 0.75, dia ? 0.52 : 0.4).normalize(); // vem um pouco da praia: a fachada que olha o mar pega luz
+  return dia;
+}
+
+const CEU = `
+  uniform sampler2D nuvem; uniform vec3 sol, zen, meio, hor, halo; uniform float t, noite;
   vec3 ceuLimpo(vec3 d) {
-    float h = max(d.y, 0.);
-    vec3 c = mix(vec3(.98,.86,.68), vec3(.55,.79,.90), smoothstep(0., .17, h));
-    c = mix(c, vec3(.10,.42,.76), smoothstep(.12, .75, h));
-    float s = max(dot(d, sol), 0.);
-    return c + vec3(1.,.72,.38) * (.30*pow(s, 7.) + .55*pow(s, 60.));
+    float h = max(d.y, 0.), s = max(dot(d, sol), 0.);
+    vec3 c = mix(mix(hor, halo, .55*pow(max(dot(normalize(d.xz + 1e-4), normalize(sol.xz)), 0.), 3.)*(1. - noite)), meio, smoothstep(0., .20, h)); c = mix(c, zen, smoothstep(.10, .72, h));
+    return c + halo * (.30*pow(s, 7.) + .5*pow(s, 60.)) * (1. - .6*noite);
   }`;
 
 /** Ruído em camadas que emenda nas bordas, para as nuvens e a água. */
@@ -24,103 +56,127 @@ function texturaRuido(n = 256) {
   return tx;
 }
 
-export function criaAmbiente(cena, cfg) {
-  cena.fog = new THREE.Fog(NEVOA, 90, 620);
-  const u = { nuvem: { value: texturaRuido() }, sol: { value: SOL }, t: { value: 0 }, nevoa: { value: new THREE.Color(NEVOA) } };
+const VERT = 'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position,1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }';
+const PERTO = 66, LONGE = { x: 420, z0: -250, z1: 180 };
 
-  const ceu = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 14), new THREE.ShaderMaterial({
+export function criaAmbiente(cena, r, cfg) {
+  cena.fog = new THREE.Fog('#dfe3dc', 90, 640);
+  const E = {}, u = { nuvem: { value: texturaRuido() }, sol: { value: SOL }, t: { value: 0 }, nevoa: { value: cena.fog.color }, noite: LUZ.noite, zen: { value: null }, meio: { value: null }, hor: { value: null }, halo: { value: null }, nuv: { value: null }, somb: { value: null } };
+
+  const ceu = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 14), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u,
     vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `varying vec3 d; ${CEU}
+    fragmentShader: `varying vec3 d; uniform vec3 nuv, somb; ${CEU}
+      float h3(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.71)))*43758.55); }
       void main(){
         vec3 v = normalize(d), c = ceuLimpo(v);
+        if (noite > .3 && v.y > .02) { // estrelas
+          vec3 q = v*150., i = floor(q); float e = h3(i); if (e > .9965) { float r = length(fract(q) - .5); c += vec3(.9,.95,1.) * smoothstep(.34, .02, r) * (.4 + .6*fract(e*911.)) * (.75 + .25*sin(t*2.5 + e*4000.)) * smoothstep(.4, 1., noite) * smoothstep(.02, .2, v.y); }
+        }
+        float s = dot(v, sol);
+        if (noite < .7) c += vec3(1.,.95,.8) * smoothstep(.9986, .9993, s) * (1. - noite);
+        else { float m = smoothstep(.99885, .99905, s), k = texture2D(nuvem, v.xy*6. + .3).r; c = mix(c, vec3(.93,.95,1.)*(.78 + .3*k), m); }
         if (v.y > .015) {
           vec2 p = v.xz / (v.y + .16) * .19 + t*.0011;
           float f = texture2D(nuvem, p).r*.68 + texture2D(nuvem, p*2.7 + t*.0008).g*.32;
           float g = texture2D(nuvem, p + sol.xz*.035).r*.68 + texture2D(nuvem, (p + sol.xz*.035)*2.7).g*.32; // mais denso na direção do sol = lado escuro
           float a = smoothstep(.50, .66, f) * smoothstep(.015, .14, v.y);
-          vec3 luz = mix(vec3(.72,.76,.84), vec3(1.,.985,.95), smoothstep(.10, -.05, g - f + (f - .56)*.55));
-          c = mix(c, luz, a*.94);
+          c = mix(c, mix(somb, nuv, smoothstep(.10, -.05, g - f + (f - .56)*.55)), a*.92);
         }
-        c += vec3(1.,.95,.8) * smoothstep(.9986, .9993, dot(v, sol));
         gl_FragColor = vec4(min(c, 1.), 1.);
+        #include <colorspace_fragment>
       }`,
   }));
-  ceu.renderOrder = -10; ceu.frustumCulled = false; cena.add(ceu);
+  ceu.renderOrder = -10; ceu.frustumCulled = false; ceu.matrixAutoUpdate = true; cena.add(ceu);
 
-  cena.add(new THREE.HemisphereLight('#cfe6ff', '#cfa67a', 1.75));
-  const sol = new THREE.DirectionalLight('#ffdfae', 4.1);
-  sol.position.copy(SOL).multiplyScalar(300).add(new THREE.Vector3(0, 0, -20));
-  sol.target.position.set(0, 0, -20);
-  cena.add(sol, sol.target);
-  // Mapa de sombra desenhado uma vez só: sol de verdade a custo de quase nada por quadro.
-  sol.castShadow = true;
-  const s = sol.shadow;
-  s.mapSize.set(cfg.sombra, cfg.sombra);
-  Object.assign(s.camera, { left: -205, right: 205, top: 165, bottom: -165, near: 60, far: 560 });
-  s.bias = -0.0006; s.normalBias = 0.2; s.intensity = 0.92;
+  // ------------------------------------------------------------- luzes: a segunda só empresta o mapa de sombra da vila toda
+  const hemi = new THREE.HemisphereLight('#fff', '#fff', 1); cena.add(hemi);
+  const luz = (tam, cx, near, far, bias, nb) => {
+    const l = new THREE.DirectionalLight('#fff', 0); l.castShadow = true; const s = l.shadow;
+    s.mapSize.set(cfg.sombra, cfg.sombra); s.autoUpdate = false; s.needsUpdate = true; Object.assign(s.camera, { left: -tam, right: tam, top: cx, bottom: -cx, near, far }); s.bias = bias; s.normalBias = nb; cena.add(l, l.target); return l;
+  };
+  const perto = luz(PERTO, PERTO, 20, 330, -0.0007, 0.06), longe = luz(1, 1, 100, 1300, -0.0012, 0.6);
+  const O = new THREE.Vector3(), X = new THREE.Vector3(), Yv = new THREE.Vector3(), W = new THREE.Matrix4(), solP = new THREE.Vector3(), solL = new THREE.Vector3(), centro = new THREE.Vector3(1e9, 0, 0); let tLonge = 0;
+  /** Encaixa o mapa grosso em volta da vila inteira, visto da direção do sol. */
+  function ajustaLonge() {
+    longe.position.copy(SOL).multiplyScalar(650).add(O.set(0, 0, -35)); longe.target.position.set(0, 0, -35); longe.updateMatrixWorld(); longe.target.updateMatrixWorld();
+    W.lookAt(longe.position, longe.target.position, Yv.set(0, 1, 0)).setPosition(longe.position); W.invert();
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const x of [-LONGE.x, LONGE.x]) for (const z of [LONGE.z0, LONGE.z1]) for (const y of [0, 40]) { X.set(x, y, z).applyMatrix4(W); a = Math.min(a, X.x); b = Math.max(b, X.x); c = Math.min(c, X.y); d = Math.max(d, X.y); }
+    const s = longe.shadow; Object.assign(s.camera, { left: a, right: b, bottom: c, top: d }); s.camera.updateProjectionMatrix(); s.needsUpdate = true; solL.copy(SOL);
+  }
+  /** Desenha os mapas de sombra que venceram. Devolve true se algum mudou. */
+  function sombras(x, z, t) {
+    const vira = SOL.distanceToSquared(solP) > 0.00006, andou = Math.hypot(x - centro.x, z - centro.z) > 7;
+    if (vira || andou) {
+      // o mapa anda de texel em texel, senão a borda da sombra treme
+      const px = (PERTO * 2) / cfg.sombra; perto.position.copy(SOL).multiplyScalar(170); W.lookAt(perto.position, O.set(0, 0, 0), Yv.set(0, 1, 0)); X.setFromMatrixColumn(W, 0); Yv.setFromMatrixColumn(W, 1);
+      const y = Math.max(0, z < -58 && Math.abs(x) < 190 ? 12 : 2), cx = Math.round((x * X.x + y * X.y + z * X.z) / px) * px - (x * X.x + y * X.y + z * X.z), cy = Math.round((x * Yv.x + y * Yv.y + z * Yv.z) / px) * px - (x * Yv.x + y * Yv.y + z * Yv.z);
+      O.set(x, y, z).addScaledVector(X, cx).addScaledVector(Yv, cy); perto.target.position.copy(O); perto.position.add(O); centro.set(x, 0, z); solP.copy(SOL); perto.shadow.needsUpdate = true;
+    }
+    let tudo = false;
+    if (longe.shadow.needsUpdate || (SOL.distanceToSquared(solL) > 0.0028 && t - tLonge > 4)) { tLonge = t; ajustaLonge(); tudo = true; }
+    if (perto.shadow.needsUpdate || longe.shadow.needsUpdate) r.shadowMap.needsUpdate = true;
+    return tudo;
+  }
 
-  // mar: raso esverdeado, fundo azul, reflexo do céu, brilho do sol e espuma na beira
-  const mar = new THREE.Mesh(
-    new THREE.PlaneGeometry(1400, 600, 1, 1).rotateX(-Math.PI / 2),
-    new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: u,
-      vertexShader: 'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position,1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
-      fragmentShader: `varying vec3 w; uniform vec3 nevoa; ${CEU}
-        void main(){
-          float beira = 133.8 + 1.1*sin(t*.55 + w.x*.045) + .5*sin(w.x*.21 + t*.9);
-          float f = w.z - beira;
-          if (f < 0.) discard;
-          vec3 V = cameraPosition - w; float d = length(V); V /= d;
-          vec2 p = w.xz;
-          vec3 a = texture2D(nuvem, p*.021 + vec2(t*.006, -t*.012)).rgb, b = texture2D(nuvem, p*.083 + vec2(-t*.018, -t*.02)).rgb;
-          vec2 o = (a.rg - .5)*.55 + (b.gb - .5)*.5;
-          vec3 N = normalize(vec3(o.x, 1.15 + d*.012, o.y));
-          float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.);
-          vec3 c = mix(vec3(.13,.60,.56), vec3(.015,.19,.36), smoothstep(0., 95., f));
-          c *= .85 + .4*b.r;
-          vec3 R = reflect(-V, N); R.y = abs(R.y);
-          c = mix(c, ceuLimpo(R), min(fr*.9, .75));
-          c += vec3(1.,.9,.68) * pow(max(dot(R, sol), 0.), 180.) * 1.6;
-          float esp = smoothstep(1.4, .0, f) + .85*smoothstep(.75,.0,abs(f - 7. - 2.2*sin(t*.5 + w.x*.08))) + .6*smoothstep(.5,.0,abs(f - 15. - 3.*sin(t*.4 + w.x*.05 + 2.)));
-          esp *= smoothstep(.28, .6, texture2D(nuvem, p*.19 + t*.01).g + .18*smoothstep(2., 0., f));
-          c = mix(c, vec3(.98,.97,.93), clamp(esp,0.,1.)*.92);
-          c = mix(c, mix(nevoa, vec3(.72,.84,.88), .5), smoothstep(200., 640., d)*.85);
-          gl_FragColor = vec4(c, mix(.66, 1., smoothstep(0., 14., f)));
-        }`,
-    }),
-  );
-  mar.position.set(0, NIVEL_MAR, 130 + 300); mar.renderOrder = 2; cena.add(mar);
+  // ------------------------------------------------------------- águas
+  const agua = (geo, x, y, z, ordem, frag, op = {}) => { const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: VERT, fragmentShader: `varying vec3 w; uniform vec3 nevoa; ${CEU} ${frag}`, ...op })); m.position.set(x, y, z); m.renderOrder = ordem; m.updateMatrixWorld(); m.matrixAutoUpdate = false; cena.add(m); return m; };
+  const mar = agua(new THREE.PlaneGeometry(2400, 760), 0, NIVEL_MAR, 130 + 380, 2, `
+    void main(){
+      float beira = 133.8 + 1.1*sin(t*.55 + w.x*.045) + .5*sin(w.x*.21 + t*.9), f = w.z - beira;
+      if (f < 0.) discard;
+      vec3 V = cameraPosition - w; float d = length(V); V /= d; vec2 p = w.xz;
+      vec3 a = texture2D(nuvem, p*.021 + vec2(t*.006, -t*.012)).rgb, b = texture2D(nuvem, p*.083 + vec2(-t*.018, -t*.02)).rgb;
+      vec2 o = (a.rg - .5)*.55 + (b.gb - .5)*.5;
+      vec3 N = normalize(vec3(o.x, 1.15 + d*.012, o.y)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.), dia = 1. - noite*.86;
+      vec3 c = mix(vec3(.13,.60,.56), vec3(.015,.19,.36), smoothstep(0., 95., f)) * (.85 + .4*b.r) * dia;
+      vec3 R = reflect(-V, N); R.y = abs(R.y);
+      c = mix(c, ceuLimpo(R), min(fr*.9, .75)); c += mix(vec3(1.,.9,.68), vec3(.55,.65,.9), noite) * pow(max(dot(R, sol), 0.), mix(180., 60., noite)) * mix(1.6, .7, noite);
+      float esp = smoothstep(1.4, .0, f) + .85*smoothstep(.75,.0,abs(f - 7. - 2.2*sin(t*.5 + w.x*.08))) + .6*smoothstep(.5,.0,abs(f - 15. - 3.*sin(t*.4 + w.x*.05 + 2.)));
+      esp *= smoothstep(.28, .6, texture2D(nuvem, p*.19 + t*.01).g + .18*smoothstep(2., 0., f));
+      c = mix(c, vec3(.98,.97,.93)*mix(1., .32, noite), clamp(esp,0.,1.)*.92);
+      c = mix(c, mix(nevoa, meio, .5), smoothstep(200., 760., d)*.85);
+      gl_FragColor = vec4(c, mix(.66, 1., smoothstep(0., 14., f)));
+      #include <colorspace_fragment>
+    }`);
+  const parada = (cor, turva) => `
+    void main(){
+      vec3 V = cameraPosition - w; float d = length(V); V /= d; vec2 o = texture2D(nuvem, w.xz*.13 + vec2(t*.012, t*.007)).rg - .5;
+      vec3 N = normalize(vec3(o.x*.35, 1. + d*.01, o.y*.35)); float fr = .06 + .94*pow(1. - max(dot(N,V),0.), 4.);
+      vec3 R = reflect(-V, N); R.y = abs(R.y);
+      vec3 c = mix(${cor}*(.85 + .5*o.x)*(1. - noite*.84), ceuLimpo(R)*.92, fr*.8); c += mix(vec3(1.,.9,.68), vec3(.5,.6,.85), noite)*pow(max(dot(R, sol), 0.), 120.)*.8;
+      c = mix(c, nevoa, smoothstep(90., 640., d)); gl_FragColor = vec4(c, ${turva});
+      #include <colorspace_fragment>
+    }`;
+  agua(new THREE.PlaneGeometry(54, 9.9), -35, NIVEL_ENCHENTE, -50, 1, parada('vec3(.40,.31,.19)', '.88'));
+  agua(new THREE.CircleGeometry(1, 40).scale(LAGOA.rx * 1.16, LAGOA.rz * 1.16, 1), LAGOA.x, NIVEL_LAGOA, LAGOA.z, 1, parada('vec3(.10,.33,.28)', '.9'));
 
-  // rua alagada: água barrenta que reflete o céu
-  const poca = new THREE.Mesh(new THREE.PlaneGeometry(54, 9.9).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: u,
-    vertexShader: 'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position,1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
-    fragmentShader: `varying vec3 w; ${CEU}
-      void main(){
-        vec3 V = normalize(cameraPosition - w); vec2 o = texture2D(nuvem, w.xz*.13 + vec2(t*.012, t*.007)).rg - .5;
-        vec3 N = normalize(vec3(o.x*.35, 1., o.y*.35)); float fr = .06 + .94*pow(1. - max(dot(N,V),0.), 4.);
-        vec3 R = reflect(-V, N); R.y = abs(R.y);
-        vec3 c = mix(vec3(.40,.31,.19)*(.85 + .5*o.x), ceuLimpo(R)*.92, fr*.8);
-        gl_FragColor = vec4(c, .88);
-      }`,
-  }));
-  poca.position.set(-35, NIVEL_ENCHENTE, -50); poca.renderOrder = 1; cena.add(poca);
-
-  // pipas sobre o morro
+  // ------------------------------------------------------------- pipas sobre o morro
   const mp = new Malha(), w = 0.9;
-  for (const v of [1, -1]) { mp.quad([0, -w * 1.2, 0], [w * v, 0, 0], [0, w, 0], [-w * v, 0, 0], '#ffffff'); }
+  for (const v of [1, -1]) mp.quad([0, -w * 1.2, 0], [w * v, 0, 0], [0, w, 0], [-w * v, 0, 0], '#ffffff');
   for (let j = 0; j < 7; j++) for (const v of [1, -1]) mp.quad([-0.07 * v, -1.3 - j * 0.42, 0], [0.07 * v, -1.3 - j * 0.42, 0], [0.07 * v, -1.05 - j * 0.42, 0], [-0.07 * v, -1.05 - j * 0.42, 0], j % 2 ? '#ffffff' : '#ffe45e');
   const pipas = new THREE.InstancedMesh(mp.geo(), new THREE.MeshBasicMaterial({ vertexColors: true }), 6);
   ['#e0524d', '#2f86c4', '#f4c542', '#5cb85c', '#d8647a', '#7a3fa0'].forEach((h, i) => pipas.setColorAt(i, new THREE.Color(h)));
   pipas.frustumCulled = false; cena.add(pipas);
-  const ob = new THREE.Object3D();
+  const ob = new THREE.Object3D(); let quadro = 0;
 
-  return {
-    sol,
-    atualiza(t, cam) {
-      ceu.position.set(cam.position.x, 0, cam.position.z);
-      u.t.value = t;
+  const amb = {
+    hora: -1, ceu, mar, luzes: { perto, longe, hemi }, dia: true, estado: E,
+    /** Muda tudo o que depende da hora (0 a 24). */
+    acerta(h) {
+      this.hora = h; this.dia = poeSol(h); luzDaHora(h, E);
+      u.zen.value = E.zen; u.meio.value = E.meio; u.hor.value = E.hor; u.halo.value = E.halo; u.nuv.value = E.nuv; u.somb.value = E.somb;
+      cena.fog.color.copy(E.nev); LUZ.brilho.value.set(E.halo.r, E.halo.g, E.halo.b).multiplyScalar(this.dia ? 0.5 : 0.12); LUZ.noite.value = E.noite;
+      perto.color.copy(E.sol); perto.intensity = E.fs; longe.color.copy(E.sol); hemi.color.copy(E.alto); hemi.groundColor.copy(E.baixo); hemi.intensity = E.fh; r.toneMappingExposure = E.exp;
+      // na troca do sol pela lua ninguém tem sombra: assim ela não pula de lado
+      const troca = limita(Math.min(Math.abs(h - 5.4), Math.abs(h - 18.35)) / 0.45, 0, 1); perto.shadow.intensity = 0.94 * troca; perto.intensity *= 0.25 + 0.75 * troca; forcaDaSombra(troca * (this.dia ? 1 : 0.75));
+      reflexoDoCeu.ceuAlto.value.copy(E.meio).lerp(E.zen, 0.25); reflexoDoCeu.ceuBaixo.value.copy(E.hor);
+    },
+    /** Antes de desenhar: céu acompanha a câmera, blocos longe somem, sombras vencidas são refeitas. */
+    atualiza(t, cam, foco, fator = 1) {
+      const p = cam.position; ceu.position.set(p.x, 0, p.z); ceu.updateMatrixWorld(); u.t.value = t;
+      const tudo = sombras(foco.x, foco.z, t); if (tudo) nivelDeDetalhe(p.x, p.z, 1e6); else if (quadro++ % 6 === 0 || this.tudo) nivelDeDetalhe(p.x, p.z, fator); this.tudo = tudo;
+      pipas.visible = this.dia; if (!this.dia) return;
       for (let i = 0; i < 6; i++) {
         ob.position.set(-85 + i * 33 + Math.sin(t * 0.5 + i * 2) * 5, 42 + (i % 3) * 6 + Math.sin(t * 0.8 + i) * 2.5, -120 - (i % 2) * 40 + Math.cos(t * 0.4 + i) * 4);
         ob.rotation.set(0.2, Math.sin(t * 0.6 + i) * 0.5, Math.sin(t * 1.6 + i * 1.3) * 0.35);
@@ -129,4 +185,5 @@ export function criaAmbiente(cena, cfg) {
       pipas.instanceMatrix.needsUpdate = true;
     },
   };
+  amb.acerta(9); return amb;
 }

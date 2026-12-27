@@ -14,7 +14,7 @@ export const CHIQUES = ['#f4f1ea', '#e6dfd2', '#cfc8bb', '#f7efe0', '#d9d4ca', '
 export const TIJOLO = ['#c4774c', '#b86a42', '#cb8052'], TELHA = ['#c1603a', '#b45434', '#cc6f45'], CONCRETO = '#a8a196';
 export const VIDRO = '#3d5a6c', VERDES = ['#4f9440', '#5ca148', '#3f8440', '#6aa83f'], FERRO = '#3f4a55';
 
-material(TX.REBOCO, TINTAS, CHIQUES, '#f6dfae', '#8a96a0', '#f3ead8', '#f6c9d6', '#cfe0e3', '#c9b99c', '#f1e6d2', '#e9d3b0', '#f0cdb4', '#d9e2c9', '#f2e8d5', '#d9cdb8', '#fbf6ea', '#2f6fa8', '#dfe6ea');
+material(TX.LISO, CHIQUES); material(TX.REBOCO, TINTAS, '#f6dfae', '#8a96a0', '#f3ead8', '#f6c9d6', '#cfe0e3', '#c9b99c', '#f1e6d2', '#e9d3b0', '#f0cdb4', '#d9e2c9', '#f2e8d5', '#d9cdb8', '#fbf6ea', '#2f6fa8', '#dfe6ea');
 material(TX.TIJOLO, TIJOLO); material(TX.TELHA, TELHA, '#4b4a4f');
 material(TX.ASFALTO, '#5d5b63', '#504e56', '#6a676e');
 material(TX.CALCADA, '#bdb3a2', '#cbbfa9', '#d8ccb6', '#c4b698');

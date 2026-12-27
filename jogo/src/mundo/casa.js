@@ -34,7 +34,7 @@ export function casaDaMae() {
   // paredes de fora
   parede(m, 'x', x0, x1, z0, z0 + e, H, SALA, AZUL, [[-25.1, -23.6, 1, 2.1], [-22.0, -21.0, 0, 2.12], [-19.4, -18, 1.05, 2.1]]);
   parede(m, 'x', x0, x1, z1 - e, z1, H, QUARTO, QUARTO, [[-24.5, -23.1, 1, 2.1], [-20.9, -20.2, 1.6, 2.1], [-19, -17.8, 1, 2.1]]);
-  parede(m, 'z', z0, z1, x0, x0 + e, H, SALA, AZUL); parede(m, 'z', z0, z1, x1 - e, x1, H, SALA, AZUL);
+  parede(m, 'z', z0, z1, x0, x0 + e, H, SALA, AZUL); parede(m, 'z', z0, z1, x1 - e, x1, H, AZUL, SALA);
   m.quad([x0, Y, z1 + 0.01], [x1, Y, z1 + 0.01], [x1, Y + 0.55, z1 + 0.01], [x0, Y + 0.55, z1 + 0.01], escurece(AZUL, 0.6));
   // paredes de dentro (vão = porta)
   parede(m, 'x', x0 + e, x1 - e, P, P + 0.1, H, SALA, SALA, [[-22.75, -21.85, 0, 2.1], [-21.1, -20.25, 0, 2.1], [-19.15, -18.25, 0, 2.1]]);
