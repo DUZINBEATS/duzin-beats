@@ -86,7 +86,7 @@ export function ilumina(m, { compacta = false, vertice, fragmento, uniforms, cha
 }
 
 /** Desenha os mapas de luz a partir das caixas de colisão (quem tapa o céu) e da lista de postes. */
-export function pintaMapasDeLuz(luzes) {
+export function pintaMapasDeLuz(luzes, tetos = []) {
   const L = MUNDO.x1 - MUNDO.x0, C = MUNDO.z1 - MUNDO.z0, n = L * C, X0 = MUNDO.x0, Z0 = MUNDO.z0;
   // altura do chão, a cada 2 m
   const aw = L / 2, ah = C / 2, al = new Uint8Array(aw * ah);
@@ -103,6 +103,7 @@ export function pintaMapasDeLuz(luzes) {
     for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) if (o[j * L + i] < f) o[j * L + i] = f;
   }
   const cheio = o.slice();
+  for (const [x0, x1, z0, z1] of tetos) for (let j = Math.round(z0 - Z0); j < Math.round(z1 - Z0); j++) for (let i = Math.round(x0 - X0); i < Math.round(x1 - X0); i++) o[j * L + i] = 1.1; // debaixo de teto não entra céu
   const borra = (a, R) => { // caixa separável com soma corrida
     const b = new Float32Array(n), c = new Float32Array(n), q = 1 / (2 * R + 1);
     for (let j = 0; j < C; j++) { let s = 0; for (let i = -R; i < L; i++) { if (i + R < L) s += a[j * L + i + R]; if (i - R - 1 >= 0) s -= a[j * L + i - R - 1]; if (i >= 0) b[j * L + i] = s * q; } }

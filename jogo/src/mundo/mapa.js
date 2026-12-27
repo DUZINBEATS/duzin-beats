@@ -32,11 +32,11 @@ export const quadra = (id) => QUADRAS.find((q) => q.id === id);
 export const CONDOMINIO = {
   nome: 'Jardim das Garças', x0: 221.5, x1: 343.5, z0: -43.5, z1: 13.5, // linha do muro
   portao: { x: 285, z: 13.5, meia: 5 }, rua: { z: -14, meia: 4, x0: 230, x1: 335 }, entrada: { x: 285, meia: 5, z0: -14, z1: 15 },
-  // lotes: a casa olha para a rua de dentro. id = casa à venda; dono = morador que pede entrega
+  // lotes: a casa olha para a rua de dentro. preco (em reais) = à venda; sem preço = tem morador, que pede entrega
   lotes: [
-    { id: 'garca-1', x0: 224, x1: 248, z0: -41, z1: -20, dir: 's' }, { id: 'garca-2', x0: 250, x1: 274, z0: -41, z1: -20, dir: 's' },
-    { id: 'garca-3', x0: 276, x1: 296, z0: -41, z1: -20, dir: 's' }, { id: 'garca-4', x0: 298, x1: 320, z0: -41, z1: -20, dir: 's' }, { id: 'garca-5', x0: 322, x1: 341, z0: -41, z1: -20, dir: 's' },
-    { id: 'garca-6', x0: 224, x1: 250, z0: -8, z1: 11, dir: 'n' }, { id: 'garca-7', x0: 252, x1: 277, z0: -8, z1: 11, dir: 'n' }, { id: 'garca-8', x0: 293, x1: 316, z0: -8, z1: 11, dir: 'n' }, { id: 'garca-9', x0: 318, x1: 341, z0: -8, z1: 11, dir: 'n' },
+    { id: 'garca-1', x0: 224, x1: 248, z0: -41, z1: -20, dir: 's', preco: 320000 }, { id: 'garca-2', x0: 250, x1: 274, z0: -41, z1: -20, dir: 's' },
+    { id: 'garca-3', x0: 276, x1: 296, z0: -41, z1: -20, dir: 's', preco: 150000 }, { id: 'garca-4', x0: 298, x1: 320, z0: -41, z1: -20, dir: 's' }, { id: 'garca-5', x0: 322, x1: 341, z0: -41, z1: -20, dir: 's' },
+    { id: 'garca-6', x0: 224, x1: 250, z0: -8, z1: 11, dir: 'n', preco: 220000 }, { id: 'garca-7', x0: 252, x1: 277, z0: -8, z1: 11, dir: 'n' }, { id: 'garca-8', x0: 293, x1: 316, z0: -8, z1: 11, dir: 'n', preco: 480000 }, { id: 'garca-9', x0: 318, x1: 341, z0: -8, z1: 11, dir: 'n' },
   ],
 };
 export const noCondominio = (x, z) => x > CONDOMINIO.x0 && x < CONDOMINIO.x1 && z > CONDOMINIO.z0 && z < CONDOMINIO.z1;
@@ -199,6 +199,7 @@ export const RAMPAS = [
 
 /** Altura real do chão. `roda` liga os detalhes que só pneu sente (degraus). */
 export function altura(x, z, roda = false) {
+  if (x > PIER.x0 && x < PIER.x1 && z > 105.5 && z < PIER.z1) return PIER.y;
   const t = tipoEm(x, z);
   let h = relevo(x, z, t);
   if (t === T.ASFALTO || t === T.VIELA || t === T.PARALELO) {
