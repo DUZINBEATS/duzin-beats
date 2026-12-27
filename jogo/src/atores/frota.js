@@ -8,7 +8,7 @@ import { KITS, pintaKits, CAMADA_LETRAS } from './adesivos.js';
 const LARG = 48, F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42 }, { sin, cos, min, max } = Math;
 /** Cor (como se vê), aspereza e metal de cada material, na ordem de ferramentas/motos/ligeira.py. */
 export const MATERIAIS = {
-  PINTURA: ['#ffffff', 0.2, 0], PINTURA2: ['#ffffff', 0.24, 0], PLASTICO: ['#1b1c1e', 0.6, 0], BRILHO: ['#101113', 0.2, 0.1], BANCO: ['#17171a', 0.72, 0], ALUMINIO: ['#9b9ea2', 0.42, 0.85], CROMADO: ['#d2d6da', 0.12, 1], ACO: ['#8d9195', 0.3, 1], MOTOR: ['#54575b', 0.5, 0.75], BORRACHA: ['#1a1a1b', 0.88, 0], ARO: ['#ffffff', 0.3, 0.35], FAROL: ['#c3cad0', 0.06, 0.55], PISCA: ['#d98a35', 0.12, 0.1], LANTERNA: ['#b0141a', 0.16, 0], ESPELHO: ['#dfe6ea', 0.03, 1], CABO: ['#141416', 0.66, 0], ESCAPE: ['#212225', 0.46, 0.55], LAMPADA: ['#ffe9c4', 0.2, 0], QUADRO: ['#141517', 0.38, 0.2], CORRENTE: ['#6d6355', 0.45, 0.85], PAINEL: ['#0b0f16', 0.1, 0], ADESIVO: ['#ffffff', 0.3, 0], VIDRO: ['#15191c', 0.05, 0.1], PLACA: ['#e8e9e6', 0.5, 0], TECIDO: ['#3b3d42', 0.95, 0], TUBO: ['#c5c9cd', 0.16, 1],
+  PINTURA: ['#ffffff', 0.2, 0], PINTURA2: ['#ffffff', 0.24, 0], PLASTICO: ['#1b1c1e', 0.6, 0], BRILHO: ['#101113', 0.2, 0.1], BANCO: ['#17171a', 0.72, 0], ALUMINIO: ['#9b9ea2', 0.42, 0.85], CROMADO: ['#d2d6da', 0.12, 1], ACO: ['#8d9195', 0.3, 1], MOTOR: ['#54575b', 0.5, 0.75], BORRACHA: ['#1a1a1b', 0.88, 0], ARO: ['#ffffff', 0.3, 0.35], FAROL: ['#c9d0d6', 0.07, 0.35], PISCA: ['#d98a35', 0.12, 0.1], LANTERNA: ['#b0141a', 0.16, 0], ESPELHO: ['#dfe6ea', 0.03, 1], CABO: ['#141416', 0.66, 0], ESCAPE: ['#212225', 0.46, 0.55], LAMPADA: ['#ffe9c4', 0.2, 0], QUADRO: ['#141517', 0.38, 0.2], CORRENTE: ['#6d6355', 0.45, 0.85], PAINEL: ['#0b0f16', 0.1, 0], ADESIVO: ['#ffffff', 0.3, 0], VIDRO: ['#15191c', 0.05, 0.1], PLACA: ['#e8e9e6', 0.5, 0], TECIDO: ['#3b3d42', 0.95, 0], TUBO: ['#c5c9cd', 0.16, 1], SIRENE: ['#ffffff', 0.12, 0],
 };
 const ORDEM = Object.keys(MATERIAIS), ID = Object.fromEntries(ORDEM.map((n, i) => [n, i]));
 const k0 = new THREE.Color(), lin = (hex) => { k0.set(hex); return [k0.r, k0.g, k0.b]; };
@@ -59,6 +59,10 @@ const FRAGMENTO = (f) => f
       else if (mt == ${ID.ALUMINIO} || mt == ${ID.MOTOR}) { float n = ruido(vO.yz*60. + vO.x*70.); diffuseColor.rgb *= .82 + .3*n; asp += .12*(n - .5); }
       else if (mt == ${ID.ESCAPE}) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.19, .11, .07), .35*smoothstep(-.1, .3, vO.z)); }
     #endif
+    if (mt == ${ID.FAROL} && vUv2.x + vUv2.y > 0.) { // refletor cromado atrás da lente riscada
+      vec2 c = (vUv2 - .5)*vec2(1.25, 1.); float r = length(c), risco = .5 + .5*sin(vUv2.x*70.); diffuseColor.rgb = mix(vec3(.86, .89, .92), vec3(.20, .22, .24), smoothstep(.12, .5, r))*(.72 + .28*risco); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .97, .9), smoothstep(.13, .09, r)); diffuseColor.rgb *= mix(.35, 1., smoothstep(0., .07, min(min(vUv2.x, 1. - vUv2.x), min(vUv2.y, 1. - vUv2.y))));
+    } else if ((mt == ${ID.LANTERNA} || mt == ${ID.PISCA}) && vUv2.x + vUv2.y > 0.) { vec2 g = abs(fract(vUv2*vec2(9., 7.)) - .5); diffuseColor.rgb *= .62 + .75*max(g.x, g.y); }
+    if (mt == ${ID.SIRENE}) diffuseColor.rgb = vO.x > .05 ? vec3(.75, .02, .02) : vO.x < -.05 ? vec3(.02, .06, .8) : vec3(.8);
     if (mt == ${ID.PLACA}) { // três letras, número, letra, dois números
       vec2 u = vUv2; float azul = step(.80, u.y); diffuseColor.rgb = mix(vec3(.82), vec3(.01, .055, .30), azul); float x = (u.x - .05)/.9*7., s = floor(x); vec2 c = vec2(fract(x), (u.y - .06)/.72);
       if (azul < .5 && s >= 0. && s < 7. && c.y > 0. && c.y < 1.) { float h = fract(sin(s*17.31 + vK2.w*917.3)*4375.5), k = (s < 3. || s == 4.) ? floor(h*26.) : 26. + floor(h*10.); vec2 g = (vec2(mod(k, 6.), 5. - floor(k/6.)) + vec2(.2 + c.x*.6, .1 + c.y*.8))/6.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.02), texture(kits, vec3(g, ${CAMADA_LETRAS}.)).r); }
@@ -69,6 +73,7 @@ const FRAGMENTO = (f) => f
   .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = asp;')
   .replace('#include <metalnessmap_fragment>', `float metalnessFactor = mtl;
     { vec3 L = vec3(0.); if (mt == ${ID.FAROL} || (mt == ${ID.LAMPADA} && vO.z > .3 && abs(vO.x) < .12)) L = vec3(1., .95, .86)*vLz.x*3.2; else if (mt == ${ID.LANTERNA}) L = vec3(1., .03, .02)*(.05 + vLz.x*.35 + vLz.y*2.4); else if (mt == ${ID.PISCA} || mt == ${ID.LAMPADA}) L = vec3(1., .36, .03)*(vO.x > 0. ? step(.5, vLz.z)*step(vLz.z, 2.5) - step(1.5, vLz.z) + step(2.5, vLz.z) : step(1.5, vLz.z))*2.6;
+      else if (mt == ${ID.SIRENE}) { float a = step(.5, fract(vLz.w)), b = step(.25, fract(fract(vLz.w)*4.)); if (vLz.w > 0.) L = vO.x > .05 ? vec3(1., .03, .02)*a*b*4. : vO.x < -.05 ? vec3(.04, .12, 1.)*(1. - a)*b*4. : vec3(0.); }
       else if (mt == ${ID.PAINEL}) {
         #ifdef COM_PAINEL
           vec3 t = texture2D(painel, vUv2).rgb; diffuseColor.rgb = t*.18; L = t*t*(.5 + .9*vLz.x);
@@ -131,7 +136,7 @@ export class Frota {
     (i.carro ? this._carro : this._moto).call(this, i, e, bota);
     const cor = (t, hex, ww) => { const c = this._cor(hex), o = b + t * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = ww; }, kit = KITS[e.kit] ? KITS[e.kit].camada : -1;
     cor(F.COR1, e.cor ?? '#a50d0c', e.sujo ?? 0.25); cor(F.COR2, e.cor2 ?? '#111214', 0); cor(F.COR3, e.aro ?? '#141416', 0); cor(F.KITA, e.kitA ?? KITS[e.kit]?.a ?? '#ffffff', kit); cor(F.KITB, e.kitB ?? KITS[e.kit]?.b ?? '#111111', 0);
-    const o = b + F.LUZ * 4; D[o] = e.farol ?? 0; D[o + 1] = e.freio ?? 0; D[o + 2] = e.seta ?? 0; D[o + 3] = 0; const c = b + F.CHAO * 4; if (chao) for (let k = 0; k < 4; k++) D[c + k] = chao[k]; else D[c + 3] = 0;
+    const o = b + F.LUZ * 4; D[o] = e.farol ?? 0; D[o + 1] = e.freio ?? 0; D[o + 2] = e.seta ?? 0; D[o + 3] = e.sirene ?? 0; const c = b + F.CHAO * 4; if (chao) for (let k = 0; k < 4; k++) D[c + k] = chao[k]; else D[c + 3] = 0;
     const nv = min(m.niveis.length - 1, dist < this.raio[0] ? 0 : dist < this.raio[1] ? 1 : 2), p = m.niveis[nv]; p.a.array[p.n++] = l; if (chao && chao[3] > 0.02) m.sombra.a.array[m.sombra.n++] = l; return nv;
   }
   _cor(hex) { return ((this._cores ??= new Map()).get(hex)) ?? (this._cores.set(hex, lin(hex)), this._cores.get(hex)); }
@@ -139,7 +144,7 @@ export class Frota {
     const [A, B, C, T] = this.tmp, [, ey, ez] = i.eixo, sf = e.suspF ?? 0, st = e.suspT ?? 0; bota(0, nada(A));
     giraEixo(A, ey, ez, i.pe[1], i.pe[2], e.esterco ?? 0); bota(1, A); nada(B); B[7] = ey * sf; B[11] = ez * sf; vezes(C, A, B); bota(2, C); vezes(T, C, rodaX(B, i.rodaF[1], i.rodaF[2], e.giroF ?? 0)); bota(3, T);
     const pz = -0.09, L = i.rodaT[2] - pz, a = Math.asin(max(-0.5, min(0.5, st / L))); rodaX(A, 0.36, pz, -a); bota(5, A); vezes(T, A, rodaX(B, i.rodaT[1], i.rodaT[2], e.giroT ?? 0)); bota(4, T);
-    nada(B); const s = 1 - max(-0.3, min(0.5, st / 0.16)); B[5] = s; B[7] = 0.665 * (1 - s); bota(6, B);
+    nada(B); const s = 1 - max(-0.3, min(0.5, st / 0.16)); B[5] = s; B[7] = 0.665 * (1 - s); bota(6, B); if (i.pedivela) bota(7, rodaX(A, i.pedivela[1], i.pedivela[2], e.giroP ?? 0));
   }
   _carro(i, e, bota) {
     const [A, B, C] = this.tmp; bota(0, nada(A)); const s = e.susp ?? [0, 0, 0, 0];
