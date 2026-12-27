@@ -176,7 +176,7 @@ export function pisa(dono, x, z) {
   return c;
 }
 
-const FORCA = { value: 1 };
+const FORCA = { value: 1 }; export { FORCA as FORCA_SOMBRA };
 /** 0 = sol fraco demais para fazer sombra (anoitecendo, nublado). */
 export const forcaDaSombra = (f) => { FORCA.value = f; };
 const VERT = `uniform vec3 sol; varying float vF;
