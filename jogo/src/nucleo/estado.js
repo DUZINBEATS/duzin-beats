@@ -1,7 +1,7 @@
 // Tudo que precisa sobreviver a fechar o jogo. Nada de Three.js aqui dentro.
 import { eventos } from './eventos.js';
 
-const CHAVE = 'vila-maracuja.v1';
+const CHAVE = 'vila-maracuja.v2';
 const inicial = () => ({
   versao: 1,
   dinheiro: 0, // centavos
@@ -19,8 +19,8 @@ const inicial = () => ({
   policia: { procurado: 0, prisoes: 0 },
   garagem: { magrela: {} }, // id -> {} pago, ou { restam, parcela, atraso } no carnê
   usando: 'magrela', // último veículo meu que usei
-  armario: ['camiseta-amarela', 'bermuda-jeans', 'tenis-branco'],
-  visual: { corte: 'black', tinta: 'natural', barba: 'nada', camisa: 'camiseta-amarela', calca: 'bermuda-jeans', pe: 'tenis-branco', cabeca: null, olhos: null, pescoco: null },
+  armario: ['camiseta-velha', 'bermuda-velha', 'chinelo'],
+  visual: { corte: 'americano', tinta: 'natural', camisa: 'camiseta-velha', calca: 'bermuda-velha', pe: 'chinelo', cabeca: null, olhos: null, pescoco: null, pulso: null, ombro: null, tatuagens: [] },
   moradia: { onde: 'mae', minhas: [], atraso: 0 }, // onde: mae | rua | id de CASAS
   negocios: {}, // id -> { caixa, estoque, preco, gente, seguranca, vermelho }
   celular: { conversas: {}, vistos: {}, destino: null },

@@ -8,7 +8,9 @@
     "teste": "node build.mjs && node testes/jogar.mjs"
   },
   "devDependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
     "@fontsource/lilita-one": "6.0.0",
+    "@fontsource/permanent-marker": "^6.0.0",
     "@fontsource/rubik": "6.0.0",
     "esbuild": "0.28.2",
     "three": "0.188.0"

@@ -208,7 +208,7 @@ def rosto(nome):
 
 
 # ---------------------------------------------------------------- cabelo: mapa de comprimento de cada corte
-LINHA = np.array([(0, 1.7425), (28, 1.7410), (34, 1.7385), (38, 1.7300), (42, 1.7090), (46, 1.7025), (56, 1.7000), (60, 1.6860), (61.5, 1.6450), (71.5, 1.6420), (74, 1.6700), (77, 1.6900), (86, 1.6975), (96, 1.6950), (104, 1.6800), (109, 1.6550), (113, 1.6280), (119, 1.6080), (130, 1.5990), (150, 1.5960), (180, 1.5960)])
+LINHA = np.array([(0, 1.7425), (28, 1.7410), (34, 1.7385), (38, 1.7300), (42, 1.7090), (46, 1.7025), (50, 1.7000), (52.5, 1.6900), (54, 1.6480), (63.5, 1.6450), (65.5, 1.6800), (69, 1.6900), (78, 1.6935), (88, 1.6910), (96, 1.6820), (101, 1.6650), (106, 1.6380), (113, 1.6110), (122, 1.6000), (150, 1.5960), (180, 1.5960)])  # a orelha fica entre 66 e 100 graus, até y 1,69
 CORTES = ['disfarcado', 'navalhado', 'americano', 'raspado', 'curto', 'moicano', 'risquinho', 'trancas', 'calvo', 'cheio', 'entradas', 'estampa']
 
 
@@ -226,11 +226,11 @@ def dentroDaLinha(L=LINHA, sobe=0.):
 def orelhas():
     r = np.zeros(13380)
     for n in ('ears/l-ear-scale-incr', 'ears/r-ear-scale-incr'): i, d = alvo(n); q = i < 13380; r[i[q]] = np.linalg.norm(d[q], axis=1)
-    return passo(.10, .22, porVertice(r / r.max()))
+    return passo(.42, .62, porVertice(r / r.max()))
 
 
 def couros():
-    ang, y, pos = cabecaPolar(); pt = mapas()[4]; X = np.abs(pos[..., 0]); Z = pos[..., 2]; d = dentroDaLinha(); g = np.random.default_rng(7); re = (pt == 0) * (1 - orelhas()); r1 = gaussian_filter(g.normal(size=(S2, S2)), 2.2); r1 /= r1.std(); r2 = gaussian_filter(g.normal(size=(S2, S2)), 7); r2 /= r2.std()
+    ang, y, pos = cabecaPolar(); pt = mapas()[4]; X = np.abs(pos[..., 0]); Z = pos[..., 2]; d = dentroDaLinha(); g = np.random.default_rng(7); re = (pt == 0) * (1 - passo(64.5, 66, ang) * (1 - passo(98, 102, ang)) * (1 - passo(1.6890, 1.6905, y))); r1 = gaussian_filter(g.normal(size=(S2, S2)), 2.2); r1 /= r1.std(); r2 = gaussian_filter(g.normal(size=(S2, S2)), 7); r2 /= r2.std()
     regua = passo(-.0003, .0007, d); macia = passo(-.004, .008, d + r1 * .0016); lado = passo(33, 47, ang)  # 0 na testa, 1 no lado e atrás
     # y do "topo": na frente a curva do disfarçado desce, atrás ela é mais baixa
     def fade(y0, y1, y2, atras=-.012): yy = y - atras * passo(100, 165, ang); return .36 * passo(y0, y1, yy) + .64 * passo(y1 - .006, y2, yy)

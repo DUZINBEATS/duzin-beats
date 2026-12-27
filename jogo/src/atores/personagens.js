@@ -1,34 +1,78 @@
-// Quem tem nome na Vila. Missões chamam pelo id.
+// Quem tem nome na Vila. Missões, celular e balcões chamam pelo id. `v` é a receita do boneco (ver atores/elenco.js).
+// tom = altura da voz sintetizada | onde: ponto do mapa onde passa o dia | gosta: presentes e lugares que somam em dobro.
+import { CASA } from '../mundo/casa.js';
+
+const cima = (peca, cor, o) => ({ peca, cor, ...o }), jeans = (cor) => ({ peca: 'jeans', cor }), it = (peca, cor, o) => ({ peca, cor, ...o });
 export const PERSONAGENS = {
-  nando: { nome: 'Nando', tom: 210 },
+  caique: { nome: 'Caíque', tom: 200 },
+  mae: {
+    nome: 'Dona Marlene', curto: 'Mãe', quem: 'Sua mãe. Faz faxina no bairro rico e nunca pediu nada pra ninguém.', tom: 290, x: CASA.mae.x, z: CASA.mae.z, yaw: CASA.mae.yaw,
+    v: { rosto: 'mae', pele: '#9a6c4e', cabelo: '#1c1412', corte: 'rabo', corpo: 0.45, cima: cima('blusa', '#7c8f86'), baixo: jeans('#46586e'), pe: { peca: 'chinelo', cor: '#8c3b52', cor2: '#e6ded0' } },
+    solta: ['Vai com Deus, filho.', 'Tem café na garrafa.', 'A conta de luz tá na geladeira, embaixo do ímã.', 'Seu pai ia gostar de te ver assim.'],
+  },
   cida: {
-    nome: 'Dona Cida', tom: 300, x: 24, z: 26.7, yaw: Math.PI,
-    v: { pele: '#b97a50', cabelo: '#5a3a2a', corte: 'coque', camisa: '#d8433b', calca: '#6b4f3a', saia: '#6b4f3a', extra: 'avental', corpo: 1.18, esc: 0.95, pe: '#f4f0e6' },
+    nome: 'Dona Cida', quem: 'Dona da padaria. Conhece todo mundo pelo pão que compra.', tom: 300, x: 24, z: 26.7, yaw: Math.PI,
+    v: { rosto: 'cida', pele: '#b58865', cabelo: '#4a2c1c', corte: 'coque', corpo: 0.85, esc: 0.9, cima: cima('blusa', '#e8e2d4'), baixo: jeans('#39434f'), pe: { peca: 'tenis', cor: '#d8d4ca', cor2: '#cfcabf' }, mais: [it('avental', '#8f2b2b', { pano: 'avental', cor2: '#f3e8d2' })] },
     solta: ['Pão de sal saindo agora, menino!', 'Entrega boa é entrega inteira.', 'Se encontrar buraco novo, me avisa que eu ponho uma cadeira.'],
   },
   lurdes: {
-    nome: 'Dona Lurdes', tom: 330, x: 0, z: -178.6, yaw: 0,
-    v: { pele: '#7a4a2f', cabelo: '#e9e6e0', corte: 'coque', camisa: '#b28ac0', calca: '#7a3fa0', saia: '#7a3fa0', corpo: 1.1, esc: 0.88, pe: '#e9b13b' },
+    nome: 'Dona Lurdes', quem: 'Oitenta anos de morro. Rezadeira, benzedeira e fofoqueira de respeito.', tom: 330, x: 0, z: -178.6, yaw: 0,
+    v: { rosto: 'lurdes', pele: '#a47a5c', cabelo: '#c9c4bb', corte: 'coque', corpo: 0.4, esc: 0.85, cima: cima('blusa', '#8a7296', { pano: 'floral', cor2: '#c7b7cf', cor3: '#d9b9a6', met: -1 }), baixo: { peca: 'saiaLonga', cor: '#4d3b52' }, pe: { peca: 'sapato', cor: '#3a2a24' } },
     solta: ['Oitenta anos e ainda subo esse morro a pé.', 'Senta aí, meu filho. Daqui a gente vê o mar.'],
   },
   zeca: {
-    nome: 'Zeca', tom: 170, x: 5.2, z: -164.5, yaw: -Math.PI / 2,
-    v: { pele: '#a06a45', cabelo: '#1d1a1f', corte: 'bone', corExtra: '#1d1a1f', camisa: '#f4f4f2', regata: true, calca: '#2b2a30', bermuda: true, pe: '#e0524d', esc: 1.03 },
-    solta: ['Tá na correria, Nando?', 'A vila é pequena. A gente se esbarra.'],
+    nome: 'Zeca', quem: 'Amigo de infância. Dinheiro no bolso, corrente no pescoço e pressa demais.', tom: 170, x: 5.2, z: -164.5, yaw: -Math.PI / 2, lado: 'errada', gosta: ['cerveja', 'baile', 'rolê'],
+    v: { rosto: 'zeca', pele: '#b58a68', cabelo: '#2a1a12', corte: 'navalhado', tinta: '#a98a55', corpo: -0.15, esc: 1.02, cima: cima('polo', '#17171a', { pano: 'patraoZiper', cor2: '#e8e4da', met: -1 }), baixo: { peca: 'bermuda', cor: '#1a1c22', pano: 'tactel', cor2: '#b9b4a8' }, pe: { peca: 'mola', cor: '#b9bdc4', cor2: '#1a1b20', cor3: '#a5181e' }, mais: [it('corrente', '#d9a13a', { asp: 0.2 }), it('relogio', '#d2a043', { cor2: '#d2a043', cor3: '#111', asp: 0.2 }), it('lupa', '#b9bec6', { cor2: '#8a8f98', cor3: '#3f86c9' })] },
+    solta: ['E aí, Caíque! Tá na correria de pobre ainda?', 'A vila é pequena. A gente se esbarra.', 'Fala que é nóis, pô.'],
   },
-  mae: {
-    nome: 'Mãe', tom: 290, x: -26, z: 26.7, yaw: Math.PI,
-    v: { pele: '#8a5a3b', cabelo: '#2a1d1a', corte: 'longo', camisa: '#3fa79f', calca: '#3b5c8a', esc: 0.96, pe: '#f08cb0' },
-    solta: ['Vai com Deus, filho. E de capacete!', 'Tem café na garrafa.', 'A conta de luz tá na geladeira, embaixo do ímã.'],
+  ruan: {
+    nome: 'Ruan', quem: 'Amigo de verdade. Meia do União, ajudante de pedreiro e o cara que te busca de madrugada.', tom: 185, x: 27, z: -14, yaw: Math.PI / 2, lado: 'honesta', gosta: ['futebol', 'açaí', 'churrasco'],
+    v: { rosto: 'cria1', pele: '#5f3f2e', cabelo: '#0f0c0b', corte: 'trancas', corpo: -0.1, esc: 1.03, cima: cima('camiseta', '#1d4a96', { pano: 'uniao', cor2: '#f1ede2', cor3: '#f2b632' }), baixo: { peca: 'bermuda', cor: '#23262d' }, pe: { peca: 'tenis', cor: '#c4bfb4', cor2: '#8a867c', cor3: '#6d6a62' } },
+    solta: ['Domingo tem jogo, hein. Falta um na zaga.', 'Tô rebocando a casa da dona Lurdes. Se quiser um dia de serviço, fala.', 'Pode chamar que eu vou.'],
   },
   neco: {
-    nome: 'Neco', tom: 150, x: 38.5, z: 26.7, yaw: Math.PI,
-    v: { pele: '#c68a5e', cabelo: '#8a8f96', corte: 'curto', camisa: '#2f5f8a', calca: '#23405c', corpo: 1.12, pe: '#3a3a42' },
+    nome: 'Neco', quem: 'Mecânico. Conserta tudo, menos o próprio rádio.', tom: 150, x: 38.5, z: 26.7, yaw: Math.PI, lado: 'honesta', gosta: ['cerveja', 'café', 'futebol'],
+    v: { rosto: 'neco', pele: '#6e4a35', cabelo: '#141010', corte: 'raspado', corpo: 0.5, cima: cima('camiseta', '#2c3640', { pano: 'oficina', cor2: '#c98a2b', met: -1 }), baixo: jeans('#2c3440'), pe: { peca: 'tenis', cor: '#25272b', cor2: '#3a3c40', cor3: '#1b1c1f' } },
     solta: ['Grau é no dedo: segura pra subir, solta pra equilibrar.', 'Passou do ponto, encosta no freio que ela desce.', 'Essa suspensão aí já viu dias melhores.'],
   },
   tiao: {
-    nome: 'Tião', tom: 140, x: -105, z: 81.3, yaw: 0,
-    v: { pele: '#6b4129', cabelo: '#1d1a1f', corte: 'careca', camisa: '#fbf6ea', calca: '#4a3a30', extra: 'avental', corpo: 1.25 },
+    nome: 'Tião', quem: 'Dono do bar. Sabe de tudo e não viu nada.', tom: 140, x: -105, z: 81.3, yaw: 0, gosta: ['dominó', 'samba'],
+    v: { rosto: 'tiao', pele: '#a5775a', cabelo: '#4a423c', corte: 'calvo', corpo: 1.15, cima: cima('botao', '#c9c2b2', { pano: 'xadrez', cor2: '#6f7f8d', cor3: '#8c5a3a', met: -1 }), baixo: { peca: 'bermuda', cor: '#4b4a44' }, pe: { peca: 'chinelo', cor: '#23262b', cor2: '#3a3d43' } },
     solta: ['Fiado só amanhã. E amanhã eu repito.', 'Domingo tem jogo no campinho. Perde, mas joga.'],
+  },
+  bira: {
+    nome: 'Tio Bira', quem: 'Tocou com seu pai trinta anos. Guarda o cavaquinho dele.', tom: 145, x: -98.5, z: 82, yaw: 0, lado: 'honesta', gosta: ['samba', 'café', 'dominó'],
+    v: { rosto: 'bira', pele: '#523626', cabelo: '#8f8a84', corte: 'curto', corpo: 0.35, cima: cima('botao', '#e9e4d8', { pano: 'sambista', cor2: '#a32028', met: -1 }), baixo: { peca: 'alfaiate', cor: '#e2dccd' }, pe: { peca: 'sapato', cor: '#efe9dc', cor2: '#1a1412', asp: 0.3 }, mais: [it('chapeu', '#e6dcc4', { cor2: '#1a1a1c' })] },
+    solta: ['Samba não é barulho, menino. É silêncio bem arrumado.', 'Seu pai errava a letra e acertava a gente.'],
+  },
+  luana: {
+    nome: 'Luana', quem: '23 anos. Trabalha no Açaí do Sol de dia e faz enfermagem à noite.', tom: 280, x: -42, z: 81.3, yaw: 0, lado: 'honesta', gosta: ['flor', 'açaí', 'orla', 'cinema'],
+    v: { rosto: 'luana', pele: '#a87a5a', cabelo: '#1a100c', corte: 'longo', tinta: '#4b2c18', cima: cima('cropped', '#e2ddd2'), baixo: jeans('#3f536b'), pe: { peca: 'tenis', cor: '#e9e6df', cor2: '#dedad0', cor3: '#c4b7b0' }, mais: [it('correntinha', '#d9a13a', { asp: 0.25 })] },
+    solta: ['Açaí com tudo? Coragem.', 'Tô com prova de anatomia amanhã. Me pergunta um osso.'],
+  },
+  lobo: {
+    nome: 'Seu Lobo', quem: 'Chefe do Galpão 7. Fala baixo porque nunca precisou gritar.', tom: 120, x: -250, z: 4, yaw: 0, lado: 'errada', gosta: ['silêncio', 'uísque'],
+    v: { rosto: 'lobo', pele: '#c39a7c', cabelo: '#3d3835', corte: 'curto', corpo: 0.4, esc: 1.03, cima: cima('terno', '#23252b', { cor2: '#1b1b1e', cor3: '#6b1d22' }), baixo: { peca: 'alfaiate', cor: '#23252b' }, pe: { peca: 'sapato', cor: '#17100c', asp: 0.25 }, mais: [it('relogio', '#d2a043', { cor2: '#d2a043', cor3: '#0c0c0e', asp: 0.2 })] },
+    solta: ['Fecha a porta.', 'Dívida não vence, menino. Dívida espera.'],
+  },
+  jonas: {
+    nome: 'Seu Jonas', quem: 'Mora embaixo do viaduto. Já teve oficina, casa e sobrenome.', tom: 135, x: -228.5, z: 42.5, yaw: -1.6, lado: 'honesta', gosta: ['comida', 'conversa'],
+    v: { rosto: 'jonas', pele: '#7d5a45', cabelo: '#8d867c', corte: 'cheio', corpo: -0.25, cima: cima('moletom', '#4f4a40', { cor2: '#3a372f' }), baixo: { peca: 'alfaiate', cor: '#3d3a33' }, pe: { peca: 'chinelo', cor: '#4a4238', cor2: '#5b5347' } },
+    solta: ['Cuidado com o que é fácil, rapaz. Eu fui pelo fácil.', 'Quem dorme na rua aprende a ouvir.'],
+  },
+  pastora: {
+    nome: 'Irmã Neide', quem: 'Cuida da capela. Abre a porta antes de você bater.', tom: 285, x: 71, z: 40, yaw: Math.PI, lado: 'honesta', gosta: ['café', 'conversa'],
+    v: { rosto: 'irma', pele: '#8a5f47', cabelo: '#2b221e', corte: 'coque', corpo: 0.4, esc: 0.91, cima: cima('blusa', '#dcd6ca'), baixo: { peca: 'saiaLonga', cor: '#33455c', pano: 'jeans' }, pe: { peca: 'sapato', cor: '#2a1e18' }, mais: [it('biblia', '#1c1714', { cor2: '#d8cfb8', cor3: '#c9a14a' })] },
+    solta: ['A porta tá aberta, meu filho. Sempre esteve.', 'Paz do Senhor.'],
+  },
+  safira: {
+    nome: 'Safira', quem: '29 anos. Trabalha na noite, estuda de manhã e não abaixa a cabeça pra ninguém.', tom: 265, x: 205, z: 96, yaw: Math.PI, gosta: ['lounge', 'conversa'],
+    v: { rosto: 'safira', pele: '#a87d60', cabelo: '#140d0b', corte: 'longo', cima: cima('vestido', '#5b1220', { asp: 0.4 }), pe: { peca: 'sapato', cor: '#120d0d', asp: 0.2 }, mais: [it('correntinha', '#d9a13a', { asp: 0.2 })] },
+    solta: ['Aqui todo mundo mente o nome. O meu você sabe.', 'Informação custa. Respeito é de graça.'],
+  },
+  dalva: {
+    nome: 'Doutora Dalva', quem: 'Delegada. Prende sem gritar e escuta antes de prender.', tom: 260, x: -190, z: 11.4, yaw: 0,
+    v: { rosto: 'moca1', pele: '#5c3d2d', cabelo: '#0f0b0a', corte: 'coque', cima: cima('blusa', '#22262e'), baixo: { peca: 'jeans', cor: '#1d2027' }, pe: { peca: 'sapato', cor: '#15110f' } },
+    solta: ['Eu lembro de rosto, rapaz.'],
   },
 };

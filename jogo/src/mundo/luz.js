@@ -132,8 +132,8 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
 }
 
 // ---------------------------------------------------------------- lataria
-/** Tinta de carro: reflete um céu de mentira desenhado uma vez só. { movel, parada }: parado não acende farol. */
-export function criaLataria(r) {
+/** Céu e rua de mentira, desenhados uma vez, para tudo que brilha refletir. */
+export function mapaDeReflexo(r) {
   const c = new THREE.Scene(), g = new THREE.SphereGeometry(50, 24, 16), p = g.attributes.position, cor = [], k = new THREE.Color();
   const A = new THREE.Color('#4aa6dc'), M = new THREE.Color('#ffeccc'), T = new THREE.Color('#5b5148');
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 50; y > 0 ? k.copy(M).lerp(A, Math.min(1, y * 1.8)) : k.copy(M).lerp(T, Math.min(1, -y * 14)); cor.push(k.r, k.g, k.b); }
@@ -142,7 +142,10 @@ export function criaLataria(r) {
   const m = new Malha(); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, x = Math.sin(a) * 30, z = Math.cos(a) * 30; m.bloco(x, 3 + (i % 3) * 1.5, z, 7, 9 + (i % 4) * 2, 7, ['#8a5a44', '#c9a26a', '#5b7f86', '#a55f52'][i % 4]); }
   c.add(new THREE.Mesh(m.geo(), new THREE.MeshBasicMaterial({ vertexColors: true })));
   const sol = new THREE.Mesh(new THREE.SphereGeometry(4.5, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 8, 6) })); sol.position.copy(SOL).multiplyScalar(42); c.add(sol);
-  const gera = new THREE.PMREMGenerator(r), envMap = gera.fromScene(c, 0.02).texture; gera.dispose();
+  const gera = new THREE.PMREMGenerator(r), envMap = gera.fromScene(c, 0.02).texture; gera.dispose(); return envMap;
+}
+/** Tinta de carro. { movel, parada }: parado não acende farol. */
+export function criaLataria(r, envMap = mapaDeReflexo(r)) {
   // o mesmo material faz tinta, vidro, borracha, cromado e lanterna: quem decide é o vértice
   const faz = (acende) => ilumina(new THREE.MeshStandardMaterial({ vertexColors: true, envMap, envMapIntensity: 1.05, roughness: 0.24, metalness: 0.28 }), {
     compacta: true, chave: 'lataria' + acende,

@@ -5,8 +5,8 @@ def g(sexo, anos, afr, asi, cau, musculo=.5, peso=.5, **x): return dict(sexo=sex
 
 GENTE = {
     # ---- quem tem nome
-    'caique': g('male', 23, .52, .12, .36, .6, .42, forma={'head/head-triangular': .25, 'chin/chin-prominent-incr': .25, 'chin/chin-jaw-drop-incr': .2, 'cheek/*-cheek-bones-incr': .4, 'cheek/*-cheek-volume-decr': .35, 'nose/nose-width1-decr': .25, 'mouth/mouth-lowerlip-volume-incr': .3, 'eyes/*-eye-corner2-up': .3},
-                sobr=4, risco=1, bigode='fino', queixo=1, olho='#2a180e'),
+    'caique': g('male', 22, .36, .16, .48, .55, .44, forma={'head/head-oval': .55, 'cheek/*-cheek-bones-incr': .15, 'cheek/*-cheek-volume-incr': .12, 'chin/chin-width-decr': .15, 'mouth/mouth-lowerlip-volume-incr': .55, 'mouth/mouth-upperlip-volume-incr': .45, 'mouth/mouth-angles-up': .55, 'mouth/mouth-scale-horiz-incr': .20, 'eyes/*-eye-scale-incr': .30, 'nose/nose-point-up': .15, 'nose/nose-width1-decr': .10},
+                sobr=9, risco=1, olho='#2a180e', batom=(.40, .20, .18), forca=.42),
     'zeca': g('male', 24, .22, .12, .66, .45, .46, forma={'head/head-round': .35, 'nose/nose-point-up': .3, 'cheek/*-cheek-volume-incr': .25, 'mouth/mouth-angles-up': .5, 'ears/*-ear-wing-incr': .35}, sobr=2, olho='#5a3d1e', barba='rala', sorriso=.5),
     'neco': g('male', 46, .86, .04, .10, .7, .58, forma={'head/head-square': .4, 'nose/nose-width2-incr': .35, 'chin/chin-width-incr': .3}, sobr=1, bigode='cheio', barba='curta', olho='#20130c'),
     'tiao': g('male', 61, .35, .15, .5, .4, .86, forma={'head/head-round': .5, 'neck/neck-double-incr': .6, 'nose/nose-point-width-incr': .4, 'cheek/*-cheek-volume-incr': .5}, sobr=6, bigode='grosso', grisalho=.65, olho='#33200f'),

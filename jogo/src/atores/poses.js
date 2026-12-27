@@ -18,10 +18,10 @@ export const passada = (v) => (VOLTA * v) / (1 + 0.34 * v);
 
 /** Sola mais baixa de uma perna, medida do quadril. */
 function sola(cx, jl, pe) {
-  const y = -0.42 * cos(cx) - 0.405 * cos(cx + jl), w = cx + jl + pe, c = cos(w), s = sin(w);
-  return min(y - 0.075 * c + 0.062 * s, y - 0.075 * c - 0.115 * s, y - 0.062 * c - 0.185 * s);
+  const y = -0.432 * cos(cx) - 0.443 * cos(cx + jl), w = cx + jl + pe, c = cos(w), s = sin(w);
+  return min(y - 0.075 * c + 0.055 * s, y - 0.075 * c - 0.125 * s, y - 0.06 * c - 0.195 * s);
 }
-const assenta = (extra = 0) => { const pE = pose.peE ?? -(pose.cxE + pose.jlE), pD = pose.peD ?? -(pose.cxD + pose.jlD); pose.desce = 0.9 + min(sola(pose.cxE, pose.jlE, pE), sola(pose.cxD, pose.jlD, pD)) - extra; };
+const assenta = (extra = 0) => { const pE = pose.peE ?? -(pose.cxE + pose.jlE), pD = pose.peD ?? -(pose.cxD + pose.jlD); pose.desce = 0.95 + min(sola(pose.cxE, pose.jlE, pE), sola(pose.cxD, pose.jlD, pD)) - extra; };
 
 export function andando(fase, vel, t = 0, { ginga = 1, manco = 0 } = {}) {
   limpa();
@@ -50,12 +50,12 @@ export function andando(fase, vel, t = 0, { ginga = 1, manco = 0 } = {}) {
 
 /** Ângulos de coxa e joelho para o tornozelo chegar em (y, z) a partir do quadril. */
 function alcanca(dy, dz) {
-  const a = 0.42, b = 0.405, d = min(a + b - 0.004, hypot(dy, dz)), base = atan2(dz, -dy);
+  const a = 0.432, b = 0.443, d = min(a + b - 0.004, hypot(dy, dz)), base = atan2(dz, -dy);
   return [-(base + acos(lim((a * a + d * d - b * b) / (2 * a * d), -1, 1))), PI - acos(lim((a * a + b * b - d * d) / (2 * a * b), -1, 1))];
 }
 /** Braço até um ponto (y, z) medido do ombro, cotovelo para fora e para baixo. */
 function pega(dy, dz, tronco) {
-  const a = 0.285, b = 0.33, d = min(a + b - 0.006, hypot(dy, dz)), base = atan2(dz, -dy);
+  const a = 0.262, b = 0.33, d = min(a + b - 0.006, hypot(dy, dz)), base = atan2(dz, -dy);
   return [-(base - acos(lim((a * a + d * d - b * b) / (2 * a * d), -1, 1))) - tronco, -(PI - acos(lim((a * a + b * b - d * d) / (2 * a * b), -1, 1)))];
 }
 
@@ -69,7 +69,7 @@ export function pilotando(dir, grau = 0) {
 }
 /** giro = ângulo do pedivela. Os pés acompanham o pedal de verdade. */
 export function pedalando(dir, grau = 0, giro = 0, forca = 0) {
-  limpa(); pose.punho = true; const L = 0.17, cy = 0.3 + 0.045 - 0.9 + 0.075 - 0.045, cz = 0.18;
+  limpa(); pose.punho = true; const L = 0.17, cy = 0.3 + 0.045 - 0.95 + 0.075 - 0.045, cz = 0.18;
   for (const s of [1, -1]) { const [c, j] = alcanca(cy + cos(giro) * L * s, cz + sin(giro) * L * s - 0.05); if (s > 0) { pose.cxE = c; pose.jlE = j; pose.peE = lim(0.12 - (c + j), -0.5, 0.6); } else { pose.cxD = c; pose.jlD = j; pose.peD = lim(0.12 - (c + j), -0.5, 0.6); } }
   const tr = 0.42 + forca * 0.08 - grau * 0.4; pose.abre = 0.07; pose.quadX = tr * 0.4; pose.tronco = tr * 0.6; pose.quadZ = cos(giro) * 0.04 * (0.4 + forca); pose.lado = cos(giro) * 0.012;
   const [o, k] = pega(-0.3, 0.42, 0); pose.omE = o - tr + dir * 0.16 - grau * 0.1; pose.omD = o - tr - dir * 0.16 - grau * 0.1; pose.abE = pose.abD = 0.2; pose.cotE = k + dir * 0.12 + grau * 0.2; pose.cotD = k - dir * 0.12 + grau * 0.2;
@@ -102,7 +102,7 @@ export function sentado(t = 0) {
 export function falando(t) {
   limpa(); const s = sin(t * 1.9), g = sin(t * 2.7), k = max(0, sin(t * 1.1)); pose.tronco = 0.03 + 0.02 * s; pose.quadZ = 0.03; pose.lado = 0.015; pose.jlD = 0.16; pose.cxD = -0.09; pose.jlE = 0.05; pose.cxE = -0.03; pose.abre = 0.07; pose.giro = 0.05 * s;
   pose.omD = -0.42 - 0.3 * k + g * 0.12; pose.cotD = -1.25 - g * 0.3; pose.gD = 0.55 - 0.7 * k; pose.abD = 0.16 + 0.1 * k; pose.maoD = g * 0.25; pose.omE = -0.12 + 0.2 * max(0, -s); pose.cotE = -0.5 - 0.5 * max(0, -s); pose.gE = 0.5;
-  pose.cabX = sin(t * 3.4) * 0.05; pose.cabY = sin(t * 0.8) * 0.12; pose.cabZ = sin(t * 1.3) * 0.05; pose.boca = max(0, sin(t * 11) * 0.6 + sin(t * 17.3) * 0.5); assenta(); return pose;
+  pose.cabX = sin(t * 3.4) * 0.05; pose.cabY = sin(t * 0.8) * 0.12; pose.cabZ = sin(t * 1.3) * 0.05; pose.boca = max(0, sin(t * 11) * 0.3 + sin(t * 17.3) * 0.22); assenta(); return pose;
 }
 export function ouvindo(t) { andando(0, 0, t); pose.cabY = 0; pose.cabX = 0.03 + max(0, sin(t * 0.9) - 0.7) * 0.5 * sin(t * 7); return pose; }
 export function acenando(t) { andando(0, 0, t); pose.omD = -2.5; pose.abD = 0.35 + sin(t * 8) * 0.2; pose.cotD = -0.45; pose.gD = 0; pose.cabY = 0; return pose; }
