@@ -27,14 +27,37 @@ def lacos(F, V):
     return sorted([x for x in r if len(x) > 40], key=lambda x: -x[:, 1].mean())
 
 
+def empacota(p):
+    """Rearruma as ilhas de uv numa folha quadrada, todas com a mesma escala real (sem girar)."""
+    c = partes(p.FT, len(p.uv)); T, TT = p.tris(); a3 = np.linalg.norm(np.cross(p.V[T[:, 1]] - p.V[T[:, 0]], p.V[T[:, 2]] - p.V[T[:, 0]]), axis=1); q = p.uv[TT]; a2 = np.abs((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 2, 0] - q[:, 0, 0]) * (q[:, 1, 1] - q[:, 0, 1])); ci = c[TT[:, 0]]; ids = np.unique(ci); caixas = []
+    for i in ids:
+        k = ci == i; esc = np.sqrt(a3[k].sum() / max(a2[k].sum(), 1e-12)); v = np.unique(TT[k]); lo, hi = p.uv[v].min(0), p.uv[v].max(0); caixas.append((v, lo, esc, *(np.maximum((hi - lo) * esc, 1e-4))))
+    folga = .010 * np.sqrt(sum(b[3] * b[4] for b in caixas)); melhor = None
+    for eixo in (0, 1):
+        o = sorted(range(len(caixas)), key=lambda i: -caixas[i][4 - eixo])
+        for L in np.linspace(.7, 2.6, 60) * np.sqrt(sum(b[3] * b[4] for b in caixas)):
+            x = y = alt = larg = 0.; pos = {}
+            for i in o:
+                w, h = (caixas[i][3], caixas[i][4]) if eixo == 0 else (caixas[i][4], caixas[i][3]); w += folga; h += folga
+                if x and x + w > L: y += alt; x = alt = 0.
+                pos[i] = (x, y); x += w; alt = max(alt, h); larg = max(larg, x)
+            A = max(larg, y + alt) ** 2 * (1 + .25 * abs(np.log(larg / (y + alt))))
+            if melhor is None or A < melhor[0]: melhor = (A, eixo, pos, larg, y + alt)
+    _, eixo, pos, W, H = melhor; uv = np.zeros_like(p.uv)
+    for i, (v, lo, esc, w, h) in enumerate(caixas): d = np.array(pos[i] if eixo == 0 else pos[i][::-1]); uv[v] = ((p.uv[v] - lo) * esc + d) / (np.array([W, H]) if eixo == 0 else np.array([H, W]))
+    return uv
+
+
 def perto(P, laco): return cKDTree(laco).query(P)[0]
 
 
-def foto(arq, lo, hi, borra=90, forca=1.):
-    """Claridade do tecido fotografado, sem a cor e sem a luz geral, na caixa de uv da peça."""
-    im = Image.open(os.path.join(humano.A, 'textures', arq)).convert('RGB'); w, h = im.size; m = MARGEM; d = (hi - lo) / (1 - 2 * m); a, b = lo - d * m, hi + d * m
-    im = im.transform((N, N), Image.AFFINE, ((b[0] - a[0]) * w / N, 0, a[0] * w, 0, (b[1] - a[1]) * h / N, (1 - b[1]) * h), Image.BICUBIC) if max(w * (b[0] - a[0]), h * (b[1] - a[1])) < 700 else im.crop((int(a[0] * w), int((1 - b[1]) * h), int(b[0] * w), int((1 - a[1]) * h))).resize((N, N), Image.LANCZOS)
-    c = (np.asarray(im, np.float32)[::-1] / 255) ** 2.2; return c
+_im = {}
+def _abre(arq):
+    if arq not in _im: _im[arq] = np.asarray(Image.open(os.path.join(humano.A, 'textures', arq)).convert('RGB'), np.float32)[::-1] / 255
+    return _im[arq]
+def foto(arq, velho):
+    """Cor da foto (linear) em cada texel da folha nova; velho = uv original de cada texel."""
+    return le(_abre(arq), velho) ** 2.2
 
 
 def realce(c, ok, borra, forca=1.):
@@ -43,25 +66,24 @@ def realce(c, ok, borra, forca=1.):
 
 def assa(p, alvo, fora=(), detalhe=None, relevo_foto=None, enfeite=None, uvs=None, peso_n=.35, raios=40, longe=.28, trava=None, giro=1., ao=None, forca_ao=.9, tam=N):
     """Devolve a peça pronta. enfeite(pos (h,w,3), nor, B, A, ajuda) mexe na sombra e na máscara de cor 2."""
-    n0 = p.normais(); v, t, I = solda(p); V, n = p.V[v], n0[v]; u0 = p.uv[t]; lo, hi = u0.min(0), u0.max(0); uv = (u0 - lo) / (hi - lo) * (1 - 2 * MARGEM) + MARGEM; esc = np.ptp(V, 0).max()
+    n0 = p.normais(); v, t, I = solda(p); V, n = p.V[v], n0[v]; u0 = empacota(p)[t]; lo, hi = u0.min(0), u0.max(0); uv = (u0 - lo) / (hi - lo) * (1 - 2 * MARGEM) + MARGEM; esc = np.ptp(V, 0).max()
     attr = np.concatenate([n * esc, uv * esc * .5], 1); L = reduz(V, I, alvo, attr=attr, peso=[peso_n] * 3 + [.25] * 2, trava=None if trava is None else trava[v], erro=.06) if alvo < len(I) else I
     hiN, dono = raster(uv[I], n[I], tam); ok = dono >= 0; hiN /= np.maximum(np.linalg.norm(hiN, axis=2, keepdims=True), 1e-9)
     lon, dl = raster(uv[L], n[L], tam); T, B = tangentes(V[L], uv[L]); lon /= np.maximum(np.linalg.norm(lon, axis=2, keepdims=True), 1e-9); tt, bb = T[dl], B[dl]
     un = lambda x: x / np.maximum(np.linalg.norm(x, axis=2, keepdims=True), 1e-12); dot = lambda a, b: (a * b).sum(2, keepdims=True); tt = un(tt - lon * dot(lon, tt)); bb = un(bb - lon * dot(lon, bb))
     g = dot(hiN, lon); r = hiN - g * lon; c = np.clip(dot(tt, bb), -.92, .92); a_, b_ = (dot(r, tt) - c * dot(r, bb)) / (1 - c * c), (dot(r, bb) - c * dot(r, tt)) / (1 - c * c)
     C = np.concatenate([a_, b_, np.maximum(g, .15)], 2); C = un(C); C[(dl < 0) | ~ok] = (0, 0, 1)
-    pos, _ = raster(uv[I], V[I], tam); s = (oclusao(p.V, n0, [(p.V, p.tris()[0]), *fora], raios=raios, longe=longe) if ao is None else ao) ** forca_ao; som, _ = raster(uv[I], s[v][I][..., None], tam); som = som[..., 0]; A = np.zeros((tam, tam))
-    if detalhe: som = som * detalhe(lo, hi, ok)
+    pos, _ = raster(uv[I], V[I], tam); s = (oclusao(p.V, n0, [(p.V, p.tris()[0]), *fora], raios=raios, longe=longe) if ao is None else ao) ** forca_ao; som, _ = raster(uv[I], s[v][I][..., None], tam); som = som[..., 0]; A = np.zeros((tam, tam)); velho, _ = raster(uv[I], p.uv[t][I], tam)
+    if detalhe: som = som * detalhe(velho, ok)
     if relevo_foto:
-        d = foto_normal(relevo_foto[0], lo, hi) * np.array([relevo_foto[1], relevo_foto[1], 1]); C = un(np.concatenate([C[..., :2] + d[..., :2], C[..., 2:] * np.maximum(d[..., 2:], .2)], 2))
+        d = foto_normal(relevo_foto[0], velho) * np.array([relevo_foto[1], relevo_foto[1], 1]); C = un(np.concatenate([C[..., :2] + d[..., :2], C[..., 2:] * np.maximum(d[..., 2:], .2)], 2))
     if enfeite: som, A, C = enfeite(pos, hiN, som, A, C, ok)
     img = np.concatenate([C[..., :2] * .5 + .5, np.clip(som * .5, 0, 1)[..., None], np.clip(A, 0, 1)[..., None]], 2); img = espalha(img, ok); img = np.clip(img * 255 + .5, 0, 255).astype(np.uint8)
     k, i = np.unique(L, return_inverse=True); W = p.W[v][k]; o = np.argsort(-W, 1)[:, :2]; w = np.take_along_axis(W, o, 1); w = w / np.maximum(w.sum(1, keepdims=True), 1e-9); troca = (w[:, 1] < .004); o[troca, 1] = o[troca, 0]
     D = np.zeros((len(k), 3)) if p.D is None else p.D[v][k]; return dict(V=V[k], N=n[k], uv=uv[k], B=o, w=w[:, 0], D=D, I=i.reshape(-1, 3), img=img, lo=lo, hi=hi)
 
 
-def foto_normal(arq, lo, hi):
-    im = Image.open(os.path.join(humano.A, 'textures', arq)).convert('RGB'); w, h = im.size; d = (hi - lo) / (1 - 2 * MARGEM); a, b = lo - d * MARGEM, hi + d * MARGEM; im = im.crop((int(a[0] * w), int((1 - b[1]) * h), int(b[0] * w), int((1 - a[1]) * h))).resize((N, N), Image.LANCZOS); c = np.asarray(im, np.float32)[::-1] / 127.5 - 1; return c
+def foto_normal(arq, velho): return le(_abre(arq), velho) * 2 - 1
 
 
 def carrega(nome):
@@ -90,13 +112,13 @@ def malha_de_camiseta(gola=.019, punho=0., barra=0., vinco=1.):
 
 # ---------------------------------------------------------------- cada peça
 def fora_de(q): F, _, _ = pele(); V = molde(q).V[:13380]; return [(V, np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]))]
-def jeans_foto(arq, forca=1., borra=150): return lambda lo, hi, ok: realce(foto(arq, lo, hi), ok, borra, forca)
+def jeans_foto(arq, forca=1., borra=150): return lambda ve, ok: realce(foto(arq, ve), ok, borra, forca)
 
 
 def peca(nome):
     q = nome[-1]; b = nome[:-1]
     if b in ('camiseta', 'regata', 'moletom', 'cropped', 'justa', 'biquini'):
-        p = carrega(nome); return assa(p, {'camiseta': 1000, 'regata': 760, 'moletom': 1200, 'cropped': 700, 'justa': 620}[b], fora_de(q), enfeite=malha_de_camiseta(*{'camiseta': (.019, .0), 'regata': (.010, .009), 'moletom': (.024, .04, .05), 'cropped': (.012, .0), 'justa': (.016, .0)}[b])(p))
+        p = carrega(nome); gl = lacos(p.F, p.V)[0]; tv = cKDTree(gl).query(p.V)[0] < 1e-5; return assa(p, {'camiseta': 1100, 'regata': 760, 'moletom': 1200, 'cropped': 700, 'justa': 620}[b], fora_de(q), enfeite=malha_de_camiseta(*{'camiseta': (.019, .0), 'regata': (.010, .009), 'moletom': (.024, .04, .05), 'cropped': (.012, .0), 'justa': (.016, .0)}[b])(p), trava=tv)
     if b in ('botao', 'camisa', 'blusa'):
         p = carrega(nome); arq = 'outfit_male_casualsuit03' if q == 'H' else 'outfit_female_elegantsuit01'; L = lacos(p.F, p.V)
         def e(pos, n, S, A, C, ok):
@@ -105,13 +127,13 @@ def peca(nome):
             bz = fr & (np.abs(x - .078) < .052) & (y > 1.235) & (y < 1.345); bd = np.maximum(np.abs(x - .078) - .046, np.abs(y - 1.29) - .05); S = S * np.where(fr & (q == 'H'), 1 - .3 * risquinho(bd, 0, .0013), 1); g = passo(1.462, 1.47, y) * (np.hypot(x, z + .01) < .105); A = np.maximum(A, .0 * g); return S, A, C
         return assa(p, 1250, fora_de(q), enfeite=e)
     if b == 'polo':
-        p = polo(); L = lacos(p.F, p.V); m = [x for x in L if np.abs(x[:, 0]).mean() > .24]; km = [cKDTree(x) for x in m]; kb = cKDTree(min(L, key=lambda x: x[:, 1].mean())); gola = p.gola
+        p = polo(); L = lacos(p.F, p.V); m = [x for x in L if np.abs(x[:, 0]).mean() > .24]; km = [cKDTree(x) for x in m]; kb = cKDTree(min(L, key=lambda x: x[:, 1].mean())); gola = porVert(p, p.marca) > .5
         def e(pos, n, S, A, C, ok):
             q_ = pos.reshape(-1, 3); db = kb.query(q_)[0].reshape(S.shape); S = S * (1 - .3 * risquinho(db, .021)); x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
             for k in km: d = k.query(q_)[0].reshape(S.shape); A = np.maximum(A, 1 - passo(.0215, .0235, d)); S = S * (1 - .36 * risquinho(d, .0228)) * np.where(d < .0215, .95 + .05 * np.cos(np.arctan2(z, y) * 150), 1)
             fr = z > .02; pl = fr & (np.abs(x) < .0165) & (y > 1.30) & (y < 1.41); d = np.maximum(np.abs(x) - .0165, 1.30 - y); S = S * np.where(fr & (y < 1.42) & (y > 1.295), 1 - .42 * risquinho(d, 0, .0012), 1)
             for yb in (1.318, 1.348, 1.378): d = np.hypot(x, y - yb); S = np.where(fr & (d < .0062), np.where(d > .0048, .5, 1.12), S); A = np.where(fr & (d < .005), 1, A)
-            pq = .965 + .035 * np.sin(pos[..., 0] * 1500) * np.sin(pos[..., 1] * 1500); return S * pq, np.where(gola_de(pos, gola), 1, A), C
+            pq = .965 + .035 * np.sin(pos[..., 0] * 1500) * np.sin(pos[..., 1] * 1500); return S * pq, np.where(gola, 1, A), C
         return assa(p, 1150, fora_de('H'), enfeite=e)
     if b in ('jeans', 'bermudaJeans', 'short'):
         p = carrega(nome) if b != 'bermudaJeans' else bermuda_jeans(); arq = {'H': 'outfit_male_casualsuit04', 'M': 'outfit_female_casualsuit01'}[q] if b != 'short' else 'outfit_female_casualsuit02'
@@ -134,7 +156,7 @@ def peca(nome):
     if b == 'jaqueta': p = carrega(nome); p.V += p.normais() * .006; return assa(p.divide(), 1500, fora_de(q), detalhe=jeans_foto('outfit_male_casualsuit05.jpg', .7, 60), relevo_foto=('outfit_male_casualsuit05_normal.jpg', .8))
     if b == 'terno':
         p = carrega(nome)
-        def det(lo, hi, ok): c = foto('outfit_male_elegantsuit01.jpg', lo, hi); L = c.mean(2); cla = passo(.06, .2, gaussian_filter(L, 1.0)); det.m = np.maximum(cla, passo(.01, .03, np.abs(c[..., 2] - c[..., 0]))); return np.where(det.m > .5, 1, realce(c, ok & (det.m < .5), 40, .8))
+        def det(ve, ok): c = foto('outfit_male_elegantsuit01.jpg', ve); L = c.mean(2); cla = passo(.06, .2, gaussian_filter(L, 1.0)); det.m = np.maximum(cla, passo(.01, .03, np.abs(c[..., 2] - c[..., 0]))); return np.where(det.m > .5, 1, realce(c, ok & (det.m < .5), 40, .8))
         return assa(p, 1900, fora_de(q), detalhe=det, enfeite=lambda pos, n, S, A, C, ok: (S, det.m, C))
     raise SystemExit('não conheço ' + nome)
 
@@ -144,14 +166,77 @@ def polo():
     p.corta(lambda V: np.where((V[:, 2] > 0) & (V[:, 1] > 1.39), .020 * np.clip((V[:, 1] - 1.392) / .085, 0, 1.2) - np.abs(V[:, 0]), -9)); p = p.divide()
     fora = [corpoDe('H')]; z_ = np.load(os.path.join(ROUPAS, 'bermudaH.npz')); fora.append((z_['V'], z_['F'])); p = cai(p, *junto(*fora), np.clip((p.V[:, 1] - 1.478) / .02, 0, 1), quadros=30, rigidez=11, dobra=.16, massa=.25)
     g = tira('camisaH'); V = g.V; ok = (V[g.F][:, :, 1].min(1) > 1.452) & (np.hypot(V[g.F][:, :, 0], V[g.F][:, :, 2] + .012).max(1) < .118); g.fica(ok); c = partes(g.F, len(g.V)); k = np.bincount(c); g.fica(np.isin(c[g.F[:, 0]], np.where(k > 30)[0])); g = g.divide(); g.V += g.normais() * .002
-    # os dois juntos: a gola ganha um canto livre do desenho
-    a, b = p, g; lo, hi = a.uv.min(0), a.uv.max(0); gu = (b.uv - b.uv.min(0)) / np.maximum(np.ptp(b.uv, 0), 1e-6); gu = gu * np.array([hi[0] - lo[0], .16 * (hi[1] - lo[1])]) + np.array([lo[0], lo[1] - .175 * (hi[1] - lo[1])]); r = Peca(np.concatenate([a.V, b.V]), np.concatenate([a.F, b.F + len(a.V)]), np.concatenate([a.FT, b.FT + len(a.uv)]), np.concatenate([a.uv, gu]), np.concatenate([a.W, b.W])); r.D = np.concatenate([a.D, b.D]); r.gola = b.V; return r
-def gola_de(pos, G): return cKDTree(G).query(pos.reshape(-1, 3))[0].reshape(pos.shape[:2]) < .0035
+    a, b = p, g; r = Peca(np.concatenate([a.V, b.V]), np.concatenate([a.F, b.F + len(a.V)]), np.concatenate([a.FT, b.FT + len(a.uv)]), np.concatenate([a.uv, b.uv + 5]), np.concatenate([a.W, b.W])); r.D = np.concatenate([a.D, b.D]); r.marca = np.concatenate([np.zeros(len(a.V)), np.ones(len(b.V))]); return r
 
 
 def bermuda_jeans():
     p = tira('jeansH'); p.corta(lambda V: .455 - V[:, 1]); y = p.V[:, 1]; k = np.clip((.9 - y) / .4, 0, 1); sg = np.sign(p.V[:, 0]); cx = sg * .096; p.V[:, 0] = np.where(y < .86, cx + (p.V[:, 0] - cx) * (1 + .2 * k), p.V[:, 0]); p.V[:, 2] *= 1 + .16 * k; return p.divide()
 
 
+# ---------------------------------------------------------------- partes do corpo (só o lado esquerdo; o direito é espelho e usa a mesma folha)
+ESPELHO = np.array([0, 1, 2, 3, 7, 8, 9, 4, 5, 6, 13, 14, 15, 10, 11, 12])
+
+
+def corpo_peca(nome):
+    b, q = nome[:-1], nome[-1]; m = molde(q, dedos={'maos': .38, 'punhos': 1.}.get(b, 0)); F, FT, uv = pele(); V = m.V[:13380]; W = m.W[:13380]; u = uv[FT].mean(1); Wf = W[F].mean(1); y = V[F][:, :, 1]; esq = V[F][:, :, 0].mean(1) > 0; fora = (u[:, 0] > .62) & (u[:, 1] > .14) & (y.min(1) > 1.40)
+    br, mao, cx, pe = Wf[:, 4] + Wf[:, 5], Wf[:, 6], Wf[:, 10] + Wf[:, 11], Wf[:, 12]; tr = ~fora & (br + mao + Wf[:, 7] + Wf[:, 8] + Wf[:, 9] < .5) & (y.min(1) > .855) & (y.max(1) < 1.50) & (u[:, 1] > .15) & (np.abs(V[F][:, :, 0]).max(1) < .3)
+    ok = {'bracos': (br > .5) & (mao < .5), 'maos': mao >= .5, 'punhos': mao >= .5, 'pernas': (cx > .5) & (pe < .5) & esq & (y.max(1) < .93), 'pes': (pe >= .5) & esq, 'tronco': tr}[b]
+    if b in ('bracos', 'maos', 'punhos'): ok = ok & esq
+    p = Peca(V, F[ok], FT[ok], uv, W); g = molde(q, gordo=1, dedos={'maos': .38, 'punhos': 1.}.get(b, 0)).V[:13380]; p.D = g - V; usa = np.unique(p.F); r = np.full(len(V), -1); r[usa] = np.arange(len(usa)); p = Peca(V[usa], r[p.F], p.FT, uv, W[usa]); p.D = (g - V)[usa]
+    if b == 'pernas': p.V = p.V - p.normais() * (.011 * passo(.60, .72, p.V[:, 1]))[:, None]
+    sx = 'male' if q == 'H' else 'female'; preta, branca = f'skin_young_african_{sx}_bare.jpg', f'skin_young_caucasian_{sx}_bare.jpg'; est = {}
+    def det(ve, okk):
+        a, c = foto(preta, ve), foto(branca, ve); la = a @ np.array([.3, .59, .11]); med = np.median(la[okk]); est['palma'] = passo(1.9, 3.2, la / med) if b in ('maos', 'punhos', 'pes') else np.zeros_like(la); d = realce(c, okk, 45, .75) * .6 + realce(a, okk, 30, .55) * .4; est['alt'] = gaussian_filter(np.log(np.maximum(d, .2)), .8); return np.clip(d, .5, 1.5)
+    def enf(pos, n, S_, A, C, okk):
+        gx, gy = np.gradient(est['alt'], axis=1), np.gradient(est['alt'], axis=0); C = C.copy(); k = 1.1; C[..., 0] -= gx * k; C[..., 1] -= gy * k; C /= np.linalg.norm(C, axis=2, keepdims=True); A = est['palma']
+        if b == 'tronco' and q == 'M':  # mulher sem blusa está sempre de top
+            x, y, z = np.abs(pos[..., 0]), pos[..., 1], pos[..., 2]; tp = (y > 1.175) & (y < 1.305 - .35 * np.maximum(x - .06, 0)) | (np.abs(x - .075) < .008) & (y >= 1.28) | (y > 1.19) & (y < 1.215); A = np.where(tp, 1., 0); S_ = np.where(tp, S_ * 0 + .95, S_)
+        return S_, A, C
+    k = V[:, 1] < 0; trava = np.zeros(len(p.V), bool); e = np.sort(np.concatenate([p.F[:, [i, (i + 1) % 4]] for i in range(4)]), 1); un, c = np.unique(e, axis=0, return_counts=True); trava[np.unique(un[c == 1])] = b in ('bracos', 'maos', 'punhos')
+    Fc, FTc, _ = pele(); todo = [(V, np.concatenate([Fc[:, [0, 1, 2]], Fc[:, [0, 2, 3]]]))]
+    r = assa(p, {'bracos': 260, 'maos': 430, 'punhos': 430, 'pernas': 420, 'pes': 260, 'tronco': 700}[b], todo[:0], detalhe=det, enfeite=enf, trava=trava, longe=.12)
+    if b == 'tronco': return r
+    n = len(r['V']); f = np.array([-1, 1, 1]); return dict(r, V=np.concatenate([r['V'], r['V'] * f]), N=np.concatenate([r['N'], r['N'] * f]), uv=np.concatenate([r['uv']] * 2), B=np.concatenate([r['B'], ESPELHO[r['B']]]), w=np.concatenate([r['w']] * 2), D=np.concatenate([r['D'], r['D'] * f]), I=np.concatenate([r['I'], r['I'][:, ::-1] + n]))
+
+
+# ---------------------------------------------------------------- calçado: forma do MakeHuman, sola, cadarço e desenho nossos
+def altura_para_normal(C, h, pos, ok, forca=1.):
+    """Soma o relevo de um mapa de altura (metros) na normal guardada."""
+    gu, gv = np.gradient(pos, axis=1), np.gradient(pos, axis=0); su, sv = np.maximum(np.linalg.norm(gu, axis=2), 1.2e-4), np.maximum(np.linalg.norm(gv, axis=2), 1.2e-4); hu, hv = np.clip(np.gradient(h, axis=1) / su, -1.2, 1.2) * forca, np.clip(np.gradient(h, axis=0) / sv, -1.2, 1.2) * forca
+    b = ndimage.binary_erosion(ok, iterations=2); C = C.copy(); C[..., 0] -= np.where(b, hu, 0); C[..., 1] -= np.where(b, hv, 0); return C / np.linalg.norm(C, axis=2, keepdims=True)
+
+
+def calcado(nome):
+    b, q = nome[:-1], nome[-1]; m = molde(q); r = m.roupa({'tenis': 'shoes_shoes05', 'mola': 'shoes_shoes05', 'sapato': 'shoes_shoes03'}[b]); F, FT = r['F'].reshape(-1, 4), r['FT'].reshape(-1, 4); V = r['V'].copy(); W = r['W']; c = partes(F, len(V)); k = np.bincount(c); esq = V[F][:, :, 0].mean(1) > 0
+    # canela da meia sai (vira meia curta); fica o sapato e um pedaço da meia
+    ok = esq & (V[F][:, :, 1].min(1) < .115); F, FT = F[ok], FT[ok]; usa = np.unique(F); t = np.full(len(V), -1); t[usa] = np.arange(len(usa)); p = Peca(V[usa], t[F], FT, r['uv'], W[usa]); p = p.divide(); V = p.V; n = p.normais(); y0 = V[:, 1].min(); V[:, 1] -= y0; c = partes(p.F, len(V)); meia = np.zeros(len(V), bool)
+    k = np.bincount(c); meia = c != k.argmax()
+    if b != 'sapato':
+        s = ~meia; so = passo(.036, .026, V[:, 1]) * s; ca = passo(.02, .0, V[:, 1]) * s; V += n * (so * .0065)[:, None] * [1, 0, 1]; V[:, 1] = np.where(s, np.maximum(V[:, 1], 0) + .0, V[:, 1]); cal = V[:, 2] < .02; V[:, 1] += (s * passo(.04, -.05, V[:, 2]) * passo(.03, .06, V[:, 1])) * .010
+    V[:, 1] += .002; p.V = V; pos0 = V
+    def enf(pos, no, S_, A, C, okk):
+        x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]; cx = .095 + (z - .02) * .12; dx = x - cx; h = np.zeros_like(y); A = np.zeros_like(y); g = np.random.default_rng(4); tr = gaussian_filter(g.normal(size=y.shape), .7)
+        m2 = porVert(p, meia * 1.)
+        if b == 'sapato': sola = y < .017; h += np.where(sola, 0, .0006 * passo(.017, .021, y)); A = np.where(sola, .5, 0); h -= .0009 * np.exp(-((z - .085) / .0012) ** 2) * (np.abs(dx) < .04)
+        else:
+            frente = passo(.0, .20, z); ly = .030 + .012 * passo(.02, -.05, z) - .006 * passo(.10, .20, z); sola = y < ly; sul = np.exp(-((y - ly) / .0014) ** 2); h -= sul * .0016; A = np.where(sola, .5, 0)
+            if b == 'mola':  # quatro colunas de amortecedor no calcanhar e uma janela no meio do pé
+                zz = (z + .062) / .021; col = np.abs(zz - np.round(zz)); jan = (z < .035) & (z > -.072) & (y > .010) & (y < ly - .003); furo = jan & (col > .30); h -= furo * .0035; S_ = S_ * np.where(furo, .30, 1); an = jan & ~furo; h += an * .0012 * np.sin(y * 2 * np.pi / .0052); A = np.where(an, 1, A)
+            else: h += np.where(sola & (y < ly - .006), .0007 * np.sign(np.sin(z * 2 * np.pi / .012)), 0)
+            # gáspea: biqueira, lateral, língua e ilhós
+            bic = np.abs(z - (.150 - 5 * dx ** 2 * 3)); S_ = S_ * (1 - .32 * np.exp(-(bic / .0011) ** 2) * ~sola); h += np.where((z > .150 - 15 * dx ** 2) & ~sola, .0009, 0)
+            cur = .044 + .040 * passo(.13, .02, z) ; faixa = (np.abs(dx) > .018) & ~sola & (z > -.02) & (z < .125); for_ = np.abs(y - cur); lat = faixa & (y < cur); S_ = S_ * np.where(faixa, 1 - .32 * np.exp(-(for_ / .0011) ** 2), 1); h += np.where(lat, .0008, 0)
+            ond = np.abs((y - .048) - .30 * (z - .03) - .010 * np.sin((z - .03) * 42)); logo = faixa & (np.abs(z - .035) < .045); ris = (ond < .0052 * passo(.082, .02, z)) | (np.abs(ond - .0105 * passo(.08, .02, z)) < .0014); A = np.where(logo & ris, 1, A); h += np.where(logo & ris, .0009, 0)
+            peito = (z > .058) & (z < .128) & (np.abs(dx) < .021) & (y > .052); cad = np.abs((z - .066) / .0125 - np.round((z - .066) / .0125 + dx * 6 * 0)); fio = peito & (cad < .23); h += np.where(fio, .0026 * np.sqrt(np.maximum(1 - (cad / .23) ** 2, 0)), 0); A = np.where(fio, .5, A); S_ = S_ * np.where(peito & ~fio, .74, 1); colar = (z < .05) & (y > .070) & ~(m2 > .5); h += np.where(colar, .0012 * np.sin(np.clip((y - .070) / .012, 0, 1) * np.pi), 0)
+            
+        h += tr * .00003; C = altura_para_normal(C, h, pos, okk);  A = np.where(m2 > .5, .75, A); return S_, A, C
+    r = assa(p, {'tenis': 620, 'mola': 680, 'sapato': 560}[b], (), enfeite=enf, longe=.08); n = len(r['V']); f = np.array([-1, 1, 1]); r['D'] = np.zeros((n, 3))
+    return dict(r, V=np.concatenate([r['V'], r['V'] * f]), N=np.concatenate([r['N'], r['N'] * f]), uv=np.concatenate([r['uv']] * 2), B=np.concatenate([r['B'], ESPELHO[r['B']]]), w=np.concatenate([r['w']] * 2), D=np.concatenate([r['D']] * 2), I=np.concatenate([r['I'], r['I'][:, ::-1] + n]))
+
+
+def porVert(p, a):
+    v, t, I = solda(p); u0 = empacota(p)[t]; lo, hi = u0.min(0), u0.max(0); uv = (u0 - lo) / (hi - lo) * (1 - 2 * MARGEM) + MARGEM; return raster(uv[I], a[v][I][..., None], N)[0][..., 0]
+
+
 if __name__ == '__main__':
-    nome, ROUPAS, SAIDA = sys.argv[1:4]; import roupas; roupas.PASTA = ROUPAS; os.makedirs(SAIDA, exist_ok=True); r = peca(nome); np.savez(os.path.join(SAIDA, nome + '.npz'), **r); Image.fromarray(np.concatenate([np.dstack([r['img'][..., :2], np.full((N, N), 255, np.uint8)]), np.repeat(r['img'][..., 2:3], 3, 2), np.repeat(r['img'][..., 3:4], 3, 2)], 1)[::-1]).save(os.path.join(SAIDA, nome + '.png')); print('pronta', nome, len(r['V']), 'v', len(r['I']), 't')
+    nome, ROUPAS, SAIDA = sys.argv[1:4]; import roupas; roupas.PASTA = ROUPAS; os.makedirs(SAIDA, exist_ok=True); r = corpo_peca(nome) if nome[:-1] in ('bracos', 'maos', 'punhos', 'pernas', 'pes', 'tronco') else calcado(nome) if nome[:-1] in ('tenis', 'mola', 'sapato') else peca(nome); np.savez(os.path.join(SAIDA, nome + '.npz'), **r); Image.fromarray(np.concatenate([np.dstack([r['img'][..., :2], np.full((N, N), 255, np.uint8)]), np.repeat(r['img'][..., 2:3], 3, 2), np.repeat(r['img'][..., 3:4], 3, 2)], 1)[::-1]).save(os.path.join(SAIDA, nome + '.png')); print('pronta', nome, len(r['V']), 'v', len(r['I']), 't')
