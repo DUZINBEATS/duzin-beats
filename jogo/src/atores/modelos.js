@@ -27,9 +27,9 @@ function casco(m, est, hex, { K = 20, tampas = true, cx = 0 } = {}) {
     return n.map((q) => q / l);
   }));
   const base = P.map((s, i) => s.map((p, j) => m.vert(...p, ...N[i][j], k)));
-  for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < K; j++) { const q = (j + 1) % K, a = base[i][j], b = base[i][q], c = base[i + 1][q], d = base[i + 1][j]; m.i.push(a, b, c, a, c, d); }
+  for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < K; j++) { const q = (j + 1) % K, a = base[i][j], b = base[i][q], c = base[i + 1][q], d = base[i + 1][j]; m.face(a, b, c); m.face(a, c, d); }
   if (tampas) for (const [s, nz] of [[P[0], -1], [P[P.length - 1], 1]]) {
-    const v = s.map((p) => m.vert(...p, 0, 0, nz, k)); for (let j = 1; j < K - 1; j++) nz > 0 ? m.i.push(v[0], v[j], v[j + 1]) : m.i.push(v[0], v[j + 1], v[j]);
+    const v = s.map((p) => m.vert(...p, 0, 0, nz, k)); for (let j = 1; j < K - 1; j++) nz > 0 ? m.face(v[0], v[j], v[j + 1]) : m.face(v[0], v[j + 1], v[j]);
   }
   return est;
 }
@@ -99,9 +99,9 @@ export function carroceria(m, tipo, pintura, { faixa, sirene, rack, simples } = 
   for (const s of [1, -1]) casco(m, (s > 0 ? [[0.24, 0.975], [0.06, 0.945], [-0.035, 0.84]] : [[-0.05, 0.86], [0.03, 0.95], [0.22, 0.99]]).map(([o, k]) => ({ z: s > 0 ? b - o : -b + o, w: w * k + 0.012, y0: 0.24 + G, y1: 0.43 + G, n: 5 })), tipo === 'hatch' || d.cacamba || d.barras ? PRETO : pintura, { K: 16 });
   const yf = C - 0.33; m.bloco(0, yf, b - 0.005, w * 0.95, 0.085, 0.05, FUNDO); m.bloco(0, yf, b + 0.018, w * 0.9, 0.014, 0.012, CROMO);
   for (const s of [1, -1]) {
-    m.bolota(s * w * 0.68, yf + 0.03, b - 0.075, 0.155, 0.072, 0.1, FAROL, { det: 1, irreg: 0, sombra: 0, macio: 1 });
-    m.bolota(s * w * 0.74, C - 0.2, -b + 0.05, 0.1, 0.115, 0.075, LANTERNA, { det: 1, irreg: 0, sombra: 0.1, macio: 1 });
-    m.bolota(s * (w * 0.96 + 0.08), C + 0.06, zb - 0.32, 0.075, 0.062, 0.05, pintura, { det: 1, irreg: 0, sombra: 0.2, macio: 1 });
+    m.bolota(s * w * 0.68, yf + 0.03, b - 0.075, 0.155, 0.072, 0.1, FAROL, { det: 1, irreg: 0, sombra: 0 });
+    m.bolota(s * w * 0.74, C - 0.2, -b + 0.05, 0.1, 0.115, 0.075, LANTERNA, { det: 1, irreg: 0, sombra: 0.1 });
+    m.bolota(s * (w * 0.96 + 0.08), C + 0.06, zb - 0.32, 0.075, 0.062, 0.05, pintura, { det: 1, irreg: 0, sombra: 0.2 });
   }
   for (const s of [1, -1]) { const z = s * (b + 0.042), q = [[-0.2, 0.3 + G, z], [0.2, 0.3 + G, z], [0.2, 0.41 + G, z], [-0.2, 0.41 + G, z]]; m.quad(...(s > 0 ? q : [q[1], q[0], q[3], q[2]]), PLACA); }
   if (d.cacamba) {
@@ -140,9 +140,9 @@ export function painel(m, tipo, pintura) {
   m.quad([-w, d.h - 0.095, -0.9], [w, d.h - 0.095, -0.9], [w, d.h - 0.095, d.cab[3] + 0.06], [-w, d.h - 0.095, d.cab[3] + 0.06], '#8a8278', 0.6);
 }
 export function volante(m) {
-  const R = 0.185, r = 0.017, N = 22, L = 8, k = cor(BANCO), base = m.p.length / 3;
+  const R = 0.185, r = 0.017, N = 22, L = 8, k = cor(BANCO), base = m.v;
   for (let i = 0; i <= N; i++) for (let j = 0; j <= L; j++) { const a = (i / N) * 6.2832, b = (j / L) * 6.2832, n = [Math.cos(a) * Math.cos(b), Math.sin(a) * Math.cos(b), Math.sin(b)]; m.vert(Math.cos(a) * R + n[0] * r, Math.sin(a) * R + n[1] * r, n[2] * r, ...n, k); }
-  for (let i = 0; i < N; i++) for (let j = 0; j < L; j++) { const q = base + i * (L + 1) + j, w = q + L + 1; m.i.push(q, w, w + 1, q, w + 1, q + 1); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < L; j++) { const q = base + i * (L + 1) + j, w = q + L + 1; m.face(q, w, w + 1); m.face(q, w + 1, q + 1); }
   m.bloco(0, 0, 0.012, 0.34, 0.04, 0.02, BANCO); m.bloco(0, -0.09, 0.012, 0.04, 0.17, 0.02, BANCO); m.cil(0, 0, 0, 0.055, 0.055, 0.025, 14, '#3b3a40', { eixo: 'z' });
 }
 
@@ -157,7 +157,7 @@ export function onibus(m, pintura, faixa) {
   m.quad([-0.85, 2.46, c + 0.012], [0.85, 2.46, c + 0.012], [0.85, 2.72, c + 0.012], [-0.85, 2.72, c + 0.012], '#ffb52e');
   m.quad([0.9, 1.6, -c - 0.012], [-0.9, 1.6, -c - 0.012], [-0.9, 2.4, -c - 0.012], [0.9, 2.4, -c - 0.012], VIDRO);
   for (const s of [-1, 1]) {
-    m.bolota(s * 0.82, 0.9, c - 0.02, 0.2, 0.12, 0.06, FAROL, { irreg: 0, macio: 1, sombra: 0 }); m.bolota(s * 0.92, 1.05, -c + 0.01, 0.1, 0.2, 0.05, LANTERNA, { irreg: 0, macio: 1, sombra: 0 });
+    m.bolota(s * 0.82, 0.9, c - 0.02, 0.2, 0.12, 0.06, FAROL, { irreg: 0, sombra: 0 }); m.bolota(s * 0.92, 1.05, -c + 0.01, 0.1, 0.2, 0.05, LANTERNA, { irreg: 0, sombra: 0 });
     m.bloco(s * 1.36, 2.1, c - 0.1, 0.12, 0.34, 0.08, PRETO); m.bloco(s * 1.24, 2.3, c - 0.1, 0.2, 0.03, 0.03, PRETO);
     casco(m, [[-0.1, 0.9], [0.05, 0.96], [0.2, 0.995]].map(([o, k]) => ({ z: s > 0 ? c - o : -c + o, w: w * k + 0.02, y0: 0.36, y1: 0.66, n: 6 })).sort((a, b) => a.z - b.z), PRETO, { K: 16 });
   }
@@ -179,8 +179,8 @@ export function corpoMoto(m, pintura, { bau } = {}) {
   m.cil(0, 0.985, 0.2, 0.035, 0.035, 0.022, 10, CROMO);
   casco(m, [S(-1.0, 0.05, 0.76, 0.84), S(-0.9, 0.095, 0.72, 0.86), S(-0.6, 0.12, 0.66, 0.82), S(-0.25, 0.11, 0.62, 0.79), S(-0.08, 0.07, 0.66, 0.78)], pintura, { K: 16 });
   casco(m, [S(-0.86, 0.09, 0.82, 0.885, 3), S(-0.76, 0.125, 0.8, 0.905, 3), S(-0.5, 0.135, 0.78, 0.885, 3), S(-0.2, 0.12, 0.76, 0.86, 3), S(-0.04, 0.075, 0.77, 0.875, 3)], BANCO, { K: 16 });
-  for (const s of [-1, 1]) m.bolota(s * 0.105, 0.6, -0.17, 0.035, 0.1, 0.15, pintura, { irreg: 0, macio: 1, sombra: 0.2 });
-  m.bolota(0, 0.79, -1.0, 0.065, 0.035, 0.03, LANTERNA, { irreg: 0, macio: 1, sombra: 0 });
+  for (const s of [-1, 1]) m.bolota(s * 0.105, 0.6, -0.17, 0.035, 0.1, 0.15, pintura, { irreg: 0, sombra: 0.2 });
+  m.bolota(0, 0.79, -1.0, 0.065, 0.035, 0.03, LANTERNA, { irreg: 0, sombra: 0 });
   tubo(0, 0.74, -0.94, 0.5, -1.06, 0.012, PRETO); m.quad([0.09, 0.5, -1.075], [-0.09, 0.5, -1.075], [-0.09, 0.62, -1.03], [0.09, 0.62, -1.03], PLACA); m.quad([-0.09, 0.5, -1.07], [0.09, 0.5, -1.07], [0.09, 0.62, -1.025], [-0.09, 0.62, -1.025], PRETO);
   // escapamento: curva que desce do motor e ponteira
   tubo(-0.12, 0.5, 0.24, 0.27, 0.14, 0.022, CROMO); tubo(-0.12, 0.27, 0.14, 0.27, -0.3, 0.022, CROMO); m.cil(-0.165, 0.31, -0.86, 0.045, 0.06, 0.58, 12, CROMO, { eixo: 'z' }); m.cil(-0.165, 0.31, -0.875, 0.03, 0.03, 0.02, 10, FUNDO, { eixo: 'z' });
@@ -199,10 +199,10 @@ export function garfoMoto(m, pintura) {
     };
     viga(0.032, MOTOR, 0, 0.5); viga(0.022, CROMO, 0.5, 1.02);
     m.cil(s * 0.31 - 0.07, 0.77, -0.35, 0.02, 0.02, 0.14, 8, BANCO, { eixo: 'x' }); m.bloco(s * 0.3, 0.765, -0.29, 0.14, 0.012, 0.014, CROMO);
-    m.cil(s * 0.235, 0.77, -0.3, 0.008, 0.008, 0.2, 6, PRETO); m.bolota(s * 0.27, 1.0, -0.3, 0.07, 0.045, 0.018, BANCO, { irreg: 0, macio: 1, sombra: 0 }); m.quad([s * 0.27 + 0.055, 0.97, -0.32], [s * 0.27 - 0.055, 0.97, -0.32], [s * 0.27 - 0.055, 1.03, -0.32], [s * 0.27 + 0.055, 1.03, -0.32], CROMO);
+    m.cil(s * 0.235, 0.77, -0.3, 0.008, 0.008, 0.2, 6, PRETO); m.bolota(s * 0.27, 1.0, -0.3, 0.07, 0.045, 0.018, BANCO, { irreg: 0, sombra: 0 }); m.quad([s * 0.27 + 0.055, 0.97, -0.32], [s * 0.27 - 0.055, 0.97, -0.32], [s * 0.27 - 0.055, 1.03, -0.32], [s * 0.27 + 0.055, 1.03, -0.32], CROMO);
   }
   m.cil(-0.25, 0.76, -0.32, 0.013, 0.013, 0.5, 8, CROMO, { eixo: 'x' }); m.bloco(0, 0.7, -0.24, 0.24, 0.035, 0.07, PRETO); m.bloco(0, 0.5, -0.17, 0.24, 0.035, 0.07, PRETO);
-  m.cil(0, 0.62, -0.17, 0.05, 0.1, 0.1, 14, pintura, { eixo: 'z' }); m.cil(0, 0.62, -0.07, 0.105, 0.1, 0.02, 14, CROMO, { eixo: 'z' }); m.bolota(0, 0.62, -0.055, 0.088, 0.088, 0.03, FAROL, { irreg: 0, macio: 1, sombra: 0 });
+  m.cil(0, 0.62, -0.17, 0.05, 0.1, 0.1, 14, pintura, { eixo: 'z' }); m.cil(0, 0.62, -0.07, 0.105, 0.1, 0.02, 14, CROMO, { eixo: 'z' }); m.bolota(0, 0.62, -0.055, 0.088, 0.088, 0.03, FAROL, { irreg: 0, sombra: 0 });
   m.cil(0, 0.78, -0.24, 0.05, 0.05, 0.035, 12, PRETO, { topo: PLACA }); // relógio
   // para-lama em arco
   for (let k = 0; k < 7; k++) { const A = 0.95 + k * 0.25, B = A + 0.25, p = (t, x, r = 0.345) => [x, Math.sin(t) * r, Math.cos(t) * r], l = 0.07; m.quad(p(B, l), p(B, -l), p(A, -l), p(A, l), pintura); m.quad(p(A, l), p(A, -l), p(B, -l), p(B, l), PRETO); m.quad(p(A, l), p(B, l), p(B, l * 1.15, 0.31), p(A, l * 1.15, 0.31), pintura, 0.9); m.quad(p(B, -l), p(A, -l), p(A, -l * 1.15, 0.31), p(B, -l * 1.15, 0.31), pintura, 0.9); }
@@ -224,9 +224,9 @@ function cano(m, a, b, r, hex, L = 7) {
   const w = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...w) || 1; w.forEach((_, i) => (w[i] /= l));
   const t = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u = [w[1] * t[2] - w[2] * t[1], w[2] * t[0] - w[0] * t[2], w[0] * t[1] - w[1] * t[0]], q = Math.hypot(...u); u.forEach((_, i) => (u[i] /= q));
   const v = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]], k = cor(hex);
-  const n = (g) => [0, 1, 2].map((i) => u[i] * Math.cos(g) + v[i] * Math.sin(g)), base = m.p.length / 3;
+  const n = (g) => [0, 1, 2].map((i) => u[i] * Math.cos(g) + v[i] * Math.sin(g)), base = m.v;
   for (let j = 0; j <= L; j++) { const d = n((j / L) * 6.2832); m.vert(a[0] + d[0] * r, a[1] + d[1] * r, a[2] + d[2] * r, ...d, k); m.vert(b[0] + d[0] * r, b[1] + d[1] * r, b[2] + d[2] * r, ...d, k); }
-  for (let j = 0; j < L; j++) { const i = base + j * 2; m.i.push(i, i + 2, i + 3, i, i + 3, i + 1); }
+  for (let j = 0; j < L; j++) { const i = base + j * 2; m.face(i, i + 2, i + 3); m.face(i, i + 3, i + 1); }
 }
 export function corpoBike(m, pintura) {
   const { eixoT: T, r: R, pedal: P } = BIKE, selim = [0, 0.86, -0.27], topo = [0, 0.78, -0.235], guia = [0, 0.66, 0.375], guiaT = [0, 0.8, 0.325];
@@ -240,7 +240,7 @@ export function corpoBike(m, pintura) {
   cano(m, [-0.041, P[1] + 0.09, P[2]], [-0.041, R + 0.037, T], 0.005, PRETO, 4); cano(m, [-0.041, P[1] - 0.09, P[2]], [-0.041, R - 0.037, T], 0.005, PRETO, 4);
   // paralama traseiro
   for (let k = 0; k < 8; k++) { const A = 1.35 + k * 0.2, B = A + 0.2, q = R + 0.03, p = (t, x) => [x, R + Math.sin(t) * q, T + Math.cos(t) * q], l = 0.03; m.quad(p(B, l), p(B, -l), p(A, -l), p(A, l), pintura); m.quad(p(A, l), p(A, -l), p(B, -l), p(B, l), PRETO); }
-  m.bolota(0, 0.56, -0.905, 0.03, 0.03, 0.014, LANTERNA, { irreg: 0, macio: 1, sombra: 0 });
+  m.bolota(0, 0.56, -0.905, 0.03, 0.03, 0.014, LANTERNA, { irreg: 0, sombra: 0 });
   // bagageiro e caixote de feira amarrado
   for (const x of [-0.075, 0, 0.075]) cano(m, [x, 0.745, -0.86], [x, 0.745, -0.3], 0.007, CROMO, 5); cano(m, [-0.075, 0.745, -0.86], [0.075, 0.745, -0.86], 0.007, CROMO, 5);
   const c = { x: 0.225, z0: -0.92, z1: -0.46, y: 0.755 };
@@ -259,8 +259,8 @@ export function garfoBike(m, pintura) {
   cano(m, [0, 0.33, -0.17], alto, 0.013, CROMO); cano(m, alto, [0, 0.565, -0.2], 0.014, CROMO);
   cano(m, [-0.1, 0.565, -0.2], [0.1, 0.565, -0.2], 0.012, CROMO);
   for (const s of [-1, 1]) { cano(m, [s * 0.1, 0.565, -0.2], [s * 0.2, 0.625, -0.225], 0.012, CROMO); cano(m, [s * 0.2, 0.625, -0.225], [s * 0.29, 0.625, -0.33], 0.012, CROMO); cano(m, [s * 0.265, 0.625, -0.3], [s * 0.325, 0.625, -0.375], 0.018, BANCO); }
-  m.bolota(0.12, 0.605, -0.19, 0.03, 0.024, 0.03, CROMO, { irreg: 0, macio: 1, sombra: 0.1 }); // campainha
-  m.cil(0, 0.45, -0.14, 0.035, 0.05, 0.05, 10, CROMO, { eixo: 'z' }); m.bolota(0, 0.45, -0.085, 0.044, 0.044, 0.015, FAROL, { irreg: 0, macio: 1, sombra: 0 });
+  m.bolota(0.12, 0.605, -0.19, 0.03, 0.024, 0.03, CROMO, { irreg: 0, sombra: 0.1 }); // campainha
+  m.cil(0, 0.45, -0.14, 0.035, 0.05, 0.05, 10, CROMO, { eixo: 'z' }); m.bolota(0, 0.45, -0.085, 0.044, 0.044, 0.015, FAROL, { irreg: 0, sombra: 0 });
   for (let k = 0; k < 6; k++) { const A = 0.95 + k * 0.22, B = A + 0.22, q = R + 0.028, p = (t, x) => [x, Math.sin(t) * q, Math.cos(t) * q], l = 0.028; m.quad(p(B, l), p(B, -l), p(A, -l), p(A, l), pintura); m.quad(p(A, l), p(A, -l), p(B, -l), p(B, l), PRETO); }
 }
 export function rodaBike(m) {

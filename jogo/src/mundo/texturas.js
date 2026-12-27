@@ -3,13 +3,14 @@
 // A cor continua vindo do vértice; a textura dá o material: tijolo, telha, reboco, asfalto...
 import * as THREE from 'three';
 import { cor } from './malha.js';
+import { ilumina } from './luz.js';
 
 const N = 256;
-export const TX = { LISO: 0, REBOCO: 1, TIJOLO: 2, TELHA: 3, ASFALTO: 4, CALCADA: 5, CONCRETO: 6, GRAMA: 7, TERRA: 8, AREIA: 9, FOLHA: 10, MADEIRA: 11, PEDRINHA: 12, ZINCO: 13, VIDRO: 14, MATA: 15, PINTURA: 16, FRUTA: 17 };
-/** Acabamentos que só a lataria usa; no cenário viram LISO. */
-export const BORRACHA = 20, CROMADO = 21;
-const METROS = [3, 3.4, 1.2, 1.7, 5.4, 2, 3.2, 2.2, 4.4, 4, 2.1, 1.3, 1.5, 1.2, 1, 46, 2.4, 1.05]; // tamanho de um ladrilho
-const RELEVO = [0.2, 0.5, 1.1, 1.25, 0.55, 0.8, 0.5, 0.9, 0.7, 0.55, 1.3, 0.7, 0.9, 1.1, 0, 0.8, 0.3, 1.5];
+export const TX = { LISO: 0, REBOCO: 1, TIJOLO: 2, TELHA: 3, ASFALTO: 4, CALCADA: 5, CONCRETO: 6, GRAMA: 7, TERRA: 8, AREIA: 9, FOLHA: 10, MADEIRA: 11, PEDRINHA: 12, ZINCO: 13, VIDRO: 14, MATA: 15, PINTURA: 16, FRUTA: 17, PARALELO: 18, MURO: 19 };
+/** Acabamentos sem textura própria. BORRACHA, CROMADO e LUZINHA são da lataria; VITRINE e LAMPADA acendem à noite. */
+export const BORRACHA = 40, CROMADO = 41, LUZINHA = 42, VITRINE = 43, LAMPADA = 44;
+const METROS = [3, 3.4, 1.2, 1.7, 5.4, 2, 3.2, 2.2, 4.4, 4, 2.1, 1.3, 1.5, 1.2, 1, 46, 2.4, 1.05, 1.9, 1.6]; // tamanho de um ladrilho
+const RELEVO = [0.2, 0.5, 1.1, 1.25, 0.55, 0.8, 0.5, 0.9, 0.7, 0.55, 1.3, 0.7, 0.9, 1.1, 0, 0.8, 0.3, 1.5, 1.2, 0.9];
 
 /** Diz de que material é cada cor. */
 export const material = (id, ...cores) => cores.flat().forEach((h) => (cor(h).tx = id));
@@ -72,6 +73,14 @@ const RECEITA = {
     return [0.6 + da * 0.2 + db * 0.16 + (ia - 0.5) * 0.12 + (n - 0.5) * 0.7, da * 1.1 + db * 1.4, 0];
   },
   [TX.FRUTA](u, v) { const k = voronoi(u, v, 9, 171, 0.55), r = Math.min(1, k.d1 / 0.62), h = Math.sqrt(1 - r * r); return [(0.42 + h * 0.62) * (0.84 + k.id * 0.32) + (1 - passo(0, 0.12, k.d1)) * 0.1, h * 2.4, 0]; },
+  [TX.PARALELO](u, v) { // paralelepípedo: pedra comprida, junta funda, fiadas desencontradas
+    const l = Math.floor(v * 10), x = u * 6 + (l % 2) * 0.5, c = ((Math.floor(x) % 6) + 6) % 6, fx = x - Math.floor(x), fy = v * 10 - l, b = Math.min(fx * 1.6, (1 - fx) * 1.6, fy, 1 - fy) + (ruido(u, v, 40, 181) - 0.5) * 0.12, junta = 1 - passo(0.08, 0.24, b), g = ruido(u, v, 100, 182);
+    return [(0.84 + hash(c, l, 183) * 0.3 + g * 0.1) * (1 - junta * 0.5), (1 - junta) * (0.9 + hash(c, l, 184) * 0.4) + g * 0.15, 0];
+  },
+  [TX.MURO](u, v) { // muro de pedra moledo, de condomínio e de casa boa
+    const e = (fbm(u, v, 6, 191) - 0.5) * 0.06, k = voronoi(u + e, v * 1.0 - e, 6, 192, 0.75), b = k.d2 - k.d1, junta = 1 - passo(0.04, 0.14, b), g = fbm(u, v, 10, 193);
+    return [(0.8 + k.id * 0.36 + (g - 0.5) * 0.25) * (1 - junta * 0.4), (1 - junta) * (0.7 + k.id * 0.6) + g * 0.3, 0];
+  },
   [TX.PINTURA](u, v) { const g = ruido(u, v, 90, 161), n = fbm(u, v, 5, 162); return [0.95 + g * 0.08, g * 0.3, passo(0.6, 0.68, n * 0.7 + g * 0.3) * 0.8]; },
 };
 
@@ -91,6 +100,8 @@ function geraAtlas() {
 }
 
 const comuns = { atlas: { value: null }, ceuAlto: { value: new THREE.Color('#5fb4dc') }, ceuBaixo: { value: new THREE.Color('#ffe9c6') } };
+/** O que o vidro reflete, conforme a hora. */
+export const reflexoDoCeu = comuns;
 
 const todos = [];
 /** Gráfico leve: sem relevo nem segunda leitura de textura. Troca com o jogo rodando. */
@@ -100,46 +111,43 @@ export function materialCenario(op = {}) {
   comuns.atlas.value ??= geraAtlas();
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...op });
   todos.push(m);
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, comuns);
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float tx; flat varying float vTx; varying vec3 vMundo;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTx = tx > 17.5 ? 0. : tx; vMundo = position;');
-    s.fragmentShader = s.fragmentShader
+  return ilumina(m, {
+    compacta: true, chave: 'cenario', uniforms: comuns,
+    fragmento: (f) => f
       .replace('#include <common>', `#include <common>
         precision highp sampler2DArray;
         uniform sampler2DArray atlas; uniform vec3 ceuAlto, ceuBaixo;
-        flat varying float vTx; varying vec3 vMundo;
         const float METROS[${METROS.length}] = float[](${METROS.map((x) => x.toFixed(3)).join(',')});
         const float RELEVO[${RELEVO.length}] = float[](${RELEVO.map((x) => x.toFixed(3)).join(',')});`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // de que lado olhar a textura: decide pela face, não pela normal lisa
-        int kt = int(vTx + .5); vec3 T, B, fn = cross(dFdx(vMundo), dFdy(vMundo)), na = abs(fn);
+        int kx = int(vTx + .5), kt = kx < ${METROS.length} ? kx : 0; vec3 T, B, fn = cross(dFdx(vMundo), dFdy(vMundo)), na = abs(fn);
         if (na.y > .72*length(fn) && kt != ${TX.VIDRO}) {
           if (kt == ${TX.TELHA}) { if (na.x > na.z) { T = vec3(0.,0.,1.); B = vec3(-sign(fn.x),0.,0.); } else { T = vec3(1.,0.,0.); B = vec3(0.,0.,-sign(fn.z)); } }
           else { T = vec3(1.,0.,0.); B = vec3(0.,0.,1.); }
         } else if (na.x > na.z) { T = vec3(0.,0.,-sign(fn.x)); B = vec3(0.,1.,0.); }
         else { T = vec3(sign(fn.z),0.,0.); B = vec3(0.,1.,0.); }
-        vec4 tex = texture(atlas, vec3(vec2(dot(vMundo, T), dot(vMundo, B)) / METROS[kt], vTx));
+        vec4 tex = texture(atlas, vec3(vec2(dot(vMundo, T), dot(vMundo, B)) / METROS[kt], float(kt)));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.40,.365,.32), tex.a) * tex.r * 2.;
         #ifndef LEVE
           float largo = texture(atlas, vec3(vMundo.xz*.019 + vMundo.y*.031, ${TX.CONCRETO}.)).r * 2.; // manchas grandes quebram a repetição
           diffuseColor.rgb *= mix(1., largo, .75);
-        #endif`)
+        #endif
+        if (kx >= ${VITRINE}) totalEmissiveRadiance += diffuseColor.rgb * noite * (kx == ${LAMPADA} ? 3.4 : .85);`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         #ifndef LEVE
           { vec2 r = (tex.gb * 2. - 1.) * RELEVO[kt]; normal = normalize(normal + (viewMatrix * vec4(T*r.x + B*r.y, 0.)).xyz); }
         #endif`)
       .replace('#include <opaque_fragment>', `
-        if (kt == ${TX.VIDRO}) { // vidro devolve o céu
+        if (kt == ${TX.VIDRO}) { // vidro devolve o céu; de noite, algumas janelas têm gente em casa
           vec3 V = normalize(vViewPosition), R = inverseTransformDirection(reflect(-V, normal), viewMatrix);
           float f = pow(1. - clamp(dot(normal, V), 0., 1.), 3.);
           float faixa = smoothstep(.55, .75, sin((vMundo.x + vMundo.z)*2.1 + vMundo.y*2.6)*.5 + .5); // risco de luz na diagonal
-          vec3 ref = mix(vec3(.30,.27,.25), mix(ceuBaixo, ceuAlto, smoothstep(.0, .35, R.y)), smoothstep(-.12, .06, R.y + .05));
+          vec3 ref = mix(vec3(.30,.27,.25)*(1. - .85*noite), mix(ceuBaixo, ceuAlto, smoothstep(.0, .35, R.y)), smoothstep(-.12, .06, R.y + .05));
           outgoingLight = mix(vec3(.018,.030,.040) + outgoingLight*.25, ref, .12 + .10*faixa + .7*f);
+          float h = fract(sin(dot(floor(vCanto*1.7 + .31), vec3(12.99, 78.23, 37.71)))*43758.55);
+          if (h > .5) outgoingLight = mix(outgoingLight, mix(vec3(1.05,.62,.25), vec3(.42,.62,.95), step(.94, h))*(.55 + .75*fract(h*17.))*(.8 + .35*smoothstep(0., 1.3, vMundo.y - vCanto.y)), smoothstep(.35 + .4*fract(h*31.), .62 + .38*fract(h*31.), noite)*.92);
         }
-        #include <opaque_fragment>`);
-  };
-  m.customProgramCacheKey = () => 'cenario';
-  return m;
+        #include <opaque_fragment>`),
+  });
 }
