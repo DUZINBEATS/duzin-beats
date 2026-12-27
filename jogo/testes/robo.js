@@ -1,0 +1,49 @@
+// Robô que joga dentro da página, usando as mesmas entradas do jogador.
+// Roda com o relógio nas mãos do teste: um minuto de jogo passa em um ou dois segundos.
+window.robo = {
+  roda(seg, antes) { // avança a lógica sem desenhar
+    for (let i = 0; i < seg * 60; i++) { if (antes?.(i / 60) === false) return i / 60; jogo.passo(1 / 60); entrada.fimDoQuadro(); }
+    return seg;
+  },
+  solta() { entrada.solta(); entrada._toques.clear(); },
+  segura(...a) { entrada._toques.clear(); a.forEach((n) => entrada._toques.add(n)); },
+  aperta(n) { entrada.aperta(n); this.roda(1 / 60); },
+  conversa(escolha = 0) { // passa todas as falas
+    for (let i = 0; i < 60 && jogo.dialogo.aberto; i++) { const f = jogo.dialogo.fala; if (f.opcoes) jogo.dialogo.escolhe(f.opcoes[escolha]); else jogo.dialogo.avanca(); }
+    this.roda(0.1);
+  },
+  cartao(i = 0) { document.querySelectorAll('#cartao-botoes button')[i].click(); this.roda(0.1); },
+  dif(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; },
+  /** A pé: anda até o ponto, olhando para ele. */
+  anda(x, z, r = 1.5, max = 60) {
+    const j = jogo.jogador;
+    const t = this.roda(max, () => { if (Math.hypot(x - j.x, z - j.z) < r) return false; jogo.camera.yaw = Math.atan2(x - j.x, z - j.z); entrada._alav.x = 0; entrada._alav.y = 1; });
+    this.solta(); this.roda(0.4); return t;
+  },
+  /** Dirige seguindo uma lista de pontos, ou o GPS. vmax em m/s; cautela freia em lombada e buraco. */
+  dirige({ pontos, vmax = 12, curva = 6, max = 200, ate, cautela = 0, folga = 5, aCada } = {}) {
+    const j = jogo.jogador; let i = 0; const log = { vmax: 0, tombos: 0, preso: 0, t: 0, res: 0 }; let parado = 0, re = 0;
+    log.t = this.roda(max, (t) => {
+      if (!j.veiculo) { log.tombos++; return false; }
+      if (ate()) return false;
+      if (re > 0) { re -= 1 / 60; entrada._alav.x = log.res % 2 ? 0.9 : -0.9; this.segura('freio'); return; } // encostou em alguma coisa: dá ré, como gente
+      const v = j.veiculo, p = pontos ?? jogo.rota?.slice(1) ?? [jogo.alvo];
+      if (pontos) while (i < p.length - 1 && Math.hypot(p[i].x - v.x, p[i].z - v.z) < folga) i++;
+      let k = pontos ? i : 0; if (!pontos) while (k < p.length - 1 && Math.hypot(p[k].x - v.x, p[k].z - v.z) < 5.5) k++;
+      const a = p[k], prox = p[k + 1], d = Math.hypot(a.x - v.x, a.z - v.z), e = this.dif(v.yaw, Math.atan2(a.x - v.x, a.z - v.z));
+      let lim = Math.abs(e) > 0.5 ? 4 : vmax;
+      if (d < 16) lim = Math.min(lim, prox ? curva + d * 0.35 : 1.5 + d * 0.55);
+      if (cautela) for (const l of robo.lombadas) if (Math.hypot(l.x - v.x, l.z - v.z) < 7) lim = Math.min(lim, cautela);
+      // olha para os lados antes de cruzar
+      let espera = false; const sn = Math.sin(v.yaw), cs = Math.cos(v.yaw), vb = Math.max(v.v, 3);
+      for (const c of jogo.transito.carros) for (const q of [0.3, 0.8, 1.4]) { const cx = c.x + Math.sin(c.yaw) * c.vel * q, cz = c.z + Math.cos(c.yaw) * c.vel * q, f = (cx - v.x) * sn + (cz - v.z) * cs; if (f > 0.5 && Math.hypot(cx - v.x - sn * vb * q, cz - v.z - cs * vb * q) < c.tam + 1.6) espera = true; }
+      if (espera) lim = 0;
+      entrada._alav.x = Math.max(-1, Math.min(1, -e * 2.2));
+      this.segura(...(v.v < lim - 0.3 ? ['acel'] : v.v > lim + 0.8 ? ['freio'] : []));
+      log.vmax = Math.max(log.vmax, v.v); parado = v.v < 0.3 && t > 2 ? parado + 1 / 60 : 0; if (parado > (espera ? 7 : 1.5)) { parado = 0; re = 1.1; if (++log.res > 8) { log.preso++; return false; } }
+      aCada?.(t, v);
+    });
+    this.solta(); return log;
+  },
+  get lombadas() { return jogo.lombadas; },
+};
