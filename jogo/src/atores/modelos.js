@@ -65,16 +65,18 @@ export const CARROS = {
   hatch: { c: 3.7, w: 0.82, h: 1.45, cab: [-1.72, 0.92, -1.28, 0.05], capo: 0.93, eixos: [-1.18, 1.18] },
   seda: { c: 4.2, w: 0.84, h: 1.41, cab: [-1.5, 1.0, -0.8, 0.12], capo: 0.92, eixos: [-1.3, 1.32] },
   picape: { c: 4.4, w: 0.87, h: 1.6, cab: [-0.42, 1.2, -0.28, 0.4], capo: 1.02, eixos: [-1.4, 1.4], cacamba: true },
+  suv: { c: 4.55, w: 0.93, h: 1.76, cab: [-2.1, 1.06, -1.9, 0.38], capo: 1.13, eixos: [-1.4, 1.43], rr: 0.36, chao: 0.08, barras: true },
+  esportivo: { c: 4.35, w: 0.95, h: 1.19, cab: [-1.62, 0.98, -0.62, 0.06], capo: 0.83, eixos: [-1.32, 1.38], rr: 0.33, chao: -0.05, asa: true },
 };
 
 /** Carroceria sem rodas, para quem precisa girá-las (carro do jogador). */
 export function carroceria(m, tipo, pintura, { faixa, sirene, rack, simples } = {}) {
   const Q = simples ? 14 : 22;
-  const d = CARROS[tipo], b = d.c / 2, w = d.w, C = d.capo, [za, zb, ta, tb] = d.cab;
+  const d = CARROS[tipo], b = d.c / 2, w = d.w, C = d.capo, [za, zb, ta, tb] = d.cab, G = d.chao ?? 0, R = d.rr ?? 0.3;
   const corpo = casco(m, [
     { z: -b, w: w * 0.84, y0: 0.42, y1: C - 0.13, n: 4.5 }, { z: -b + 0.05, w: w * 0.93, y0: 0.32, y1: C - 0.05 }, { z: -b + 0.2, w: w * 0.985, y0: 0.25, y1: C - 0.005 }, { z: -b + 0.6, w, y0: 0.23, y1: C + 0.005 },
     { z: 0, w: w * 1.005, y0: 0.22, y1: C + 0.01 }, { z: zb - 0.1, w, y0: 0.22, y1: C + 0.005 }, { z: b - 0.62, w: w * 0.99, y0: 0.23, y1: C - 0.06 }, { z: b - 0.26, w: w * 0.965, y0: 0.25, y1: C - 0.13 }, { z: b - 0.07, w: w * 0.9, y0: 0.3, y1: C - 0.21 }, { z: b, w: w * 0.8, y0: 0.38, y1: C - 0.29 },
-  ].map((e) => ({ n: 4.5, ...e })), pintura, { K: Q });
+  ].map((e) => ({ n: 4.5, ...e, y0: e.y0 + G })), pintura, { K: Q });
   // cabine: vidro inteiriço; teto e colunas por cima, na cor do carro
   const afina = (y) => 1 - 0.2 * Math.max(0, Math.min(1, (y - C) / (d.h - C))), teto = (z) => { const f = z > tb ? (zb - z) / (zb - tb) : z < ta ? (z - za) / (ta - za) : 1; return mistura(C - 0.02, d.h, Math.min(1, f)) ; };
   const zs = [za, mistura(za, ta, 0.5), ta - 0.04, ta + 0.1, (ta + tb) / 2, tb - 0.1, tb + 0.05, mistura(tb, zb, 0.35), mistura(tb, zb, 0.7), zb];
@@ -86,33 +88,40 @@ export function carroceria(m, tipo, pintura, { faixa, sirene, rack, simples } = 
   else { col(za + 0.16, ta + 0.06, 0.15, 0.07); col((za + zb) / 2 - 0.12, (za + zb) / 2 - 0.16, 0.035); }
   // portas, maçanetas, soleira
   const xis = (z, y) => meia(secao(corpo, z), y), risco = (z, y0 = 0.34, y1 = C - 0.06) => tira(m, corpo, [[z - 0.007, y0], [z + 0.007, y0], [z + 0.007, y1], [z - 0.007, y1]], FUNDO, { fora: 0.003 });
-  const meio = (za + zb) / 2 - 0.12; risco(zb - 0.28); risco(meio); if (!d.cacamba && tipo === 'seda') risco(za + 0.42, 0.6);
+  const meio = (za + zb) / 2 - 0.12; risco(zb - 0.28); risco(meio); if (tipo === 'seda' || tipo === 'suv') risco(za + 0.42, 0.6);
   for (const s of [1, -1]) { const zm = meio + 0.13; m.bloco(s * (xis(zm, C - 0.17) + 0.008), C - 0.17, zm, 0.02, 0.025, 0.13, CROMO); }
-  tira(m, corpo, [[d.eixos[0] + 0.36, 0.25], [d.eixos[1] - 0.36, 0.25], [d.eixos[1] - 0.36, 0.34], [d.eixos[0] + 0.36, 0.34]], PRETO, { fora: 0.012, partes: 2 });
+  tira(m, corpo, [[d.eixos[0] + R + 0.06, 0.25 + G], [d.eixos[1] - R - 0.06, 0.25 + G], [d.eixos[1] - R - 0.06, 0.34 + G], [d.eixos[0] + R + 0.06, 0.34 + G]], PRETO, { fora: 0.012, partes: 2 });
   if (faixa) { tira(m, corpo, [[-b + 0.12, 0.5], [b - 0.2, 0.5], [b - 0.2, 0.64], [-b + 0.12, 0.64]], faixa, { fora: 0.006 }); tira(m, corpo, [[-0.5, 0.68], [0.55, 0.68], [0.4, C - 0.09], [-0.65, C - 0.09]], '#e8b73b', { fora: 0.006 }); }
   // caixas de roda
-  for (const z of d.eixos) { m.cil(-w - 0.004, 0.3, z, 0.355, 0.355, w * 2 + 0.008, 20, FUNDO, { eixo: 'x' });
-    for (const s of [1, -1]) for (let k = 0; k < 12; k++) { const a = -0.12 + (k / 12) * 3.38, a2 = -0.12 + ((k + 1) / 12) * 3.38, p = (q, r, o) => [s * (w + o), 0.3 + Math.sin(q) * r, z + s * Math.cos(q) * -r]; m.quad(...[p(a, 0.35, 0.024), p(a2, 0.35, 0.024), p(a2, 0.4, 0.008), p(a, 0.4, 0.008)].reverse(), d.cacamba ? PRETO : pintura, 0.92); } }
+  for (const z of d.eixos) { m.cil(-w - 0.004, R, z, R + 0.055, R + 0.055, w * 2 + 0.008, 20, FUNDO, { eixo: 'x' });
+    for (const s of [1, -1]) for (let k = 0; k < 12; k++) { const a = -0.12 + (k / 12) * 3.38, a2 = -0.12 + ((k + 1) / 12) * 3.38, p = (q, r, o) => [s * (w + o), R + Math.sin(q) * r, z + s * Math.cos(q) * -r], r0 = R + 0.05, r1 = R + 0.1; m.quad(...[p(a, r0, 0.024), p(a2, r0, 0.024), p(a2, r1, 0.008), p(a, r1, 0.008)].reverse(), d.cacamba || d.barras ? PRETO : pintura, 0.92); } }
   // para-choques, grade, faróis, lanternas, placas
-  for (const s of [1, -1]) casco(m, (s > 0 ? [[0.24, 0.975], [0.06, 0.945], [-0.035, 0.84]] : [[-0.05, 0.86], [0.03, 0.95], [0.22, 0.99]]).map(([o, k]) => ({ z: s > 0 ? b - o : -b + o, w: w * k + 0.012, y0: 0.24, y1: 0.43, n: 5 })), tipo === 'hatch' || d.cacamba ? PRETO : pintura, { K: 16 });
+  for (const s of [1, -1]) casco(m, (s > 0 ? [[0.24, 0.975], [0.06, 0.945], [-0.035, 0.84]] : [[-0.05, 0.86], [0.03, 0.95], [0.22, 0.99]]).map(([o, k]) => ({ z: s > 0 ? b - o : -b + o, w: w * k + 0.012, y0: 0.24 + G, y1: 0.43 + G, n: 5 })), tipo === 'hatch' || d.cacamba || d.barras ? PRETO : pintura, { K: 16 });
   const yf = C - 0.33; m.bloco(0, yf, b - 0.005, w * 0.95, 0.085, 0.05, FUNDO); m.bloco(0, yf, b + 0.018, w * 0.9, 0.014, 0.012, CROMO);
   for (const s of [1, -1]) {
     m.bolota(s * w * 0.68, yf + 0.03, b - 0.075, 0.155, 0.072, 0.1, FAROL, { det: 1, irreg: 0, sombra: 0, macio: 1 });
     m.bolota(s * w * 0.74, C - 0.2, -b + 0.05, 0.1, 0.115, 0.075, LANTERNA, { det: 1, irreg: 0, sombra: 0.1, macio: 1 });
     m.bolota(s * (w * 0.96 + 0.08), C + 0.06, zb - 0.32, 0.075, 0.062, 0.05, pintura, { det: 1, irreg: 0, sombra: 0.2, macio: 1 });
   }
-  for (const s of [1, -1]) { const z = s * (b + 0.042), q = [[-0.2, 0.3, z], [0.2, 0.3, z], [0.2, 0.41, z], [-0.2, 0.41, z]]; m.quad(...(s > 0 ? q : [q[1], q[0], q[3], q[2]]), PLACA); }
+  for (const s of [1, -1]) { const z = s * (b + 0.042), q = [[-0.2, 0.3 + G, z], [0.2, 0.3 + G, z], [0.2, 0.41 + G, z], [-0.2, 0.41 + G, z]]; m.quad(...(s > 0 ? q : [q[1], q[0], q[3], q[2]]), PLACA); }
   if (d.cacamba) {
     m.caixa(-w * 0.84, C - 0.4, -b + 0.12, w * 0.84, C + 0.016, -0.5, '#3b3a40');
     for (const s of [-1, 1]) m.bloco(s * w * 0.9, C + 0.03, -b / 2 - 0.2, 0.12, 0.09, b - 0.55, pintura);
     m.bloco(0, C + 0.03, -b + 0.1, w * 1.75, 0.09, 0.09, pintura); m.bloco(0, C + 0.2, -0.52, w * 1.55, 0.05, 0.05, PRETO); for (const s of [-1, 1]) m.bloco(s * w * 0.72, C + 0.1, -0.52, 0.05, 0.22, 0.05, PRETO);
   }
+  if (d.barras) for (const s of [1, -1]) { m.bloco(s * w * 0.66, d.h + 0.05, (ta + tb) / 2, 0.035, 0.035, tb - ta - 0.2, CROMO); for (const z of [ta + 0.12, tb - 0.12]) m.bloco(s * w * 0.66, d.h + 0.02, z, 0.035, 0.06, 0.06, PRETO); }
+  if (d.asa) {
+    for (const s of [1, -1]) { m.bloco(s * w * 0.62, C + 0.09, -b + 0.24, 0.035, 0.18, 0.12, PRETO); tira(m, corpo, [[-0.95, 0.42], [-0.35, 0.46], [-0.5, 0.62], [-0.95, 0.66]], FUNDO, { fora: 0.006, partes: 2 }); }
+    casco(m, [[-0.02, 0.9], [0.06, 1], [0.24, 0.96]].map(([o, k]) => ({ z: -b + 0.12 + o, w: w * 0.86 * k, y0: C + 0.17, y1: C + 0.2 + (o > 0.1 ? -0.012 : 0.012), n: 4 })), pintura, { K: 12 });
+    for (const s of [0.3, -0.3]) m.cil(s, 0.27, -b - 0.075, 0.05, 0.055, 0.12, 12, CROMO, { eixo: 'z' });
+    m.quad([-0.09, C - 0.02, b - 0.42], [0.09, C - 0.02, b - 0.42], [0.13, C + 0.017, 1.0], [-0.13, C + 0.017, 1.0], '#f4f0e6');
+  }
   if (rack) { for (const z of [ta + 0.2, tb - 0.15]) m.bloco(0, d.h + 0.06, z, w * 1.4, 0.035, 0.05, PRETO); m.bloco(0.1, d.h + 0.18, (ta + tb) / 2, w, 0.2, 0.7, '#b8793f'); }
   if (sirene) { m.bloco(0, d.h + 0.03, -0.4, 1.0, 0.04, 0.26, PRETO); for (const [s, h] of [[-1, '#e23b3b'], [1, '#2f6de0']]) m.bloco(s * 0.25, d.h + 0.1, -0.4, 0.44, 0.1, 0.2, h); }
 }
 export function rodasCarro(m, tipo, lados = 12) {
-  const d = CARROS[tipo];
-  for (const z of d.eixos) for (const s of [-1, 1]) roda(m, s * (d.w - 0.07), 0.3, z, 0.3, 0.2, lados);
+  const d = CARROS[tipo], R = d.rr ?? 0.3;
+  for (const z of d.eixos) for (const s of [-1, 1]) roda(m, s * (d.w - 0.07), R, z, R, 0.2, lados);
 }
 export function carroInteiro(m, tipo, pintura, op) { carroceria(m, tipo, pintura, op); rodasCarro(m, tipo, op?.simples ? 9 : 12); }
 
@@ -206,6 +215,61 @@ export function rodaMoto(m) {
   m.cil(-0.07, 0, 0, 0.04, 0.04, 0.14, 10, MOTOR, { eixo: 'x' }); m.cil(0.052, 0, 0, 0.105, 0.105, 0.006, 16, CROMO, { eixo: 'x' }); // freio a disco
 }
 export const MOTO = { eixoT: -0.62, eixoD: 0.66, r: 0.31 };
+
+// ---------------------------------------------------------------- bicicleta
+export const BIKE = { eixoT: -0.54, eixoD: 0.55, r: 0.335, pedal: [0, 0.3, -0.05], braco: 0.17 };
+const MADEIRA = '#b8793f', RIPA = '#a5692f', FERRUGEM = '#8a5a45'; material(BORRACHA, RIPA, FERRUGEM);
+/** Cano reto entre dois pontos quaisquer. */
+function cano(m, a, b, r, hex, L = 7) {
+  const w = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...w) || 1; w.forEach((_, i) => (w[i] /= l));
+  const t = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u = [w[1] * t[2] - w[2] * t[1], w[2] * t[0] - w[0] * t[2], w[0] * t[1] - w[1] * t[0]], q = Math.hypot(...u); u.forEach((_, i) => (u[i] /= q));
+  const v = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]], k = cor(hex);
+  const n = (g) => [0, 1, 2].map((i) => u[i] * Math.cos(g) + v[i] * Math.sin(g)), base = m.p.length / 3;
+  for (let j = 0; j <= L; j++) { const d = n((j / L) * 6.2832); m.vert(a[0] + d[0] * r, a[1] + d[1] * r, a[2] + d[2] * r, ...d, k); m.vert(b[0] + d[0] * r, b[1] + d[1] * r, b[2] + d[2] * r, ...d, k); }
+  for (let j = 0; j < L; j++) { const i = base + j * 2; m.i.push(i, i + 2, i + 3, i, i + 3, i + 1); }
+}
+export function corpoBike(m, pintura) {
+  const { eixoT: T, r: R, pedal: P } = BIKE, selim = [0, 0.86, -0.27], topo = [0, 0.78, -0.235], guia = [0, 0.66, 0.375], guiaT = [0, 0.8, 0.325];
+  cano(m, P, topo, 0.017, pintura, 9); cano(m, topo, selim, 0.012, CROMO); cano(m, topo, [0, 0.765, 0.337], 0.017, pintura, 9); cano(m, P, guia, 0.021, pintura, 9); cano(m, guia, guiaT, 0.026, pintura, 9);
+  for (const s of [-1, 1]) { cano(m, [s * 0.02, P[1], P[2]], [s * 0.06, R, T], 0.011, pintura); cano(m, [s * 0.02, 0.76, -0.228], [s * 0.06, R, T], 0.01, pintura); cano(m, [s * 0.075, 0.745, -0.86], [s * 0.07, R, T], 0.007, CROMO, 5); m.cil(s > 0 ? 0.05 : -0.085, R, T, 0.022, 0.022, 0.035, 8, MOTOR, { eixo: 'x' }); }
+  // remendo de fita no quadro: a Magrela já viu coisa
+  cano(m, [0, 0.4, 0.052], [0, 0.45, 0.112], 0.026, '#c9ccd1', 9); cano(m, [0, 0.62, -0.166], [0, 0.66, -0.182], 0.019, FERRUGEM, 9);
+  casco(m, [{ z: -0.4, w: 0.07, y0: 0.87, y1: 0.925, n: 3 }, { z: -0.34, w: 0.095, y0: 0.86, y1: 0.93, n: 3 }, { z: -0.24, w: 0.06, y0: 0.865, y1: 0.925, n: 3 }, { z: -0.11, w: 0.026, y0: 0.875, y1: 0.915, n: 3 }], BANCO, { K: 14 });
+  // coroa, catraca e corrente
+  m.cil(-0.045, P[1], P[2], 0.095, 0.095, 0.008, 18, CROMO, { eixo: 'x' }); m.cil(-0.045, R, T, 0.04, 0.04, 0.01, 12, MOTOR, { eixo: 'x' });
+  cano(m, [-0.041, P[1] + 0.09, P[2]], [-0.041, R + 0.037, T], 0.005, PRETO, 4); cano(m, [-0.041, P[1] - 0.09, P[2]], [-0.041, R - 0.037, T], 0.005, PRETO, 4);
+  // paralama traseiro
+  for (let k = 0; k < 8; k++) { const A = 1.35 + k * 0.2, B = A + 0.2, q = R + 0.03, p = (t, x) => [x, R + Math.sin(t) * q, T + Math.cos(t) * q], l = 0.03; m.quad(p(B, l), p(B, -l), p(A, -l), p(A, l), pintura); m.quad(p(A, l), p(A, -l), p(B, -l), p(B, l), PRETO); }
+  m.bolota(0, 0.56, -0.905, 0.03, 0.03, 0.014, LANTERNA, { irreg: 0, macio: 1, sombra: 0 });
+  // bagageiro e caixote de feira amarrado
+  for (const x of [-0.075, 0, 0.075]) cano(m, [x, 0.745, -0.86], [x, 0.745, -0.3], 0.007, CROMO, 5); cano(m, [-0.075, 0.745, -0.86], [0.075, 0.745, -0.86], 0.007, CROMO, 5);
+  const c = { x: 0.225, z0: -0.92, z1: -0.46, y: 0.755 };
+  m.caixa(-c.x, c.y, c.z0, c.x, c.y + 0.02, c.z1, RIPA, { fundo: true });
+  for (let k = 0; k < 3; k++) { const y = c.y + 0.035 + k * 0.082, h = k % 2 ? MADEIRA : RIPA; for (const s of [-1, 1]) m.bloco(s * c.x, y + 0.03, (c.z0 + c.z1) / 2, 0.012, 0.064, c.z1 - c.z0, h); for (const z of [c.z0, c.z1]) m.bloco(0, y + 0.03, z, c.x * 2, 0.064, 0.012, h); }
+  for (const s of [-1, 1]) for (const z of [c.z0 + 0.02, c.z1 - 0.02]) m.bloco(s * (c.x - 0.016), c.y + 0.13, z, 0.024, 0.25, 0.024, MADEIRA);
+}
+/** Pedivela: gira com a roda. Origem no eixo do pedal. */
+export function pedais(m) {
+  const L = BIKE.braco; m.cil(-0.07, 0, 0, 0.018, 0.018, 0.14, 8, MOTOR, { eixo: 'x' });
+  for (const s of [-1, 1]) { m.bloco(s * 0.07, (s * L) / 2, 0, 0.014, L, 0.022, CROMO); m.bloco(s * 0.12, s * L, 0, 0.09, 0.02, 0.055, PRETO); }
+}
+export function garfoBike(m, pintura) {
+  const R = BIKE.r, alto = [0, 0.52, -0.24];
+  for (const s of [-1, 1]) cano(m, [s * 0.05, 0, 0], [s * 0.045, 0.32, -0.165], 0.012, pintura); m.bloco(0, 0.33, -0.17, 0.115, 0.03, 0.03, pintura);
+  cano(m, [0, 0.33, -0.17], alto, 0.013, CROMO); cano(m, alto, [0, 0.565, -0.2], 0.014, CROMO);
+  cano(m, [-0.1, 0.565, -0.2], [0.1, 0.565, -0.2], 0.012, CROMO);
+  for (const s of [-1, 1]) { cano(m, [s * 0.1, 0.565, -0.2], [s * 0.2, 0.625, -0.225], 0.012, CROMO); cano(m, [s * 0.2, 0.625, -0.225], [s * 0.29, 0.625, -0.33], 0.012, CROMO); cano(m, [s * 0.265, 0.625, -0.3], [s * 0.325, 0.625, -0.375], 0.018, BANCO); }
+  m.bolota(0.12, 0.605, -0.19, 0.03, 0.024, 0.03, CROMO, { irreg: 0, macio: 1, sombra: 0.1 }); // campainha
+  m.cil(0, 0.45, -0.14, 0.035, 0.05, 0.05, 10, CROMO, { eixo: 'z' }); m.bolota(0, 0.45, -0.085, 0.044, 0.044, 0.015, FAROL, { irreg: 0, macio: 1, sombra: 0 });
+  for (let k = 0; k < 6; k++) { const A = 0.95 + k * 0.22, B = A + 0.22, q = R + 0.028, p = (t, x) => [x, Math.sin(t) * q, Math.cos(t) * q], l = 0.028; m.quad(p(B, l), p(B, -l), p(A, -l), p(A, l), pintura); m.quad(p(A, l), p(A, -l), p(B, -l), p(B, l), PRETO); }
+}
+export function rodaBike(m) {
+  const L = 22, R = BIKE.r, arco = (x0, r0, x1, r1, hex) => m.cil(x0, 0, 0, r0, r1, x1 - x0, L, hex, { eixo: 'x', tampas: false });
+  arco(-0.021, R - 0.018, -0.011, R, PNEU); arco(-0.011, R, 0.011, R, PNEU); arco(0.011, R, 0.021, R - 0.018, PNEU);
+  for (const s of [-1, 1]) for (let k = 0; k < L; k++) { const a = (k / L) * 6.2832, b = ((k + 1) / L) * 6.2832, p = (t, r, x) => [s * x, Math.cos(t) * r, Math.sin(t) * r], q = (r0, x0, r1, x1, hex) => { const f = [p(a, r0, x0), p(b, r0, x0), p(b, r1, x1), p(a, r1, x1)]; m.quad(...(s > 0 ? f.reverse() : f), hex); }; q(R - 0.036, 0.016, R - 0.018, 0.021, PNEU); q(R - 0.054, 0.014, R - 0.036, 0.016, ARO); }
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * 3.1416, c = Math.cos(a) * (R - 0.05), s = Math.sin(a) * (R - 0.05), e = 0.0045; for (const v of [1, -1]) m.quad([v * 0.004, -c - e * Math.sin(a) * v, -s + e * Math.cos(a) * v], [v * 0.004, -c + e * Math.sin(a) * v, -s - e * Math.cos(a) * v], [v * 0.004, c + e * Math.sin(a) * v, s - e * Math.cos(a) * v], [v * 0.004, c - e * Math.sin(a) * v, s + e * Math.cos(a) * v], CROMO); }
+  m.cil(-0.045, 0, 0, 0.02, 0.02, 0.09, 8, MOTOR, { eixo: 'x' });
+}
 
 /** Moto completa e parada, para o trânsito e para enfeite. */
 export function motoInteira(m, pintura, op, mat4) {

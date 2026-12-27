@@ -36,3 +36,8 @@ export const relogio = (s) => {
   s = Math.max(0, Math.ceil(s));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
+
+export const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
+export const entre = (a, b) => a + Math.random() * (b - a);
+/** Pega o valor ou, se for função, o que ela devolve. */
+export const valor = (v, ...a) => (typeof v === 'function' ? v(...a) : v);

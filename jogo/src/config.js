@@ -11,6 +11,18 @@ export const CFG = {
     entreEixos: 2.5, esterco: 0.6, aLat: 10.5, respDir: 5.5, raio: 0.86, comprimento: 1.25,
   },
 
+  // bicicleta: sai da base da moto, mas é a perna que empurra
+  bike: {
+    acel: 4.4, freio: 11, vmax: 9.8, re: 2, vre: 1.4, arrasto: 0.035, rolagem: 0.6,
+    entreEixos: 1.06, esterco: 0.7, aLat: 10, respDir: 8, raio: 0.38, comprimento: 0.5,
+  },
+
+  // o que muda de um veículo para outro, por cima da base do tipo dele
+  motores: {
+    marimbondo: { acel: 11.5, vmax: 24.5 }, caramujo: { acel: 5.4, vmax: 18.5 }, jatoba: { acel: 6.4, vmax: 21, entreEixos: 2.8 }, curio: { acel: 8.2, vmax: 25 },
+    capivara: { acel: 8.6, vmax: 26, raio: 0.93, comprimento: 1.35, entreEixos: 2.8 }, tie: { acel: 13, vmax: 33, aLat: 14.5, freio: 20 },
+  },
+
   // Grau: pêndulo invertido. Segurar empina, soltar baixa; passou do limite, cai.
   grau: {
     velMin: 2.2, equilibrio: 0.92, limite: 1.36, gravidade: 9.5, motor: 13.5,
@@ -26,4 +38,13 @@ export const CFG = {
   video: { dprMax: 1.6, dprMin: 0.7, alvoMs: 20, sombra: 2048 },
 
   distPessoas: 75,
+
+  // Vida: quanto tempo real dura uma hora da vila, e em quantas horas a barriga ronca.
+  vida: { segPorHora: 28, horasFome: 15, horasAperto: 14 },
+
+  policia: {
+    chama: 25, reforco: 65, // procurado que põe a 1ª e a 2ª viatura na rua
+    ve: 38, some: 6, esfria: 1.7, // metros de visão, segundos até perder a pista, quanto baixa por segundo
+    vmax: 12.8, correPm: 5.4,
+  },
 };

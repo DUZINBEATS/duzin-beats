@@ -3,6 +3,8 @@
 //   dinheiro {valor, motivo, origem}   infracao {tipo, x, z}     solavanco {forca}
 //   batida {forca}   tombo {}          atropelou {pessoa}        grau {segundos, caiu}
 //   montou {veiculo} desmontou {veiculo}   missao {tipo: 'inicio'|'fim'|'falha', id}
+//   hora {hora, dia, pulo}   dia {dia}   laco {quem, valor}   rumo {valor}   crime {tipo, x, z, peso}
+//   recado {de, texto}   preso {}   assalto {loja}   visual {}   escolha {marca, opcao}
 const ouvintes = new Map();
 export const eventos = {
   em(nome, fn) {

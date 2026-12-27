@@ -6,15 +6,17 @@ import { eventos } from '../nucleo/eventos.js';
 import { altura, agua, tipoEm, T, LIMITE } from '../mundo/mapa.js';
 import { resolve } from '../mundo/colisao.js';
 import { daSombra, pisa, mostraSombra } from '../mundo/luz.js';
-import { malha, carroceria, painel, volante, roda, corpoMoto, garfoMoto, rodaMoto, MOTO, CARROS } from './modelos.js';
+import { malha, carroceria, painel, volante, roda, corpoMoto, garfoMoto, rodaMoto, corpoBike, garfoBike, rodaBike, pedais, MOTO, BIKE, CARROS } from './modelos.js';
 
 const ATRITO = { [T.AREIA]: 0.75, [T.GRAMA]: 0.35, [T.TERRA]: 0.14, [T.MATO]: 0.5, [T.MORRO]: 0.25 };
 const PARADO = { acel: 0, freio: 0, dir: 0, grau: false };
 
 export class Veiculo {
-  constructor(cena, mat, { id, nome, tipo, x, z, yaw = 0, pintura, modelo = 'hatch', bau }) {
-    Object.assign(this, { id, nome, tipo, x, z, yaw, modelo });
-    this.p = CFG[tipo]; this.casa = { x, z, yaw };
+  /** dono: 'meu' | 'venda' | 'alheio' | 'emprestado'. Só os três primeiros mudam o que o botão oferece. */
+  constructor(cena, mat, { id, nome, artigo = 'a', tipo, x, z, yaw = 0, pintura, modelo = tipo === 'moto' ? 'moto' : 'hatch', bau, dono = 'meu' }) {
+    Object.assign(this, { id, nome, artigo, tipo, x, z, yaw, modelo, dono });
+    this.bike = modelo === 'bike';
+    this.p = { ...CFG[this.bike ? 'bike' : tipo], ...CFG.motores[id] }; this.casa = { x, z, yaw };
     this.v = 0; this.vy = 0; this.dir = 0; this.noAr = false; this.y = altura(x, z); this.yVis = this.y;
     this.pitch = 0; this.roll = 0; this.acelVis = 0;
     this.grau = 0; this.vGrau = 0; this.tempoGrau = 0;
@@ -23,30 +25,34 @@ export class Veiculo {
     const peca = (fn, pai) => { const o = new THREE.Mesh(malha(fn), mat); o.receiveShadow = true; pai.add(o); if (fn !== volante && !fn.dentro) daSombra(o, this); return o; };
     pisa(this, x, z);
     if (tipo === 'moto') {
-      this.giro = new THREE.Group(); this.giro.position.z = MOTO.eixoT; this.raiz.add(this.giro);
-      this.corpo = new THREE.Group(); this.corpo.position.z = -MOTO.eixoT; this.giro.add(this.corpo);
-      peca((m) => corpoMoto(m, pintura, { bau }), this.corpo);
-      this.garfo = new THREE.Group(); this.garfo.position.set(0, MOTO.r, MOTO.eixoD); this.corpo.add(this.garfo);
-      peca((m) => garfoMoto(m, pintura), this.garfo);
-      this.rodas = [peca(rodaMoto, this.garfo), peca(rodaMoto, this.corpo)];
-      this.rodas[1].position.set(0, MOTO.r, MOTO.eixoT);
+      const g = this.bike ? BIKE : MOTO, faz = this.bike ? [corpoBike, garfoBike, rodaBike] : [corpoMoto, garfoMoto, rodaMoto]; this.raioRoda = g.r;
+      this.giro = new THREE.Group(); this.giro.position.z = g.eixoT; this.raiz.add(this.giro);
+      this.corpo = new THREE.Group(); this.corpo.position.z = -g.eixoT; this.giro.add(this.corpo);
+      peca((m) => faz[0](m, pintura, { bau }), this.corpo);
+      this.garfo = new THREE.Group(); this.garfo.position.set(0, g.r, g.eixoD); this.corpo.add(this.garfo);
+      peca((m) => faz[1](m, pintura), this.garfo);
+      this.rodas = [peca(faz[2], this.garfo), peca(faz[2], this.corpo)];
+      this.rodas[1].position.set(0, g.r, g.eixoT);
+      if (this.bike) { this.pedal = peca(pedais, this.corpo); this.pedal.position.set(...g.pedal); }
     } else {
       this.corpo = new THREE.Group(); this.raiz.add(this.corpo);
       peca((m) => carroceria(m, modelo, pintura), this.corpo);
       this.dentro = peca(Object.assign((m) => painel(m, modelo, pintura), { dentro: true }), this.corpo); this.dentro.visible = false;
       this.volante = peca(volante, this.corpo); this.volante.visible = false;
       this.volante.position.set(0.36, CARROS[modelo].capo + 0.03, CARROS[modelo].cab[1] - 0.42); this.volante.rotation.x = -0.45;
-      const d = CARROS[modelo];
+      const d = CARROS[modelo], R = (this.raioRoda = d.rr ?? 0.3);
       this.rodas = [];
       for (const z of [d.eixos[1], d.eixos[0]]) for (const s of [1, -1]) {
-        const g = new THREE.Group(); g.position.set(s * (d.w - 0.06), 0.3, z); g.rotation.order = 'YXZ'; this.raiz.add(g);
-        peca((m) => roda(m, 0, 0, 0, 0.3, 0.2, 18), g); this.rodas.push(g);
+        const g = new THREE.Group(); g.position.set(s * (d.w - 0.06), R, z); g.rotation.order = 'YXZ'; this.raiz.add(g);
+        peca((m) => roda(m, 0, 0, 0, R, 0.2, 18), g); this.rodas.push(g);
       }
     }
     this.sincroniza(0.016);
   }
 
   get rapidez() { return Math.abs(this.v); }
+  /** 'na Magrela', 'no Caramujo' */
+  get no() { return `n${this.artigo} ${this.nome}`; }
 
   /** Volta para onde nasceu (ou para um ponto dado), em pé e parada. */
   leva(x = this.casa.x, z = this.casa.z, yaw = this.casa.yaw) {
@@ -58,6 +64,7 @@ export class Veiculo {
   atualiza(dt, c = PARADO) {
     const P = this.p, moto = this.tipo === 'moto', sn = Math.sin(this.yaw), cs = Math.cos(this.yaw);
     if (this.tombada) c = PARADO;
+    const vmax = P.vmax * (c.folego ?? 1);
     this.dir = amortece(this.dir, c.dir, P.respDir, dt);
     this.acelVis = c.acel;
 
@@ -66,7 +73,7 @@ export class Veiculo {
     let a = 0; const v = this.v;
     const forca = c.grau && moto && v > 1 ? Math.max(c.acel, 0.62) : c.acel;
     if (!this.noAr) {
-      if (forca > 0) a += v < -0.2 ? P.freio : P.acel * forca * Math.max(0, 1 - (v / P.vmax) ** 2);
+      if (forca > 0) a += v < -0.2 ? P.freio : P.acel * forca * Math.max(0, 1 - (v / vmax) ** 2);
       if (c.freio > 0) a -= v > 0.3 ? P.freio * c.freio : v > -P.vre ? P.re : 0;
       if (this.tombada) a -= Math.sign(v) * Math.min(Math.abs(v) / dt, 13);
       else if (!forca && !c.freio) a -= Math.sign(v) * Math.min(Math.abs(v) / dt, P.rolagem);
@@ -114,7 +121,8 @@ export class Veiculo {
     // inclinação: moto deita para dentro da curva, carro joga para fora
     const alvo = this.tombada ? 1.42 : moto ? limita(Math.atan((w * this.v) / 9.8), -0.75, 0.75) * (1 - 0.6 * Math.min(1, this.grau)) : limita(-w * this.v * 0.006, -0.07, 0.07);
     this.roll = amortece(this.roll, alvo, this.tombada ? 9 : 8, dt);
-    this.giroRoda += (this.v * dt) / 0.31;
+    this.giroRoda += (this.v * dt) / this.raioRoda;
+    if (this.bike && c.acel > 0) this.giroPedal = (this.giroPedal ?? 0) + (this.v * dt * 0.42) / this.raioRoda;
     this.sincroniza(dt);
   }
 
@@ -171,6 +179,7 @@ export class Veiculo {
     if (this.tipo === 'moto') {
       this.giro.rotation.x = -this.grau; this.garfo.rotation.y = -this.dir * mistura(0.5, 0.12, limita(this.rapidez / 12, 0, 1));
       for (const r of this.rodas) r.rotation.x = this.giroRoda;
+      if (this.pedal) this.pedal.rotation.x = this.giroPedal ?? 0;
     } else {
       this.corpo.rotation.set(limita(-this.acelVis * 0.012 + 0, -0.05, 0.05), 0, 0);
       this.volante.rotation.z = this.dir * 1.6;
