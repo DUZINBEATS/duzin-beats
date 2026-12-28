@@ -1,6 +1,6 @@
 // Quanto o jogo pesa e onde o processador gasta o tempo. Os desenhos viram nada: aqui se mede só o que é nosso.
 //   npm run medir                         abertura (tempo por função) e memória
-//   npm run medir -- quadro moto 14       um quadro a pé, de bike, de moto ou de carro, na hora pedida
+//   npm run medir -- quadro moto 14       um quadro a pé, de bike, moto ou carro na vila, de jet no lago ou a pé no bar
 //   npm run medir -- igual A.html B.html  as mesmas doze fotos nas duas versões: quantos pontos mudaram
 // O número vale para comparar uma versão com a outra na mesma máquina. Nunca meça com outra coisa pesada rodando.
 import { createRequire } from 'node:module';
@@ -101,29 +101,47 @@ async function memoria(html) {
   console.log('  ' + JSON.stringify(await p.evaluate(() => jogo.peso())));
   await b.close();
 }
-/** Volta de quarteirão, sempre a mesma: 3 s de aquecimento e 16 s medidos. */
+const QUARTEIRAO = [
+  [-60, 22.5],
+  [64, 22.5],
+  [72.5, 14],
+  [72.5, -42],
+  [64, -47.5],
+  [-64, -47.5],
+  [-72.5, -42],
+  [-72.5, 14],
+];
+/** Na represa os números já são do mundo: a volta do lago em torno do Boia Bar e o vai e vem da passarela. */
+const NO_LAGO = {
+  jet: [
+    [640, -22],
+    [652, -84],
+    [724, -84],
+    [736, -22],
+  ],
+  bar: [
+    [688.5, -39],
+    [697, -45],
+    [688.5, -39],
+    [688.5, 9],
+  ],
+};
+/** Uma volta sempre igual: 3 s de aquecimento e 16 s medidos. */
 async function quadro(html, como = 'moto', hora = 14) {
   const { b, p, c } = await abre(html);
+  const volta = { como, lago: como in NO_LAGO, volta: NO_LAGO[como] ?? QUARTEIRAO };
   await comeca(p, +hora);
-  await p.evaluate((como) => {
+  await p.evaluate(({ como, lago, volta }) => {
     const J = jogo.jogador;
-    const cantos = [
-      [-60, 22.5],
-      [64, 22.5],
-      [72.5, 14],
-      [72.5, -42],
-      [64, -47.5],
-      [-64, -47.5],
-      [-72.5, -42],
-      [-72.5, 14],
-    ].map(([x, z]) => mundo.W(x, z));
+    const cantos = volta.map(([x, z]) => (lago ? { x, z } : mundo.W(x, z)));
     const { x, z } = cantos[0];
     const yaw = Math.PI / 2;
     let k = 1;
     let v = null;
+    if (lago) estado.represa.pulseira = estado.tempo.dia;
     J.poe(x, z, yaw);
-    if (como !== 'pe') {
-      const modelo = { moto: 'ligeira', carro: 'drible' }[como];
+    if (como !== 'pe' && como !== 'bar') {
+      const modelo = { moto: 'ligeira', carro: 'drible', jet: 'jet' }[como];
       v = modelo ? jogo.poeVeiculo({ modelo, id: 'medir', x, z, yaw, dono: 'meu' }) : jogo.veiculo('magrela');
       v.leva(x, z, yaw);
       J.monta(v);
@@ -157,7 +175,7 @@ async function quadro(html, como = 'moto', hora = 14) {
       return (performance.now() - t) / n;
     };
     window.anda(180);
-  }, como);
+  }, volta);
   await perfila(c);
   const N = 960;
   const ms = await p.evaluate((n) => window.anda(n), N);
