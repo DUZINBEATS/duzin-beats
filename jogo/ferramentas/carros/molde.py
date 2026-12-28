@@ -4,7 +4,7 @@ Medidas em metros: x = esquerda, y = altura, z = frente; z = 0 no meio do entre-
 import os, sys, itertools
 import numpy as np, numba as nb
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(AQUI, '..', 'gente'), os.path.join(AQUI, '..')]
-MAT = ['PINTURA', 'PINTURA2', 'PLASTICO', 'BRILHO', 'BANCO', 'ALUMINIO', 'CROMADO', 'ACO', 'MOTOR', 'BORRACHA', 'ARO', 'FAROL', 'PISCA', 'LANTERNA', 'ESPELHO', 'CABO', 'ESCAPE', 'LAMPADA', 'QUADRO', 'CORRENTE', 'PAINEL', 'ADESIVO', 'VIDRO', 'PLACA', 'TECIDO', 'TUBO', 'SIRENE']
+MAT = ['PINTURA', 'PINTURA2', 'PLASTICO', 'BRILHO', 'BANCO', 'ALUMINIO', 'CROMADO', 'ACO', 'MOTOR', 'BORRACHA', 'ARO', 'FAROL', 'PISCA', 'LANTERNA', 'ESPELHO', 'CABO', 'ESCAPE', 'LAMPADA', 'QUADRO', 'CORRENTE', 'PAINEL', 'ADESIVO', 'VIDRO', 'PLACA', 'TECIDO', 'TUBO', 'SIRENE', 'LONA', 'ESTOFADO', 'ACRILICO']
 M = {n: i for i, n in enumerate(MAT)}
 un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 

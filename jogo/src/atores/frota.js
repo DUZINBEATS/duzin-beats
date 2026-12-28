@@ -8,7 +8,7 @@ import { KITS, pintaKits, CAMADA_LETRAS } from './adesivos.js';
 const LARG = 48, F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42 }, { sin, cos, min, max } = Math;
 /** Cor (como se vê), aspereza e metal de cada material, na ordem de ferramentas/motos/ligeira.py. */
 export const MATERIAIS = {
-  PINTURA: ['#ffffff', 0.2, 0], PINTURA2: ['#ffffff', 0.24, 0], PLASTICO: ['#1b1c1e', 0.6, 0], BRILHO: ['#101113', 0.2, 0.1], BANCO: ['#17171a', 0.72, 0], ALUMINIO: ['#9b9ea2', 0.42, 0.85], CROMADO: ['#d2d6da', 0.12, 1], ACO: ['#8d9195', 0.3, 1], MOTOR: ['#54575b', 0.5, 0.75], BORRACHA: ['#1a1a1b', 0.88, 0], ARO: ['#ffffff', 0.3, 0.35], FAROL: ['#c9d0d6', 0.07, 0.35], PISCA: ['#d98a35', 0.12, 0.1], LANTERNA: ['#b0141a', 0.16, 0], ESPELHO: ['#dfe6ea', 0.03, 1], CABO: ['#141416', 0.66, 0], ESCAPE: ['#212225', 0.46, 0.55], LAMPADA: ['#ffe9c4', 0.2, 0], QUADRO: ['#141517', 0.38, 0.2], CORRENTE: ['#6d6355', 0.45, 0.85], PAINEL: ['#0b0f16', 0.1, 0], ADESIVO: ['#ffffff', 0.3, 0], VIDRO: ['#15191c', 0.05, 0.1], PLACA: ['#e8e9e6', 0.5, 0], TECIDO: ['#3b3d42', 0.95, 0], TUBO: ['#c5c9cd', 0.16, 1], SIRENE: ['#ffffff', 0.12, 0],
+  PINTURA: ['#ffffff', 0.2, 0], PINTURA2: ['#ffffff', 0.24, 0], PLASTICO: ['#1b1c1e', 0.6, 0], BRILHO: ['#101113', 0.2, 0.1], BANCO: ['#17171a', 0.72, 0], ALUMINIO: ['#9b9ea2', 0.42, 0.85], CROMADO: ['#d2d6da', 0.12, 1], ACO: ['#8d9195', 0.3, 1], MOTOR: ['#54575b', 0.5, 0.75], BORRACHA: ['#1a1a1b', 0.88, 0], ARO: ['#ffffff', 0.3, 0.35], FAROL: ['#c9d0d6', 0.07, 0.35], PISCA: ['#d98a35', 0.12, 0.1], LANTERNA: ['#b0141a', 0.16, 0], ESPELHO: ['#dfe6ea', 0.03, 1], CABO: ['#141416', 0.66, 0], ESCAPE: ['#212225', 0.46, 0.55], LAMPADA: ['#ffe9c4', 0.2, 0], QUADRO: ['#141517', 0.38, 0.2], CORRENTE: ['#6d6355', 0.45, 0.85], PAINEL: ['#0b0f16', 0.1, 0], ADESIVO: ['#ffffff', 0.3, 0], VIDRO: ['#15191c', 0.05, 0.1], PLACA: ['#e8e9e6', 0.5, 0], TECIDO: ['#3b3d42', 0.95, 0], TUBO: ['#c5c9cd', 0.16, 1], SIRENE: ['#ffffff', 0.12, 0], LONA: ['#ffffff', 0.86, 0], ESTOFADO: ['#ffffff', 0.55, 0], ACRILICO: ['#4d6f7d', 0.06, 0.45],
 };
 const ORDEM = Object.keys(MATERIAIS), ID = Object.fromEntries(ORDEM.map((n, i) => [n, i]));
 const k0 = new THREE.Color(), lin = (hex) => { k0.set(hex); return [k0.r, k0.g, k0.b]; };
@@ -36,7 +36,7 @@ const VERTICE = (v) => v
   .replace('#include <beginnormal_vertex>', `${OSSO} vec3 objectNormal = vec3(dot(fA.xyz, normal), dot(fB.xyz, normal), dot(fC.xyz, normal));`)
   .replace('#include <begin_vertex>', `vec3 transformed = vec3(dot(fA, vec4(position, 1.)), dot(fB, vec4(position, 1.)), dot(fC, vec4(position, 1.)));
     { int m = int(q.y + .5); vPal = pal[m]; vMt = vec3(met[m], float(m), q.z); vec4 c1 = FICHA(${F.COR1}), c2 = FICHA(${F.COR2}), c3 = FICHA(${F.COR3});
-      if (m == ${ID.PINTURA}) vPal.rgb = c1.rgb; else if (m == ${ID.PINTURA2}) vPal.rgb = c2.rgb; else if (m == ${ID.ARO}) vPal.rgb = c3.rgb;
+      if (m == ${ID.PINTURA} || m == ${ID.LONA}) vPal.rgb = c1.rgb; else if (m == ${ID.PINTURA2} || m == ${ID.ESTOFADO}) vPal.rgb = c2.rgb; else if (m == ${ID.ARO}) vPal.rgb = c3.rgb;
       vLz = FICHA(${F.LUZ}); vK1 = FICHA(${F.KITA}); vK2 = FICHA(${F.KITB}); vK2.w = c1.w; vO = position; vNo = normal; vUv2 = uvm; vOc = q.x/255.; }`);
 const FRAGMENTO = (f) => f
   .replace('#include <common>', `#include <common>

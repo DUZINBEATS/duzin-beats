@@ -22,6 +22,12 @@ export const CFG = {
     esterco: 0.92, vGuidao: 6, vira: [3.8, 2.9], volta: 5.2, curva: 0.62, aderencia: 1.12, deita: [0.3, 0.66], vDeita: 9, agil: 9.5, mola: 15, amort: 0.6, mergulho: 0.002, raio: 0.34, comprimento: 0.52,
   },
 
+  // barco: calado = fundura que ele pede; plana = velocidade em que sobe na água; gruda = quanto o casco segura de lado; corta = quanto perde sem gás
+  barco: {
+    acel: 6.4, freio: 4.6, vmax: 19.5, re: 1.7, vre: 2.4, arrasto: 0.05, corta: 2.6, entreEixos: 2, R: 0.3, vira: [3.6, 2.8], volta: 5, gira: 1.3, responde: 3.6, gruda: 2.3, escorrega: 0.78,
+    deita: 0.36, sobe: 0.14, plana: 6.5, bico: 0.15, mergulho: 0.011, mola: 7, fundo: 0.2, calado: 0.5, raio: 0.6, comprimento: 1.2, inercia: 1.1, gasta: 0.0012, marchas: [1],
+  },
+
   // Grau: pêndulo invertido. O botão levanta, o acelerador segura no alto, soltar o gás baixa, o freio derruba a frente
   // na hora; segurou o botão demais, passa do ponto e cai. Perto do equilíbrio ela fica calma: é onde se segura o grau.
   // rl = o contrário: freio da frente segurado levanta a traseira; demais, capota por cima.
