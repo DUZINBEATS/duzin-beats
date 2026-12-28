@@ -20,7 +20,7 @@ export class Lar {
   /** Cena de acordar. A primeira é a abertura do jogo. */
   acorda(primeira = false) {
     const j = this.jogo, p = j.jogador, cam = j.camera; j.trava(true); j.semTela = true; p.veste({ pe: null }); p.poe(C.x, C.z, C.yaw); const deita = () => DEITADO(j);
-    p.faz(1e9, (k, t) => dormindo(t), { fica: true, raiz: deita }); cam.modo = 'terceira';
+    p.faz(1e9, (k, t) => dormindo(t), { fica: true, raiz: deita }); if (cam.modo === 'primeira') cam.alterna(1);
     cam.planta([C.x + 1.75, j.alt(C.x, C.z) + 1.62, C.z - 1.25], [C.x - 0.05, j.alt(C.x, C.z) + 0.62, C.z + 0.55], 42);
     const levanta = () => {
       const y0 = j.alt(C.pe.x, C.pe.z), Q = 0.95, d0 = DEITADO(j); p.acao = null; p.x = C.x; p.z = C.z; cam.planta([C.x + 2.6, y0 + 1.5, C.z - 1.9], [C.x + 0.35, y0 + 0.72, C.z + 0.02], 46);

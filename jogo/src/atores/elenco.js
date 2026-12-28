@@ -292,7 +292,7 @@ export class Elenco {
       const A = junta(J[6], P, s * OX, SK.ombroY - SK.peito, 0, om, 0, s * ab); poe(4 + d, A, s * OX, SK.ombroY, SK.z, CS, s * SN);
       const U = g ? junta(J[7], A, 0, 0, 0, 0, -s * g, 0) : A, N = junta(J[8], U, 0, -SK.braco, 0, ct, 0, 0); poe(5 + d, N, bx, by, SK.z, CS, s * SN);
       poe(6 + d, junta(J[9], N, 0, -SK.ante, 0, ma, 0, 0), s * (OX + SN * (SK.braco + SK.ante)), SK.ombroY - CS * (SK.braco + SK.ante), SK.z, CS, s * SN);
-      const cx = q ? p.cxD : p.cxE, jl = q ? p.jlD : p.jlE, pe = (q ? p.peD : p.peE) ?? max(-0.7, min(0.6, -(cx + jl))), X = junta(J[10], H, s * SK.coxaX, 0, 0, cx, 0, s * p.abre); poe(10 + d, X, s * SK.coxaX, Q0, 0);
+      const cx = q ? p.cxD : p.cxE, jl = q ? p.jlD : p.jlE, pe = (q ? p.peD : p.peE) ?? max(-0.7, min(0.6, -(cx + jl))), X = junta(J[10], H, s * SK.coxaX, 0, 0, cx, 0, s * (p.abre + (q ? p.lD : p.lE))); poe(10 + d, X, s * SK.coxaX, Q0, 0);
       const N2 = junta(J[11], X, 0, -SK.coxa, 0, jl, 0, 0); poe(11 + d, N2, s * SK.coxaX, Q0 - SK.coxa, 0); poe(12 + d, junta(J[9], N2, 0, -SK.canela, 0, pe, 0, 0), s * SK.coxaX, SK.torn, 0);
     }
   }

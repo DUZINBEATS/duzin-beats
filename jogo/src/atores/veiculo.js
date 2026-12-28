@@ -86,7 +86,9 @@ export class Veiculo {
     const lento = limita((4.2 - av) / 2.6, 0, 1); if (lento > 0) { const wk = (nv * Math.tan(de)) / L; w = mistura(w, wk, lento * (m ? 0.4 : 1)); vl = mistura(vl, wk * b, lento * (m ? 0.4 : 1)); }
     if (!c.acel && !c.freio && abs(nv) < 0.14) { this.v = 0; this.lat *= 0.6; this.giro *= 0.6; } else { this.v = (fr || m) && sign(nv) !== sign(v) && av > 0.05 && !c.acel ? 0 : nv; this.lat = vl; this.giro = limita(w, -3.4, 3.4); }
     this.ax = amortece(this.ax, ax, 14, dt);
-    this.derrapa = max(abs(aR) - 0.13, abs(aF) - 0.2, m && av > 3 ? 0.25 : 0, 0) * min(1, av / 6); if (fr > P.freio * 0.9 && av > 9) this.derrapa = max(this.derrapa, 0.12); if (tr * (1 - puxaF * 0.4) > mi * G * 0.52 && av < 5 && c.acel > 0.9) this.derrapa = max(this.derrapa, 0.16);
+    // quanto cada eixo está escorregando: serve para o som, a marca no chão e a fumaça
+    const q = min(1, av / 6), trava = fr > P.freio * 0.9 && av > 9; this.rT = max(abs(aR) - 0.13, m && av > 3 ? 0.25 : 0, 0) * q; this.rF = max(abs(aF) - 0.2, 0) * q; if (trava) { this.rF = max(this.rF, 0.13); this.rT = max(this.rT, 0.1); }
+    if (tr * (1 - puxaF * 0.4) > mi * G * 0.52 && av < 5 && c.acel > 0.9) { if (puxaF > 0.5) this.rF = max(this.rF, 0.18); else this.rT = max(this.rT, 0.18); } this.derrapa = max(this.rF, this.rT);
     this._anda(dt);
   }
 
@@ -108,7 +110,7 @@ export class Veiculo {
     this.giro = this.tombada ? this.giro * exp(-3 * dt) : amortece(this.giro, -limita(w, -3.2, 3.2), 16, dt);
     this.esterco = limita(-this.dir * mistura(0.52, 0.05, limita(av / 10, 0, 1)), -0.6, 0.6);
     // traseira que escapa quando freia deitado ou pisa em areia
-    const pede = abs(v * this.giro) + (c.freio && v > 4 ? P.freio * 0.42 : 0), passa = max(0, pede - mi * G * 1.02); this.lat += (passa * -sign(this.giro || 1) * 0.35 - this.lat * (P.gruda ?? 9) * this.solo[1]) * dt; this.derrapa = limita(passa * 0.08 + (c.freio && v > 9 ? 0.14 : 0), 0, 0.6);
+    const pede = abs(v * this.giro) + (c.freio && v > 4 ? P.freio * 0.42 : 0), passa = max(0, pede - mi * G * 1.02); this.lat += (passa * -sign(this.giro || 1) * 0.35 - this.lat * (P.gruda ?? 9) * this.solo[1]) * dt; this.derrapa = this.rT = limita(passa * 0.08 + (c.freio && v > 9 ? 0.14 : 0) + (this.tombada && av > 1 ? 0.12 : 0), 0, 0.6); this.rF = c.freio && v > 11 ? 0.08 : 0;
     this.ay = v * this.giro; this._anda(dt);
   }
 

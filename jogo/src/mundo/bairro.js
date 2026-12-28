@@ -10,9 +10,10 @@ import { favela, mirante } from './favela.js';
 import { quarteiroes, patioDaOficina, feira, campo, praca, orla, postes, miudezas } from './centro.js';
 import { baixada, viaduto, servicos, chique, condominio, parque, pier, mata, horizonte } from './distrito.js';
 import { casaDaMae } from './casa.js';
+import { poeSinais } from './sinais.js';
 
 const PARTES = 6;
-const PASSOS = [chao, marcas, ...Array.from({ length: PARTES }, (_, i) => () => favela(i, PARTES)), mirante, quarteiroes, casaDaMae, () => { patioDaOficina(); feira(); campo(); praca(); }, orla, baixada, () => { viaduto(); servicos(); }, chique, condominio, () => { parque(); pier(); }, mata, () => { horizonte(); postes(); miudezas(); }];
+const PASSOS = [chao, marcas, ...Array.from({ length: PARTES }, (_, i) => () => favela(i, PARTES)), mirante, quarteiroes, casaDaMae, () => { patioDaOficina(); feira(); campo(); praca(); }, orla, baixada, () => { viaduto(); servicos(); }, chique, condominio, () => { parque(); pier(); }, mata, () => { horizonte(); postes(); miudezas(); poeSinais(); }];
 
 /** Fios em pedaços: de longe somem, para não virarem chuvisco na tela. */
 function entregaFios(cena) {

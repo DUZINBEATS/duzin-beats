@@ -16,7 +16,7 @@ window.robo = {
     this.roda(0.1); return n;
   },
   /** Botão amarelo: usa o que estiver oferecido. Devolve o rótulo. */
-  usa() { this.roda(1 / 30); const r = jogo.contexto?.rotulo ?? null; this.aperta('interagir'); this.roda(0.1); return r; },
+  usa() { this.roda(1 / 30); const r = jogo.contexto?.rotulo ?? null; this.aperta('interagir'); this.roda(0.1); if (jogo.jogador.acao?.veiculo) this.roda(4, () => (jogo.jogador.acao ? undefined : false)); return r; },
   /** A pé pelo caminho do GPS (contorna quarteirão), depois reto até o ponto. */
   vai(x, z, r = 1.6, max = 200) { let t = 0; for (const p of jogo.rotaAPe(x, z)) t += this.anda(p.x, p.z, 2.2, max); return t + this.anda(x, z, r, 40); },
   cartao(i = 0) { document.querySelectorAll('#cartao-botoes button')[i]?.click(); this.roda(0.1); },

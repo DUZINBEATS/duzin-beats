@@ -72,8 +72,8 @@ export function pisoSolido(x, z, y, folga = 0.4) {
   return m;
 }
 /** Dá para subir no que está à frente? Devolve { x, z, y } de onde pisar, ou null. */
-export function apoioNaFrente(x, z, y, dx, dz, ate) {
-  for (const d of [0.5, 0.7, 0.95]) {
+export function apoioNaFrente(x, z, y, dx, dz, ate, longe = 0.95) {
+  for (let d = 0.45; d <= longe + 0.01; d += 0.2) {
     const px = x + dx * d, pz = z + dz * d, l = grade.get(chave(Math.floor(px / LADO), Math.floor(pz / LADO))); let m = -99; if (!l) continue;
     for (const c of l) if (px > c.x0 && px < c.x1 && pz > c.z0 && pz < c.z1 && c.base < y + 1.2) m = Math.max(m, c.topo);
     if (m <= y + 0.35) continue; if (m > y + ate) return null;

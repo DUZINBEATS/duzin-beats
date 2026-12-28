@@ -197,25 +197,26 @@ export const RAMPAS = [
   { x: -210, z: 118, yaw: -Math.PI / 2, comp: 6, larg: 3, alt: 1.6 },
 ];
 
+// Quase todo chão é liso: cada quadrado de 8 m guarda só a lombada, o buraco e a rampa que encostam nele.
+const DL = 8, DW = Math.ceil((MUNDO.x1 - MUNDO.x0) / DL), DH = Math.ceil((MUNDO.z1 - MUNDO.z0) / DL), detalhes = new Array(DW * DH).fill(null);
+const poeDetalhe = (tipo, o, r) => {
+  const i0 = Math.floor((o.x - r - MUNDO.x0) / DL), i1 = Math.floor((o.x + r - MUNDO.x0) / DL), j0 = Math.floor((o.z - r - MUNDO.z0) / DL), j1 = Math.floor((o.z + r - MUNDO.z0) / DL);
+  for (let i = Math.max(0, i0); i <= Math.min(DW - 1, i1); i++) for (let j = Math.max(0, j0); j <= Math.min(DH - 1, j1); j++) (detalhes[j * DW + i] ??= []).push({ tipo, o });
+};
+for (const l of LOMBADAS) poeDetalhe(0, l, Math.max(l.meia, LOMB_L)); for (const b of BURACOS) poeDetalhe(1, b, b.r); for (const r of RAMPAS) poeDetalhe(2, r, Math.hypot(r.comp, r.larg / 2));
+
 /** Altura real do chão. `roda` liga os detalhes que só pneu sente (degraus). */
 export function altura(x, z, roda = false) {
   if (x > PIER.x0 && x < PIER.x1 && z > 105.5 && z < PIER.z1) return PIER.y;
-  const t = tipoEm(x, z);
-  let h = relevo(x, z, t);
-  if (t === T.ASFALTO || t === T.VIELA || t === T.PARALELO) {
-    for (const l of LOMBADAS) {
-      const d = l.eixo === 'x' ? x - l.x : z - l.z, a = l.eixo === 'x' ? z - l.z : x - l.x;
-      if (Math.abs(d) < LOMB_L / 2 && Math.abs(a) < l.meia) h += LOMB_H * Math.cos((d / LOMB_L) * Math.PI) ** 2;
-    }
-    for (const b of BURACOS) {
-      const q = ((x - b.x) ** 2 + (z - b.z) ** 2) / (b.r * b.r);
-      if (q < 1) h -= 0.12 * (1 - q) ** 2;
-    }
-  } else if ((t === T.ESCADA || t === T.DEGRAU) && roda) h += 0.045 * Math.sin((z / 0.9) * Math.PI * 2);
-  for (const r of RAMPAS) {
-    const dx = x - r.x, dz = z - r.z; if (dx * dx + dz * dz > 60) continue;
-    const s = Math.sin(r.yaw), c = Math.cos(r.yaw), f = dx * s + dz * c, l = dx * c - dz * s;
-    if (f > 0 && f < r.comp && Math.abs(l) < r.larg / 2) h += (f / r.comp) * r.alt;
+  const t = tipoEm(x, z), rua = t === T.ASFALTO || t === T.VIELA || t === T.PARALELO; let h = relevo(x, z, t);
+  if (roda && (t === T.ESCADA || t === T.DEGRAU)) h += 0.045 * Math.sin((z / 0.9) * Math.PI * 2);
+  const i = Math.floor((x - MUNDO.x0) / DL), j = Math.floor((z - MUNDO.z0) / DL), L = i < 0 || j < 0 || i >= DW || j >= DH ? null : detalhes[j * DW + i]; if (L === null) return h;
+  for (let k = 0; k < L.length; k++) {
+    const o = L[k].o, tipo = L[k].tipo, dx = x - o.x, dz = z - o.z;
+    if (tipo === 2) { const s = Math.sin(o.yaw), c = Math.cos(o.yaw), f = dx * s + dz * c, l = dx * c - dz * s; if (f > 0 && f < o.comp && Math.abs(l) < o.larg / 2) h += (f / o.comp) * o.alt; }
+    else if (!rua) continue;
+    else if (tipo === 0) { const emX = o.eixo === 'x', d = emX ? dx : dz, a = emX ? dz : dx; if (Math.abs(d) < LOMB_L / 2 && Math.abs(a) < o.meia) h += LOMB_H * Math.cos((d / LOMB_L) * Math.PI) ** 2; }
+    else { const q = (dx * dx + dz * dz) / (o.r * o.r); if (q < 1) h -= 0.12 * (1 - q) ** 2; }
   }
   return h;
 }

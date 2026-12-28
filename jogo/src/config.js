@@ -1,6 +1,7 @@
 // Ajustes finos do jogo num lugar só. Mexa aqui antes de mexer na lógica.
 export const CFG = {
-  pe: { andar: 1.75, trotar: 3.7, correr: 6.3, pulo: 4.9, raio: 0.3, gravidade: 15, sobe: 1.45, escala: 2.35 },
+  // velocidades em m/s; sobe e escala: altura de muro que ele passa cansado e descansado; boia: quanto do corpo fica dentro d'água
+  pe: { andar: 1.65, trotar: 3.9, correr: 6.7, pulo: 4.7, raio: 0.3, gravidade: 15, sobe: 1.45, escala: 2.35, agarra: 1.9, nada: 1.35, nadaForte: 2.3, boia: 1.42 },
 
   // Unidades: metros, segundos, radianos. acel e freio em m/s². aderencia = quantos g o pneu segura de lado.
   // duro = quão depressa o pneu pega; ajuda = quanto o jogo contra-esterça por você; mola = velocidade da suspensão.
@@ -28,7 +29,7 @@ export const CFG = {
   // Carga frágil: quanto cada tranco machuca o que está no baú (em % por unidade).
   carga: { tolerancia: 15, danoTranco: 5.5, danoGrau: 5, danoTombo: 22, danoBatida: 1.6 },
 
-  camera: { fov3: 58, fov1: 76, distPe: 3.0, distDentro: 2.2, distBike: 3.6, distMoto: 4.0, distCarro: 5.6 },
+  camera: { fov3: 58, fov1: 76, distDentro: 2.2 }, // as distâncias de cada vista estão em camera.js
 
   // Vida: quanto tempo real dura uma hora da vila, e em quantas horas a barriga ronca.
   vida: { segPorHora: 60, horasFome: 40, horasAperto: 28 }, // um dia = 24 minutos; barriga cheia dura 40 minutos de jogo

@@ -8,8 +8,8 @@ import { som } from './nucleo/som.js';
 import { $, troca, mostra, cria } from './ui/hud.js';
 import { CFG } from './config.js';
 
-const TECLADO = [['Andar ou dirigir', 'W A S D ou setas'], ['Olhar', 'arrastar o mouse'], ['Correr / grau na moto', 'segurar Shift'], ['Pular, escalar muro', 'Espaço'], ['Freio de mão', 'Espaço (no carro)'], ['Falar, subir, usar', 'E'], ['Celular', 'T'], ['Trocar câmera', 'C'], ['Buzina', 'H'], ['Capacete', 'K'], ['Foto sem tela', 'O'], ['Pausa', 'P']];
-const TOQUE = [['Andar ou virar', 'polegar esquerdo ou as setas'], ['Olhar', 'arrastar do lado direito'], ['Correr', 'segurar o boneco correndo'], ['Escalar muro', 'pular de frente para ele'], ['Grau (na moto)', 'segurar o botão da moto empinada, soltar para equilibrar'], ['Descer', 'parar e tocar em DESCER']];
+const TECLADO = [['Andar ou dirigir', 'W A S D ou setas'], ['Olhar', 'arrastar o mouse'], ['Correr / grau na moto', 'segurar Shift'], ['Pular, escalar muro', 'Espaço'], ['Freio de mão', 'Espaço (no carro)'], ['Falar, subir, usar', 'E'], ['Celular', 'T'], ['Trocar câmera (4 vistas)', 'C'], ['Buzina', 'H'], ['Capacete', 'K'], ['Foto sem tela', 'O'], ['Pausa', 'P']];
+const TOQUE = [['Andar ou virar', 'polegar esquerdo ou as setas'], ['Olhar', 'arrastar do lado direito'], ['Correr', 'segurar o boneco correndo'], ['Escalar muro', 'pular de frente para ele'], ['Nadar', 'entrar no mar ou na lagoa'], ['Trocar câmera', 'botão da máquina: perto, média, longe e primeira pessoa'], ['Grau (na moto)', 'segurar o botão da moto empinada, soltar para equilibrar'], ['Descer', 'parar e tocar em DESCER']];
 const CREDITOS = [
   ['Moto Ligeira 160', 'a partir de “CG 160”, de rafaazx1000 (sketchfab.com/rafaazx1000), licença CC BY 4.0. Marca e nome tirados, malha refeita em três níveis, cores novas.'], ['Base dos corpos', 'MakeHuman, dados CC0. Rostos, roupas, cabelos e texturas feitos para o jogo.'], ['Motor 3D', 'Three.js, licença MIT.'], ['Letras', 'Permanent Marker (Apache 2.0), Barlow Condensed e Rubik (OFL).'], ['Marcas, lugares e pessoas', 'são todos inventados. Empinar moto na rua é infração e derruba gente de verdade: grau só em pista.'],
 ];

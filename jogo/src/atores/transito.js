@@ -6,6 +6,7 @@ import { eventos } from '../nucleo/eventos.js';
 import { altura, agua, LOMBADAS, GRAFO, noCondominio } from '../mundo/mapa.js';
 import { moveis } from '../mundo/colisao.js';
 import { pisa } from '../mundo/luz.js';
+import { SINAL_NO, corDoSinal, VERMELHO, AMARELO, PISCA } from '../mundo/sinais.js';
 import { MODELOS, VAGA } from './garagem.js';
 import { montado, garupa } from './poses.js';
 import { sorteia } from './tipos.js';
@@ -18,7 +19,7 @@ const meia = (a, b) => (subida(a, b) ? 4 : N[a].z === N[b].z && N[a].z === 90 ? 
 const boca = (n, emX) => { const q = N[n]; return (q.z < -60 ? 4 : emX ? 5 : q.z === 90 ? 7 : 5) + 1.6; };
 
 const feitos = new Map(), fecha = (p, o) => { const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { p, s, total: s.at(-1), ...o }; };
-const eixo = (a, b) => { const dx = N[b].x - N[a].x, dz = N[b].z - N[a].z, l = hypot(dx, dz); return [dx / l, dz / l]; };
+const emX = (a, b) => N[a].z === N[b].z, eixo = (a, b) => { const dx = N[b].x - N[a].x, dz = N[b].z - N[a].z, l = hypot(dx, dz); return [dx / l, dz / l]; };
 /** Trecho reto da esquina a até a esquina b, na faixa da direita. */
 function faixa(a, b) {
   const k = a * 256 + b; let f = feitos.get(k); if (f) return f; const [dx, dz] = eixo(a, b), o = lado(meia(a, b)), x = -dz * o, z = dx * o, ma = boca(a, dx !== 0), mb = boca(b, dx !== 0);
@@ -28,7 +29,7 @@ function faixa(a, b) {
 function curva(a, b, c) {
   const k = 1e6 + (a * 256 + b) * 256 + c; let f = feitos.get(k); if (f) return f; const e = faixa(a, b).p[1], s = faixa(b, c).p[0], [ax, az] = eixo(a, b), [bx, bz] = eixo(b, c), d = hypot(s[0] - e[0], s[1] - e[1]), volta = a === c, q = d * (volta ? 1.1 : 0.42), p = [];
   for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t; p.push([A * e[0] + B * (e[0] + ax * q) + C * (s[0] - bx * q) + D * s[0], A * e[1] + B * (e[1] + az * q) + C * (s[1] - bz * q) + D * s[1]]); }
-  const vira = ax * bz - az * bx; feitos.set(k, (f = fecha(p, { a: b, b: c, no: b, reta: false, vira: volta ? 1 : abs(vira) < 0.3 ? 0 : vira > 0 ? 2 : 1, v: volta ? 2.6 : abs(vira) < 0.3 ? 99 : vira > 0 ? 4.4 : 5.4 }))); return f; // x leste, z sul: positivo = direita
+  const vira = ax * bz - az * bx; feitos.set(k, (f = fecha(p, { a: b, b: c, de: a, no: b, reta: false, vira: volta ? 1 : abs(vira) < 0.3 ? 0 : vira > 0 ? 2 : 1, v: volta ? 2.6 : abs(vira) < 0.3 ? 99 : vira > 0 ? 4.4 : 5.4 }))); return f; // x leste, z sul: positivo = direita
 }
 const P = { x: 0, z: 0, yaw: 0 };
 function ponto(f, s) { let i = 1; while (i < f.s.length - 1 && f.s[i] < s) i++; const a = f.p[i - 1], b = f.p[i], l = f.s[i] - f.s[i - 1] || 1, t = (s - f.s[i - 1]) / l; P.x = a[0] + (b[0] - a[0]) * t; P.z = a[1] + (b[1] - a[1]) * t; P.yaw = atan2(b[0] - a[0], b[1] - a[1]); return P; }
@@ -50,7 +51,7 @@ const sorteiaPeso = (l) => { let t = r() * l.reduce((s, x) => s + x[1], 0); for 
 const TAM = (M) => (M.tipo === 'carro' ? (M.malha === 'onibus' ? 5.4 : 2.15) : 1), M4 = new THREE.Matrix4(), T4 = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ');
 
 export class Transito {
-  constructor(quantos = 24) { this.carros = []; this.cruz = new Map(); this.quantos = quantos; this.pilotos = Array.from({ length: 8 }, (_, i) => { const v = sorteia(i % 3 ? 'trabalhador' : 'cria', 300 + i, i % 2 ? 'mototaxi' : undefined); if (!(i % 2)) v.mais = [...v.mais.filter((x) => !/bone|chapeu/.test(x.peca)), { peca: 'capacete', cor: ['#17181c', '#8c1a1f', '#d8d6d0', '#1f3f6b'][i >> 1], cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); this.garupas = [31, 32, 33].map((s) => { const v = sorteia('moca', s); v.mais = [{ peca: 'capacete', cor: '#b9527a', cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); }
+  constructor(quantos = 24) { this.carros = []; this.naRua = []; this.hora = 12; this.cruz = new Map(); this.quantos = quantos; this.pilotos = Array.from({ length: 8 }, (_, i) => { const v = sorteia(i % 3 ? 'trabalhador' : 'cria', 300 + i, i % 2 ? 'mototaxi' : undefined); if (!(i % 2)) v.mais = [...v.mais.filter((x) => !/bone|chapeu/.test(x.peca)), { peca: 'capacete', cor: ['#17181c', '#8c1a1f', '#d8d6d0', '#1f3f6b'][i >> 1], cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); this.garupas = [31, 32, 33].map((s) => { const v = sorteia('moca', s); v.mais = [{ peca: 'capacete', cor: '#b9527a', cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); }
 
   _cria(modelo) {
     const M = MODELOS[modelo], c = { modelo, M, tipo: M.tipo === 'carro' ? 'carro' : 'moto', cor: M.cor, tam: TAM(M), x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, vel: 0, s: 0, giro: 0, esterco: 0, dx: 0, dz: 0, ix: 0, iz: 0, dyaw: 0, susto: 0, preso: 0, parado: 0, raiz: new THREE.Matrix4(), e: { ...M.visual, cor: '', sujo: 0, esterco: 0, giroF: 0, giroT: 0, freio: 0, farol: 0, seta: 0, sirene: 0 }, seta: 0, freio: 0 };
@@ -77,7 +78,7 @@ export class Transito {
 
   /** corpos: outros móveis que os motoristas respeitam: { x, z, raio, v?, yaw? }. */
   atualiza(dt, t, jogador, veiculos, cam, corpos = [], hora = 12) {
-    moveis.length = 0; nPoca = 0; const j = jogador.onde, quer = Math.round(this.quantos * (hora < 5 || hora > 22 ? 0.4 : hora < 7 ? 0.7 : 1));
+    this.hora = hora; moveis.length = 0; nPoca = 0; const j = jogador.onde, quer = Math.round(this.quantos * (hora < 5 || hora > 22 ? 0.4 : hora < 7 ? 0.7 : 1));
     if (this.carros.length < quer) { const rico = j.x > 145, c = this._cria(sorteiaPeso(rico ? QUEM.rico : QUEM.povo)); if (this._nasce(c, j, cam, !this.cheio)) this.carros.push(c); } else this.cheio = true;
     for (let q = this.carros.length - 1; q >= 0; q--) {
       const c = this.carros[q], dj = hypot(c.x - j.x, c.z - j.z); if (dj > 235) { this._larga(c); if (this.carros.length > quer || r() < 0.5) { this.carros.splice(q, 1); continue; } if (!this._nasce(c, j, cam)) { this.carros.splice(q, 1); continue; } }
@@ -100,23 +101,34 @@ export class Transito {
     for (const o of this.carros) if (o !== c && abs(o.x - c.x) < 30 && abs(o.z - c.z) < 30 && !(o.espera !== undefined && o.espera === f.no)) { olha(o.x, o.z, 0.8); if (o.tam > 4) { olha(o.x + sin(o.yaw) * 4, o.z + cos(o.yaw) * 4, 1); olha(o.x - sin(o.yaw) * 4, o.z - cos(o.yaw) * 4, 1); } else { olha(o.x - sin(o.yaw) * o.tam * 0.7, o.z - cos(o.yaw) * o.tam * 0.7, 0.7); } }
     if (dj < 34) { const rj = j.tipo === 'carro' ? 1.5 : 0.55; if (olha(j.x, j.z, rj)) quem = culpa(j.x, j.z, rj); const ve = j.v ?? j.vel ?? 0; if (abs(ve) > 1) { const vx = sin(j.yaw) * ve, vz = cos(j.yaw) * ve; olha(j.x + vx * 0.4, j.z + vz * 0.4, 0.45); olha(j.x + vx * 0.85, j.z + vz * 0.85, 0.45); } }
     for (const v of veiculos) if (v !== j && abs(v.x - c.x) < 28 && abs(v.z - c.z) < 28) { const rv = v.tipo === 'carro' ? 1.6 : 0.6; if (olha(v.x, v.z, rv)) { largado = v; quem = culpa(v.x, v.z, rv); } }
-    for (const o of corpos) if (abs(o.x - c.x) < 26 && abs(o.z - c.z) < 26) if (olha(o.x, o.z, o.raio ?? 0.4)) quem = culpa(o.x, o.z, o.raio ?? 0.4); const folga = V[6];
+    for (const o of corpos) if (abs(o.x - c.x) < 26 && abs(o.z - c.z) < 26) if (olha(o.x, o.z, o.raio ?? 0.4)) quem = culpa(o.x, o.z, o.raio ?? 0.4);
+    for (const p of this.naRua) if (abs(p.x - c.x) < 20 && abs(p.z - c.z) < 20) olha(p.x, p.z, 0.6); const folga = V[6]; let vermelho = false;
     // velocidade da rua, esquina, lombada, água
     let alvo = c.max * (f.morro ? 0.62 : f.larga ? 1.2 : 1) * (c.pressa ?? 1); if (!f.reta) alvo = min(alvo, f.v * (c.tipo === 'moto' ? 1.15 : c.tam > 4 ? 0.75 : 1));
     c.espera = undefined; if (f.reta) {
       const cv = curva(f.a, f.b, c.prox); c.seta = resta < 32 && cv.vira && c.educado ? cv.vira : 0; if (cv.v < 90) alvo = min(alvo, sqrt(cv.v * cv.v + 2 * 2.6 * max(0, resta - 1)));
-      if (resta < 13) { const d = this.cruz.get(f.b); if (d && d !== c) { c.espera = f.b; alvo = min(alvo, sqrt(2 * 3 * max(0, resta - 2.2))); if (resta < 2.6) alvo = 0; c.paciencia = (c.paciencia ?? 0) + dt; if (c.paciencia > 7) { this.cruz.set(f.b, c); c.paciencia = 0; } } else { this.cruz.set(f.b, c); c.paciencia = 0; } }
+      // semáforo: para antes da faixa de pedestre; no amarelo, só passa quem não consegue mais parar
+      const sg = SINAL_NO[f.b], cor = sg < 0 ? PISCA : corDoSinal(sg, emX(f.a, f.b), t, this.hora), linha = resta - c.tam - 2.6, chega = linha < 0.3 ? 0 : sqrt(5 * linha);
+      if (cor !== PISCA) {
+        if (cor === VERMELHO ? linha > -1 : cor === AMARELO && linha > (c.vel * c.vel) / 8) { vermelho = resta < 70; if (linha < 7) c.espera = f.b; alvo = min(alvo, chega); }
+        else if (cv.vira === 1 && linha > -1 && linha < 8 && (c.paciencia ?? 0) < 5 && this._vemDeFrente(c, f)) { c.paciencia = (c.paciencia ?? 0) + dt; c.espera = f.b; alvo = min(alvo, chega); } else if (linha < -1) c.paciencia = 0;
+      } else if (resta < 13 + c.tam) { const d = this.cruz.get(f.b); if (d && d !== c) { c.espera = f.b; alvo = min(alvo, chega); c.paciencia = (c.paciencia ?? 0) + dt; if (c.paciencia > 7) { this.cruz.set(f.b, c); c.paciencia = 0; } } else { this.cruz.set(f.b, c); c.paciencia = 0; } }
     } else c.seta = c.educado ? f.vira : 0;
     if (dj < 140) { for (const l of LOMBADAS) { const d = l.eixo === 'x' ? abs(l.x - c.x) + (abs(l.z - c.z) > l.meia ? 99 : 0) : abs(l.z - c.z) + (abs(l.x - c.x) > l.meia ? 99 : 0); if (d < 8) alvo = min(alvo, c.tipo === 'moto' ? 4.6 : 3.2 + d * 0.25); } if (agua(c.x, c.z) > 0.08) alvo = min(alvo, 3); }
     if (c.susto > 0) { c.susto -= dt; alvo = 0; } if (folga < 10) alvo = min(alvo, max(0, (folga - 1.7) * 1.05)); const antes = c.vel; c.vel = amortece(c.vel, alvo, alvo < c.vel ? 3.6 : 0.85, dt); if (folga < 1.1) c.vel = min(c.vel, 0.04); if (alvo === 0 && c.vel < 0.1) c.vel = 0;
     c.freio = (antes - c.vel) / dt > 1.2 || c.vel < 0.2 ? 1 : 0;
     // veículo largado no meio da rua: depois de um tempo o guincho leva
     c.travado = largado && c.vel < 0.4 ? (c.travado ?? 0) + dt : 0; if (c.travado > 14 && hypot(largado.x - jogador.x, largado.z - jogador.z) > 25) { c.travado = 0; eventos.emite('guincho', { veiculo: largado }); }
-    c.preso = c.vel < 0.4 && c.susto <= 0 && c.espera === undefined ? c.preso + dt : 0; if (c.preso > (c.pressa ? 1 : 3)) { c.preso = 0; if (dj < 16) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); if (quem && !cn) this._contorna(c, quem, resta); }
+    c.preso = c.vel < 0.4 && c.susto <= 0 && c.espera === undefined && !vermelho ? c.preso + dt : 0; if (c.preso > (c.pressa ? 1 : 3)) { c.preso = 0; if (dj < 16) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); if (quem && !cn) this._contorna(c, quem, resta); }
     if (cn) { if (cn.re > 0) { cn.re -= dt; c.vel = amortece(c.vel, -1.5, 5, dt); if (this.carros.some((o) => o !== c && this._atras(c, o))) cn.re = 0; } else { c.vel = min(c.vel, 3.4); cn.t += dt; if (c.s > cn.ate || cn.t > 9 || !f.reta) c.contorna = null; } }
     c.s = max(0, c.s + c.vel * dt); while (c.s >= c.f.total) { c.s -= c.f.total; if (c.f.reta) c.f = curva(c.f.a, c.f.b, c.prox); else { const n = c.f.no; c.f = faixa(c.f.a, c.f.b); this._escolhe(c); if (this.cruz.get(n) === c) this.cruz.delete(n); } }
   }
 
+  /** Para virar à esquerda, a vez é de quem vem reto do outro lado. */
+  _vemDeFrente(c, f) {
+    for (const o of this.carros) { const g = o.f; if (o === c || !g || o.vel < 1) continue; const de = g.reta ? g.a : g.de, no = g.reta ? g.b : g.no; if (no !== f.b || de === f.a || emX(de, no) !== emX(f.a, f.b)) continue; if (g.reta ? g.total - o.s < 24 && curva(g.a, g.b, o.prox).vira !== 1 : g.vira !== 1) return true; }
+    return false;
+  }
   _atras(c, o) { const dx = o.x - c.x, dz = o.z - c.z, a = dx * sin(c.yaw) + dz * cos(c.yaw); return a < 0 && a > -(c.tam + o.tam + 1.2) && abs(dx * cos(c.yaw) - dz * sin(c.yaw)) < 1.6; }
   /** Alguém plantado na frente: dá uma rezinha e passa por fora, pela direita se couber, senão pela contramão livre. */
   _contorna(c, o, resta) {

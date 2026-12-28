@@ -3,9 +3,11 @@
 import { sorteador, amortece, amorteceAng, limita, dist2d } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
 import { altura, QUADRAS, BECOS, CONDOMINIO } from '../mundo/mapa.js';
+import { resolve } from '../mundo/colisao.js';
 import { PERSONAGENS, EU } from './personagens.js';
 import { sorteia } from './tipos.js';
-import { andando, passada, falando, caido, vendendo, acenando, sentado, noCelular, bracosCruzados, dancando, maosAoAlto, ouvindo } from './poses.js';
+import { SINAIS, podeAtravessar } from '../mundo/sinais.js';
+import { andando, passada, falando, tombado, RAIZ, vendendo, acenando, sentado, noCelular, bracosCruzados, dancando, maosAoAlto, ouvindo } from './poses.js';
 
 const r = sorteador(404), { sin, cos, abs, hypot, atan2, max, min, sign } = Math;
 const QUEM = {
@@ -34,13 +36,19 @@ for (const b of BECOS) { const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2, l
 const CELA = 40, grade = new Map(), chave = (x, z) => Math.floor(x / CELA) * 512 + Math.floor(z / CELA);
 ROTAS.forEach((o, i) => { const n = o.p.length; for (let k = 0; k < (o.roda ? n : n - 1); k++) { const a = o.p[k], b = o.p[(k + 1) % n], l = hypot(b[0] - a[0], b[1] - a[1]), q = max(1, Math.round(l / 9)); for (let j = 0; j < q; j++) { const t = (j + 0.5) / q, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, c = chave(x, z); if (!grade.has(c)) grade.set(c, []); grade.get(c).push([i, k, x, z]); } } });
 
+// esquina com sinal: de cada canto de quarteirão, para que outro canto dá para atravessar na faixa
+{
+  const canto = (x, z) => { let m = null, md = 3; ROTAS.forEach((o, i) => { if (o.roda) o.p.forEach((q, j) => { const d = hypot(q[0] - x, q[1] - z); if (d < md) { md = d; m = { rota: i, canto: j, x: q[0], z: q[1] }; } }); }); return m; };
+  for (const s of SINAIS) { const C = [-1, 1].map((sx) => [-1, 1].map((sz) => canto(s.x + sx * 6.65, s.z + sz * (s.m + 1.65)))); for (const a of [0, 1]) for (const b of [0, 1]) { const de = C[a][b]; if (!de) continue; const l = []; if (C[a][1 - b]) l.push({ k: s.k, emX: true, ...C[a][1 - b] }); if (C[1 - a][b]) l.push({ k: s.k, emX: false, ...C[1 - a][b] }); if (l.length) (ROTAS[de.rota].esquinas ??= {})[de.canto] = l; } }
+}
+
 const elencoDe = new Map();
 /** Alguém do tipo certo. Os bonecos são poucos por tipo e se repetem longe um do outro. */
 function figurante(tipo) { let l = elencoDe.get(tipo); if (!l) elencoDe.set(tipo, (l = [])); if (l.length < 7) { const v = sorteia(tipo, 40 + l.length * 13 + tipo.length * 101); l.push(v); return v; } return r.item(l); }
 
 export class Pedestres {
   constructor(quantos = 38) {
-    this.gente = []; this.quantos = quantos; this.ve = 75; this.soltos = [];
+    this.gente = []; this.naRua = []; this.quantos = quantos; this.ve = 75; this.soltos = [];
     const poe = (this.poe = (o) => { const p = { tipo: 'anda', x: 0, z: 0, yaw: 0, vel: 0, fase: r.entre(0, 6), caido: 0, foge: 0, medo: 0, fx: 0, fz: 0, calado: r.entre(0, 6), ritmo: r.entre(1.05, 1.6), grupo: 'centro', v: null, t0: r.entre(0, 9), tom: 200, ...o }; p.v ??= figurante('trabalhador'); p.y = altura(p.x, p.z); this.gente.push(p); return p; });
     // feira: quem vende e quem compra
     for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.75) && !(s > 0 && k === 4)) poe({ tipo: 'vende', x: s * 4.75, z: -37 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', das: 6, ate: 17, v: sorteia('feirante', 60 + k * 2 + s) });
@@ -75,12 +83,12 @@ export class Pedestres {
   }
 
   atualiza(dt, t, jogador, cam, hora = 12) {
-    const jv = jogador.veiculo, jx = jogador.x, jz = jogador.z, rapido = jv ? jv.rapidez : 0, noite = hora < 5.5 || hora > 21.5, quer = Math.round(this.quantos * (noite ? 0.45 : 1));
+    this.t = t; this.hora = hora; this.naRua.length = 0; const jv = jogador.veiculo, jx = jogador.x, jz = jogador.z, rapido = jv ? jv.rapidez : 0, noite = hora < 5.5 || hora > 21.5, quer = Math.round(this.quantos * (noite ? 0.45 : 1));
     if (this.soltos.length < quer) for (let k = this.cheio ? 1 : 4; k--; ) this._nasce(jogador, cam, hora, !this.cheio); else this.cheio = true;
     for (let i = this.soltos.length - 1; i >= 0; i--) { const p = this.soltos[i]; if (dist2d(p.x, p.z, jx, jz) > 104) { this.soltos.splice(i, 1); this.gente.splice(this.gente.indexOf(p), 1); } }
     for (const p of this.gente) {
-      p.fora = p.some || (p.das !== undefined && !(hora >= p.das && hora < p.ate) && !(p.ate > 24 && hora < p.ate - 24)); if (p.fora) continue; const d = dist2d(p.x, p.z, jx, jz); if (d > 120 && p.tipo !== 'bola') continue; p.calado -= dt; p.d = d;
-      if (p.caido > 0) { p.caido -= dt; p.vel = 0; if (p.caido <= 0) this._fala(p, 'susto', true); continue; }
+      p.fora = p.some || (p.das !== undefined && !(hora >= p.das && hora < p.ate) && !(p.ate > 24 && hora < p.ate - 24)); if (p.fora) continue; const d = dist2d(p.x, p.z, jx, jz); if (d > 120 && p.tipo !== 'bola') continue; p.calado -= dt; p.d = d; if (p.cruza?.indo) this.naRua.push(p);
+      if (p.caido > 0) { p.caido -= dt; p.vel = 0; if (p.qx || p.qz) { const s = resolve(p.x + p.qx * dt, p.z + p.qz * dt, 0.3, p.y); p.x = s.x; p.z = s.z; p.y = altura(p.x, p.z); p.qx = amortece(p.qx, 0, 2.8, dt); p.qz = amortece(p.qz, 0, 2.8, dt); if (abs(p.qx) + abs(p.qz) < 0.05) p.qx = p.qz = 0; } if (p.caido <= 0) this._fala(p, 'susto', true); continue; }
 
       // atropelamento e susto
       if (jv && p.tipo !== 'fixo' && d < 26) {
@@ -98,15 +106,23 @@ export class Pedestres {
     }
     this._bola(dt, jogador); for (const c of this.caes) if (dist2d(c.x, c.z, jx, jz) < 90) this._cao(c, dt, jogador);
   }
-  derruba(p, vx = 0, vz = 0) { p.caido = 3.2; p.yaw = atan2(vx, vz) || p.yaw; p.x += limita(vx * 0.09, -1.2, 1.2); p.z += limita(vz * 0.09, -1.2, 1.2); p.y = altura(p.x, p.z); }
+  /** Vai ao chão levando o embalo da batida: devagar, tomba; rápido, sai rolando. */
+  derruba(p, vx = 0, vz = 0) { const v = hypot(vx, vz), k = v > 0.1 ? min(1, 7 / v) * 0.6 : 0; p.caido = 3.2; if (v > 0.5) p.yaw = atan2(vx, vz); p.voo = v > 5.5 ? 1 : 0; p.qx = vx * k; p.qz = vz * k; }
   _fala(p, grupo, forca) { p.calado = 9 + r() * 11; p.falaAte = 2.2; eventos.emite('grito', { quem: p, alt: 1.95, texto: r.item(FALAS[grupo] ?? FALAS.centro), forca }); }
   _passo(p, ux, uz, v, dt, gira = 7) { p.vel = amortece(p.vel, v, 6, dt); p.x += ux * p.vel * dt; p.z += uz * p.vel * dt; p.yaw = amorteceAng(p.yaw, atan2(ux, uz), gira, dt); p.fase += passada(p.vel) * dt; p.y = altura(p.x, p.z); }
 
   _anda(p, dt, jogador, d) {
-    if (p.jeito && p.jeito !== 'anda') { p.vel = 0; return; } const n = p.rota.p.length, a = p.rota.p[p.alvo], ax = a[0] + (p.desvio ?? 0), az = a[1] + (p.desvio ?? 0), dx = ax - p.x, dz = az - p.z, l = hypot(dx, dz);
-    if (l < 0.5) { const s = p.passo ?? 1; let k = p.alvo + s; if (p.rota.roda) k = (k + n) % n; else if (k < 0 || k >= n) { p.passo = -s; k = p.alvo - s; } p.alvo = k; if (p.para) p.pausa = 2 + r() * 4; }
+    if (p.jeito && p.jeito !== 'anda') { p.vel = 0; return; } if (p.cruza) { this._atravessa(p, dt); return; } const n = p.rota.p.length, a = p.rota.p[p.alvo], ax = a[0] + (p.desvio ?? 0), az = a[1] + (p.desvio ?? 0), dx = ax - p.x, dz = az - p.z, l = hypot(dx, dz);
+    if (l < 0.5) { const e = p.rota.esquinas?.[p.alvo]; if (e && r() < 0.45) { p.cruza = { ...r.item(e), indo: false, t: 0 }; return; } const s = p.passo ?? 1; let k = p.alvo + s; if (p.rota.roda) k = (k + n) % n; else if (k < 0 || k >= n) { p.passo = -s; k = p.alvo - s; } p.alvo = k; if (p.para) p.pausa = 2 + r() * 4; }
     if (p.pausa > 0) { p.pausa -= dt; p.vel = amortece(p.vel, 0, 8, dt); p.yaw = amorteceAng(p.yaw, p.x > 0 ? 1.57 : -1.57, 5, dt); return; }
     let ox = 0, oz = 0; if (d < 1.4 && !jogador.veiculo) { ox = ((p.x - jogador.x) / (d || 1)) * 1.3; oz = ((p.z - jogador.z) / (d || 1)) * 1.3; } const ux = dx / (l || 1) + ox, uz = dz / (l || 1) + oz, k = hypot(ux, uz) || 1; this._passo(p, ux / k, uz / k, p.ritmo, dt);
+  }
+
+  /** Espera o boneco verde na beira da calçada, atravessa na faixa e segue pelo outro quarteirão. */
+  _atravessa(p, dt) {
+    const c = p.cruza, x = c.x + (p.desvio ?? 0), z = c.z + (p.desvio ?? 0), dx = x - p.x, dz = z - p.z, l = hypot(dx, dz) || 1;
+    if (!c.indo) { p.vel = amortece(p.vel, 0, 8, dt); p.yaw = amorteceAng(p.yaw, atan2(dx, dz), 6, dt); if (podeAtravessar(c.k, c.emX, this.t, this.hora)) c.indo = true; else if ((c.t += dt) > 45) p.cruza = null; return; }
+    if (l > 0.6) { this._passo(p, dx / l, dz / l, max(p.ritmo, 1.8), dt); return; } const o = ROTAS[c.rota], n = o.p.length; p.rota = o; p.passo ??= 1; p.alvo = (c.canto + p.passo + n) % n; p.cruza = null;
   }
 
   _pelada(p, dt) {
@@ -136,7 +152,7 @@ export class Pedestres {
     const lista = (this._l ??= []); lista.length = 0; for (const p of this.gente) { if (p.fora) continue; const d = ve(p.x, p.z); if (d >= 0) { p.dc = d; lista.push(p); } } lista.sort((a, b) => a.dc - b.dc); let longe = false;
     for (const p of lista) {
       if (!longe && p.dc > 32) { longe = true; elenco.daquiPraLonge(); } const h = p.y, tt = t + p.t0; elenco.dono(p, p.x, p.z, p.dc); if (p.dc < 45) elenco.mancha(p.x, h, p.z, 0.6, 0.6);
-      if (p.caido > 0) { const k = limita((3.2 - p.caido) / 0.35, 0, 1) * limita(p.caido / 0.6, 0, 1); elenco.pessoa(elenco.emPe(p.x, h + 0.14 * k, p.z, p.yaw, 1.5 * k), p.v, caido(tt)); continue; }
+      if (p.caido > 0) { const q = tombado(3.2 - p.caido, p.caido, tt, p.voo); elenco.pessoa(elenco.emPe(p.x + sin(p.yaw) * RAIZ.z, h + RAIZ.y, p.z + cos(p.yaw) * RAIZ.z, p.yaw, RAIZ.inclina, RAIZ.rola), p.v, q); continue; }
       const m = elenco.emPe(p.x, h + (p.alto ?? 0), p.z, p.yaw); let pose;
       if (p.pose) pose = p.pose(tt); else if (p.id) pose = p.id === falandoId ? falando(tt) : p.perto ? ouvindo(tt) : andando(0, 0, tt); else if (p.tipo === 'vende') pose = vendendo(tt); else if (p.tipo === 'senta') pose = sentado(tt); else if (p.tipo === 'festa') pose = sin(tt * 0.6) > 0.3 ? acenando(tt) : dancando(tt, 1); else if (p.tipo === 'danca') pose = dancando(tt, p.jeitoDanca ?? 0); else if (p.rendido) pose = maosAoAlto(tt);
       else if (p.jeito === 'celular' && p.vel < 0.2) pose = noCelular(tt); else if (p.jeito === 'bracos' && p.vel < 0.2) pose = bracosCruzados(tt); else if (p.jeito === 'escuta' && p.vel < 0.2) pose = ouvindo(tt); else pose = andando(p.fase, p.vel, tt); elenco.pessoa(m, p.v, pose);

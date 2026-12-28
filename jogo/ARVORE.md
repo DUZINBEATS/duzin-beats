@@ -8,72 +8,101 @@ VILA MARACUJÁ
 ├─ 1. BASE — sem isso o resto não presta
 │   ├─ ✅ Vila 3D, entrar e sair de moto/carro/bicicleta, 1ª e 3ª pessoa, toque e teclado
 │   ├─ ✅ Começa acordando em casa; Ícaro, vulgo Asa; missões do pão, do bolo e da conta de luz
-│   ├─ 🔨 Jogo liso em todo celular (prioridade máxima)
-│   ├─ 🔨 Defeitos das fotos: frase na frente da porta, porta piscando, manchas pretas na rua
+│   ├─ ✅ Jogo liso (conferido no seu celular na versão 3); medir de novo e otimizar a cada 20% pronto
+│   ├─ ✅ Defeitos das fotos: frase na frente da porta, porta piscando, manchas pretas na rua
 │   ├─ ✅ Fome e banheiro bem mais devagar; câmera mais perto
-│   └─ ⬜ Movimento a pé: arrancada, corrida, parada, curva com o corpo, pulo e queda com peso
+│   ├─ ✅ Movimento no padrão GTA 5: a pé, pulo, queda, subir muro, nadar, montar e desmontar
+│   ├─ ✅ Câmera: perto no ombro, média, longe e primeira pessoa; correr sem a tela pular
+│   ├─ ✅ Marca de pneu, fumaça, poeira e respingo
+│   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;
+│         agachar e rolar só com arma na mão; mira primeiro, atira depois
 │
 ├─ 2. LIBERDADE
-│   ├─ ⬜ Mapa grande: missões marcadas, escolhe qualquer uma, marca destino, GPS
+│   ├─ ✅ Semáforo: carro e pedestre respeitam; quem fura o vermelho leva multa; de madrugada pisca
+│   ├─ 🔨 Mapa grande tipo GTA: missão marcada, escolhe qualquer uma, toca e marca destino, GPS
 │   ├─ 🔨 Celular: mensagens, vida, banco, lugares, fotos
 │   └─ ⬜ Som do Brasil: funk, samba, propaganda, carro de som, rua; voz de cada personagem
 │
-├─ 3. DINHEIRO
+├─ 3. HISTÓRIA E MISSÕES — três tamanhos
+│   ├─ ⬜ PRINCIPAL, um fio só que todo caminho atravessa: a casa da mãe → a proposta → o nome na rua →
+│   │     a queda → a altura do voo; a escolha muda quem está do lado e qual é o final
+│   ├─ ⬜ SECUNDÁRIAS: a história de cada pessoa (Luana, Zeca, Ruan, Tio Bira, Seu Jonas, Neide, Neco, Lurdes,
+│   │     Safira e a personagem negra), de 3 a 5 partes cada, com escolha que fica
+│   ├─ ⬜ RAPIDINHAS, de 1 a 3 minutos e que se repetem: pão, água, gás, levar a mãe no posto, achar cachorro,
+│   │     empurrar carro, pelada, entrega, bico
+│   ├─ ⬜ Carreiras com nível (crime, empresário, entregador, bicos) e uma história curta nos níveis que mudam
+│   │     a vida: 1, 5, 10, 15 e 20
+│   └─ ⬜ Caminho honesto, caminho errado e meio a meio; toda escolha tem consequência
+│
+├─ 4. DINHEIRO
 │   ├─ ⬜ Mochila: comida, bebida, remédio, arma, coisa ilegal
 │   ├─ ⬜ Lojas para comprar comida e bebida; banheiro no comércio
 │   ├─ ⬜ Caixa eletrônico: dinheiro na mão x dinheiro na conta
 │   ├─ ⬜ Banco no celular: guardar, investir (seguro, preso, arriscado), empréstimo
 │   ├─ ⬜ Trabalho: entrega de várias lojas; corrida com passageiro (só com moto); bicos; paga mais por nível
 │   ├─ ⬜ Comprar moto e carro, combustível, conserto, pintura, documento
+│   ├─ ⬜ Carteira de motorista: autoescola, prova de placas e prova de rua; A para moto, B para carro
+│   ├─ ⬜ Concessionária de luxo; usados com defeito à mostra; multa no celular que vence e vira apreensão
+│   ├─ ⬜ Leilão de carro e moto (evento no celular): lance ao vivo, defeito visível e escondido, preço até pela
+│   │     metade; depois conserta na oficina, roda assim ou revende
 │   ├─ ⬜ Ter loja: estoque, preço, funcionário, segurança, assalto
 │   ├─ ⬜ App do empresário no celular: contratar, pagar salário, repor estoque, pôr preço, ver o lucro do dia;
 │   │     salário atrasado = funcionário vai embora ou rouba
 │   └─ ⬜ Falência: vender carro e casa é OBRIGATÓRIO
 │
-├─ 4. PERIGO
+├─ 5. CORPO, CABEÇA E VÍCIO
 │   ├─ ⬜ Saúde, hospital público (de graça, perde o dia) e particular (paga), remédio
+│   ├─ ⬜ Bebida: bar da esquina, adega, cerveja, pinga, uísque, gin, copão; deixa alegre e com coragem de
+│   │     puxar papo; barra de BÊBADO: tonto → bêbado → chato → PT (apaga e não lembra); ressaca
+│   ├─ ⬜ Energético: corre mais rápido e o fôlego dura mais; depois vem o cansaço
+│   ├─ ⬜ Droga: alívio emprestado, 3 becos, abstinência, internação
+│   ├─ ⬜ QUATRO VÍCIOS, cada um com a sua barra: BEBIDA · DROGA · APOSTA · LUXÚRIA. Caminhos diferentes, mesmo fim:
+│   │     dinheiro some → falência; corpo cai → hospital
+│   ├─ ⬜ Saída: CAPS, grupo de apoio, igreja, namorada e amigo de verdade
+│   └─ ⬜ Felicidade x depressão; igreja (não entra com a vida errada alta)
+│
+├─ 6. PERIGO
 │   ├─ ⬜ Polícia: procurado, blitz, revista na mochila, apreensão, perseguição, esconderijo, roupa, surra, prisão
+│   ├─ ⬜ Lei seca: bafômetro na blitz para quem bebeu e foi dirigir
 │   ├─ ⬜ Enquadro na rua: mão na cabeça, virado para a parede; a chance depende da roupa, da corrente, do
 │   │     nível no crime, da hora e do lugar; obedece, pergunta o motivo ou corre
 │   ├─ ⬜ Crimes: moto, caixa, loja; nível de bico a patrão do morro
-│   ├─ ⬜ Droga: alívio emprestado, barra de vício, 3 becos, abstinência, internação
-│   ├─ ⬜ Cassino: barra de vício em aposta, depressão e falência
+│   ├─ ⬜ Missão grande de nível alto no crime: assalto ao banco, com preparação, tiro e fuga
+│   ├─ ⬜ Cassino: a casa sempre ganha no fim
 │   └─ ⬜ Arma: clube de tiro e porte x compra no perigo; peso na cabeça e na mãe
 │
-├─ 5. GENTE
+├─ 7. GENTE
+│   ├─ ⬜ Cada pessoa com ficha e ações, como no BitLife: conversar, elogiar, dar presente, pedir dinheiro, chamar
+│   │     para sair, brigar, pedir desculpa. O rolê acontece no mapa e nem sempre sai como você espera
+│   ├─ ⬜ Acontecimento do dia aparece sozinho (convite, fofoca, proposta, briga), com escolha que fica
 │   ├─ ⬜ Barra e nível com cada pessoa: mãe, amigos, namorada, chefe
 │   ├─ ⬜ Amigo certo x amigo errado; mulheres com barra de dinheiro e de beleza; elegância
 │   ├─ ⬜ Namoro por nível (5 beijo, 15 porta fechada, 20 pedido); fiel ou traição
-│   ├─ ⬜ Igreja, cabeça, felicidade x depressão
-│   └─ ⬜ Missão em cada lugar, simples e repetível
+│   ├─ ⬜ Luana, a namorada fiel (bonita e marcante): ficar, terminar ou trair com a "top"; cada escolha pesa
+│   └─ ⬜ Duas barras que brigam: MULHERENGO (fica com várias, ganha fama) x FIEL (só a namorada, ganha apoio)
 │
-├─ 6. CASA
+├─ 8. CASA
 │   ├─ ⬜ Casas para comprar ou alugar, da kitnet à mansão
 │   ├─ ⬜ Vida errada: mãe expulsa. Faliu e a mãe não aceita de volta: vai para a rua
 │   └─ ⬜ Rua: canto do Seu Jonas, comida do lixo, roubado enquanto dorme, volta por cima
 │
-├─ 7. NOITE E EVENTOS
-│   ├─ ⬜ Baile de favela, casa de show com camarote, roda de samba, lounge
-│   ├─ ⬜ Mulheres do job (adultas, com história; sem cena de sexo)
-│   ├─ ⬜ Biscoito, a rede de fotos: status, foto e vídeo de grau, seguidor, publi, contato das meninas
+├─ 9. NOITE, FAMA E EVENTOS
+│   ├─ ⬜ Baile de favela, roda de samba, lounge
+│   ├─ ⬜ Casa de show: PISTA com mesa de combo (barato, pouca curtida) x CAMAROTE com combo (caro, chama as
+│   │     meninas para subir, muito seguidor)
+│   ├─ ⬜ Mulheres do job, várias e bem diferentes entre si, e as do baile (adultas, com história; sem cena de sexo)
+│   ├─ ⬜ Biscoito, a rede de fotos: status, foto e vídeo de grau, seguidor, contato das meninas
+│   ├─ ⬜ Divulgação de loja no Biscoito: libera com 10 MIL seguidores; mais seguidor = mais dinheiro na conta
 │   ├─ ⬜ App de eventos, cada um abre com uma coisa: corrida (carro), grau (moto), encontro de fãs
 │   │     (seguidores), festa (dinheiro e companhia), só famoso (muito seguidor); polícia no fim da rua
 │   ├─ ⬜ Gente famosa inventada: MC, piloto de grau, ostentação, menina do job com milhões de seguidores
 │   └─ ⬜ Festa em casa; barra do evento; levar para comer e para casa
 │
-├─ 8. HISTÓRIA
-│   ├─ ⬜ História principal, um fio só que todo caminho atravessa: a casa da mãe → a proposta → o nome na
-│   │     rua → a queda → a altura do voo; a escolha muda quem está do lado e qual é o final
-│   ├─ ⬜ Caminho honesto, caminho errado e meio a meio, com escolhas que pesam
-│   ├─ ⬜ Carreiras com nível: crime, empresário, entregador, bicos
-│   └─ ⬜ História curta nos níveis que mudam a vida (1, 5, 10, 15 e 20 de cada carreira): sobe de nível,
-│         vem a cena, a escolha e uma consequência que fica
-│
-├─ 9. LUGARES
+├─ 10. LUGARES
 │   ├─ ⬜ Condomínio fechado: portaria, autorização, visita com R$ 100 mil, mansões
 │   └─ ⬜ Represa: cânion, cachoeira, jet ski, corrida de lancha, pesca
 │
-└─ 10. VISUAL
+└─ 11. VISUAL
     ├─ 🔨 Protagonista detalhado; ⬜ tela "quem é você?" com dois protagonistas
     ├─ ⬜ Todo personagem com quem se fala no mesmo capricho; barbearia, tatuagem, roupa
     ├─ ⬜ Motos e carros que faltam

@@ -10,7 +10,7 @@ const inicial = () => ({
   missoes: {}, // id -> { vezes, melhor }
   marcas: {}, // decisões de história, ex.: zeca: 'recusou'
   recordes: { grau: 0 },
-  opcoes: { som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false }, // grafico: auto | bonito | leve
+  opcoes: { vista: 1, som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false }, // grafico: auto | bonito | leve
 
   tempo: { dia: 1, hora: 8 }, // hora com fração: 8.5 = 8h30
   corpo: { fome: 46, aperto: 34, cabeca: 58, saude: 100, vicio: 0 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo | vicio 0 = limpo
@@ -19,7 +19,8 @@ const inicial = () => ({
   lacos: { mae: 70, amigos: 30, chefe: 0, amor: 0 },
   rumo: 0, // -100 vida errada ... 100 vida honesta
   policia: { procurado: 0, piso: 0, prisoes: 0, multas: 0, retrato: null, procura: null, motivos: {}, denuncia: 0 }, // piso = de onde a barra não baixa | procura: id do veículo que eles procuram
-  docs: { cnh: 0, tentativas: 0 }, // cnh: dia em que tirou (0 = não tem)
+  docs: { cnh: 0, tentativas: 0, pontos: 0 }, multas: [], // multas: { tipo, valor, dia, vence, paga }
+  // cnh: dia em que tirou (0 = não tem)
   garagem: { magrela: {} }, // id -> {} pago, ou { restam, parcela, atraso } no carnê
   usando: 'magrela', // último veículo meu que usei
   tanque: {}, dano: {}, // id do veículo -> combustível (0..1) e lataria amassada

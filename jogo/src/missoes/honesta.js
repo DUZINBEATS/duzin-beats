@@ -78,7 +78,7 @@ const bolo = {
       { quem: 'zeca', texto: 'Tenho um corre que paga vinte vezes isso. Uma mochila, dez minutos e nenhuma pergunta.' },
       { marca: 'zeca', opcoes: [
         { valor: 'recusou', texto: 'Tô fora, Zeca.', nota: 'Zeca não esquece um não', faz: () => { laco('amigos', -6); laco('mae', 3); }, resposta: [{ quem: 'zeca', texto: 'Orgulho não paga conta de luz. Mas beleza, respeito.' }] },
-        { valor: 'talvez', texto: 'Depois a gente conversa.', nota: 'Deixa a porta encostada', faz: () => laco('amigos', 6), resposta: [{ quem: 'zeca', texto: 'Aí sim. Te chamo no Papo Reto. Só não demora.' }] },
+        { valor: 'talvez', texto: 'Depois a gente conversa.', nota: 'Deixa a porta encostada', faz: () => laco('amigos', 6), resposta: [{ quem: 'zeca', texto: 'Aí sim. Te chamo na Resenha. Só não demora.' }] },
       ] },
     ] },
     { tipo: 'falar', com: 'cida', objetivo: 'Volte à padaria para receber', falas: (d) => [

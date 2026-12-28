@@ -77,6 +77,7 @@ export const som = {
   get tocando() { return musica?.nome ?? null; },
   batida(f) { if (ctx) { estouro(0.25 + f * 0.02, limita(0.1 + f * 0.05, 0, 0.8), 900); nota('triangle', 90, 0, 0.18, 0.3, 45); if (f > 6) estouro(0.4, 0.14, 3800, { tipo: 'highpass', t0: 0.05 }); } },
   tranco(f) { if (ctx) nota('sine', 110, 0, 0.1, limita(f * 0.12, 0.03, 0.25), 60); },
+  respinga(f = 0.5) { if (ctx) { estouro(0.16 + f * 0.25, 0.05 + f * 0.13, 1300 + f * 900, { tipo: 'bandpass', q: 0.6 }); estouro(0.3 + f * 0.4, f * 0.08, 520, { t0: 0.03 }); } },
   passo(v, duro = 1) { if (ctx) estouro(0.05, 0.02 + v * 0.007, duro ? 1500 : 700, { tipo: 'bandpass', q: 0.9 }); },
   buzina(v) { if (!ctx) return; if (v?.bike) { nota('sine', 2093, 0, 0.5, 0.09); nota('sine', 2637, 0, 0.35, 0.05); nota('sine', 2093, 0.16, 0.5, 0.09); return; } const m = v?.tipo === 'moto'; nota('square', m ? 520 : 390, 0, 0.24, 0.05); nota('square', m ? 660 : 490, 0, 0.24, 0.05); },
   moeda() { if (ctx) [660, 880, 1175, 1568].forEach((f, i) => nota('triangle', f, i * 0.08, 0.22, 0.13)); },

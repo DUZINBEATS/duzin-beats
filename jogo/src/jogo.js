@@ -16,7 +16,7 @@ import { CASA, naCasa } from './mundo/casa.js';
 import { Soltos } from './mundo/soltos.js';
 import { rota, Setas, Marco } from './mundo/gps.js';
 import { livre, caixas } from './mundo/colisao.js';
-import { altura, LOMBADAS, GRAFO } from './mundo/mapa.js';
+import { altura, agua, tipoEm, T, LOMBADAS, GRAFO } from './mundo/mapa.js';
 import { Elenco } from './atores/elenco.js';
 import { Frota } from './atores/frota.js';
 import { Veiculo } from './atores/veiculo.js';
@@ -26,6 +26,9 @@ import { Transito, Estacionados } from './atores/transito.js';
 import { Pedestres } from './atores/pedestres.js';
 import { PERSONAGENS } from './atores/personagens.js';
 import { Camera } from './camera.js';
+import { Rastro } from './mundo/rastro.js';
+import { Sinais } from './mundo/sinais.js';
+import { Fiscal } from './vida/multas.js';
 import { Corpo } from './vida/corpo.js';
 import { Lar } from './vida/lar.js';
 import { Missoes } from './missoes/motor.js';
@@ -47,11 +50,11 @@ export class Jogo {
     const { cena, r } = this, respira = () => new Promise((f) => setTimeout(f, 0)); const mundo = (this.mundo = await constroiBairro(cena, (f) => anda(f * 0.55)));
     this.ambiente = criaAmbiente(cena, r); const envMap = mapaDeReflexo(r); anda(0.58); await respira(); this.elenco = new Elenco(cena, { max: 128, envMap }); await this.elenco.prepara((f) => anda(0.58 + f * 0.24)); anda(0.83); await respira();
     this.frota = new Frota(cena, envMap, { max: 96 }).carrega('motos').carrega('carros'); this.frota.prepara(); this.painel = new Painel(this.frota); anda(0.92); await respira();
-    this.postes = new Clarao(cena, 1500); for (const l of mundo.luzes) if (l.claro) this.postes.poe(l.x, l.y, l.z, l.claro, l.cor); this.postes.manda(); this.claroes = new Clarao(cena, 160);
-    this.veiculos = []; this.jogador = new Jogador(CASA.cama.pe.x, CASA.cama.pe.z, 0); this.transito = new Transito(24); this.estacionados = new Estacionados(mundo.vagas); this.pedestres = new Pedestres(38); this.soltos = new Soltos(cena); this.setas = new Setas(cena); this.marco = new Marco(cena); this.camera = new Camera();
+    this.postes = new Clarao(cena, 1500); for (const l of mundo.luzes) if (l.claro) this.postes.poe(l.x, l.y, l.z, l.claro, l.cor); this.postes.manda(); this.claroes = new Clarao(cena, 240);
+    this.veiculos = []; this.jogador = new Jogador(CASA.cama.pe.x, CASA.cama.pe.z, 0); this.transito = new Transito(24); this.estacionados = new Estacionados(mundo.vagas); this.pedestres = new Pedestres(38); this.soltos = new Soltos(cena); this.setas = new Setas(cena); this.rastro = new Rastro(cena); this.sinais = new Sinais(cena); this.transito.naRua = this.pedestres.naRua; this.marco = new Marco(cena); this.camera = new Camera();
     this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]);
     this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; this.lombadas = LOMBADAS; this.contexto = null; this.rota = null; this.tRota = 0; this.corpos = []; this.meus();
-    this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)));
+    this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)), (this.fiscal = new Fiscal(this)));
     this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); this.ambiente.sombra.refaz(); await this._esquenta((f) => anda(0.92 + f * 0.07)); await this._calibra(); anda(1);
   }
   /** Desenha tudo uma vez, pequenininho, atrás da capa: shader, textura e malha sobem agora e não no meio da rua. */
@@ -80,8 +83,20 @@ export class Jogo {
   tiraVeiculo(v) { const i = this.veiculos.indexOf(v); if (i >= 0) this.veiculos.splice(i, 1); if (this.jogador.veiculo === v) this.jogador.desmonta(); }
   /** Missão precisa do veículo: se ele ficou longe, alguém traz para perto. */
   garanteVeiculo(id) { const j = this.jogador, v = id ? this.veiculo(id) : null; if (v && j.veiculo !== v && dist2d(v.x, v.z, j.x, j.z) > 25) this.traz(v); }
+  /** Deixa o veículo perto do jogador: encostado no meio-fio e no sentido da mão; se não houver rua, no primeiro canto livre. */
   traz(v) {
-    const j = this.jogador; v.tombada = false; for (const d of [1.7, 2.4, 3.2, 4.4]) for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283 + 0.4, x = j.x + sin(a) * d, z = j.z + cos(a) * d; if (!naCasa(x, z) && livre(x, z, v.tipo === 'carro' ? 1.5 : 0.7, j.y) && abs(altura(x, z) - altura(j.x, j.z)) < 0.5) { v.leva(x, z, j.yaw); return true; } } return false;
+    const j = this.jogador, carro = v.tipo === 'carro'; v.tombada = false; const g = this._meioFio(j, carro, v); if (g) { v.leva(g.x, g.z, g.yaw); return true; }
+    for (const d of [1.7, 2.4, 3.2, 4.4]) for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283 + 0.4, x = j.x + sin(a) * d, z = j.z + cos(a) * d; if (!naCasa(x, z) && livre(x, z, carro ? 1.5 : 0.7, j.y) && abs(altura(x, z) - altura(j.x, j.z)) < 0.5) { v.leva(x, z, j.yaw); return true; } } return false;
+  }
+  _meioFio(j, carro, v) {
+    const rua = (x, z) => { const t = tipoEm(x, z); return t === T.ASFALTO || t === T.PARALELO; }; let P = null; for (let d = 1; d < 17 && !P; d += 0.8) for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.2832, x = j.x + sin(a) * d, z = j.z + cos(a) * d; if (rua(x, z) && abs(altura(x, z) - altura(j.x, j.z)) < 1) { P = { x, z }; break; } } if (!P) return null;
+    let nx = 0, nz = 0; for (let k = 1; k < 12; k++) { nx += rua(P.x + k, P.z) + rua(P.x - k, P.z); nz += rua(P.x, P.z + k) + rua(P.x, P.z - k); } const emX = nx >= nz, lado = (emX ? j.z - P.z : j.x - P.x) >= 0 ? 1 : -1, off = carro ? 1.05 : 0.75;
+    for (const s of [0, 1.6, -1.6, 3.2, -3.2, 5, -5, 7, -7, 9.5, -9.5, 12, -12]) {
+      const px = emX ? P.x + s : P.x, pz = emX ? P.z : P.z + s; if (!rua(px, pz)) continue; let q = 0; while (q < 9 && rua(px + (emX ? 0 : lado * q), pz + (emX ? lado * q : 0))) q += 0.1; if (q >= 9) continue; // cruzamento: não tem calçada deste lado
+      const x = emX ? px : px + lado * (q - off), z = emX ? pz + lado * (q - off) : pz, e = carro ? 1.7 : 0.7, r = carro ? 0.9 : 0.4; let ok = true; for (const o of [-e, 0, e]) if (!livre(x + (emX ? o : 0), z + (emX ? 0 : o), r, altura(x, z))) ok = false;
+      for (const o of this.veiculos) if (o !== v && dist2d(o.x, o.z, x, z) < (carro ? 4 : 2)) ok = false; for (const o of this.transito.carros) if (dist2d(o.x, o.z, x, z) < 4.5) ok = false; if (ok) return { x, z, yaw: emX ? (lado * Math.PI) / 2 : lado > 0 ? Math.PI : 0 };
+    }
+    return null;
   }
   cliente(d) {
     const n = this.pedestres.nomeados; let c = n.cliente; if (!c) c = n.cliente = this.pedestres.poe({ tipo: 'fixo', id: 'cliente', x: d.x, z: d.z, yaw: 0, yaw0: 0, tom: 220 });
@@ -98,7 +113,7 @@ export class Jogo {
     const longe = (e) => dist2d(e.x, e.z, this.jogador.x, this.jogador.z), hud = this.hud, eu = (e) => e.veiculo === this.jogador.veiculo;
     eventos.em('solavanco', (e) => { if (!eu(e)) return; som.tranco(e.forca); if (e.forca > 0.3) this.camera.treme(limita(e.forca * 0.1, 0, 0.26)); }); eventos.em('batida', (e) => { if (!eu(e)) return; som.batida(e.forca); this.camera.treme(limita(e.forca * 0.03, 0, 0.36)); });
     eventos.em('tombo', (e) => { if (eu(e)) { som.batida(6); this.camera.treme(0.32); this.jogador.cai(e.veiculo); hud.aviso(sorteia(['Eita! Levanta e sacode a poeira.', 'Foi pro chão. Ralou o cotovelo.', 'Ainda bem que ninguém filmou. Ou filmou?']), 2.4); } });
-    eventos.em('queda', () => { som.batida(4); this.camera.treme(0.25); }); eventos.em('grito', (e) => { if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt); });
+    eventos.em('queda', () => { som.batida(4); this.camera.treme(0.25); }); eventos.em('pouso', (e) => { som.passo(6.5); if (e.v > 7) som.passo(3); }); eventos.em('pulo', () => som.passo(3)); eventos.em('rolou', () => som.passo(5)); eventos.em('escalou', () => som.passo(4)); eventos.em('esbarrao', () => { som.batida(1.2); }); eventos.em('mergulho', (e) => { const j = this.jogador; som.respinga(min(1, 0.4 + e.v * 0.08)); this.rastro.gotas(j.x, altura(j.x, j.z) + agua(j.x, j.z), j.z, 12, 1.2 + e.v * 0.12, j.mx * 0.3, j.mz * 0.3); }); eventos.em('embarcou', (e) => { if (e.veiculo.tipo === 'carro') { this.daqui(0.4, () => som.porta()); this.daqui(1.15, () => som.porta()); } }); eventos.em('grito', (e) => { if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt); });
     eventos.em('buzinaram', (e) => { som.buzina(e.quem); hud.balao(e.quem, sorteia(['Anda, ô!', 'Vai morar aí?', 'Tem gente trabalhando!', 'Tá dormindo, filho?']), 2.2); }); eventos.em('bateram', (e) => { if (longe(e) < 40) { som.batida(e.forca); hud.balao(e.quem, sorteia(['Olha o estrago!', 'Vai pagar meu para-choque!', 'Cê é cego?!']), 2.3); } });
     eventos.em('chute', (e) => { if (longe(e) < 28) som.chute(); }); eventos.em('gol', (e) => { if (longe(e) < 60) hud.balao(this.pedestres.jogo[this.quadros % 8], 'GOOOL!', 2.2); }); eventos.em('dinheiro', (e) => (e.valor > 0 ? som.moeda() : som.gasta())); eventos.em('missao', (e) => { if (e.tipo === 'falha') som.falha(); });
     eventos.em('laco', (e) => { if (e.nome && !e.calado && abs(e.valor) >= 2) hud.aviso(`${e.nome} ${e.valor > 0 ? 'confia mais em você' : 'perdeu um pouco da confiança'}`, 2.2); });
@@ -121,7 +136,7 @@ export class Jogo {
   // ---------------------------------------------------------------- começo, pausa
   comeca() {
     this.estadoJogo = 'jogo'; mostra($('capa'), false); mostra($('hud'), true); entrada.solta(); const j = this.jogador;
-    if (!estado.missoes['pao-da-mae'] && !estado.marcas.acordou) return this.lar.acorda(true); const p = estado.onde; if (p) j.poe(p.x, p.z, p.yaw); this.camera.corta(j.yaw);
+    if (!estado.missoes['pao-da-mae'] && !estado.marcas.acordou) return this.lar.acorda(true); const p = estado.onde; if (p) j.poe(p.x, p.z, p.yaw); this.camera.alterna(estado.opcoes.vista ?? 1); this.camera.corta(j.yaw);
   }
   pausa(sim = this.estadoJogo === 'jogo') { if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) this.lembra(); }
   lembra() { const j = this.jogador, v = j.veiculo; estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) }; if (v) this.guarda(v); salva(); }
@@ -137,7 +152,7 @@ export class Jogo {
     /** d = distância até o jogador, r = alcance; o.forte ganha de quem está mais perto. */
     const tenta = (d, r, o) => { const n = d - (o.forte ?? 0) * 3; if (d < r && (!melhor || n < melhor.n)) melhor = { n, ...o }; }; for (const s of this.sistemas) s.ofertas?.(tenta, j);
     if (j.veiculo) return melhor ?? (j.veiculo.rapidez < 3 ? { rotulo: 'DESCER', faz: () => j.desmonta() } : null);
-    for (const v of this.veiculos) if (v.dono !== 'venda') tenta(dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.9 : 0), 1.9, { rotulo: v.dono === 'alheio' ? 'PEGAR DE NOVO' : (v.tipo === 'carro' ? 'ENTRAR ' : 'SUBIR ') + v.no.toUpperCase(), forte: this.missoes.etapa?.tipo === 'montar' ? 0.9 : 0.12, faz: () => { j.monta(v); this.camera.desvio = 0; } });
+    for (const v of this.veiculos) if (v.dono !== 'venda') tenta(dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.9 : 0), 1.9, { rotulo: v.dono === 'alheio' ? 'PEGAR DE NOVO' : (v.tipo === 'carro' ? 'ENTRAR ' : 'SUBIR ') + v.no.toUpperCase(), forte: this.missoes.etapa?.tipo === 'montar' ? 0.9 : 0.12, faz: () => { j.embarca(v); this.camera.desvio = 0; } });
     for (const [id, p] of Object.entries(this.pedestres.nomeados)) { if (id === 'cliente' || p.fora) continue; const oferta = this.missoes.ofertaDe(id); tenta(dist2d(j.x, j.z, p.x, p.z), 3.4, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), forte: oferta ? 0.4 : 0, faz: () => (oferta ? this.missoes.inicia(oferta) : this.papo(id)) }); }
     for (const c of this.pedestres.caes) tenta(dist2d(j.x, j.z, c.x, c.z), 1.5, { rotulo: 'FAZER CARINHO', faz: () => { this.pedestres.carinho(c); som.latido(); this.hud.balao(c, 'Au!', 1.1); eventos.emite('carinho', { cao: c }); } });
     return melhor;
@@ -146,21 +161,27 @@ export class Jogo {
   papo(id) { const l = PERSONAGENS[id].solta; this._volta = (this._volta ?? -1) + 1; this.conversa(id, [{ quem: id, texto: l[this._volta % l.length] }]); }
 
   passo(dt) {
-    this.t += dt; const j = this.jogador; for (let i = 0; i < this.agenda.length; i++) if (this.agenda[i].t <= this.t) this.agenda.splice(i--, 1)[0].faz(); entrada.atualiza(); if (entrada.pulso('camera') && !this.camera.cena) this.hud.aviso(this.camera.alterna() === 'primeira' ? 'Primeira pessoa' : 'Terceira pessoa', 1); if (this.dialogo.aberto && (entrada.pulso('interagir') || entrada.pulso('espaco'))) this.dialogo.avanca(); this.dialogo.atualiza(dt);
+    this.t += dt; const j = this.jogador; for (let i = 0; i < this.agenda.length; i++) if (this.agenda[i].t <= this.t) this.agenda.splice(i--, 1)[0].faz(); entrada.atualiza(); if (entrada.pulso('camera') && !this.camera.cena) this.hud.aviso(this.camera.alterna(), 1); if (this.dialogo.aberto && (entrada.pulso('interagir') || entrada.pulso('espaco'))) this.dialogo.avanca(); this.dialogo.atualiza(dt);
     if (entrada.pulso('buzina') && j.veiculo && !entrada.bloqueada) { som.buzina(j.veiculo); eventos.emite('buzina', { x: j.x, z: j.z }); } if (entrada.pulso('capacete') && j.veiculo?.motorizado && j.veiculo.tipo === 'moto') { j.capacete = !j.capacete; this.hud.aviso(j.capacete ? 'Capacete na cabeça' : 'Sem capacete: a polícia multa', 1.6); }
     if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto();
     // passos curtos: a física é a mesma a 30 ou a 120 quadros por segundo
     const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n; for (let k = 0; k < n; k++) { j.atualiza(h, entrada, this.camera); for (const v of this.veiculos) if (v !== j.veiculo && !v.piloto && (v.rapidez > 0 || v.tombada || v.noAr || abs(v.roll) > 0.012)) v.atualiza(h); }
-    const hora = estado.tempo.hora; this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora); this.pedestres.atualiza(dt, this.t, j, this.camera, hora); this.soltos.atualiza(dt, [j.onde]); this.missoes.atualiza(dt); for (const s of this.sistemas) s.passo?.(dt);
-    if (!j.veiculo && j.vel > 0.5) { const p = Math.floor(j.fase / Math.PI); if (p !== this._pe) { this._pe = p; if (!j.noAr) som.passo(j.vel); } }
+    for (const v of this.veiculos) if (!v.escondido && (v.rapidez > 0.5 || v === j.veiculo)) this.rastro.veiculo(v, dt); this.rastro.passo(dt);
+    const hora = estado.tempo.hora; this.sinais.atualiza(dt, this.t, hora); this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora); this.pedestres.atualiza(dt, this.t, j, this.camera, hora); this.soltos.atualiza(dt, [j.onde]); this.missoes.atualiza(dt); for (const s of this.sistemas) s.passo?.(dt);
+    if (!j.veiculo && j.vel > 0.5) { const p = Math.floor(j.fase / Math.PI); if (p !== this._pe) { this._pe = p; if (!j.noAr) this._pisou(j); } }
     const usa = !entrada.bloqueada && entrada.pulso('interagir'); this.tCtx = (this.tCtx ?? 0) - dt; if (entrada.bloqueada) this.contexto = null; else if (usa || this.tCtx <= 0) { this.tCtx = 0.09; this.contexto = this._contexto(); } if (this.contexto && usa) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
     // GPS: missão manda; sem missão, o lugar marcado no celular ou a próxima história
     if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino ?? this.missoes.alvo(); this.tRota -= dt; if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo, vale = a && (this.missoes.etapa || estado.celular.destino); this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) { estado.celular.destino = null; this.hud.aviso('Você chegou.', 2); } }
     if (!this.missoes.atual && !this.dialogo.aberto) { const s = this.missoes.sugestao(); this.hud.objetivo(s ? s.convite : null, s ? s.titulo : ''); }
     if (abs(hora - this.horaLuz) > 0.004) { this.horaLuz = hora; this.ambiente.acerta(hora); } if ((this.tSalva = (this.tSalva ?? 25) - dt) < 0) { this.tSalva = 25; this.lembra(); }
   }
+  /** Cada passada: som do chão, poeira na terra e na areia, respingo na água rasa. */
+  _pisou(j) {
+    const w = agua(j.x, j.z), t = tipoEm(j.x, j.z), fofo = t === T.AREIA || t === T.TERRA || t === T.GRAMA || t === T.MORRO; if (w > 0.03) { som.respinga(0.3 + j.vel * 0.05); if (this.rastro && j.vel > 1) this.rastro.gotas(j.x, j.y + w, j.z, j.vel > 3 ? 3 : 1, 0.6 + j.vel * 0.16, j.mx * 0.4, j.mz * 0.4); return; }
+    som.passo(j.vel, fofo ? 0 : 1); if (fofo && j.vel > 3 && t !== T.GRAMA) this.rastro.poeira(j.x, j.y, j.z, j.mx * 0.1, j.mz * 0.1, 0.25);
+  }
   /** Atrás da capa a rua continua viva. */
-  vitrine(dt) { this.t += dt; const h = estado.tempo.hora; this.transito.atualiza(dt, this.t, this.jogador, this.veiculos, this.camera, [], h); this.pedestres.atualiza(dt, this.t, this.jogador, this.camera, h); }
+  vitrine(dt) { this.t += dt; const h = estado.tempo.hora; this.sinais.atualiza(dt, this.t, h); this.transito.atualiza(dt, this.t, this.jogador, this.veiculos, this.camera, [], h); this.pedestres.atualiza(dt, this.t, this.jogador, this.camera, h); }
   foto() { const h = this.hud.raiz; if (h.classList.toggle('foto')) { som.camera(); setTimeout(() => h.classList.remove('foto'), 6000); } }
 
   // ---------------------------------------------------------------- tela
@@ -177,7 +198,7 @@ export class Jogo {
     const P = LUZ.farolP.value, D = LUZ.farolD.value; let n = 0; const noite = LUZ.noite.value, poe = (v, forca) => { if (n > 3) return; const e = v.raiz.elements; Z.set(e[8], e[9], e[10]).normalize(); const f = v.M.tipo === 'carro' ? v.M.fisica.comprimento ?? 1.2 : 0.62; P[n].set(e[12] + Z.x * f, e[13] + (v.M.tipo === 'carro' ? 0.7 : 0.92), e[14] + Z.z * f, forca); D[n].set(Z.x, Z.y - 0.13, Z.z).normalize(); n++; }, j = this.jogador;
     if (noite > 0.2) { if (j.veiculo?.motorizado) poe(j.veiculo, noite); for (let k = n, ja = -1; k < 4; k++) { let m = null, md = 3600; for (const c of this.transito.carros) { const dx = c.x - j.x, dz = c.z - j.z, d = dx * dx + dz * dz; if (d > ja && d < md) { md = d; m = c; } } if (!m) break; ja = md; poe(m, noite * 0.85); } } for (; n < 4; n++) P[n].set(0, -99, 0, 0);
     const cl = this.claroes; cl.zera(); const luz = (v, freio, farol) => { const e = v.raiz.elements, carro = v.M.tipo === 'carro', f = (carro ? v.M.fisica.comprimento ?? 1.2 : 0.62) + (carro ? 0.72 : 0.05), y = carro ? 0.66 : 0.86; for (const s of carro ? [-0.55, 0.55] : [0]) { if (farol) cl.poe(e[12] + e[0] * s + e[8] * f, e[13] + y, e[14] + e[2] * s + e[10] * f, 0.34, '#fff0cc', 0.9); cl.poe(e[12] + e[0] * s - e[8] * f, e[13] + y + 0.05, e[14] + e[2] * s - e[10] * f, freio ? 0.34 : 0.18, '#ff2a18', freio ? 1.1 : 0.55); } };
-    if (noite > 0.05) { for (const c of this.transito.carros) if (hypot(c.x - q.cam.position.x, c.z - q.cam.position.z) < 150) luz(c, c.freio, true); if (j.veiculo?.motorizado && this.camera.modo !== 'primeira') luz(j.veiculo, j.veiculo.frear, true); } for (const s of this.sistemas) s.claroes?.(cl, noite); cl.manda();
+    if (noite > 0.05) { for (const c of this.transito.carros) if (hypot(c.x - q.cam.position.x, c.z - q.cam.position.z) < 150) luz(c, c.freio, true); if (j.veiculo?.motorizado && this.camera.modo !== 'primeira') luz(j.veiculo, j.veiculo.frear, true); } for (const s of this.sistemas) s.claroes?.(cl, noite); this.sinais.perto = q.cam.position; this.sinais.claroes(cl, noite); cl.manda();
   }
 
   desenha(dt) {
@@ -187,7 +208,7 @@ export class Jogo {
     this.transito.desenha(F, E, cam, noite); this.estacionados.desenha(F, E, cam); this.pedestres.desenha(E, cam, this.t, this.dialogo.falante); for (const s of this.sistemas) s.desenha?.(q); E.termina(); F.termina(); this._farois(q);
     // dentro de casa a lâmpada manda
     const casa = !capa && naCasa(cam.position.x, cam.position.z); if (casa) { LUZ.dentro.value.set(CASA.x0, CASA.z0, CASA.x1, CASA.z1); const k = noite ? (estado.marcas.luzCortada ? 0.1 : 0.62) : 0.44; LUZ.luzDentro.value.set(k * 1.05, k * 0.93, k * 0.76); } else LUZ.dentro.value.set(1e6, 1e6, 1e6, 1e6);
-    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.Q); if (!capa) this._tela(dt, v, cam); this.r.render(this.cena, cam.c); entrada.fimDoQuadro();
+    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.Q); if (!capa) this._tela(dt, v, cam); this.rastro.manda(cam.c, this.h * this.dpr); this.r.render(this.cena, cam.c); entrada.fimDoQuadro();
   }
   _cabine(v) { const m = (this._mCab ??= new THREE.Matrix4()); m.copy(v.raiz).multiply((this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)); this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null); }
   _tela(dt, v, cam) {
