@@ -45,7 +45,7 @@ export class Mapao {
     for (const id in LOCAIS) { const p = LOCAIS[id]; l.push({ grupo: 'lugares', id, x: p.x, z: p.z, nome: p.nome, cor: p.cor, icone: QUAL[id], tam: 11, sub: zonaEm(p.x, p.z) }); }
     for (const b of J.mundo.pontos.balcoes ?? []) if (!l.some((p) => p.grupo === 'lugares' && dist2d(p.x, p.z, b.x, b.z) < 13)) l.push({ grupo: 'lojas', x: b.x, z: b.z, nome: b.nome, cor: '#5d7f8c', icone: DA_LOJA[b.tipo] ?? 'sacola', tam: 9, sub: zonaEm(b.x, b.z) });
     for (const c of J.mundo.pontos.caixas ?? []) l.push({ grupo: 'lojas', x: c.x, z: c.z, nome: 'Caixa eletrônico', cor: '#3f7a4a', icone: 'dinheiro', tam: 8, sub: 'Saque e depósito' });
-    for (const v of J.veiculos) if (v.dono === 'meu' && v !== J.jogador.veiculo) l.push({ grupo: 'meu', x: v.x, z: v.z, nome: v.nome[0].toUpperCase() + v.nome.slice(1), cor: '#e9e6de', tinta: '#17181b', icone: v.tipo === 'carro' ? 'carro' : v.bike ? 'bici' : 'moto', tam: 10, sub: 'Onde você deixou' });
+    for (const v of J.veiculos) if (v.dono === 'meu' && v !== J.jogador.veiculo) l.push({ grupo: 'meu', x: v.x, z: v.z, nome: v.nome[0].toUpperCase() + v.nome.slice(1), cor: '#e9e6de', tinta: '#17181b', icone: v.barco ? 'barco' : v.tipo === 'carro' ? 'carro' : v.bike ? 'bici' : 'moto', tam: 10, sub: 'Onde você deixou' });
     for (const p of J.missoes.pontos()) l.push({ grupo: p.tipo, x: p.x, z: p.z, nome: p.lista[0].titulo, cor: TIPOS[p.tipo].cor, icone: TIPOS[p.tipo].icone, tam: 15, missoes: p.lista, quem: p.quem });
   }
   _filtros() {

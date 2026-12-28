@@ -16,10 +16,12 @@ import { CASA, naCasa } from './mundo/casa.js';
 import { Soltos } from './mundo/soltos.js';
 import { rota, naMao, Setas, Marco } from './mundo/gps.js';
 import { livre, caixas } from './mundo/colisao.js';
-import { altura, agua, tipoEm, T, LOMBADAS, GRAFO, BEIRA_MAR, ruaEm, zonaEm } from './mundo/mapa.js';
+import { altura, agua, tipoEm, T, LOMBADAS, GRAFO, BEIRA_MAR, VILA_X1, ruaEm, zonaEm } from './mundo/mapa.js';
+import { praLonge, CACHOEIRAS } from './mundo/represa.js';
 import { Elenco } from './atores/elenco.js';
 import { Frota } from './atores/frota.js';
 import { Veiculo } from './atores/veiculo.js';
+import { Barco } from './atores/barco.js';
 import { MODELOS } from './atores/garagem.js';
 import { Jogador } from './atores/jogador.js';
 import { Transito, Estacionados } from './atores/transito.js';
@@ -41,7 +43,7 @@ import { TIPOS } from './missoes/tipos.js';
 import { Painel } from './ui/painel.js';
 import { Hud, Dialogo, cartao, cortina, folha, $, mostra } from './ui/hud.js';
 
-const olhar = new THREE.Vector3(), Z = new THREE.Vector3(), foco = { x: 0, z: 0, vx: 0, vz: 0 }, { sin, cos, hypot, max, min, abs } = Math;
+const olhar = new THREE.Vector3(), Z = new THREE.Vector3(), foco = { x: 0, z: 0, vx: 0, vz: 0 }, nasce = (op) => new (MODELOS[op.modelo ?? op.id].tipo === 'barco' ? Barco : Veiculo)(op), { sin, cos, hypot, max, min, abs } = Math;
 
 export class Jogo {
   /** Monta tudo aos poucos, contando o andamento (0 a 1) para a barra da capa. */
@@ -81,9 +83,9 @@ export class Jogo {
   pessoa(id) { return this.pedestres.nomeados[id]; }
   /** Cria no mundo o que está na garagem salva. */
   meus() {
-    let k = 0; for (const id in estado.garagem) { if (this.veiculo(id) || estado.garagem[id].patio) continue; const g = estado.garagem[id], M = MODELOS[g.modelo ?? id], p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: CASA.porta.z - 2, yaw: Math.PI / 2 }; k++; const v = new Veiculo({ id, modelo: g.modelo ?? id, x: p.x, z: p.z, yaw: p.yaw, cor: g.cor, visual: g.visual, dono: 'meu', combustivel: estado.tanque[id] ?? 1 }); v.dano = estado.dano[id] ?? 0; v.leva(p.x, p.z, p.yaw); this.veiculos.push(v); }
+    let k = 0; for (const id in estado.garagem) { if (this.veiculo(id) || estado.garagem[id].patio) continue; const g = estado.garagem[id], M = MODELOS[g.modelo ?? id], p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: CASA.porta.z - 2, yaw: Math.PI / 2 }; k++; const v = nasce({ id, modelo: g.modelo ?? id, x: p.x, z: p.z, yaw: p.yaw, cor: g.cor, visual: g.visual, dono: 'meu', combustivel: estado.tanque[id] ?? 1 }); v.dano = estado.dano[id] ?? 0; v.leva(p.x, p.z, p.yaw); this.veiculos.push(v); }
   }
-  poeVeiculo(op) { const v = op instanceof Veiculo ? op : new Veiculo(op); v.leva(v.x, v.z, v.yaw); this.veiculos.push(v); return v; }
+  poeVeiculo(op) { const v = op instanceof Veiculo ? op : nasce(op); v.leva(v.x, v.z, v.yaw); this.veiculos.push(v); return v; }
   tiraVeiculo(v) { const i = this.veiculos.indexOf(v); if (i >= 0) this.veiculos.splice(i, 1); if (this.jogador.veiculo === v) this.jogador.desmonta(); }
   /** Missão precisa do veículo: se ele ficou longe, alguém traz para perto. */
   garanteVeiculo(id) { const j = this.jogador, v = id ? this.veiculo(id) : null; if (v && j.veiculo !== v && dist2d(v.x, v.z, j.x, j.z) > 25) this.traz(v); }
@@ -119,15 +121,16 @@ export class Jogo {
       if (e.x !== undefined && e.forca > 3.5 && e.veiculo.motorizado && hypot(e.x - this.jogador.x, e.z - this.jogador.z) < 60) this.rastro.faiscas(e.x, e.veiculo.y + 0.45, e.z, Math.min(16, e.forca * 1.4) | 0, e.veiculo.vx, e.veiculo.vz);
       if (!eu(e)) return; som.batida(e.forca); this.camera.treme(limita(e.forca * 0.03, 0, 0.36));
     });
-    eventos.em('tombo', (e) => { if (eu(e)) { som.batida(6); this.camera.treme(0.32); this.jogador.cai(e.veiculo); hud.aviso(sorteia(['Eita! Levanta e sacode a poeira.', 'Foi pro chão. Ralou o cotovelo.', 'Ainda bem que ninguém filmou. Ou filmou?']), 2.4); } });
+    eventos.em('tombo', (e) => { if (eu(e) && e.naAgua) { som.respinga(1); this.camera.treme(0.2); this.rastro.gotas(e.veiculo.x, e.veiculo.y + 0.2, e.veiculo.z, 14, 2.4); this.jogador.cai(e.veiculo); hud.aviso(sorteia(['Comeu água! O jet te espera ali.', 'Mergulho não programado.', 'Bebeu metade da represa.']), 2.4); } else if (eu(e)) { som.batida(6); this.camera.treme(0.32); this.jogador.cai(e.veiculo); hud.aviso(sorteia(['Eita! Levanta e sacode a poeira.', 'Foi pro chão. Ralou o cotovelo.', 'Ainda bem que ninguém filmou. Ou filmou?']), 2.4); } });
     eventos.em('queda', () => { som.batida(4); this.camera.treme(0.25); }); eventos.em('pouso', (e) => { som.passo(6.5); if (e.v > 7) som.passo(3); }); eventos.em('pulo', () => som.passo(3)); eventos.em('rolou', () => som.passo(5)); eventos.em('escalou', () => som.passo(4)); eventos.em('esbarrao', () => { som.batida(1.2); }); eventos.em('mergulho', (e) => { const j = this.jogador; som.respinga(min(1, 0.4 + e.v * 0.08)); this.rastro.gotas(j.x, altura(j.x, j.z) + agua(j.x, j.z), j.z, 12, 1.2 + e.v * 0.12, j.mx * 0.3, j.mz * 0.3); }); eventos.em('embarcou', (e) => { if (e.veiculo.tipo === 'carro') { this.daqui(0.4, () => som.porta()); this.daqui(1.15, () => som.porta()); } }); eventos.em('grito', (e) => { if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt); });
     eventos.em('buzinaram', (e) => { som.buzina(e.quem); hud.balao(e.quem, sorteia(['Anda, ô!', 'Vai morar aí?', 'Tem gente trabalhando!', 'Tá dormindo, filho?']), 2.2); }); eventos.em('bateram', (e) => { if (longe(e) < 40) { som.batida(e.forca); hud.balao(e.quem, sorteia(['Olha o estrago!', 'Vai pagar meu para-choque!', 'Cê é cego?!']), 2.3); } });
     eventos.em('chute', (e) => { if (longe(e) < 28) som.chute(); }); eventos.em('gol', (e) => { if (longe(e) < 60) hud.balao(this.pedestres.jogo[this.quadros % 8], 'GOOOL!', 2.2); }); eventos.em('dinheiro', (e) => (e.valor > 0 ? som.moeda() : som.gasta())); eventos.em('missao', (e) => { if (e.tipo === 'falha') som.falha(); else if (e.tipo === 'inicio') estado.celular.destino = null; this.sug = null; this.tPinos = 0; });
     eventos.em('laco', (e) => { if (e.nome && !e.calado && abs(e.valor) >= 2) hud.aviso(`${e.nome} ${e.valor > 0 ? 'confia mais em você' : 'perdeu um pouco da confiança'}`, 2.2); });
     eventos.em('guincho', ({ veiculo: v }) => { v.leva(); hud.aviso(`Alguém tirou ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome} do meio da rua. Está no ponto de sempre.`, 3.5); });
+    eventos.em('caiunagua', (e) => { if (dist2d(e.veiculo.x, e.veiculo.z, this.jogador.x, this.jogador.z) > 60) return; const v = e.veiculo; som.respinga(min(1, e.v * 0.2)); if (eu(e)) this.camera.treme(min(0.16, e.v * 0.035)); this.rastro.gotas(v.x, v.y + 0.1, v.z, 8, 0.8 + e.v * 0.35, v.vx * 0.4, v.vz * 0.4); });
     eventos.em('fimrl', (e) => { if (eu(e) && !e.caiu && e.segundos > 0.8) hud.aviso(`RL de ${e.segundos.toFixed(1).replace('.', ',')} s`, 1.4); });
     eventos.em('fimgrau', (e) => { if (!eu(e) || e.caiu || e.segundos < 1.5) return; const s = e.segundos.toFixed(1).replace('.', ','); if (e.segundos > estado.recordes.grau) { estado.recordes.grau = e.segundos; salva(); hud.aviso(`Novo recorde no grau: ${s} s`, 2.4); } else hud.aviso(`Grau de ${s} s`, 1.4); });
-    eventos.em('montou', ({ veiculo: v }) => { if (v.dono === 'meu') estado.usando = v.id; }); eventos.em('desmontou', ({ veiculo: v }) => this.guarda(v)); eventos.em('visual', () => this.jogador.veste());
+    eventos.em('montou', ({ veiculo: v }) => { if (v.dono === 'meu' && !v.barco) estado.usando = v.id; }); eventos.em('desmontou', ({ veiculo: v }) => this.guarda(v)); eventos.em('visual', () => this.jogador.veste());
   }
   /** Lembra onde o veículo ficou, quanto tem no tanque e o amassado. */
   guarda(v) { if (v.dono !== 'meu') return; const g = estado.garagem[v.id]; if (g) Object.assign(g, { x: +v.x.toFixed(2), z: +v.z.toFixed(2), yaw: +v.yaw.toFixed(3) }); estado.tanque[v.id] = v.combustivel; estado.dano[v.id] = v.dano; salva(); }
@@ -149,7 +152,7 @@ export class Jogo {
   pausa(sim = this.estadoJogo === 'jogo') { if (sim && this.celular.aberto) return this.celular.fecha(); if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) this.lembra(); }
   lembra() { const j = this.jogador, v = j.veiculo; estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) }; if (v) this.guarda(v); salva(); }
   chama() {
-    const j = this.jogador, v = this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu'); if (!v) return 'Você não tem condução nenhuma.'; if (j.veiculo) return 'Você já está dirigindo.'; if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.'; const custo = v.bike ? 0 : 1000; if (custo > estado.dinheiro) return `O Neco cobra ${reais(custo)} para trazer ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}.`;
+    const j = this.jogador, v = this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu' && !q.barco); if (!v) return 'Você não tem condução nenhuma.'; if (j.veiculo) return 'Você já está dirigindo.'; if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.'; const custo = v.bike ? 0 : 1000; if (custo > estado.dinheiro) return `O Neco cobra ${reais(custo)} para trazer ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}.`;
     if (!this.traz(v)) return 'Sem espaço aqui. Vai para um lugar mais aberto.'; if (custo) estado.dinheiro -= custo; this.guarda(v); return `Trouxeram ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}${custo ? ' por ' + reais(custo) : ''}.`;
   }
   zera() { apagaProgresso(); location.reload(); }
@@ -159,8 +162,8 @@ export class Jogo {
     const j = this.jogador; if (this.dialogo.aberto || this.cartaoAberto || cortina.fechada || j.caidoPor > 0 || j.acao) return null; const m = this.missoes.acao(); if (m) return m; let melhor = null;
     /** d = distância até o jogador, r = alcance; o.forte ganha de quem está mais perto. */
     const tenta = (d, r, o) => { const n = d - (o.forte ?? 0) * 3; if (d < r && (!melhor || n < melhor.n)) melhor = { n, ...o }; }; for (const s of this.sistemas) s.ofertas?.(tenta, j);
-    if (j.veiculo) return melhor ?? (j.veiculo.rapidez < 3 ? { rotulo: 'DESCER', faz: () => j.desmonta() } : null);
-    for (const v of this.veiculos) if (v.dono !== 'venda') tenta(dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.9 : 0), 1.9, { rotulo: v.dono === 'alheio' ? 'PEGAR DE NOVO' : (v.tipo === 'carro' ? 'ENTRAR ' : 'SUBIR ') + v.no.toUpperCase(), forte: this.missoes.etapa?.tipo === 'montar' ? 0.9 : 0.12, faz: () => { j.embarca(v); this.camera.desvio = 0; } });
+    if (j.veiculo) return melhor ?? (j.veiculo.rapidez < 3 && !j.veiculo.guia ? { rotulo: 'DESCER', faz: () => j.desmonta() } : null);
+    for (const v of this.veiculos) if (v.dono !== 'venda' && !v.guia) tenta(v.barco ? v.perto(j.x, j.z) - 0.5 : dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.9 : 0), 1.9, { rotulo: v.dono === 'alheio' ? 'PEGAR DE NOVO' : (v.tipo === 'carro' ? 'ENTRAR ' : 'SUBIR ') + v.no.toUpperCase(), forte: this.missoes.etapa?.tipo === 'montar' ? 0.9 : 0.12, faz: () => { j.embarca(v); this.camera.desvio = 0; } });
     for (const [id, p] of Object.entries(this.pedestres.nomeados)) { if (id === 'cliente' || p.fora) continue; const oferta = this.missoes.ofertaDe(id); tenta(dist2d(j.x, j.z, p.x, p.z), 3.4, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), forte: oferta ? 0.4 : 0, faz: () => (oferta ? this.missoes.inicia(oferta) : this.papo(id)) }); }
     for (const c of this.pedestres.caes) tenta(dist2d(j.x, j.z, c.x, c.z), 1.5, { rotulo: 'FAZER CARINHO', faz: () => { this.pedestres.carinho(c); som.latido(); this.hud.balao(c, 'Au!', 1.1); eventos.emite('carinho', { cao: c }); } });
     return melhor;
@@ -174,8 +177,8 @@ export class Jogo {
     if (entrada.pulso('buzina') && j.veiculo && !entrada.bloqueada) { som.buzina(j.veiculo); eventos.emite('buzina', { x: j.x, z: j.z }); } if (entrada.pulso('capacete') && j.veiculo?.motorizado && j.veiculo.tipo === 'moto') { j.capacete = !j.capacete; this.hud.aviso(j.capacete ? 'Capacete na cabeça' : 'Sem capacete: a polícia multa', 1.6); }
     if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto(); if (entrada.pulso('objetivo')) this.hud.lembra();
     // passos curtos: a física é a mesma a 30 ou a 120 quadros por segundo
-    const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n; for (let k = 0; k < n; k++) { j.atualiza(h, entrada, this.camera); for (const v of this.veiculos) if (v !== j.veiculo && !v.piloto && (v.rapidez > 0 || v.tombada || v.noAr || abs(v.roll) > 0.012)) v.atualiza(h); }
-    for (const v of this.veiculos) if (!v.escondido && (v.rapidez > 0.5 || v === j.veiculo)) this.rastro.veiculo(v, dt); this.rastro.passo(dt);
+    const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n; for (let k = 0; k < n; k++) { j.atualiza(h, entrada, this.camera); for (const v of this.veiculos) if (v !== j.veiculo && !v.piloto && (v.rapidez > 0 || v.tombada || v.noAr || abs(v.roll) > 0.012 || (v.barco && abs(v.x - j.x) + abs(v.z - j.z) < 130))) v.atualiza(h); }
+    for (const v of this.veiculos) if (!v.escondido && (v.rapidez > 0.5 || v === j.veiculo)) { this.rastro.veiculo(v, dt); if (v.barco) this.ambiente.esteira.risca(v, this.t); } this.rastro.passo(dt);
     const hora = estado.tempo.hora; this.sinais.atualiza(dt, this.t, hora); this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora); this.pedestres.atualiza(dt, this.t, j, this.camera, hora); this.soltos.atualiza(dt, [j.onde]); this.missoes.atualiza(dt); for (const s of this.sistemas) s.passo?.(dt); this.celular.passo(dt);
     if (!j.veiculo && j.vel > 0.5) { const p = Math.floor(j.fase / Math.PI); if (p !== this._pe) { this._pe = p; if (!j.noAr) this._pisou(j); } }
     const usa = !entrada.bloqueada && entrada.pulso('interagir'); this.tCtx = (this.tCtx ?? 0) - dt; if (entrada.bloqueada || this.celular.aberto) this.contexto = null; else if (usa || this.tCtx <= 0) { this.tCtx = 0.09; this.contexto = this._contexto(); } if (this.contexto && usa) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
@@ -188,7 +191,7 @@ export class Jogo {
   }
   /** O que aparece no mapinha e em cima da cabeça de quem tem assunto com você. */
   _marcas() {
-    const j = this.jogador, D = estado.celular.destino, l = [], perto = []; for (const v of this.veiculos) if (v.dono === 'meu' && v !== j.veiculo && !v.escondido) l.push({ x: v.x, z: v.z, cor: '#6d7480', icone: v.tipo === 'carro' ? 'carro' : v.bike ? 'bici' : 'moto', tam: 8 });
+    const j = this.jogador, D = estado.celular.destino, l = [], perto = []; for (const v of this.veiculos) if (v.dono === 'meu' && v !== j.veiculo && !v.escondido) l.push({ x: v.x, z: v.z, cor: '#6d7480', icone: v.barco ? 'barco' : v.tipo === 'carro' ? 'carro' : v.bike ? 'bici' : 'moto', tam: 8 });
     for (const p of this.missoes.pontos()) { const T = TIPOS[p.tipo], d = dist2d(p.x, p.z, j.x, j.z); l.push({ x: p.x, z: p.z, cor: T.cor, icone: T.icone, tam: 12 }); if (d < 55 && !(D && dist2d(D.x, D.z, p.x, p.z) < 2)) perto.push({ x: p.x, y: altura(p.x, p.z) + (p.quem ? 2.25 : 1.7), z: p.z, d, cor: T.cor, svg: T.svg }); }
     this.mapa.marcas = l; this.hud.pinos(perto.sort((a, b) => a.d - b.d).slice(0, 4)); this.hud.rua(ruaEm(j.x, j.z) ?? zonaEm(j.x, j.z));
   }
@@ -220,7 +223,7 @@ export class Jogo {
     const P = LUZ.farolP.value, D = LUZ.farolD.value; let n = 0; const noite = LUZ.noite.value, poe = (v, forca) => { if (n > 3) return; const e = v.raiz.elements; Z.set(e[8], e[9], e[10]).normalize(); const f = v.M.tipo === 'carro' ? v.M.fisica.comprimento ?? 1.2 : 0.62; P[n].set(e[12] + Z.x * f, e[13] + (v.M.tipo === 'carro' ? 0.7 : 0.92), e[14] + Z.z * f, forca); D[n].set(Z.x, Z.y - 0.13, Z.z).normalize(); n++; }, j = this.jogador;
     if (noite > 0.2) { if (j.veiculo?.motorizado) poe(j.veiculo, noite); for (let k = n, ja = -1; k < 4; k++) { let m = null, md = 3600; for (const c of this.transito.carros) { const dx = c.x - j.x, dz = c.z - j.z, d = dx * dx + dz * dz; if (d > ja && d < md) { md = d; m = c; } } if (!m) break; ja = md; poe(m, noite * 0.85); } } for (; n < 4; n++) P[n].set(0, -99, 0, 0);
     const cl = this.claroes; cl.zera(); const luz = (v, freio, farol) => { const e = v.raiz.elements, carro = v.M.tipo === 'carro', f = (carro ? v.M.fisica.comprimento ?? 1.2 : 0.62) + (carro ? 0.72 : 0.05), y = carro ? 0.66 : 0.86; for (const s of carro ? [-0.55, 0.55] : [0]) { if (farol) cl.poe(e[12] + e[0] * s + e[8] * f, e[13] + y, e[14] + e[2] * s + e[10] * f, 0.34, '#fff0cc', 0.9); cl.poe(e[12] + e[0] * s - e[8] * f, e[13] + y + 0.05, e[14] + e[2] * s - e[10] * f, freio ? 0.34 : 0.18, '#ff2a18', freio ? 1.1 : 0.55); } };
-    if (noite > 0.05) { for (const c of this.transito.carros) if (hypot(c.x - q.cam.position.x, c.z - q.cam.position.z) < 150) luz(c, c.freio, true); if (j.veiculo?.motorizado && this.camera.modo !== 'primeira') luz(j.veiculo, j.veiculo.frear, true); } for (const s of this.sistemas) s.claroes?.(cl, noite); this.sinais.perto = q.cam.position; this.sinais.claroes(cl, noite); cl.manda();
+    if (noite > 0.05) { for (const c of this.transito.carros) if (hypot(c.x - q.cam.position.x, c.z - q.cam.position.z) < 150) luz(c, c.freio, true); if (j.veiculo?.motorizado && !j.veiculo.barco && this.camera.modo !== 'primeira') luz(j.veiculo, j.veiculo.frear, true); } for (const s of this.sistemas) s.claroes?.(cl, noite); this.sinais.perto = q.cam.position; this.sinais.claroes(cl, noite); cl.manda();
   }
 
   desenha(dt) {
@@ -239,6 +242,6 @@ export class Jogo {
     const viv = !this.dialogo.aberto && !cortina.fechada, a = this.alvo, j = this.jogador; $('hud').classList.toggle('conversa', !viv || !!this.semTela); this.marco.poe(viv && !this.semTela ? a : null, a?.raio); this.marco.atualiza(this.t, cam.c); this.setas.atualiza(viv ? this.trilho : null, this.t);
     const k = (this.nTela = (this.nTela ?? -1) + 1) % 3, fora = v?.grau > 0.12 || v?.rl > 0.12; this.hud.atualiza(dt, cam.c, this.w, this.h); if (fora || this._grau) this.hud.grau(viv ? v : null); this._grau = fora;
     if (k === 0) { this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao }); this.hud.corrida(this.missoes.dados, this.missoes.etapa); } if (k === 1 && viv) this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota, LUZ.noite.value, v?.rapidez ?? 0);
-    if ((this.tSom = (this.tSom ?? 0) + dt) < 0.045) return; const ds = this.tSom; this.tSom = 0; if (!som.ligado) return; let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(ds, { veiculo: v, distMar: max(0, BEIRA_MAR - 6 - j.z), distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
+    if ((this.tSom = (this.tSom ?? 0) + dt) < 0.045) return; const ds = this.tSom; this.tSom = 0; if (!som.ligado) return; let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(ds, { veiculo: v, distMar: j.x > VILA_X1 ? max(0, praLonge(j.x, j.z)) + 26 : max(0, BEIRA_MAR - 6 - j.z), distQueda: j.x > VILA_X1 ? CACHOEIRAS.reduce((m, c) => min(m, hypot(c.x - j.x, c.z - j.z)), 999) : 999, distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
   }
 }

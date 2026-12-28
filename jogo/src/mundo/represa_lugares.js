@@ -133,7 +133,7 @@ function marina() {
   // estacionamento
   for (const z of [1.2, 4.6, 8, 11.4, 14.8, 18.2]) K.dec.em(534, z).quad([531.2, 0.04, z + 0.06], [536.8, 0.04, z + 0.06], [536.8, 0.04, z - 0.06], [531.2, 0.04, z - 0.06], BRANCO); vaga(534, 2.9, PI / 2, 'suv', '#26252c'); vaga(534, 6.3, -PI / 2, 'picape', '#e9e6df'); vaga(534, 13.1, PI / 2, 'esportivo', '#e8b73b'); vaga(534, 16.5, -PI / 2, 'seda', '#7c2746');
   for (const [x, z] of [[527.8, -7], [527.8, 6], [527.8, 19.4], [540.4, 19.4], [540.4, 10]]) palmeira(x, z, Y, 0.72); placa({ texto: 'MARINA', sub: 'LANCHA · JET · TÁXI DE BARCO', fundo: '#1d6fa5', tinta: '#ffffff', borda: '#ffffff', acesa: 0.7 }, 527.1, 1.1, 0.4, 3.6, 1, -PI / 2, true); for (const o of [-1.5, 1.5]) em(527.1, 0.4).bloco(527.1, 0.6, 0.4 + o, 0.12, 1.1, 0.12, '#7d5a34'); banco(530, -5.6, Y); banco(536, -5.6, Y); lixeira(533, -5.4, Y);
-  for (const [x, z, yaw, k, c] of [[557.4, -14.5, 0, 'lancha', '#f4f1ea'], [563.6, -13.8, 0, 'lancha', '#22304f'], [572.8, -14, 0, 'lancha', '#c0392b'], [545, -8.6, PI, 'jet', '#f08a24'], [547.4, -8.6, PI, 'jet', '#2f9a8f'], [549.8, -8.6, PI, 'jet', '#c2457e']]) P.barcos.push({ x, z, yaw, modelo: k, cor: c });
+  for (const [x, z, yaw, k, c] of [[556.1, -14.5, 0, 'lancha', '#f4f1ea'], [564.9, -13.8, 0, 'lancha', '#22304f'], [570.1, -14, 0, 'lancha', '#c0392b'], [545, -7.2, PI, 'jet', '#f08a24'], [547.4, -7.2, PI, 'jet', '#2f9a8f'], [549.8, -7.2, PI, 'jet', '#c2457e']]) P.barcos.push({ x, z, yaw, modelo: k, cor: c });
 }
 
 // ---------------------------------------------------------------- prainha
@@ -196,7 +196,7 @@ function bar() {
   const t = y + 3.75; for (const [a, b] of [[[x0 + 0.3, z1 - 0.3], [682, -48]], [[x1 - 0.3, z1 - 0.3], [695, -48]], [[X - 2.2, z1 - 0.3], [685, -46.4]], [[X + 2.2, z1 - 0.3], [692, -46.4]], [[x0 + 0.3, z1 - 0.3], [X - 2.2, z1 - 0.3]], [[X + 2.2, z1 - 0.3], [x1 - 0.3, z1 - 0.3]], [[x1 - 0.3, z0 + 0.3], [695, -55]], [[x0 + 0.3, z0 + 0.3], [682, -55]]]) varalDeLuz([a[0], t, a[1]], [b[0], b[1] === z1 - 0.3 ? t : y + 3.3, b[1]]);
   C(X, z1).cil(X - 2.7, t - 0.1, z1 - 0.3, 0.1, 0.1, 5.4, 6, '#8a6238', { eixo: 'x' }); placa({ texto: 'BEM-VINDO A BORDO', sub: 'SE BEBER, NÃO PILOTE', fundo: '#12333a', tinta: '#ffd98a', tintaSub: '#ffffff', borda: ROSA, acesa: 1 }, X, t - 1.05, z1 - 0.16, 3.6, 0.85, 0, true);
   for (const [x, z] of [[x0 + 1.2, -50.6], [x1 - 1, -44.9], [682, -38], [695, -38], [681.6, -61.4], [696.6, -61.4]]) { C(x, z).cil(x, y, z, 0.42, 0.52, 0.55, 10, '#1f8a8a', { topo: '#5a4030' }); poeCaixa(x - 0.45, x + 0.45, z - 0.45, z + 0.45, y + 0.7); coqueiro(x, z, y + 0.4, 0.5); }
-  for (const [x, z, yaw, k, c] of [[674.4, -68, 0, 'lancha', '#f4f1ea'], [703, -68.2, 0, 'lancha', '#2f9a8f'], [711.4, -57.2, PI / 2, 'lancha', '#26252b'], [711, -49.8, PI / 2, 'jet', '#e0524d'], [695.8, -67, PI, 'jet', '#f4c542']]) P.barcos.push({ x, z, yaw, modelo: k, cor: c });
+  for (const [x, z, yaw, k, c] of [[675.1, -68, 0, 'lancha', '#f4f1ea'], [701.9, -68.2, 0, 'lancha', '#2f9a8f'], [711.4, -56.1, PI / 2, 'lancha', '#26252b'], [711, -51.5, PI / 2, 'jet', '#e0524d'], [697.3, -67, PI, 'jet', '#f4c542']]) P.barcos.push({ x, z, yaw, modelo: k, cor: c });
 }
 /** Desenho do telão: sol descendo atrás dos paredões. */
 function pordosol(g, w, h) {

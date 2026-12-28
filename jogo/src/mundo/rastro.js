@@ -5,7 +5,7 @@ import { LUZ } from './luz.js';
 import { altura, tipoEm, T } from './mapa.js';
 
 const { min, max, sin, cos, hypot, abs, random, exp } = Math;
-const RISCOS = 640, GRAOS = 110, D = 9; // D = números guardados por grão: vx vy vz peso arrasto cresce vida dura alfa
+const RISCOS = 640, GRAOS = 170, D = 9; // D = números guardados por grão: vx vy vz peso arrasto cresce vida dura alfa
 const COR_CHAO = { [T.TERRA]: [0.42, 0.29, 0.18], [T.MORRO]: [0.42, 0.29, 0.18], [T.AREIA]: [0.72, 0.6, 0.42], [T.GRAMA]: [0.34, 0.31, 0.2], [T.MATO]: [0.34, 0.31, 0.2], [T.BECO]: [0.4, 0.36, 0.32], [T.LOTE]: [0.42, 0.36, 0.28] };
 const roda = () => ({ x: 0, z: 0, a: 0, ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, vivo: false });
 
@@ -56,8 +56,18 @@ export class Rastro {
     }
     q.a = q.vivo ? a : 0; q.x = x; q.z = z; q.ax = ax; q.ay = ay; q.az = az; q.bx = bx; q.by = by; q.bz = bz; q.vivo = true;
   }
+  /** Barco: a água abre dos dois lados do casco; no jet, a turbina ainda joga um esguicho para trás. */
+  _barco(v, dt) {
+    const av = abs(v.v); if (v.noAr || av < 1.8) return; const s = sin(v.yaw), c = cos(v.yaw), k = min(1, av / 14), L = v.jet ? 0.55 : 1.1, W = v.jet ? 0.52 : 1.05, vira = v.dir * k;
+    for (const l of [1, -1]) { // quem vira joga mais água para fora da curva
+      const f = max(0, k * (1 + l * vira * 1.3)); if (random() < dt * (10 + 34 * f)) { const p = L - random() * L * 1.6; this.solta(v.x + s * p + c * l * W, v.y + 0.1, v.z + c * p - s * l * W, v.vx * 0.42 + c * l * (0.8 + 2.6 * f), 0.7 + random() * (0.7 + 1.5 * f), v.vz * 0.42 - s * l * (0.8 + 2.6 * f), 0.1 + 0.14 * f, 0.9 + f, 0.45 + random() * 0.4, 0.16 + 0.2 * f, 0.92, 0.97, 0.98, { peso: 5.5 }); }
+      if (random() < dt * 40 * f) { const p = L - random() * L * 1.4; this.solta(v.x + s * p + c * l * W, v.y + 0.08, v.z + c * p - s * l * W, v.vx * 0.6 + c * l * (1 + 3 * f * random()), 1 + random() * 2.2 * (0.5 + f), v.vz * 0.6 - s * l * (1 + 3 * f * random()), 0.018 + random() * 0.04, 0.02, 0.5 + random() * 0.4, 0.7, 0.88, 0.95, 0.96, { peso: 9.8, arrasto: 0.3, duro: 1 }); }
+    }
+    if (v.jet && v.gas > 0.25 && random() < dt * 34 * v.gas) this.solta(v.x - s * 1.55, v.y + 0.02, v.z - c * 1.55, v.vx * 0.55 - s * 2.4 + (random() - 0.5) * 0.7, 1.6 + random() * 2.2 * v.gas, v.vz * 0.55 - c * 2.4 + (random() - 0.5) * 0.7, 0.13, 1.1, 0.55 + random() * 0.35, 0.3, 0.94, 0.98, 0.99, { peso: 7 });
+  }
   /** Olha um veículo por passo: risca, solta fumaça, levanta poeira ou água. */
   veiculo(v, dt) {
+    if (v.barco) return this._barco(v, dt);
     // ferro no asfalto: paralama raspando no grau, ou a moto deitada escorregando
     if (v.motorizado && v.molhada < 0.04 && !v.noAr) { if (v.raspa && random() < dt * 60) this.faiscas(v.x - sin(v.yaw) * (v.p.entreEixos * 0.5 + 0.34), v.y + 0.05, v.z - cos(v.yaw) * (v.p.entreEixos * 0.5 + 0.34), 2, v.vx * 0.8, v.vz * 0.8); else if (v.tombada && v.rapidez > 2.5 && random() < dt * 9 * v.rapidez) this.faiscas(v.x + (random() - 0.5) * 0.8, v.y + 0.05, v.z + (random() - 0.5) * 0.8, 2, v.vx, v.vz); }
     const R = (v._rodas ??= [roda(), roda(), roda(), roda()]), av = abs(v.v), rF = v.rF ?? 0, rT = v.rT ?? 0; if (v.noAr || (av < 0.6 && rT < 0.1)) { for (const q of R) q.vivo = false; if (v.noAr) return; }

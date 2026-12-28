@@ -19,7 +19,7 @@ export const VISTAS = [
 const segue = (x, antes, agora, k, dt) => { const v = (agora - antes) / dt; return agora - v / k + (x - antes + v / k) * exp(-k * dt); };
 /** Mola sem balanço: começa devagar e termina devagar. o[n] é o valor e o[n + 'V'] a velocidade. */
 /** Quanto a câmera cede: ref = velocidade em que o efeito chega ao topo; tras = quanto ela afasta no talo; puxa = metros por m/s²; abre = graus da lente (abre1 em primeira pessoa). */
-const PRESSA = { bike: { ref: 9, tras: 0.26, puxa: 0.115, abre: 13, abre1: 9 }, moto: { ref: 24, tras: 0.3, puxa: 0.088, abre: 18, abre1: 14 }, carro: { ref: 31, tras: 0.24, puxa: 0.1, abre: 16, abre1: 13 } };
+const PRESSA = { bike: { ref: 9, tras: 0.26, puxa: 0.115, abre: 13, abre1: 9 }, moto: { ref: 24, tras: 0.3, puxa: 0.088, abre: 18, abre1: 14 }, carro: { ref: 31, tras: 0.24, puxa: 0.1, abre: 16, abre1: 13 }, barco: { ref: 19, tras: 0.22, puxa: 0.085, abre: 17, abre1: 13 } };
 const mola = (o, n, nv, alvo, w, dt) => { const d = o[n] - alvo, e = exp(-w * dt), t = (o[nv] + w * d) * dt; o[n] = alvo + (d + t) * e; o[nv] = (o[nv] - w * t) * e; };
 
 export class Camera {
@@ -71,10 +71,10 @@ export class Camera {
     const s = sin(this.yaw), c = cos(this.yaw);
     if (primeira && j.caidoPor <= 0 && !j.acao) return this._primeira(dt, j, v, vel, s, c, aspecto);
 
-    const moto = v?.tipo === 'moto', o = j.onde, alt = v ? (moto ? 1.2 : 1.3 + (v.p.raio - 0.8) * 1.2) - this.corre * 0.1 : this.dentro ? 1.5 : 1.46, pr = v && PRESSA[v.bike ? 'bike' : v.tipo]; let dist = v ? (v.bike ? L.bike : moto ? L.moto : L.carro + (v.p.comprimento - 1.2) * 2.2) * (1 + pr.tras * this.corre + this.recuo * 0.25) : this.dentro ? min(L.pe, C.distDentro) : L.pe;
+    const moto = v?.tipo === 'moto', o = j.onde, alt = v ? (v.barco ? (v.jet ? 1.3 : 2.05) : moto ? 1.2 : 1.3 + (v.p.raio - 0.8) * 1.2) - this.corre * 0.1 : this.dentro ? 1.5 : 1.46, pr = v && PRESSA[v.bike ? 'bike' : v.tipo]; let dist = v ? (v.bike ? L.bike : moto ? L.moto : v.jet ? L.moto + 1 : L.carro + (v.p.comprimento - 1.2) * 2.2) * (1 + pr.tras * this.corre + this.recuo * 0.25) : this.dentro ? min(L.pe, C.distDentro) : L.pe;
     if (!v) dist *= 1 - 0.42 * limita((-this.pitch - 0.05) / 0.55, 0, 1); // olhando para cima ela desce e chega perto
     // corpo sobe degrau e guia de uma vez; a câmera sobe em curva
-    const yv = v ? (v.base ?? v.y) : j.y; if (this.alturaVis === null || abs(this.alturaVis - yv) > 2.2) { this.alturaVis = yv; this.alturaV = 0; } else mola(this, 'alturaVis', 'alturaV', yv, v ? 13 : j.noAr ? 15 : 8.5, dt);
+    const yv = v ? (v.base ?? v.y) : j.y; if (this.alturaVis === null || abs(this.alturaVis - yv) > 2.2) { this.alturaVis = yv; this.alturaV = 0; } else mola(this, 'alturaVis', 'alturaV', yv, v ? (v.barco ? 5 : 13) : j.noAr ? 15 : 8.5, dt);
     if (this.px === null || hypot(o.x - this.ax, o.z - this.az) > 2.5) { this.px = o.x; this.pz = o.z; } else { const k = v ? 40 : 12; this.px = segue(this.px, this.ax, o.x, k, dt); this.pz = segue(this.pz, this.az, o.z, k, dt); } this.ax = o.x; this.az = o.z;
     // em beco o ombro encolhe: a lente nunca encosta na parede
     let om = v ? 0 : this.dentro ? 0.24 : L.ombro; if (om) for (let d = 0.1; d <= L.ombro + 0.24; d += 0.06) if (solido(this.px - c * d, this.alturaVis + alt, this.pz + s * d)) { om = max(0, min(om, d - 0.26)); break; }
@@ -89,7 +89,7 @@ export class Camera {
     else { if (abs(q - this.dist) < 0.06) this.preso = false; mola(this, 'dist', 'distV', q, this.preso ? 3.6 : 11, dt); }
     cam.position.set(alvo.x - s * cp * this.dist, alvo.y + sp * this.dist, alvo.z - c * cp * this.dist); P.copy(cam.position); afasta(cam.position, 0.19); this.fx = amortece(this.fx, cam.position.x - P.x, 20, dt); this.fz = amortece(this.fz, cam.position.z - P.z, 20, dt); cam.position.x = P.x + this.fx; cam.position.z = P.z + this.fz; const chao = altura(cam.position.x, cam.position.z), mar = agua(cam.position.x, cam.position.z), piso = chao + max(0.28, mar > 0.15 ? mar + 0.3 : 0); if (cam.position.y < piso) cam.position.y = piso;
     mira.set(alvo.x + s * 4, alvo.y - sp * 4 / max(0.3, cp) + (v ? 0.32 : 0.1), alvo.z + c * 4); cam.lookAt(mira);
-    this.rol = amortece(this.rol, v ? (moto ? -v.roll * 0.17 : limita(-v.ay * 0.0016, -0.02, 0.02)) : 0, 4, dt); cam.rotateZ(this.rol); this.dJogador = this.dist;
+    this.rol = amortece(this.rol, v ? (moto ? -v.roll * 0.17 : v.barco ? -v.roll * 0.12 : limita(-v.ay * 0.0016, -0.02, 0.02)) : 0, 4, dt); cam.rotateZ(this.rol); this.dJogador = this.dist;
     if (v && vel > 16) this.treme(min(0.01, (vel - 16) * 0.0004)); this._treme(dt); this._lente(dt, (this.dentro ? 66 : C.fov3) + (v ? pr.abre * this.corre * min(1, 0.55 + this.corre * 0.5) + this.recuo * 4.5 : limita((vel - 4) * 1.1, 0, 3)), aspecto);
   }
 
@@ -97,11 +97,11 @@ export class Camera {
     const cam = this.c, pr = v && PRESSA[v.bike ? 'bike' : v.tipo], rec = v ? this.recuo : 0; let pit = this.pitch, rol = 0; this.dJogador = 0.5;
     if (v) {
       const moto = v.tipo === 'moto', m = v.M; if (moto) { const g = v.grau; olho.set(0, v.bike ? 1.56 : 1.53, (m.piloto.z ?? -0.4) + (v.bike ? 0.1 : -0.06) - g * 0.1); } else olho.set(v.p.volanteX ?? 0.36, m.olhoY ?? 1.14, m.olhoZ ?? -0.12);
-      olho.z -= rec * (moto ? 0.12 : 0.07); olho.y -= Math.max(0, -rec) * 0.03; // acelerou, a cabeça fica para trás; freou, vai para a frente
+      if (v.barco) { const b = j.banco; if (b) olho.set(b.x, b.y + 1.62, b.z + 0.06); else olho.set(...m.olho); } olho.z -= rec * (moto ? 0.12 : 0.07); olho.y -= Math.max(0, -rec) * 0.03; // acelerou, a cabeça fica para trás; freou, vai para a frente
       olho.applyMatrix4(v.raiz); if (moto) { // deitado na curva a cabeça sai do lugar: em beco ela não passa da parede
         const hx = olho.x - v.x, hz = olho.z - v.z, h = hypot(hx, hz); if (h > 0.02) { const q = alcance(v.x, olho.y, v.z, hx / h, 0, hz / h, h, 0.14); if (q < h) { olho.x = v.x + (hx / h) * q; olho.z = v.z + (hz / h) * q; } } afasta(olho, 0.13);
       }
-      v.raiz.decompose(P, Q, S); Ev.setFromQuaternion(Q); pit = this.desvioP + (moto ? 0.34 : 0.05) + Ev.x * (moto ? 0.72 : 0.95) - rec * 0.05; rol = Ev.z * (moto ? 0.48 : 0.9);
+      v.raiz.decompose(P, Q, S); Ev.setFromQuaternion(Q); pit = this.desvioP + (moto ? 0.34 : v.jet ? 0.22 : 0.05) + Ev.x * (moto ? 0.72 : v.barco ? 0.55 : 0.95) - rec * 0.05; rol = Ev.z * (moto || v.barco ? 0.48 : 0.9);
     } else { if (this.alturaVis === null || abs(this.alturaVis - j.y) > 2.2) { this.alturaVis = j.y; this.alturaV = 0; } else mola(this, 'alturaVis', 'alturaV', j.y, j.noAr ? 18 : 10, dt); const b = min(1, j.vel / 3); olho.set(j.x + s * 0.1, this.alturaVis + (j.nadando ? 1.56 : 1.62) - j.ag * 0.22 + cos(j.fase * 2) * 0.007 * b, j.z + c * 0.1); }
     cam.position.copy(olho); cam.rotation.set(-pit, this.yaw + Math.PI, -rol, 'YXZ'); if (v && vel > 14) this.treme(min(0.012, (vel - 14) * 0.0005)); this._treme(dt); this._lente(dt, CFG.camera.fov1 + (v ? pr.abre1 * this.corre + rec * 3 : 0), aspecto);
   }

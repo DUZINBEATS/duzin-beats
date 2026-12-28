@@ -6,7 +6,8 @@ import { limita, amortece, amorteceAng, difAng, suave, mistura } from '../nucleo
 import { altura, agua, LIMITE } from '../mundo/mapa.js';
 import { resolve, livre, solido, pisoSolido, apoioNaFrente } from '../mundo/colisao.js';
 import { eventos } from '../nucleo/eventos.js';
-import { andando, passada, montado, montando, entrando, pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando, noCelular, falandoAndando, falando, ouvindo, aToa, sentado, pisa, pes, copia, puxa, gira, RAIZ, NEUTRA } from './poses.js';
+import { aBordo, desembarca, assento } from './abordo.js';
+import { andando, passada, montado, montando, noBanco, entrando, pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando, noCelular, falandoAndando, falando, ouvindo, aToa, sentado, pisa, pes, copia, puxa, gira, RAIZ, NEUTRA } from './poses.js';
 import { montaVisual } from '../vida/visual.js';
 
 const T = new THREE.Matrix4(), rel = new THREE.Matrix4(), V = new THREE.Vector3(), { sin, cos, hypot, atan2, max, min, abs, sign, PI } = Math;
@@ -35,13 +36,13 @@ export class Jogador {
     this.t += dt; this.dtv += dt; this.agV += (-139 * this.ag - 23.6 * this.agV) * dt; this.ag = limita(this.ag + this.agV * dt, 0, 1.15);
     if (this.acao) return this._acao(dt);
     if (this.veiculo) {
-      const v = this.veiculo, moto = v.tipo === 'moto';
-      v.atualiza(dt, { acel: ent.acel, freio: ent.freio, mao: ent.mao > 0, dir: ent.x, grau: moto && ent.turbo, folego: v.bike ? this.folego * (this.gas < 0.12 ? 0.75 : 1) : 1 });
+      const v = this.veiculo, moto = v.tipo === 'moto'; // v.guia: outra pessoa está dirigindo e ele vai de carona
+      v.atualiza(dt, v.guia ? v.guia(dt) : { acel: ent.acel, freio: ent.freio, mao: ent.mao > 0, dir: ent.x, grau: moto && ent.turbo, folego: v.bike ? this.folego * (this.gas < 0.12 ? 0.75 : 1) : 1 });
       if (this.veiculo) { this.x = v.x; this.y = v.y; this.z = v.z; this.yaw = v.yaw; } this.gas = min(1, this.gas + dt * 0.12); this.cansado = max(0, this.cansado - dt * 0.1);
       return;
     }
     if (this.caidoPor > 0) { // rolando no chão depois de um tombo
-      this.caidoPor -= dt; this.vx = amortece(this.vx, 0, 2.6, dt); this.vz = amortece(this.vz, 0, 2.6, dt); this._move(this.vx * dt, this.vz * dt, dt); this.vel = this.mx = this.mz = this.giroV = this.ac = 0; return;
+      this.caidoPor -= dt; this.vx = amortece(this.vx, 0, 2.6, dt); this.vz = amortece(this.vz, 0, 2.6, dt); this._move(this.vx * dt, this.vz * dt, dt); this.vel = this.mx = this.mz = this.giroV = this.ac = 0; if (this.nadando) this.caidoPor = min(this.caidoPor, 0.15); return; // caiu na água: já sai nadando
     }
     this._anda(dt, ent, cam);
   }
@@ -72,7 +73,9 @@ export class Jogador {
     }
     this.curva = amortece(this.curva, limita(this.giroV * this.vel * 0.021, -0.27, 0.27), 9, dt); this.cai_ = amortece(this.cai_, this.noAr || this.nadando ? 0 : limita(this.ac * 0.03, -0.2, 0.19), 10, dt);
 
-    if (ent.pulso('espaco') && !this.noAr && !this.nadando && this.prepara <= 0) {
+    if (this.nadando) { // na beira do deque: o botão de pular, ou nadar contra ela, puxa o corpo para cima
+      this.tBeira = m > 0.5 && this.vel < 0.75 ? (this.tBeira ?? 0) + dt : 0; if (this.tBeira > 0.5 || ent.pulso('espaco')) { const f = apoioNaFrente(this.x, this.z, this.y, sin(this.yaw), cos(this.yaw), P.boia + 1.2, 1.05); this.tBeira = 0; if (f) return this._obstaculo(f); }
+    } else if (ent.pulso('espaco') && !this.noAr && this.prepara <= 0) {
       const f = apoioNaFrente(this.x, this.z, this.y, sin(this.yaw), cos(this.yaw), this.folego < 0.95 ? P.sobe : P.escala, 0.95 + this.vel * 0.13); if (f) return this._obstaculo(f);
       this.prepara = this.vel > 2 ? 0.035 : 0.085; this.agV += this.vel > 2 ? 3 : 8;
     }
@@ -127,7 +130,7 @@ export class Jogador {
   monta(v) { v.tombada = false; v.vRoll = 0; v.roll = 0; this.veiculo = v; this.acao = null; this.vel = this.mx = this.mz = this.giroV = this.ac = this.ag = this.agV = 0; this.nadando = false; this.celular = false; eventos.emite('montou', { veiculo: v }); }
   /** Vai até o lado do veículo, passa a perna (ou entra pela porta) e senta. */
   embarca(v) {
-    if (!this.livre) return; const moto = v.tipo === 'moto', s = sin(v.yaw), c = cos(v.yaw), lado = (this.x - v.x) * c - (this.z - v.z) * s >= 0 ? 1 : -1, L = moto ? 0.55 : (v.M.fisica?.largura ?? 0.82) + 0.42, dz = moto ? v.M.piloto.z : -0.1, px = v.x + c * L * lado + s * dz, pz = v.z - s * L * lado + c * dz, de = { x: this.x, z: this.z, y: this.y, yaw: this.yaw }, D = hypot(px - de.x, pz - de.z);
+    if (!this.livre) return; if (v.barco) { aBordo(this, v); eventos.emite('embarcou', { veiculo: v }); return; } const moto = v.tipo === 'moto', s = sin(v.yaw), c = cos(v.yaw), lado = (this.x - v.x) * c - (this.z - v.z) * s >= 0 ? 1 : -1, L = moto ? 0.55 : (v.M.fisica?.largura ?? 0.82) + 0.42, dz = moto ? v.M.piloto.z : -0.1, px = v.x + c * L * lado + s * dz, pz = v.z - s * L * lado + c * dz, de = { x: this.x, z: this.z, y: this.y, yaw: this.yaw }, D = hypot(px - de.x, pz - de.z);
     const vai = limita(D / 2.1, 0.1, 0.75), senta = moto ? 0.62 : 0.72, dur = vai + senta, rumo = D > 0.3 ? atan2(px - de.x, pz - de.z) : v.yaw, olhaPara = moto ? v.yaw : v.yaw - lado * 1.35; v.tombada = false; v.vRoll = 0; this.celular = false; const chao = chaoDe(px, pz, this.y + 0.3); this.fase = 0;
     this.acao = {
       t: 0, dur, mist: 0.12, veiculo: v, move: (k, dt) => {
@@ -141,7 +144,7 @@ export class Jogador {
   }
   /** Desce do lado livre. Devolve falso se ainda estiver rápido. */
   desmonta() {
-    const v = this.veiculo; if (!v || v.rapidez > 3.5) return false; const moto = v.tipo === 'moto', d = moto ? 0.75 : 1.42, s = sin(v.yaw), c = cos(v.yaw); v.v = v.lat = v.giro = 0; this.veiculo = null;
+    const v = this.veiculo; if (!v || v.rapidez > 3.5) return false; if (v.barco) { desembarca(this, v); eventos.emite('desmontou', { veiculo: v }); return true; } const moto = v.tipo === 'moto', d = moto ? 0.75 : 1.42, s = sin(v.yaw), c = cos(v.yaw); v.v = v.lat = v.giro = 0; this.veiculo = null;
     const opcoes = [[c * d, -s * d], [-c * d, s * d], [-s * (d + 1.2), -c * (d + 1.2)], [s * (d + 1.4), c * (d + 1.4)]], n = max(0, opcoes.findIndex(([a, b]) => livre(v.x + a, v.z + b, CFG.pe.raio, v.y))), [ox, oz] = opcoes[n];
     this.x = v.x + ox; this.z = v.z + oz; this.y = chaoDe(this.x, this.z, v.y); this.yaw = v.yaw; this.vy = 0; this.noAr = false; this.yv = null;
     if (n < 2) { const lado = n ? -1 : 1, x = this.x, z = this.z; this.acao = { t: 0, dur: moto ? 0.5 : 0.55, mist: 0, veiculo: v, move: () => { this.x = x; this.z = z; }, pose: (k) => (moto ? montando(1 - k, v.M, lado, v.giroPedal) : entrando(1 - k, lado)), onde: (k) => { const q = 1 - suave(limita(k / 0.85, 0, 1)); if (q <= 0) return null; V.set(moto ? 0 : v.p.volanteX ?? 0.36, moto ? v.M.piloto.y : -0.42, moto ? v.M.piloto.z : -0.35).applyMatrix4(v.raiz); return { x: mistura(this.x, V.x, q), y: mistura(this.y, V.y, q), z: mistura(this.z, V.z, q) }; } }; }
@@ -150,7 +153,7 @@ export class Jogador {
   /** Arremessado da moto. */
   cai(v) {
     this.veiculo = null; this.caiuDeMoto = !v.bike; const f = limita(v.v, -4, 11) * 0.6; this.x = v.x; this.z = v.z; this.y = v.y + 0.5; this.yaw = v.yaw; this.acao = null; this.voo = f > 1.5 ? 1 : 0; this.yv = null;
-    this.vx = sin(v.yaw) * f; this.vz = cos(v.yaw) * f; this.vy = 2.6; this.noAr = true; this.caidoPor = this.queda = 2.4;
+    this.vx = sin(v.yaw) * f; this.vz = cos(v.yaw) * f; this.vy = v.barco ? 3.4 : 2.6; this.noAr = true; this.caidoPor = this.queda = 2.4; this.banco = null;
   }
   /** Derrubado por um carro ou por um soco. */
   derruba(vx, vz, sobe = 2.2) { if (this.veiculo) return; this.acao = null; this.vx = vx; this.vz = vz; this.vy = sobe; this.noAr = true; const v = hypot(vx, vz); this.voo = v > 3 ? 1 : 0; if (v > 0.5) this.yaw = atan2(vx, vz); this.caiuDeMoto = false; this.caidoPor = this.queda = 2.4; }
@@ -160,7 +163,7 @@ export class Jogador {
   solta() { const a = this.acao; this.acao = null; a?.aoFim?.(); }
 
   /** Matriz do quadril de quem está pilotando. */
-  _naMoto(v, onde = v.M.piloto) { return rel.multiplyMatrices(v.raiz, T.makeTranslation(0, onde.y, onde.z)); }
+  _naMoto(v, onde = v.M.piloto) { return rel.multiplyMatrices(v.raiz, T.makeTranslation(onde.x ?? 0, onde.y, onde.z)); }
 
   /** Troca de gesto sem estalo: guarda a última pose e mistura com a nova. */
   _emenda(p, jeito, tempo) {
@@ -186,8 +189,8 @@ export class Jogador {
     const eu = cam.modo === 'primeira' && !cam.cena, v = this.veiculo;
     if (v) {
       this.dtv = 0; this.jeito = ''; if (v.tipo === 'carro') return; elenco.dono(this, v.x, v.z, eu ? 1 : cam.dJogador ?? 5);
-      const p = montado(v.M, { esterco: v.esterco, grau: v.grau - v.rl, roll: v.roll, dir: v.dir, forca: v.bike ? v.acelera : 0, giroP: v.bike ? v.giroPedal : null }); copia(p, this.ultima);
-      elenco.reto = eu ? RETO : null; elenco.pessoa(this._naMoto(v), this.capacete && !v.bike ? this.vMoto : this.v, p, eu ? 'bracos' : undefined); elenco.reto = null; return;
+      const b = v.barco && !(v.jet && !this.banco) ? assento(v, this) : null, p = b ? noBanco(b, { dir: v.dir, roll: v.roll, t: this.t }) : montado(v.M, { esterco: v.esterco, grau: v.grau - v.rl, roll: v.roll, dir: v.dir, forca: v.bike ? v.acelera : 0, giroP: v.bike ? v.giroPedal : null }); copia(p, this.ultima);
+      elenco.reto = eu ? RETO : null; elenco.pessoa(this._naMoto(v, b ?? undefined), this.capacete && !v.bike && !v.barco ? this.vMoto : this.v, p, eu ? 'bracos' : undefined); elenco.reto = null; return;
     }
     if (eu && this.caidoPor <= 0 && !this.acao) { this.dtv = 0; return; } const h = chaoDe(this.x, this.z, this.y + 0.2); elenco.dono(this, this.x, this.z, cam.dJogador ?? 5); this.chao[0] = h; if (h > altura(this.x, this.z) + 0.1) this.chao[1] = 0; if (this.y - h < 1.5 && !this.nadando) elenco.mancha(this.x, h, this.z, 0.62, 0.62);
     const s = sin(this.yaw), c = cos(this.yaw), a = this.acao; let x = this.x, y = this.y, z = this.z, p; RAIZ.inclina = RAIZ.rola = RAIZ.y = RAIZ.z = 0;
