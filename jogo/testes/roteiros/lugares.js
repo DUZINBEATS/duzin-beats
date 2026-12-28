@@ -8,7 +8,7 @@ const { solido, livre, altura, pisoSolido, LOCAIS, ENTREGAS } = mundo,
   dentro = [],
   preso = [];
 let n = 0;
-const ve = (nome, x, z, r = 0.3, alcance = 1.3) => {
+const ve = (nome, x, z, _r = 0.3, alcance = 1.3) => {
   n++;
   const y = Math.max(altura(x, z), pisoSolido(x, z, altura(x, z) + 0.3)),
     s = [0.4, 1.0, 1.6].some((h) => solido(x, y + h, z));

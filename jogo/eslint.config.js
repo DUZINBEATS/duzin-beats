@@ -17,10 +17,11 @@ export default defineConfig([
       'no-unused-vars': ['error', { args: 'after-used', argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true }],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-var': 'error',
+      'no-dupe-else-if': 'off', // `if (r.chance(.5)) … else if (r.chance(.5))` é sorteio: cada chamada joga o dado de novo
       'prefer-const': ['error', { destructuring: 'all' }],
     },
   },
   { files: ['src/**/*.js'], languageOptions: { globals: globals.browser } },
-  { files: ['*.{js,mjs}', 'ferramentas/**/*.mjs', 'testes/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser, ...leitura(DO_JOGO) } } },
+  { files: ['*.{js,mjs}', 'ferramentas/**/*.mjs', 'testes/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser, ...leitura([...DO_JOGO, ...DO_ROTEIRO]) } } },
   { files: ['testes/robo.js', 'testes/roteiros/*.js'], languageOptions: { globals: { ...globals.browser, ...leitura(DO_JOGO), ...leitura(DO_ROTEIRO) } } },
 ]);

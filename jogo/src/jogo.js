@@ -1,7 +1,7 @@
 // Amarra os sistemas. passo(dt) é só lógica (dá para testar sem desenhar); desenha() é só tela.
 // Um sistema novo entra em `sistemas` com o que precisar: passo(dt), ofertas(tenta, j), desenha(q) e alvo().
 import * as THREE from 'three';
-import { CFG } from './config.js';
+
 import { eventos } from './nucleo/eventos.js';
 import { estado, movimenta, salva, apagaProgresso, trocaVida, noTeste } from './nucleo/estado.js';
 import { entrada } from './nucleo/entrada.js';
@@ -255,7 +255,6 @@ export class Jogo {
     for (const id in estado.garagem) {
       if (this.veiculo(id) || estado.garagem[id].patio) continue;
       const g = estado.garagem[id],
-        M = MODELOS[g.modelo ?? id],
         p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: CASA.porta.z - 2, yaw: Math.PI / 2 };
       k++;
       const v = nasce({

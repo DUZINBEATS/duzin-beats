@@ -7,7 +7,7 @@ import { ROUPAS, PARTES, CORTES, TINTAS_CABELO, estilo } from '../vida/visual.js
 import { PERSONAGENS } from '../atores/personagens.js';
 import { sentado, gesto, andando } from '../atores/poses.js';
 import { cabeca } from '../vida/corpo.js';
-import { cria, cortina } from './hud.js';
+import { cria } from './hud.js';
 
 const { sin, cos } = Math;
 
@@ -270,7 +270,6 @@ export function barbearia(jogo, { quem, titulo, falas, cadeira, volta }) {
     pagou = false;
   const s = sin(cadeira.yaw),
     c = cos(cadeira.yaw),
-    capa = [{ peca: 'avental', cor: '#26252c' }],
     veste = () => j.veste({ ...prova, cabeca: null, olhos: null });
   j.poe(cadeira.x, cadeira.z, cadeira.yaw, cadeira.y);
   j.faz(

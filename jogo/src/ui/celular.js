@@ -8,7 +8,7 @@ import { PERSONAGENS } from '../atores/personagens.js';
 import { estilo } from '../vida/visual.js';
 import { $, cria, hora, mostra, troca } from './hud.js';
 
-const { round, abs, min, max } = Math;
+const { round, abs, min } = Math;
 export const APPS = [];
 /** ordem = lugar na tela de início. */
 export function registra(app) {
@@ -459,18 +459,16 @@ registra({
       secao(
         'Extrato',
         estado.extrato.length
-          ? estado.extrato
-              .slice(0, 24)
-              .map((x) =>
-                linha({
-                  titulo: x.motivo,
-                  sub: `dia ${x.dia}`,
-                  lado: cria(
-                    'span.lado' + (x.valor < 0 ? '.sai' : '.entra'),
-                    (x.valor > 0 ? '+' : '−') + reais(abs(x.valor)).replace('R$ ', ''),
-                  ),
-                }),
-              )
+          ? estado.extrato.slice(0, 24).map((x) =>
+              linha({
+                titulo: x.motivo,
+                sub: `dia ${x.dia}`,
+                lado: cria(
+                  'span.lado' + (x.valor < 0 ? '.sai' : '.entra'),
+                  (x.valor > 0 ? '+' : '−') + reais(abs(x.valor)).replace('R$ ', ''),
+                ),
+              }),
+            )
           : nota('Nada por aqui ainda. O primeiro dinheiro a gente nunca esquece.'),
       ),
     ],

@@ -12,7 +12,6 @@ import {
   mureta,
   vaso,
   arCond,
-  varal,
   poeCaixa,
   escurece,
   TINTAS,
@@ -23,7 +22,6 @@ import {
   VERDES,
   palmeira,
   arbusto,
-  grade,
   vaga,
 } from './pecas.js';
 

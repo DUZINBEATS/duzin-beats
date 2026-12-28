@@ -7,14 +7,11 @@ import {
   em,
   placa,
   luz,
-  faixa,
   fio,
-  catenaria,
   arvore,
   arvoreLonge,
   arbusto,
   palmeira,
-  coqueiro,
   cercaViva,
   muro,
   grade,
@@ -25,22 +22,20 @@ import {
   lampiao,
   vaga,
   varal,
-  laje,
   mureta,
   poeCaixa,
   relevo,
   tipoEm,
   T,
-  CONCRETO,
   FERRO,
   VIDRO,
   VERDES,
   escurece,
 } from './pecas.js';
-import { loja, predio, torre, sobrado, mansao, fileira, vitrine, casa } from './predios.js';
+import { loja, predio, torre, sobrado, mansao, fileira, vitrine } from './predios.js';
 import { CONDOMINIO, LAGOA, PIER, quadra, NIVEL_LAGOA } from './planta.js';
 import { anotaBalcao } from './comercio.js';
-import { aqui, firme } from './medida.js';
+import { aqui } from './medida.js';
 
 const L = (w, op) => ({ w, op, faz: loja }),
   auto = (peso) => ({ peso }),
@@ -197,8 +192,7 @@ export function baixada() {
   }
   {
     // X2: quadra de esporte, parquinho e trailer
-    const { x0, x1, z0, z1 } = quadra('X2'),
-      q0 = -331,
+    const q0 = -331,
       q1 = -305,
       w0 = 41,
       w1 = 56,
@@ -804,9 +798,7 @@ export function chique() {
     poeCaixa(172, 183, z0 - 1.2, z1 + 1.2, 8.5);
     mureta(m, x0, x1, z0, z1, 10.5, 0.8, '#d9d4ca');
     for (const d of ['n', 's']) {
-      const f = new Fachada(d === 'n' ? m : n, x0, x1, z0, z1, d, Y),
-        s = d === 'n' ? -1 : 1,
-        c = f.larg / 2 - 27 + 0;
+      const f = new Fachada(d === 'n' ? m : n, x0, x1, z0, z1, d, Y);
       f.caixa(-5.5, 5.5, 0, 8.4, 0, 1.2, '#1f7a6d');
       f.quad(-4.8, 4.8, 0, 5, 1.22, VIDRO, 0.8, 1.3);
       for (const u of [-1.6, 0, 1.6]) f.quad(u - 0.04, u + 0.04, 0, 5, 1.25, '#e6dfd2');
@@ -997,7 +989,7 @@ export function condominio() {
   C.lotes.forEach((l, i) => {
     C.casas[l.id] = mansao(l, { venda: !!l.preco, estilo: [0, 1, 2, 0, 1, 2, 0, 1, 2][i] });
   });
-  for (const [x, d] of [
+  for (const [x] of [
     [249, 's'],
     [275, 's'],
     [297, 's'],

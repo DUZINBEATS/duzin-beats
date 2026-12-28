@@ -64,8 +64,8 @@ export function resolve(x, z, r, y, ignora = null) {
           const px = Math.max(c.x0, Math.min(x, c.x1)),
             pz = Math.max(c.z0, Math.min(z, c.z1));
           let dx = x - px,
-            dz = z - pz,
-            d = Math.hypot(dx, dz);
+            dz = z - pz;
+          const d = Math.hypot(dx, dz);
           if (d >= r) continue;
           if (d < 1e-5) {
             // centro dentro da caixa: sai pelo lado mais perto
@@ -78,7 +78,6 @@ export function resolve(x, z, r, y, ignora = null) {
             dz = dx ? 0 : m === g ? -1 : 1;
             x += dx * (m + r);
             z += dz * (m + r);
-            d = 1;
           } else {
             dx /= d;
             dz /= d;

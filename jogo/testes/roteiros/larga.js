@@ -5,7 +5,7 @@ jogo.missoes.atual = null;
 jogo.comeca();
 await espera(200);
 estado.tempo.hora = 14;
-const { tipoEm, T, ZS, XS, MEIA = {}, FAIXAS, RUAS } = mundo,
+const { tipoEm, T, ZS, XS, FAIXAS } = mundo,
   rua = (x, z) => {
     const t = tipoEm(x, z);
     return t === T.ASFALTO || t === T.PARALELO || t === T.VIELA;

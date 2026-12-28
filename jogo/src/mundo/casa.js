@@ -1,7 +1,7 @@
 // A casa da mãe por dentro: parede, porta e móvel de verdade, na mesma escala da rua. É onde o jogo começa.
 import { TX, material } from './texturas.js';
 import { Fachada } from './malha.js';
-import { K, r, Y, em, placa, luz, vaso, arvore, varal, caixaDagua, antena, poeCaixa, escurece } from './pecas.js';
+import { K, Y, em, placa, luz, vaso, arvore, varal, caixaDagua, antena, poeCaixa, escurece } from './pecas.js';
 import { W, leva, levaCaixa, aquiCaixa } from './medida.js';
 
 const AZUL = '#7cb5d6',

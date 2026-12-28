@@ -406,8 +406,6 @@ export const LOMBADAS = [
   { x: -318, z: 90, eixo: 'x', meia: 7 },
   { x: 250, z: -50, eixo: 'x', meia: 5 },
 ];
-const LOMB_L = 3,
-  LOMB_H = 0.13;
 
 export const BURACOS = [
   { x: 53, z: 21.5, r: 0.9 },

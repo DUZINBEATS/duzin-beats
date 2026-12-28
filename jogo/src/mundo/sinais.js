@@ -3,9 +3,8 @@
 import * as THREE from 'three';
 import { em, faixa, placa, Y } from './pecas.js';
 import { poeCaixa } from './colisao.js';
-import { GRAFO, XS, ZS, FAIXAS, ESQUINA } from './mapa.js';
+import { GRAFO, ZS, FAIXAS, ESQUINA } from './mapa.js';
 import { MEIA, paraX, paraZ } from './medida.js';
-import { LUZ } from './luz.js';
 
 export const VERMELHO = 0,
   AMARELO = 1,

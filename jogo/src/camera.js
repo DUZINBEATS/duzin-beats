@@ -12,7 +12,6 @@ import { estado } from './nucleo/estado.js';
 const alvo = new THREE.Vector3(),
   olho = new THREE.Vector3(),
   mira = new THREE.Vector3(),
-  R = new THREE.Matrix4(),
   Q = new THREE.Quaternion(),
   P = new THREE.Vector3(),
   S = new THREE.Vector3(),

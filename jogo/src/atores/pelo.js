@@ -5,7 +5,7 @@ const { sin, cos, min, max, floor, ceil, hypot, PI } = Math;
 
 export const TELHA = { n: 256, fatias: 12, lado: 0.03, alto: 0.014 }; // metros
 
-export function fazPelo({ n: N, fatias: K, lado, alto } = TELHA, semente = 4) {
+export function fazPelo({ n: N, fatias: K, lado } = TELHA, semente = 4) {
   let s = semente * 7919 + 1;
   const r = () => {
     s = (s + 0x6d2b79f5) | 0;

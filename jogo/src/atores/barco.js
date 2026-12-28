@@ -1,6 +1,5 @@
 // O que anda na água: jet e lancha. Boia, plana, deita na curva, escorrega de lado e pula a própria marola.
 // Mesma cara de fora de um Veiculo (v, yaw, rapidez, atualiza, desenha), para câmera, tela e mapa não precisarem saber.
-import * as THREE from 'three';
 import { Veiculo } from './veiculo.js';
 import { limita, amortece, mistura, suave } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
@@ -13,7 +12,7 @@ const { sin, cos, abs, sign, min, max, hypot, atan2, exp } = Math,
   G = 9.8,
   SOLO = [0, 0.5],
   PARADO = { acel: 0, freio: 0, dir: 0 };
-const E = new THREE.Euler(0, 0, 0, 'YXZ');
+
 /** Marola da represa: quanto a água está acima ou abaixo do nível, ali e agora. */
 export const onda = (x, z, t) =>
   0.042 * sin(0.55 * x + 0.21 * z + 0.95 * t) +
@@ -83,7 +82,7 @@ export class Barco extends Veiculo {
   }
 
   /** Empuxo, bico que levanta para planar, balanço da marola e pulo quando a onda acaba embaixo dele. */
-  _boia(dt, u) {
+  _boia(dt) {
     const P = this.p,
       s = sin(this.yaw),
       c = cos(this.yaw),

@@ -14,7 +14,7 @@ let ctx,
   noiteS,
   musica = null;
 const MES = 0.8,
-  { abs, max, min, random } = Math;
+  { abs, max, random } = Math;
 
 function geraRuido() {
   const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate),

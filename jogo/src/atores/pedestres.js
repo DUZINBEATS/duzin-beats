@@ -2,7 +2,7 @@
 // e some quando fica longe. Feirantes, pelada, bar e quem tem nome ficam no lugar deles.
 import { sorteador, amortece, amorteceAng, limita, dist2d } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
-import { altura, QUADRAS, BECOS, ZS } from '../mundo/mapa.js';
+import { altura, QUADRAS, BECOS } from '../mundo/mapa.js';
 import { W, MEIA, daX, daZ, levaCaixa } from '../mundo/medida.js';
 import { resolve, livre } from '../mundo/colisao.js';
 import { PERSONAGENS, EU } from './personagens.js';
@@ -990,10 +990,9 @@ export class Pedestres {
       const dt = limita(tt - (p.tA ?? tt), 0, 0.1),
         vivo = p.dc < 28;
       p.tA = tt;
-      let chave = 0;
       if (p.pose) pose = p.pose(tt);
       else if (p.id) {
-        chave = p.id === falandoId ? 1 : p.perto ? 2 : 3;
+        const chave = p.id === falandoId ? 1 : p.perto ? 2 : 3;
         pose = chave === 1 ? falando(tt) : chave === 2 ? ouvindo(tt) : andando(0, 0, tt);
         if (vivo && chave > 1) this._aToa(p, tt, dt, chave === 2 ? 'perto' : 'solto');
         if (vivo) emenda((p.em ??= {}), pose, chave, dt);

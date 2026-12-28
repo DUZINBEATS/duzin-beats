@@ -5,7 +5,7 @@ import { som } from '../nucleo/som.js';
 import { dist2d, mistura, suave } from '../nucleo/util.js';
 import { CASA, daCasa } from '../mundo/casa.js';
 import { dormindo, acordando, sonolento, mescla, comendo, andando } from '../atores/poses.js';
-import { cortina, cria } from '../ui/hud.js';
+import { cortina } from '../ui/hud.js';
 import { cabeca, come, laco } from './corpo.js';
 import { guardaRoupa } from '../ui/provador.js';
 import { EU } from '../atores/personagens.js';

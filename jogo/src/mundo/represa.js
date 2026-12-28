@@ -3,7 +3,7 @@
 // Tudo que sai daqui já está na medida do MUNDO. Por dentro a conta é feita num papel próprio, deslocado por DX e DZ.
 // Sem Three.js e sem importar o mapa: é o mapa que importa daqui.
 import { suave, mistura } from '../nucleo/util.js';
-import { paraX, daX, daZ } from './medida.js';
+import { daX, daZ } from './medida.js';
 import * as planta from './planta.js';
 
 const { min, max, abs, hypot, sin, cos, floor, ceil } = Math,
@@ -347,8 +347,7 @@ enche(T.TERRA, X(568), X(588), Z(-124), Z(-102));
 for (const d of DEQUES) enche(T.DECK, d.x0, d.x1, d.z0, d.z1);
 
 // ---------------------------------------------------------------- o que o mapa pergunta
-const ELEV = planta.ELEV,
-  NATURAL = [T.MATO, T.AREIA, T.TERRA, T.ASFALTO, T.PARALELO, T.DECK];
+const ELEV = planta.ELEV;
 export function tipoNaRepresa(x, z) {
   const i = floor((x - REP.x0) * RP),
     j = floor((z - REP.z0) * RP);

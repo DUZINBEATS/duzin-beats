@@ -21,7 +21,6 @@ function roda({
     mudou = 0,
     agora = 0,
     jogo = 0,
-    quadros = 0,
     ult = 0,
     livre = 0,
     zero = null,
@@ -53,7 +52,6 @@ function roda({
       jogo += dt;
       hist.push([s, agora - ult, q, d]);
     }
-    quadros++;
     ult = agora;
     R.custou(js);
     livre = agora + js + custo(q, d, typeof peso === 'function' ? peso(s) : peso) + (rnd() - 0.5) * 1.2;
@@ -201,7 +199,7 @@ for (const peso of [8, 18, 24]) {
   let k = 0;
   const l = [];
   for (const ms of [4, 12, 20, 40, 90, 300]) {
-    const R = new Ritmo((q, d) => {});
+    const R = new Ritmo(() => {});
     R.nitidezMax = 2;
     R.prende('auto');
     await R.calibra(async () => ms);

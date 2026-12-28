@@ -10,7 +10,7 @@ import { andando, montado, montando, noBanco, mescla, subindo, nadando, pulando,
 
 const V = new THREE.Vector3(),
   I = new THREE.Matrix4(),
-  { sin, cos, abs, hypot, max, min, atan2, PI } = Math;
+  { sin, cos, abs, hypot, max, atan2, PI } = Math;
 /** Onde o corpo vai: no jet, montado; na lancha, ao leme ou no banco que deram para ele. */
 export const assento = (v, j) => j?.banco ?? (v.jet ? v.M.piloto : v.M.leme);
 const chao = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));

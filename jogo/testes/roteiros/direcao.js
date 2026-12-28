@@ -8,7 +8,6 @@ await espera(200);
 estado.tempo.hora = 10;
 jogo.ambiente.acerta(10);
 const C = jogo.camera,
-  falso = { dono() {}, mancha() {}, emPe() {}, pessoa() {} },
   G = 57.2958;
 let v;
 const quadro = () => {
@@ -126,7 +125,7 @@ await retrato('primeira');
 
 monta('ligeira');
 ate(35);
-let caiu = roda(6, () => {
+const caiu = roda(6, () => {
   livre();
   if (v.tombada || J.caidoPor > 0) return false;
   t('acel', 'turbo');
@@ -134,8 +133,7 @@ let caiu = roda(6, () => {
 confere('grau sem cuidado: vira para trás', caiu > 0.7 && caiu < 5.9, `${caiu.toFixed(1)} s`);
 monta('ligeira');
 ate(35);
-let meio = 0,
-  tempo = 0;
+let tempo = 0;
 roda(8, () => {
   livre();
   if (v.tombada || J.caidoPor > 0) return false;
@@ -144,7 +142,7 @@ roda(8, () => {
   if (a > 25) tempo += 1 / 60;
 });
 confere('grau dosando no gás: segura', !v.tombada && tempo > 5, `${tempo.toFixed(1)} s no ar`);
-let desce = roda(3, () => {
+const desce = roda(3, () => {
   livre();
   t();
   if (v.grau < 0.02) return false;

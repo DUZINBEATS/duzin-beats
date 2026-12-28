@@ -49,7 +49,7 @@ let t = roda(4, () => {
 });
 confere('arranca com peso', t > 0.9 && t < 2.6, `${t.toFixed(2)} s até correr`);
 roda(1, corre);
-let x0 = J.x;
+const x0 = J.x;
 robo.solta();
 t = roda(3, () => (J.vel > 0 ? undefined : false));
 confere('freia sem patinar', J.x - x0 > 0.8 && J.x - x0 < 3, `${(J.x - x0).toFixed(1)} m em ${t.toFixed(2)} s`);

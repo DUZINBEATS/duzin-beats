@@ -1,34 +1,7 @@
 // Constrói a Represa do Tucano: serra, túnel, estrada, paredões, cachoeiras, marina, prainha, bar que boia e o condomínio.
 // Tudo na medida do MUNDO. As alturas e a água vêm de represa.js; aqui é só o que se vê e onde se bate.
-import { cor, Malha } from './malha.js';
-import {
-  K,
-  r,
-  em,
-  luz,
-  placa,
-  faixa,
-  Y,
-  arvoreLonge,
-  arvore,
-  arbusto,
-  coqueiro,
-  palmeira,
-  poeCaixa,
-  T,
-  limita,
-  catenaria,
-  bandeirinhas,
-  banco,
-  lixeira,
-  lampiao,
-  vaso,
-  guardaSol,
-  vaga,
-  cercaViva,
-  grade,
-  muro,
-} from './pecas.js';
+import { cor } from './malha.js';
+import { K, r, em, luz, placa, arvoreLonge, arbusto, poeCaixa, T, limita } from './pecas.js';
 import { TX, material } from './texturas.js';
 import { MEIO_FIO } from './chao.js';
 import { mistura, suave } from '../nucleo/util.js';
@@ -67,13 +40,6 @@ const nuvem = (x, z, s) => {
 const passo = (a, b, v) => {
   const t = limita((v - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
-};
-const tinge = (a, b, t) => {
-  const p = cor(a),
-    q = cor(b),
-    o = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
-  o.tx = p.tx;
-  return o;
 };
 
 // ---------------------------------------------------------------- terreno

@@ -6,7 +6,7 @@ import { TX, material, VITRINE, LAMPADA } from './texturas.js';
 import { sorteador } from '../nucleo/util.js';
 import { aqui } from './medida.js';
 
-const { PI, min, max, sin, cos, round, floor } = Math,
+const { PI, min, max, round, floor } = Math,
   FUNDO = 3.5;
 material(VITRINE, '#efe9dc', '#e4edf0', '#e9dcc6', '#f3dfe6', '#d9e6df', '#3a3540', '#d6dbe0', '#e8ddc8');
 material(LAMPADA, '#fbfdff');
@@ -1025,8 +1025,7 @@ const ARRUMA = {
     f.caixa(b - 1.2, b - 0.5, 0, 0.82, -2.9, -2.45, '#8f2f28', { topo: '#5b6066' }, f.d);
     sf(f, b - 1.2, b - 0.5, -2.9, -2.45, f.y + 0.84);
     f.quad(a + 2.2, a + 2.25, 0, h, 0, '#5b6066', 1, 1, f.d);
-    const p = f.p((a + b) / 2 + 1.6, 0.004, -1.7),
-      n = f.dir === 'n' ? 1 : -1;
+    const p = f.p((a + b) / 2 + 1.6, 0.004, -1.7);
     f.d.quad(
       [p[0] - 1, p[1], p[2] + 0.5],
       [p[0] + 0.9, p[1], p[2] + 0.6],

@@ -13,7 +13,7 @@ const pega = () => {
     E.comeca();
     let g;
     const o = E.pessoa.bind(E);
-    E.pessoa = (m, v, p, so) => {
+    E.pessoa = (m, v, p) => {
       g = [p.omE, p.omD, p.cotE, p.cotD, p.cabY, p.cabX, p.giro, p.tE, p.tD];
     };
     J.desenha(E, C);
@@ -58,7 +58,7 @@ const nomeados = Object.values(jogo.pedestres.nomeados),
   p = nomeados.find((n) => n.id === 'cida') ?? nomeados[0];
 J.poe(p.x, p.z - 6.5, 0);
 C.corta(0);
-let var1 = new Set();
+const var1 = new Set();
 for (let i = 0; i < 900; i++) {
   jogo.passo(1 / 60);
   jogo.t += 0;

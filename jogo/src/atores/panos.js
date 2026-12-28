@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { sorteador } from '../nucleo/util.js';
 
-const { PI, sin, cos, abs, max, min, floor } = Math;
+const { PI, sin, cos, abs } = Math;
 export const A = '#80ff00',
   B = '#8000ff',
   N0 = '#800000',
@@ -15,7 +15,6 @@ const COND = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
 /** Ferramentas de desenho em metros. y é a altura no corpo (1,35 = peito). */
 function lapis(g, N) {
   const e = N / 1.2;
-  let espelha = 1;
   const d = {
     g,
     e,
@@ -35,11 +34,9 @@ function lapis(g, N) {
       g.restore();
     },
     frente(faz) {
-      espelha = 1;
       d._corta(0, 0, N / 2, N * 0.71, faz, [e, 0, 0, -e, 0.3 * e, N * 0.71 + 0.75 * e]);
     },
     costas(faz) {
-      espelha = 1;
       d._corta(N / 2, 0, N / 2, N * 0.71, faz, [e, 0, 0, -e, N / 2 + 0.3 * e, N * 0.71 + 0.75 * e]);
     }, // nas costas, x cresce para a direita de quem olha
     volta(faz) {

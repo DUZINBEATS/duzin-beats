@@ -327,8 +327,8 @@ export function oficina(jogo, { vitrine, escolhido }) {
     const c = conserto(id, v.dano),
       inteira = round((1 - v.dano) * 100);
     let total = 0,
-      botoes = [],
-      linha = '',
+      botoes,
+      linha,
       aviso = `Você tem ${reais(d)}.${longe ? ' O guincho até aqui já está na conta (R$ 10).' : ''}`;
     if (aba === 'conserto') {
       dentro.push(

@@ -22,7 +22,6 @@ import {
   subindo,
   boiando,
   nadando,
-  noCelular,
   falandoAndando,
   falando,
   ouvindo,
@@ -837,9 +836,9 @@ export class Jogador {
     OP.cansado = this.cansado;
     OP.ar = this.ar;
     const quieto = this.vel < 0.1 && this.velVis < 0.05 && !this.celular,
-      papo = quieto && this.fala !== null;
-    let p = papo && this.fala ? falando(this.t) : papo ? ouvindo(this.t) : andando(this.fase, this.velVis, this.t, OP),
-      fez = false;
+      papo = quieto && this.fala !== null,
+      p = papo && this.fala ? falando(this.t) : papo ? ouvindo(this.t) : andando(this.fase, this.velVis, this.t, OP);
+    let fez = false;
     // parado faz um tempo, o corpo arruma o que fazer sozinho: olha para os lados, coça a cabeça, puxa a camisa
     if (quieto && !papo && this.cansado < 0.3 && this.ag < 0.05) {
       if (!this.toa) this.nToa = (this.nToa + 17) % 911;

@@ -166,7 +166,7 @@ export class Minimapa {
       g.strokeStyle = c;
       g.lineWidth = l;
       g.beginPath();
-      ESTRADA.forEach(([x, z], i) => {
+      ESTRADA.forEach(([x, z]) => {
         if (x > TUNEL.x1 - 1 && x < 738) g.lineTo(x, z);
       });
       g.stroke();

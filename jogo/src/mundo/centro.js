@@ -22,15 +22,12 @@ import {
   poste,
   lampiao,
   vaga,
-  grade,
   poeCaixa,
   relevo,
   tipoEm,
   T,
-  CONCRETO,
-  TINTAS,
 } from './pecas.js';
-import { casa, loja, predio, fileira } from './predios.js';
+import { loja, predio, fileira } from './predios.js';
 import { QUADRAS, BURACOS, quadra } from './planta.js';
 import { aqui } from './medida.js';
 import { anotaBalcao } from './comercio.js';

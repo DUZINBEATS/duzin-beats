@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { ilumina, pisa, SOL, FORCA_SOMBRA } from '../mundo/luz.js';
 import { pacote, pixels } from '../nucleo/acervo.js';
 import { Panos } from './panos.js';
-import { NEUTRA } from './poses.js';
+
 import { ALTURA } from './passo.js';
 import { H, BARBA, HEROI, carregaHeroi, HEROI_V, HEROI_OSSOS, HEROI_F, HEROI_COR, HEROI_NORMAL } from './heroi.js';
 export * from './poses.js';
@@ -163,10 +163,6 @@ const tomDePele = (h) => {
   const c = lin(h),
     m = (c[0] + c[1] + c[2]) / 3;
   return [m + (c[0] - m) * 0.8, m + (c[1] - m) * 0.8 + 0.002, m + (c[2] - m) * 0.8];
-};
-const vezes = (h, f) => {
-  const c = lin(h);
-  return [min(1, c[0] * f), min(1, c[1] * f), min(1, c[2] * f)];
 };
 
 // ---------------------------------------------------------------- shader
