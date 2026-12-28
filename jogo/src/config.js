@@ -1,4 +1,5 @@
 // Ajustes finos do jogo num lugar só. Mexa aqui antes de mexer na lógica.
+
 export const CFG = {
   // velocidades em m/s; sobe e escala: altura de muro que ele passa cansado e descansado; boia: quanto do corpo fica dentro d'água
   pe: {

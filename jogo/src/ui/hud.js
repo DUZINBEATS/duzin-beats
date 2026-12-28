@@ -8,12 +8,12 @@ import { eventos } from '../nucleo/eventos.js';
 import { entrada } from '../nucleo/entrada.js';
 import { CFG } from '../config.js';
 
-const $ = (id) => document.getElementById(id);
+export const $ = (id) => document.getElementById(id);
 const v3 = new THREE.Vector3();
-const troca = (el, texto) => {
+export const troca = (el, texto) => {
   if (el.textContent !== texto) el.textContent = texto;
 };
-const mostra = (el, sim) => {
+export const mostra = (el, sim) => {
   if (el.hidden === !!sim) el.hidden = !sim;
 };
 /** cria('b.classe', texto | filhos, { onclick }) */
@@ -456,4 +456,3 @@ export function folha(titulo, conteudo, { aoFechar, classe = '', fechar = 'Fecha
   mostra(t, true);
   return (folha.aberta = { corpo, fecha, raiz: t });
 }
-export { $, mostra, troca };

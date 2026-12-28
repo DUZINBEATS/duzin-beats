@@ -2,8 +2,8 @@
 // PATRÃO e CAPIVARA (roupa de cria), GARÇA FINA (grife do bairro rico), PÉ DE VENTO (tênis).
 import { estado } from '../nucleo/estado.js';
 
-export const PELE = '#b4866a';
-export const CABELO = '#15100e';
+const PELE = '#b4866a';
+const CABELO = '#15100e';
 
 /** Barbearia. A chave é o desenho do couro (ferramentas/gente/cabeca.py) ou do cabelo comprido. */
 export const CORTES = {

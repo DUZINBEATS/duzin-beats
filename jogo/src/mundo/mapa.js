@@ -21,9 +21,11 @@ import {
   ruaNaRepresa,
 } from './represa.js';
 
+export { NIVEL_MAR } from './planta.js';
+export { NIVEL_ENCHENTE } from './planta.js';
+export { NIVEL_LAGOA } from './planta.js';
+
 const { T } = P;
-export { T, W, VILA_X1 };
-export { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA } from './planta.js';
 const { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA } = P;
 
 /** A vila vai até VILA_X1; dali para leste é a serra e a represa (represa.js). */
@@ -320,3 +322,4 @@ grade.forEach((l, j) =>
 export const GRAFO = { nos, arestas };
 /** Empurra um ponto para dentro do mundo. */
 export const dentroDoMundo = (x, z) => [limita(x, LIMITE.x0, LIMITE.x1), limita(z, LIMITE.z0, LIMITE.z1)];
+export { T, W, VILA_X1 };

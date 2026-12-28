@@ -11,8 +11,8 @@ import { M, aqui, dura, firme, noMundo } from './medida.js';
 
 const { T } = planta;
 /** Chão na medida em que se está construindo: planta ou mundo. */
-const relevo = (x, z, t) => (M.modo ? planta.relevo(x, z, t) : mapa.relevo(x, z, t));
-const tipoEm = (x, z) => (M.modo ? planta.tipoEm(x, z) : mapa.tipoEm(x, z));
+export const relevo = (x, z, t) => (M.modo ? planta.relevo(x, z, t) : mapa.relevo(x, z, t));
+export const tipoEm = (x, z) => (M.modo ? planta.tipoEm(x, z) : mapa.tipoEm(x, z));
 
 export const r = sorteador(1987);
 export const Y = 0.14; // altura da calçada e dos lotes
@@ -562,5 +562,4 @@ export const vaga = dura(function vaga(x, z, yaw, modelo, cor) {
     caixa: poeCaixa(x - (h ? c : w), x + (h ? c : w), z - (h ? w : c), z + (h ? w : c), y + (moto ? 1.1 : 1.45)),
   });
 });
-export const naPista = (x, z) => [T.ASFALTO, T.VIELA, T.ESCADA, T.PARALELO].includes(tipoEm(x, z));
-export { poeCaixa, relevo, tipoEm, T, limita, escurece };
+export { poeCaixa, T, limita, escurece };

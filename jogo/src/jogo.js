@@ -1,7 +1,7 @@
 // Amarra os sistemas. passo(dt) é só lógica (dá para testar sem desenhar); desenha() é só tela.
 // Um sistema novo entra em `sistemas` com o que precisar: passo(dt), ofertas(tenta, j), desenha(q) e alvo().
+import './ui/resenha.js';
 import * as THREE from 'three';
-
 import { eventos } from './nucleo/eventos.js';
 import { estado, movimenta, salva, apagaProgresso, trocaVida, noTeste } from './nucleo/estado.js';
 import { entrada } from './nucleo/entrada.js';
@@ -41,7 +41,6 @@ import { HONESTA } from './missoes/honesta.js';
 import { Minimapa } from './ui/minimapa.js';
 import { Mapao } from './ui/mapao.js';
 import { Celular } from './ui/celular.js';
-import './ui/resenha.js';
 import { TIPOS } from './missoes/tipos.js';
 import { Painel } from './ui/painel.js';
 import { Hud, Dialogo, cartao, cortina, folha, $, mostra } from './ui/hud.js';

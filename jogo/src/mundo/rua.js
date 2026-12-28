@@ -232,7 +232,7 @@ function posteDuplo(x, z, y) {
   poeCaixa(x - 0.17, x + 0.17, z - 0.17, z + 0.17, y + 8).fina = true;
 }
 /** Canteiro no meio da avenida: meio-fio caiado, grama e sombra. Em cada ponta fica livre a faixa de pedestre. */
-export function canteiros() {
+function canteiros() {
   for (const c of CANTEIROS) {
     const h = c.z1 - c.z;
     const praia = c.z === ZS[2].c;

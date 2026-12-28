@@ -2,6 +2,7 @@
 // om = ombro (− é para a frente), ab = braço abrindo, cot = cotovelo (− dobra), cx = coxa (− é para a frente),
 // jl = joelho (+ dobra), lE e lD = uma perna só abrindo para o lado, pe = tornozelo (sem valor: pé plano), g = braço torcendo para dentro, t = punho girando (+ palma para baixo), d = punho dobrando para a palma.
 import { alcanca, mede, perna, sola, O, P } from './passo.js';
+
 export { passada } from './passo.js';
 const { sin, cos, max, min, abs, PI, hypot, atan2, acos, sqrt } = Math;
 const VOLTA = PI * 2;
@@ -278,64 +279,6 @@ function pega(dy, dz, tronco) {
     -(base - acos(lim((a * a + d * d - b * b) / (2 * a * d), -1, 1))) - tronco,
     -(PI - acos(lim((a * a + b * b - d * d) / (2 * a * b), -1, 1))),
   ];
-}
-
-export function pilotando(dir, grau = 0) {
-  medido();
-  pose.punho = true;
-  const tr = 0.3 - grau * 0.32;
-  pose.quadX = tr * 0.35;
-  pose.tronco = tr * 0.65;
-  const [c, j] = alcanca(-0.5, 0.3);
-  pose.cxE = pose.cxD = c;
-  pose.jlE = pose.jlD = j;
-  pose.abre = 0.2;
-  pose.peE = pose.peD = -0.18;
-  const [o, k] = pega(-0.27, 0.47, 0);
-  pose.omE = o - tr + dir * 0.16 - grau * 0.1;
-  pose.omD = o - tr - dir * 0.16 - grau * 0.1;
-  pose.cotE = k + dir * 0.18 + grau * 0.2;
-  pose.cotD = k - dir * 0.18 + grau * 0.2;
-  pose.abE = pose.abD = 0.24;
-  pose.gE = pose.gD = 0.1;
-  pose.cabX = -0.02 - tr * 0.15;
-  pose.cabY = -dir * 0.35;
-  return pose;
-}
-/** giro = ângulo do pedivela. Os pés acompanham o pedal de verdade. */
-export function pedalando(dir, grau = 0, giro = 0, forca = 0) {
-  medido();
-  pose.punho = true;
-  const L = 0.17;
-  const cy = 0.3 + 0.045 - 0.95 + 0.075 - 0.045;
-  const cz = 0.18;
-  for (const s of [1, -1]) {
-    const [c, j] = alcanca(cy + cos(giro) * L * s, cz + sin(giro) * L * s - 0.05);
-    if (s > 0) {
-      pose.cxE = c;
-      pose.jlE = j;
-      pose.peE = lim(0.12 - (c + j), -0.5, 0.6);
-    } else {
-      pose.cxD = c;
-      pose.jlD = j;
-      pose.peD = lim(0.12 - (c + j), -0.5, 0.6);
-    }
-  }
-  const tr = 0.42 + forca * 0.08 - grau * 0.4;
-  pose.abre = 0.07;
-  pose.quadX = tr * 0.4;
-  pose.tronco = tr * 0.6;
-  pose.quadZ = cos(giro) * 0.04 * (0.4 + forca);
-  pose.lado = cos(giro) * 0.012;
-  const [o, k] = pega(-0.3, 0.42, 0);
-  pose.omE = o - tr + dir * 0.16 - grau * 0.1;
-  pose.omD = o - tr - dir * 0.16 - grau * 0.1;
-  pose.abE = pose.abD = 0.2;
-  pose.cotE = k + dir * 0.12 + grau * 0.2;
-  pose.cotD = k - dir * 0.12 + grau * 0.2;
-  pose.cabX = -0.03 + sin(giro * 2) * 0.02 * forca;
-  pose.cabY = -dir * 0.3;
-  return pose;
 }
 /** Ao volante, visto pela janela. */
 export function dirigindo(dir = 0) {
@@ -639,18 +582,6 @@ export function fotografando(t) {
   pose.abE = pose.abD = 0.02;
   pose.cabX = 0.02;
   pose.cabY = 0;
-  return pose;
-}
-export function caido(t) {
-  limpa();
-  pose.omE = -2.2;
-  pose.omD = 0.5;
-  pose.abE = pose.abD = 0.7;
-  pose.cxE = -0.5;
-  pose.jlE = 0.9;
-  pose.abre = 0.25;
-  pose.cabY = sin(t * 3) * 0.2;
-  pose.peE = pose.peD = 0.3;
   return pose;
 }
 /** No ar. vy = velocidade para cima; corre = 0 (pulo parado) a 1 (pulo correndo); lado = perna que vai na frente; t conta para a queda longa. */

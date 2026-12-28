@@ -32,7 +32,7 @@ export function come(v, bebida = 0) {
 }
 
 /** Para onde a cabeça vai sozinha, conforme a vida que se leva. */
-export function humorDeBase() {
+function humorDeBase() {
   const { lacos: L, dinheiro, corpo, policia, moradia, marcas } = estado;
   const d = dinheiro / 100;
   let h = 44;

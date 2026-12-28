@@ -26,7 +26,6 @@ import {
   falando,
   ouvindo,
   aToa,
-  sentado,
   pisa,
   pes,
   copia,
@@ -42,7 +41,7 @@ const rel = new THREE.Matrix4();
 const V = new THREE.Vector3();
 const { sin, cos, hypot, atan2, max, min, abs, sign, PI } = Math;
 /** Chão de verdade embaixo de alguém: terreno ou laje. */
-export const chaoDe = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));
+const chaoDe = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));
 /** Para onde o braço aponta em primeira pessoa, do punho para trás: para fora, para baixo e para trás. */
 const RETO = [0.38, -0.42, -0.82];
 const RETO_CARRO = [0.3, -0.62, -0.72];
@@ -961,4 +960,3 @@ export class Jogador {
     );
   }
 }
-export { sentado };

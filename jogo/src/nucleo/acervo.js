@@ -6,7 +6,7 @@ const TIPO = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, u
 
 export const tem = (id) => !!document.getElementById('a-' + id);
 /** Bytes de um arquivo embutido. O texto sai da página depois de lido, para não ocupar memória duas vezes. */
-export function bytes(id) {
+function bytes(id) {
   const e = document.getElementById('a-' + id);
   if (!e) throw new Error('falta o arquivo ' + id);
   const t = e.textContent;

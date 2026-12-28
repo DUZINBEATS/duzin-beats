@@ -8,7 +8,7 @@ import { MEIA, paraX, paraZ } from './medida.js';
 
 export const VERMELHO = 0;
 export const AMARELO = 1;
-export const VERDE = 2;
+const VERDE = 2;
 export const PISCA = 3;
 const TV = 12.5;
 const TA = 2.6;

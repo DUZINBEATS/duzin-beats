@@ -35,7 +35,7 @@ function tralha(f, L) {
   if (r.chance(0.5)) f.quad(u + 0.14, u + 0.24, 0, 3, 0.05, '#dfe1e2', 0.8, 1, f.d);
 }
 
-export function casa(
+function casa(
   x0,
   x1,
   z0,

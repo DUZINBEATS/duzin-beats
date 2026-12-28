@@ -9,7 +9,7 @@ import { estilo } from '../vida/visual.js';
 import { $, cria, hora, mostra, troca } from './hud.js';
 
 const { round, abs, min } = Math;
-export const APPS = [];
+const APPS = [];
 /** ordem = lugar na tela de início. */
 export function registra(app) {
   const i = APPS.findIndex((a) => a.id === app.id);
@@ -41,7 +41,7 @@ const I = {
   gente:
     '<circle cx="8.5" cy="8" r="3.5"/><path d="M2 20c0-4 2.5-6.5 6.5-6.5S15 16 15 20z"/><circle cx="16.8" cy="9" r="2.7"/><path d="M16 13.3c3.7-.3 6 2 6 5.7h-5.3c-.1-2.2-.7-4.2-1.9-5.5z"/>',
 };
-export const icone = (n) => {
+const icone = (n) => {
   const s = document.createElement('span');
   s.className = 'ico';
   s.innerHTML = `<svg viewBox="0 0 24 24">${I[n] ?? n}</svg>`;
@@ -419,7 +419,7 @@ registra({
 // ---------------------------------------------------------------- BANCO JACA
 const CONTAS = []; /** Outros módulos somam contas a pagar: fn() => { nome, valor, sub, paga() } | null */
 export const somaConta = (fn) => CONTAS.push(fn);
-export const contas = () =>
+const contas = () =>
   CONTAS.map((f) => f())
     .flat()
     .filter(Boolean);

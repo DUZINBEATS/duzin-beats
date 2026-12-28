@@ -351,7 +351,7 @@ function avanca(k, y, x, z, alt) {
   const s = mistura(1.5, 0.1, sobe ** 0.8) + (q.sai - 0.45) * 0.9 + (bloco - 0.5) * 1.15 + (macio - 0.5) * 1.5;
   return y < 0.6 ? max(0.95, s) : min(2.9, s);
 }
-let borda = null; // pontos da beira do paredão, para plantar em cima
+const borda = []; // pontos da beira do paredão, para plantar em cima
 function paredao(a, b) {
   const L = hypot(b[0] - a[0], b[1] - a[1]);
   if (L < 0.05) return;
@@ -422,7 +422,7 @@ function paredao(a, b) {
         break;
       }
     }
-    borda?.push([mx, mz, (p.h + q.h) / 2, p.nx, p.nz]);
+    borda.push([mx, mz, (p.h + q.h) / 2, p.nx, p.nz]);
   }
 }
 /** Mato e pedra solta na beira: quebram a linha reta do topo e o pé do paredão. */
@@ -845,10 +845,10 @@ function mata() {
   poe(26, 497, 545, 0, 82, 0.8, 1.5);
 }
 export function serra() {
-  borda = [];
+  borda.length = 0;
   terreno();
   vesteParedao(borda);
-  borda = null;
+  borda.length = 0;
   estrada();
   tunel();
   patios();

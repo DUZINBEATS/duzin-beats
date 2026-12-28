@@ -2,7 +2,6 @@
 // A vila foi desenhada numa planta de ruas estreitas, e é nela que casa, loja, beco e praça continuam sendo escritos.
 // No mundo o quarteirão tem o mesmo tamanho: quem cresce é o meio da rua, a calçada, a praia e, um pouco, o morro.
 // Quem CONSTRÓI escreve na planta; quem JOGA (física, trânsito, gente, GPS, mapa) só enxerga o mundo.
-import { limita } from '../nucleo/util.js';
 
 /** Régua reta por pedaços, com um nó em cada metro da planta. trechos: [de, até, quanto cada metro vira]. */
 class Regua {
@@ -215,4 +214,3 @@ export const aquiCaixa = (x0, x1, z0, z1) => {
   const mz = (z0 + z1) / 2;
   return [aqui(x0, mz)[0], aqui(x1, mz)[0], aqui(mx, z0)[1], aqui(mx, z1)[1]];
 };
-export const dentroDe = (v, a, b) => limita(v, a, b);

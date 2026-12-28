@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { sorteador } from '../nucleo/util.js';
 
 const { PI, sin, cos, abs } = Math;
-export const A = '#80ff00';
-export const B = '#8000ff';
-export const N0 = '#800000';
-export const C = (v, g = 0, b = 0) => `rgb(${v},${g},${b})`; // cor 2, cor 3, tecido
+const A = '#80ff00';
+const B = '#8000ff';
+const N0 = '#800000';
+const C = (v, g = 0, b = 0) => `rgb(${v},${g},${b})`; // cor 2, cor 3, tecido
 const COND = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
 
 /** Ferramentas de desenho em metros. y é a altura no corpo (1,35 = peito). */
@@ -157,7 +157,7 @@ function uso(g, N, forca = 6, s = 3) {
   }
 }
 
-export const PANOS = {
+const PANOS = {
   // ---- PATRÃO: as quatro peças da vitrine
   patraoDiagonal(d) {
     // recorte na diagonal: uma faixa cheia e um feixe de seis linhas finas

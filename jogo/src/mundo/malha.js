@@ -388,7 +388,7 @@ export class Malha {
 }
 
 // ---------------------------------------------------------------- blocos do cenário, com distância de desenho
-export const NIVEL = { det: 92, base: 470 };
+const NIVEL = { det: 92, base: 470 };
 /** A serra do túnel esconde a vila da represa e a represa da vila: só no meio dela as duas existem ao mesmo tempo. */
 export const SERRA = { x0: 412, x1: 480 };
 export const lotes = [];

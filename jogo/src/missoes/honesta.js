@@ -8,8 +8,8 @@ import { reais } from '../nucleo/util.js';
 import { laco, come } from '../vida/corpo.js';
 import { EU } from '../atores/personagens.js';
 
-export const CONTA_DE_LUZ = 18700;
-export const PRAZO_LUZ = 6;
+const CONTA_DE_LUZ = 18700;
+const PRAZO_LUZ = 6;
 const NA_PADARIA = leva({ x: 21, z: 28.9, yaw: 0 });
 const NA_COZINHA = leva({ x: -20.8, z: 30.4, yaw: 0 });
 const MIRANTE = leva({ x: 0, z: -174.5, r: 6 });

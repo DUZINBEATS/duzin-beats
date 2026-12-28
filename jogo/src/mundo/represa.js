@@ -361,11 +361,6 @@ export function alturaNaRepresa(x, z) {
 /** Profundidade: 0 fora d'água e em cima dos deques. */
 export const aguaNaRepresa = (x, z) =>
   deque(x, z) > -90 ? 0 : max(0, (z > 150 ? planta.NIVEL_MAR : REP.nivel) - relevoNaRepresa(x, z, T.MATO));
-/** Quanto o chão sobe por metro ali: passou de um tanto, é barranco e ninguém sobe. */
-export function ladeira(x, z) {
-  const e = 0.8;
-  return hypot(le(H, x + e, z) - le(H, x - e, z), le(H, x, z + e) - le(H, x, z - e)) / (2 * e);
-}
 
 // ---------------------------------------------------------------- lugares
 export const ILHAS = ilhas.map(([x, z, r]) => [X(x), Z(z), r]);

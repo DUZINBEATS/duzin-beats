@@ -1,4 +1,5 @@
 // Os tamanhos de missão, do jeito que aparecem no mapa, no celular e em cima da cabeça de quem chama.
+
 export const TIPOS = {
   principal: {
     nome: 'História principal',

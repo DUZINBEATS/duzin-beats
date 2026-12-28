@@ -13,7 +13,7 @@ import { barra } from './celular.js';
 import { cria } from './hud.js';
 
 const { sin, max, round } = Math;
-export const CORES = [
+const CORES = [
   ['Vermelho', '#a50d0c'],
   ['Preto', '#101114'],
   ['Branco', '#e7e5df'],
@@ -50,12 +50,12 @@ const tabela = (M) => {
   return { cor: f ? 900000 : c ? 120000 : 35000, kit: 18000, aro: f ? 1200000 : c ? 140000 : 25000 };
 };
 /** Quanto o Neco paga: sessenta por cento, menos o amassado, menos o que falta do carnê. */
-export const paga = (id) => {
+const paga = (id) => {
   const M = MODELOS[estado.garagem[id]?.modelo ?? id];
   const c = doVeiculo(id);
   return max(0, meio(M.preco * 0.6 * (1 - (estado.dano[id] ?? 0) * 0.5)) - (c ? quitacao(c) : 0));
 };
-export const conserto = (id, dano) => {
+const conserto = (id, dano) => {
   const M = MODELOS[estado.garagem[id]?.modelo ?? id];
   return dano < 0.01 ? 0 : max(1500, round((M.preco * 0.1 * dano + (M.tipo === 'bike' ? 1500 : 4000)) / 100) * 100);
 };

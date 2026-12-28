@@ -7,11 +7,11 @@ import { MODELOS } from '../atores/garagem.js';
 import { somaConta } from '../ui/celular.js';
 import { cabeca } from './corpo.js';
 
-export const ENTRADA = 0.2;
+const ENTRADA = 0.2;
 export const VEZES = 20;
-export const JUROS = 1.22;
+const JUROS = 1.22;
 export const LIMITE = 3;
-export const SUJO = 12;
+const SUJO = 12;
 const cheio = (v) => Math.ceil(v / 100) * 100; // sem centavos: carnê é número redondo
 export function simula(preco) {
   const entrada = cheio(preco * ENTRADA);

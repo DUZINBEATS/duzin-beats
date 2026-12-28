@@ -60,7 +60,7 @@ const TEN = (r) =>
   x('tenis', L(r, '#cfcbc1', '#2a2b2f', '#7a2a28', '#38506e', '#8a867c'), { cor2: '#b9b5aa', cor3: '#55565a' });
 const CHI = (r) => x('chinelo', L(r, '#2b4a78', '#1f2226', '#7a2f3a', '#3c6a4a'), { cor2: '#d8d3c6' });
 
-export const TIPOS = {
+const TIPOS = {
   cria: {
     rostos: ['cria1', 'cria2', 'zeca'],
     faz: (r) => ({
@@ -337,7 +337,7 @@ export const TIPOS = {
   },
 };
 /** Roupa de serviço: não é sorteio, é uniforme. */
-export const FARDAS = {
+const FARDAS = {
   jogador1: {
     cima: x('camiseta', '#1d4a96', { pano: 'uniao', cor2: '#f1ede2', cor3: '#f2b632' }),
     baixo: x('bermuda', '#e6e2d6'),

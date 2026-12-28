@@ -45,11 +45,10 @@ export const relogio = (s) => {
 };
 
 export const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
-export const entre = (a, b) => a + Math.random() * (b - a);
 /** Pega o valor ou, se for função, o que ela devolve. */
 export const valor = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
 
 /** O jogo começa numa terça: dia 1 = terça. */
-export const DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+const DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 export const diaDaSemana = (d) => DIAS[((d % 7) + 7) % 7];
 export const fimDeSemana = (d) => d % 7 > 3 && d % 7 < 7; // sexta, sábado e domingo

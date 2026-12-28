@@ -18,7 +18,7 @@ const S = new THREE.Vector3();
 const Ev = new THREE.Euler(0, 0, 0, 'YXZ');
 const { sin, cos, min, max, hypot, abs, exp } = Math;
 /** Distância de cada vista: a pé, bicicleta, moto e carro; ombro = quanto ele fica fora do centro. */
-export const VISTAS = [
+const VISTAS = [
   { nome: 'Câmera perto', pe: 1.95, bike: 2.7, moto: 3.0, carro: 4.4, ombro: 0.46 },
   { nome: 'Câmera média', pe: 3.0, bike: 3.6, moto: 4.0, carro: 5.6, ombro: 0.34 },
   { nome: 'Câmera longe', pe: 4.7, bike: 5.2, moto: 5.8, carro: 7.8, ombro: 0.28 },

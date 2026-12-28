@@ -74,7 +74,7 @@ const PAPO = {
 const LACO = { mae: 'mae', cida: 'chefe', ruan: 'amigos', zeca: 'amigos' };
 const ACOES = [];
 export const somaAcao = (fn) => ACOES.push(fn);
-export const conhece = (id) => !!estado.celular.vistos['gente-' + id];
+const conhece = (id) => !!estado.celular.vistos['gente-' + id];
 let digita = null;
 const contatos = () => {
   const C = estado.celular.conversas;
@@ -92,7 +92,7 @@ const escreve = (id, m) => {
   salva();
 };
 /** Manda a mensagem e, daqui a pouco, a pessoa responde. */
-export function manda(cel, id, t, volta, aoVoltar) {
+function manda(cel, id, t, volta, aoVoltar) {
   escreve(id, { t, eu: 1 });
   som.clique();
   if (volta) {

@@ -5,15 +5,13 @@ import * as THREE from 'three';
 import { ilumina, pisa, SOL, FORCA_SOMBRA } from '../mundo/luz.js';
 import { pacote, pixels } from '../nucleo/acervo.js';
 import { Panos } from './panos.js';
-
 import { ALTURA } from './passo.js';
 import { H, BARBA, HEROI, carregaHeroi, HEROI_V, HEROI_OSSOS, HEROI_F, HEROI_COR, HEROI_NORMAL } from './heroi.js';
-export * from './poses.js';
 
 const { sin, cos, min, max } = Math;
 const LARG = 60;
 /** Esqueleto de repouso, em metros (o mesmo de ferramentas/gente/molde.py). */
-export const SK = {
+const SK = {
   quadril: 0.95,
   cintura: 1.06,
   peito: 1.19,

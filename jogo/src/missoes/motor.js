@@ -47,7 +47,7 @@ const zera = (e, m) => {
 };
 
 /** Cada etapa: inicia(e, m), atualiza(e, m, dt), alvo(e, m) -> ponto do marcador e acao(e, m) -> botão de contexto. */
-export const ETAPAS = {
+const ETAPAS = {
   // { tipo:'falar', com:'cida', falas:[...] | (dados, jogo)=>[...], objetivo, auto }
   falar: {
     atualiza(e, m) {

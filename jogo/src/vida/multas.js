@@ -8,10 +8,10 @@ import { SINAIS, haQuanto, madrugada } from '../mundo/sinais.js';
 import { MEIA } from '../mundo/medida.js';
 
 const { abs, sin } = Math;
-export const INFRACOES = { sinal: { nome: 'Avançou o sinal vermelho', valor: 29347, pontos: 7 } };
+const INFRACOES = { sinal: { nome: 'Avançou o sinal vermelho', valor: 29347, pontos: 7 } };
 
 /** Anota a multa no nome do jogador. Devolve o que foi anotado. */
-export function multa(tipo) {
+function multa(tipo) {
   const i = INFRACOES[tipo];
   const m = { tipo, valor: i.valor, dia: estado.tempo.dia, vence: estado.tempo.dia + 5, paga: false };
   estado.multas.push(m);

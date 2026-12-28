@@ -2,6 +2,7 @@
 // quanto tempo de jogo cada quadro anda e quando o aparelho precisa de um gráfico mais leve ou aguenta um melhor.
 // Regras da casa: o jogo anda sempre no tempo do relógio (nem câmera lenta, nem acelerado); quadro que passa da hora
 // é atraso, mesmo na tela de 120 em que ele dura "só" 25 ms; pesou, alivia em meio segundo e de uma vez, não de degrau em degrau.
+
 const TELAS = [30, 48, 50, 60, 72, 75, 90, 120, 144, 165].map((h) => 1000 / h);
 const { max, min, round, abs } = Math;
 
@@ -45,7 +46,7 @@ export const QUALIDADE = [
   },
 ];
 /** Do melhor para o mais leve: [qualidade, nitidez, quadros por segundo, peso estimado]. No fim da escada, 30 firmes valem mais que 45 pulando. */
-export const ESCADA = [
+const ESCADA = [
   [2, 2, 60, 1],
   [2, 1.75, 60, 0.82],
   [2, 1.5, 60, 0.66],

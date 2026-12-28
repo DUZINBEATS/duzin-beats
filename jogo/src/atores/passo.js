@@ -1,5 +1,6 @@
 // O passo: caminhada, trote e pique. No apoio o pé fica preso no chão e a perna é resolvida a partir dele, por isso não
 // patina; no ar a perna segue ângulos de gente correndo de verdade. O resto do corpo vem em poses.js.
+
 const { sin, cos, max, min, hypot, atan2, acos, PI } = Math;
 const G = PI / 180;
 const COXA = 0.432;
@@ -12,7 +13,7 @@ const suave = (x) => {
   x = lim(x, 0, 1);
   return x * x * (3 - 2 * x);
 };
-export const SOLA = [
+const SOLA = [
   [-0.075, -0.055],
   [-0.075, 0.125],
   [-0.06, 0.195],
@@ -168,7 +169,7 @@ const PIQUE = jeito({
 });
 
 /** Quanto de cada jeito nesta velocidade. k = tamanho do passo de quem anda devagar. */
-export const M = { a: 1, b: 0, c: 0, k: 1, s: 0.62, L: 1, r: 0, v: -1 };
+const M = { a: 1, b: 0, c: 0, k: 1, s: 0.62, L: 1, r: 0, v: -1 };
 export function mede(vel) {
   const v = vel / ALTURA;
   if (v === M.v) return M;

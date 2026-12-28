@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { relevo, tipoEm, MUNDO, VILA_X1 } from './mapa.js';
 import { solido, caixas } from './colisao.js';
 import { Malha } from './malha.js';
-import { TX, BORRACHA, CROMADO, LUZINHA } from './texturas.js';
 
 export const SOL = new THREE.Vector3(-0.62, 0.86, 0.5).normalize(); // aponta para o sol (ou para a lua)
 
@@ -281,35 +280,6 @@ export function mapaDeReflexo(r) {
   gera.dispose();
   return envMap;
 }
-/** Tinta de carro. { movel, parada }: parado não acende farol. */
-export function criaLataria(r, envMap = mapaDeReflexo(r)) {
-  // o mesmo material faz tinta, vidro, borracha, cromado e lanterna: quem decide é o vértice
-  const faz = (acende) =>
-    ilumina(
-      new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        envMap,
-        envMapIntensity: 1.05,
-        roughness: 0.24,
-        metalness: 0.28,
-      }),
-      {
-        compacta: true,
-        chave: 'lataria' + acende,
-        fragmento: (f) =>
-          f.replace(
-            '#include <metalnessmap_fragment>',
-            `#include <metalnessmap_fragment>
-        { int k = int(vTx + .5);
-          if (k == ${BORRACHA}) roughnessFactor = .92;
-          else if (k == ${CROMADO}) { roughnessFactor = .2; metalnessFactor = .85; }
-          else if (k == ${LUZINHA}) { roughnessFactor = .1; metalnessFactor = .2; ${acende ? 'totalEmissiveRadiance += diffuseColor.rgb*(.12 + 2.6*noite);' : ''} }
-          else if (k == ${TX.VIDRO}) { roughnessFactor = .05; metalnessFactor = .35; } }`,
-          ),
-      },
-    );
-  return { movel: faz(1), parada: faz(0) };
-}
 
 // ---------------------------------------------------------------- sombra de quem se mexe
 /** Este ponto está no sol? Caminha até o sol procurando parede. */
@@ -319,7 +289,7 @@ export function noSol(x, y, z) {
   return 1;
 }
 /** Plano do chão em volta de um ponto: [altura em z0, inclinação em z, z0, força da sombra]. */
-export function planoDoChao(out, i, x, z, forca) {
+function planoDoChao(out, i, x, z, forca) {
   const t = tipoEm(x, z);
   const h = relevo(x, z, t);
   out[i] = h;
@@ -338,7 +308,6 @@ export function pisa(dono, x, z) {
 }
 
 const FORCA = { value: 1 };
-export { FORCA as FORCA_SOMBRA };
 /** 0 = sol fraco demais para fazer sombra (anoitecendo, nublado). */
 export const forcaDaSombra = (f) => {
   FORCA.value = f;
@@ -392,3 +361,4 @@ export class Clarao {
     this.o.visible = this.g.instanceCount > 0;
   }
 }
+export { FORCA as FORCA_SOMBRA };

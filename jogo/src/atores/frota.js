@@ -9,7 +9,7 @@ const LARG = 48;
 const F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42, LADO: 43 };
 const { sin, cos, min, max } = Math;
 /** Cor (como se vê), aspereza e metal de cada material, na ordem de ferramentas/motos/ligeira.py. */
-export const MATERIAIS = {
+const MATERIAIS = {
   PINTURA: ['#ffffff', 0.2, 0],
   PINTURA2: ['#ffffff', 0.24, 0],
   PLASTICO: ['#1b1c1e', 0.6, 0],

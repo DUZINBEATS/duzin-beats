@@ -1,6 +1,7 @@
 // Um pedacinho de couro cabeludo (3 × 3 cm) com cada fio desenhado, cortado em fatias de baixo para cima.
 // O cabelo do protagonista empilha essas fatias em volta da cabeça: de perto se vê o cacho, de longe vira volume.
 // É feito na hora de abrir o jogo, para não pesar no arquivo.
+
 const { sin, cos, min, max, floor, ceil, hypot, PI } = Math;
 
 export const TELHA = { n: 256, fatias: 12, lado: 0.03, alto: 0.014 }; // metros
