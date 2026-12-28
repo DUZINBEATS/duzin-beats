@@ -28,7 +28,7 @@ async function monta() {
   entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches; controles(); arcosDoGrau(); ligaEntrada({ palco: $('palco'), alavanca: $('alavanca'), pino: $('pino'), botoes: document.querySelectorAll('#hud [data-acao]'), aoTocar: controles });
   troca($('teclas'), 'WASD anda · mouse olha · Shift corre / grau\nEspaço pula · E usa · T celular · M mapa · C câmera · P pausa'); setTimeout(() => mostra($('teclas'), false), 90000);
 
-  barra.style.width = '0'; b.disabled = false; troca(rot, estado.marcas.acordou ? 'Continuar' : 'Jogar'); b.addEventListener('click', () => { som.liga(); som.clique(); if (entrada.toque) telaCheia(); jogo.comeca(); }); b.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { entrada.toque = true; controles(); } });
+  barra.style.width = '0'; b.disabled = false; troca(rot, estado.marcas.acordou ? 'Continuar' : 'Jogar'); b.addEventListener('click', () => { jogo.ritmo.toque(); som.liga(); som.clique(); if (entrada.toque) telaCheia(); jogo.comeca(); }); b.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { entrada.toque = true; controles(); } });
   const rotSom = () => troca($('p-som'), 'Som: ' + (estado.opcoes.som ? 'ligado' : 'desligado')), NOMES = { auto: 'automático', bonito: 'bonito', leve: 'leve' }, rotGraf = () => troca($('p-grafico'), 'Gráfico: ' + NOMES[estado.opcoes.grafico]); rotSom(); rotGraf();
   $('p-continua').onclick = () => jogo.pausa(false); $('p-moto').onclick = () => { jogo.pausa(false); jogo.hud.aviso(jogo.chama(), 3); }; $('p-som').onclick = () => { som.alterna(); salva(); rotSom(); };
   $('p-grafico').onclick = () => { const l = Object.keys(NOMES); estado.opcoes.grafico = l[(l.indexOf(estado.opcoes.grafico) + 1) % 3]; salva(); rotGraf(); jogo.ritmo.prende(estado.opcoes.grafico); jogo.desenha(0); }; const rotQps = () => { troca($('p-qps'), 'Mostrar FPS: ' + (estado.opcoes.qps ? 'sim' : 'não')); mostra($('qps'), estado.opcoes.qps); }; rotQps(); $('p-qps').onclick = () => { estado.opcoes.qps = !estado.opcoes.qps; salva(); rotQps(); }; $('p-tela').onclick = telaCheia; $('p-sens').value = estado.opcoes.sensibilidade; $('p-sens').oninput = (e) => { estado.opcoes.sensibilidade = +e.target.value; salva(); };
@@ -38,10 +38,10 @@ async function monta() {
   addEventListener('resize', () => jogo.redimensiona()); document.addEventListener('visibilitychange', () => { if (document.hidden && jogo.estadoJogo === 'jogo') jogo.pausa(true); }); addEventListener('pagehide', () => jogo.estadoJogo !== 'capa' && jogo.lembra());
   $('palco').addEventListener('webglcontextlost', (e) => { e.preventDefault(); jogo.pausa(true); }); $('palco').addEventListener('webglcontextrestored', () => { jogo.ambiente.sombra.refaz(); });
 
-  const R = jogo.ritmo, sinal = $('qps'); jogo.r.setAnimationLoop((agora) => {
+  const R = jogo.ritmo, sinal = $('qps'); R.aoTravar = (sim) => { if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return; R.avisou = true; jogo.hud.aviso('Seu celular está segurando o jogo em 30 quadros. No iPhone é o Modo Pouca Energia: desligue em Ajustes > Bateria.', 8); }; jogo.r.setAnimationLoop((agora) => {
     if (jogo.manual) { R.ult = 0; return; } // os testes assumem o relógio
     if (jogo.mapao.aberto) { jogo.passo(0); R.escuta(agora); entrada.fimDoQuadro(); return; } if (entrada.pulso('pausa')) jogo.pausa(); if (jogo.estadoJogo === 'pausa') { R.escuta(agora); entrada.fimDoQuadro(); return; }
-    R.situa(jogo.jogador.veiculo ? 'roda' : 'pe'); const dt = R.bate(agora); if (!dt) return; const t0 = performance.now(); if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); R.custou(performance.now() - t0); if (estado.opcoes.qps && R.quadros % 20 === 0) troca(sinal, R.rotulo);
+    R.situa(jogo.jogador.veiculo ? 'roda' : 'pe'); if (jogo.travas) R.sossego(agora); const dt = R.bate(agora); if (!dt) return; const t0 = performance.now(); if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); R.custou(performance.now() - t0); if (estado.opcoes.qps && R.quadros % 20 === 0) troca(sinal, R.rotulo);
   });
 }
 monta();
