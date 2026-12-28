@@ -29,16 +29,18 @@ window.robo = {
   },
   /** Dirige seguindo uma lista de pontos, ou o GPS. vmax em m/s; cautela freia em lombada e buraco. */
   dirige({ pontos, vmax = 12, curva = 6, max = 200, ate, cautela = 0, folga = 5, aCada } = {}) {
-    const j = jogo.jogador; let i = 0; const log = { vmax: 0, tombos: 0, preso: 0, t: 0, res: 0 }; let parado = 0, re = 0;
+    const j = jogo.jogador; let i = 0; const log = { vmax: 0, tombos: 0, preso: 0, t: 0, res: 0 }; let parado = 0, re = 0, volta = 0;
     log.t = this.roda(max, (t) => {
       if (!j.veiculo) { log.tombos++; return false; }
       if (ate()) return false;
-      if (re > 0) { re -= 1 / 60; entrada._alav.x = log.res % 2 ? 0.9 : -0.9; this.segura('freio'); return; } // encostou em alguma coisa: dá ré, como gente
+      if (re > 0) { re -= 1 / 60; volta = 1.7; entrada._alav.x = log.res % 2 ? 0.9 : -0.9; this.segura('freio'); return; } // encostou em alguma coisa: dá ré, como gente
       const v = j.veiculo, p = pontos ?? jogo.rota?.slice(1) ?? [jogo.alvo];
       if (pontos) while (i < p.length - 1 && Math.hypot(p[i].x - v.x, p[i].z - v.z) < folga) i++;
       let k = pontos ? i : 0; if (!pontos) while (k < p.length - 1 && Math.hypot(p[k].x - v.x, p[k].z - v.z) < 5.5) k++;
-      const a = p[k], prox = p[k + 1], d = Math.hypot(a.x - v.x, a.z - v.z), e = this.dif(v.yaw, Math.atan2(a.x - v.x, a.z - v.z));
-      let lim = Math.abs(e) > 0.5 ? 4 : vmax;
+      const fim = p[k], prox = p[k + 1], ant = k ? p[k - 1] : pontos ? null : jogo.rota?.[0]; let a = fim;
+      if (ant && mundo.tipoEm(v.x, v.z) === mundo.T.ASFALTO) { const L = Math.hypot(fim.x - ant.x, fim.z - ant.z); if (L > 9) { const ux = (fim.x - ant.x) / L, uz = (fim.z - ant.z) / L, q = Math.max(0, Math.min(L, (v.x - ant.x) * ux + (v.z - ant.z) * uz + 7)); a = { x: ant.x + ux * q - uz * 2.3, z: ant.z + uz * q + ux * 2.3 }; } } // mão direita
+      const d = Math.hypot(fim.x - v.x, fim.z - v.z), e = this.dif(v.yaw, Math.atan2(a.x - v.x, a.z - v.z));
+      let lim = Math.abs(e) > 0.5 ? 4 : vmax; if (volta > 0) { volta -= 1 / 60; entrada._alav.x = log.res % 2 ? 0.55 : -0.55; this.segura(...(v.v < 3 ? ['acel'] : [])); return; } // e contorna o que estava na frente
       if (d < 16) lim = Math.min(lim, prox ? curva + d * 0.35 : 1.5 + d * 0.55);
       if (cautela) for (const l of robo.lombadas) if (Math.hypot(l.x - v.x, l.z - v.z) < 7) lim = Math.min(lim, cautela);
       // olha para os lados antes de cruzar

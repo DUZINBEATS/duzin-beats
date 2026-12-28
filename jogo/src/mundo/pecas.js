@@ -31,7 +31,7 @@ material(TX.PINTURA, '#e8b73b', '#e9e6de', '#efc02f', '#38363d', '#efe6d3');
 material(VITRINE, '#4b3629', '#ffe2b0', '#f7e8cc', '#dff0ff', '#ffd9a0', '#e9f4ff'); material(LAMPADA, '#fff3c4', '#ffe9b0', '#ff5aa8', '#59f0c2', '#ff4a4a', '#ffd23f', '#7fd1ff', '#c78bff');
 
 /** Tudo que está sendo construído. fios = linhas finas; luzes = o que acende à noite; vagas = veículos parados; tetos = onde não entra céu; longe = morros do horizonte. */
-export const K = { obra: new Obra(), dec: new Obra(150), placas: new Placas(), fios: [], luzes: [], vagas: [], fora: [], tetos: [], pontos: {}, longe: new Obra(9000) };
+export const K = { obra: new Obra(), dec: new Obra(150), placas: new Placas(), mercadoria: new Placas(), fios: [], luzes: [], vagas: [], fora: [], tetos: [], pontos: {}, longe: new Obra(9000) };
 export const em = (x, z) => K.obra.em(x, z);
 export const placa = (pt, x, y, z, w, h, yaw, dupla) => K.placas.solta(pt, x, y, z, w, h, yaw, dupla);
 /** Luz que acende à noite. claro = tamanho do clarão (0 = sem). livre = não para em parede. */

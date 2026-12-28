@@ -1,3 +1,5 @@
+import * as mapa from './mundo/mapa.js';
+import * as colisao from './mundo/colisao.js';
 import { Jogo } from './jogo.js';
 import { entrada, ligaEntrada } from './nucleo/entrada.js';
 import { estado, salva } from './nucleo/estado.js';
@@ -21,7 +23,7 @@ async function monta() {
   await Promise.all(['40px "Permanent Marker"', '700 20px Rubik', '600 20px "Barlow Condensed"', '800 20px "Barlow Condensed"', 'italic 900 20px "Barlow Condensed"'].map((f) => document.fonts.load(f, 'ÃÇÉ'))).catch(() => {});
   const b = $('joga'), rot = $('joga-texto'), barra = $('carregando'); await new Promise((r) => setTimeout(r, 30)); let jogo;
   try { jogo = await Jogo.cria($('palco'), (f) => { barra.style.width = Math.round(f * 100) + '%'; troca(rot, f < 0.55 ? 'Montando o bairro…' : f < 0.83 ? 'Chamando o pessoal…' : f < 1 ? 'Lavando os carros…' : 'Quase lá…'); }); } catch (e) { console.error(e); troca(rot, 'Este navegador não abriu o 3D (precisa de WebGL 2)'); return; }
-  window.jogo = jogo; window.entrada = entrada; window.estado = estado; window.eventos = eventos; // console e testes
+  window.jogo = jogo; window.entrada = entrada; window.estado = estado; window.eventos = eventos; window.mundo = { ...mapa, ...colisao }; // console e testes
   entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches; controles(); arcosDoGrau(); ligaEntrada({ palco: $('palco'), alavanca: $('alavanca'), pino: $('pino'), botoes: document.querySelectorAll('#hud [data-acao]'), aoTocar: controles });
   troca($('teclas'), 'WASD anda · mouse olha · Shift corre / grau\nEspaço pula · E usa · T celular · C câmera · P pausa'); setTimeout(() => mostra($('teclas'), false), 90000);
 

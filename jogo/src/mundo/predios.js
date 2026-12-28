@@ -1,5 +1,6 @@
 // Casas, lojas, prédios e mansões. Cada função recebe o lote (x0,x1,z0,z1) e para onde a frente olha.
 import { Fachada } from './malha.js';
+import { comercio, FUNDO } from './comercio.js';
 import { K, r, Y, em, placa, luz, laje, mureta, vaso, arCond, varal, poeCaixa, escurece, TINTAS, CHIQUES, TELHA, VIDRO, FERRO, VERDES, palmeira, arbusto, grade, vaga } from './pecas.js';
 
 const PORTAS = ['#7b4a2e', '#2f6b8a', '#5b7f3b', '#8a6440', '#f0ead9'];
@@ -35,13 +36,6 @@ export function casa(x0, x1, z0, z1, dir, { laterais = [], andares = r.chance(0.
   else laje(m, x0, x1, z0, z1, Y + h);
 }
 
-/** Loja vista da rua: prateleira, mercadoria e balcão. */
-export function interior(f, u0, u1, h) {
-  f.quad(u0, u1, 0, h, 0.03, '#4b3629', 0.7, 1.1); f.quad(u0 + 0.3, u1 - 0.3, h - 0.16, h - 0.08, 0.05, '#dff0ff', 1.3, 1.3);
-  const c = ['#e0524d', '#f4c542', '#4aa3df', '#7bc67b', '#f3ead8', '#f08c4a'];
-  for (let k = 0; k < 3; k++) { const v = 0.95 + k * 0.5; f.quad(u0 + 0.2, u1 - 0.2, v - 0.06, v, 0.06, '#8a6440'); for (let u = u0 + 0.35; u < u1 - 0.5; u += 0.36) if (r.chance(0.85)) f.caixa(u, u + 0.24, v, v + r.entre(0.18, 0.36), 0.06, 0.16, r.item(c), {}, f.d); }
-  f.caixa(u0 + 0.3, (u0 + u1) / 2 + 0.4, 0, 0.95, 0.04, 0.5, '#c98d52', { topo: '#f1e2c4' });
-}
 /** Vitrine de loja chique: vidro inteiro e manequim. */
 export function vitrine(f, u0, u1, h, hex = '#f7e8cc') {
   f.quad(u0, u1, 0.25, h, 0.03, hex, 0.8, 1.1); f.caixa(u0 - 0.06, u1 + 0.06, 0, 0.25, 0, 0.1, '#2b2a33');
@@ -50,11 +44,15 @@ export function vitrine(f, u0, u1, h, hex = '#f7e8cc') {
 }
 
 /** Loja de rua: térreo aberto com balcão e letreiro; em cima, moradia. */
-export function loja(x0, x1, z0, z1, dir, { nome, sub, fundo, tinta: tl = '#ffffff', tintaSub, sombra, parede = r.item(TINTAS), toldo, laterais = [], andares = 2, brilho = '#ffdca8', chique = false }) {
-  poeCaixa(x0, x1, z0, z1, 3.3 + 3 * (andares - 1) + 1);
+export function loja(x0, x1, z0, z1, dir, { nome, sub, fundo, tinta: tl = '#ffffff', tintaSub, sombra, parede = r.item(TINTAS), toldo, laterais = [], andares = 2, brilho = '#ffdca8', chique = false, tipo = 'mercado' }) {
   const m = em((x0 + x1) / 2, (z0 + z1) / 2), h = 3.7 + 2.9 * (andares - 1), f = new Fachada(m, x0, x1, z0, z1, dir, Y), L = f.larg / 2, n = L > 5 ? 2 : 1, W = Math.min(L - 0.2, 4.6);
-  m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.82 });
-  for (let k = 0; k < n; k++) { const a = -L + 0.4 + ((2 * L - 0.8) * k) / n + 0.12, b = -L + 0.4 + ((2 * L - 0.8) * (k + 1)) / n - 0.12; if (chique) vitrine(f, a, b, 2.5); else { interior(f, a, b, 2.55); f.caixa(a, b, 2.5, 2.72, 0, 0.16, '#8f9399'); } }
+  const topo = 3.3 + 3 * (andares - 1) + 1;
+  if (chique) { poeCaixa(x0, x1, z0, z1, topo); m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.82 }); for (let k = 0; k < n; k++) { const a = -L + 0.4 + ((2 * L - 0.8) * k) / n + 0.12, b = -L + 0.4 + ((2 * L - 0.8) * (k + 1)) / n - 0.12; vitrine(f, a, b, 2.5); } }
+  else { // térreo aberto: paredes sem a frente de baixo, fundo sólido e o andar de cima apoiado no teto da loja
+    const a = -L + 0.45, V = 2.55, F = (d) => (d === dir ? f : new Fachada(m, x0, x1, z0, z1, d, Y)); for (const d of ['s', 'n', 'l', 'o']) { const g = F(d), w = g.larg / 2; g.quad(-w, w, d === dir ? V : 0, h, 0, parede, d === dir ? 0.92 : 0.82, 1); } m.quad([x0, Y + h, z1], [x1, Y + h, z1], [x1, Y + h, z0], [x0, Y + h, z0], parede);
+    for (const [p, q] of [[-L, a], [-a, L]]) f.quad(p, q, 0, V, 0, parede, 0.82, 0.95); f.caixa(a, -a, V - 0.05, V + 0.17, 0, 0.16, '#8f9399'); for (const u of [a, -a]) f.caixa(u - 0.04, u + 0.04, 0, V, -0.06, 0.03, '#8f9399', {}, f.d);
+    poeCaixa(x0, x1, z0, z1, topo, Y + V + 0.17); poeCaixa(dir === 'o' ? x0 + FUNDO : x0, dir === 'l' ? x1 - FUNDO : x1, dir === 'n' ? z0 + FUNDO : z0, dir === 's' ? z1 - FUNDO : z1, topo); comercio(m, f, a, -a, V, tipo, brilho);
+  }
   K.placas.naFachada(f, { texto: nome, sub, fundo, tinta: tl, tintaSub, sombra, borda: tl }, -W, W, 2.82, 3.72, 0.12); f.caixa(-W, W, 2.8, 3.74, 0, 0.1, escurece(fundo, 0.7));
   { const q = f.p(0, 2.6, 1.8); luz(q[0], q[1], q[2], brilho, 9, 1.05, 0); }
   if (toldo) f.toldo(-L + 0.2, L - 0.2, 2.8, 1.5, toldo[0], toldo[1]);

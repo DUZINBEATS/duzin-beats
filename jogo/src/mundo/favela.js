@@ -2,7 +2,7 @@
 // Quem manda no desenho é o mapa (BARRACOS e BECOS); aqui eles ganham parede, porta, laje e gato de luz.
 import { Fachada } from './malha.js';
 import { K, r, em, placa, luz, laje, roupas, catenaria, fio, vaso, arCond, arvore, bandeirinhas, banco, sacos, lixeira, vaga, poeCaixa, relevo, tipoEm, escurece, limita, T, TINTAS, CRUS, TIJOLO, CONCRETO, FERRO } from './pecas.js';
-import { interior } from './predios.js';
+import { vendinha } from './comercio.js';
 import { BARRACOS, BECOS, VIELAS } from './mapa.js';
 
 const PE = 2.65, PORTAS = ['#7b4a2e', '#2f6b8a', '#8f2f2a', '#e8e0cf', '#5b7f3b', '#8a6440'];
@@ -37,7 +37,7 @@ function barraco(b) {
     if (!cru) f.quad(-w, w, gm, gm + 0.55, 0.02, escurece(c0, 0.55));
     // comércio de porta aberta nas ruas do morro
     if (rua && w > 2.3 && r.chance(0.24) && iVenda < VENDAS.length * 2) {
-      const [nome, sub, fundo, tinta] = VENDAS[iVenda++ % VENDAS.length], q = new Fachada(m, x0, x1, z0, z1, d, gm); interior(q, -w + 0.3, w - 0.3, 2.3);
+      const [nome, sub, fundo, tinta] = VENDAS[iVenda++ % VENDAS.length], q = new Fachada(m, x0, x1, z0, z1, d, gm); vendinha(q, -w + 0.3, w - 0.3, 2.3);
       K.placas.naFachada(q, { texto: nome, sub, fundo, tinta }, -w + 0.2, w - 0.2, 2.38, 3.05, 0.1); q.toldo(-w + 0.1, w - 0.1, 2.4, 1.0, fundo, '#fbf1dc', 0.35); const p = q.p(0, 2.2, 1); luz(p[0], p[1], p[2], '#ffdca8', 7, 0.9, 0.2);
     } else {
       const up = limita(r.entre(-w, w), -w + 0.7, w - 0.7), g = solo(up), F = new Fachada(m, x0, x1, z0, z1, d, g), uj = up > 0 ? Math.max(-w + 0.75, up - r.entre(1.5, 2.6)) : Math.min(w - 0.75, up + r.entre(1.5, 2.6));

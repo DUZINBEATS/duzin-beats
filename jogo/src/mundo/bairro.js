@@ -7,12 +7,12 @@ import { pintaMapasDeLuz } from './luz.js';
 import { registraPedaco } from './malha.js';
 import { chao, marcas } from './chao.js';
 import { favela, mirante } from './favela.js';
-import { quarteiroes, feira, campo, praca, orla, postes, miudezas } from './centro.js';
+import { quarteiroes, patioDaOficina, feira, campo, praca, orla, postes, miudezas } from './centro.js';
 import { baixada, viaduto, servicos, chique, condominio, parque, pier, mata, horizonte } from './distrito.js';
 import { casaDaMae } from './casa.js';
 
 const PARTES = 6;
-const PASSOS = [chao, marcas, ...Array.from({ length: PARTES }, (_, i) => () => favela(i, PARTES)), mirante, quarteiroes, casaDaMae, () => { feira(); campo(); praca(); }, orla, baixada, () => { viaduto(); servicos(); }, chique, condominio, () => { parque(); pier(); }, mata, () => { horizonte(); postes(); miudezas(); }];
+const PASSOS = [chao, marcas, ...Array.from({ length: PARTES }, (_, i) => () => favela(i, PARTES)), mirante, quarteiroes, casaDaMae, () => { patioDaOficina(); feira(); campo(); praca(); }, orla, baixada, () => { viaduto(); servicos(); }, chique, condominio, () => { parque(); pier(); }, mata, () => { horizonte(); postes(); miudezas(); }];
 
 /** Fios em pedaços: de longe somem, para não virarem chuvisco na tela. */
 function entregaFios(cena) {
@@ -24,12 +24,12 @@ function entregaFios(cena) {
 
 /** Constrói a vila inteira. aoAndar(fração) é chamado entre um passo e outro. */
 export async function constroiBairro(cena, aoAndar = () => {}) {
-  const respira = () => new Promise((r) => setTimeout(r, 0)), N = PASSOS.length + 3; let feito = 0;
+  const respira = () => new Promise((r) => setTimeout(r, 0)), N = PASSOS.length + 4; let feito = 0;
   const anda = async () => { aoAndar(++feito / N); await respira(); };
   for (const p of PASSOS) { p(); await anda(); }
   pintaMapasDeLuz(K.luzes, K.tetos); await anda();
   const mat = materialCenario(), dec = materialCenario({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   K.obra.entrega(cena, mat, { sombra: true }); K.dec.entrega(cena, dec, { sombra: false, base: 260 }); K.longe.entrega(cena, mat, { sombra: false, base: 1e9 }); await anda();
-  K.placas.entrega(cena); entregaFios(cena); K.fios.length = 0; await anda();
+  K.placas.entrega(cena); await anda(); K.mercadoria.entrega(cena); entregaFios(cena); K.fios.length = 0; await anda();
   return { luzes: K.luzes, vagas: K.vagas, pontos: K.pontos, tetos: K.tetos };
 }

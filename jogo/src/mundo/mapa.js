@@ -250,7 +250,7 @@ export const LOCAIS = {
   shopping: { nome: 'Shopping Maré Alta', x: 178, z: 26.4, cor: '#59d0c2' },
   lagoa: { nome: 'Parque da Lagoa', x: 252, z: -64, cor: '#7fd1ff' },
   viaduto: { nome: 'Viaduto', x: -224, z: 40, cor: '#b0a89c' },
-  cruzeiro: { nome: 'Cruzeiro da Mata', x: -262, z: -196, cor: '#9be564' },
+  cruzeiro: { nome: 'Cruzeiro da Mata', x: -257.5, z: -195, cor: '#9be564' },
   pier: { nome: 'Píer', x: 300, z: 100, cor: '#7fd1ff' },
 };
 export const ZONAS = [

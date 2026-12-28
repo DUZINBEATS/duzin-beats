@@ -124,7 +124,7 @@ export class Jogo {
     const tenta = (d, r, o) => { const n = d - (o.forte ?? 0) * 3; if (d < r && (!melhor || n < melhor.n)) melhor = { n, ...o }; }; for (const s of this.sistemas) s.ofertas?.(tenta, j);
     if (j.veiculo) return melhor ?? (j.veiculo.rapidez < 3 ? { rotulo: 'DESCER', faz: () => j.desmonta() } : null);
     for (const v of this.veiculos) if (v.dono !== 'venda') tenta(dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.9 : 0), 1.9, { rotulo: v.dono === 'alheio' ? 'PEGAR DE NOVO' : (v.tipo === 'carro' ? 'ENTRAR ' : 'SUBIR ') + v.no.toUpperCase(), forte: this.missoes.etapa?.tipo === 'montar' ? 0.9 : 0.12, faz: () => { j.monta(v); this.camera.desvio = 0; } });
-    for (const [id, p] of Object.entries(this.pedestres.nomeados)) { if (id === 'cliente' || p.fora) continue; const oferta = this.missoes.ofertaDe(id); tenta(dist2d(j.x, j.z, p.x, p.z), 2.6, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), forte: oferta ? 0.4 : 0, faz: () => (oferta ? this.missoes.inicia(oferta) : this.papo(id)) }); }
+    for (const [id, p] of Object.entries(this.pedestres.nomeados)) { if (id === 'cliente' || p.fora) continue; const oferta = this.missoes.ofertaDe(id); tenta(dist2d(j.x, j.z, p.x, p.z), 3.4, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), forte: oferta ? 0.4 : 0, faz: () => (oferta ? this.missoes.inicia(oferta) : this.papo(id)) }); }
     for (const c of this.pedestres.caes) tenta(dist2d(j.x, j.z, c.x, c.z), 1.5, { rotulo: 'FAZER CARINHO', faz: () => { this.pedestres.carinho(c); som.latido(); this.hud.balao(c, 'Au!', 1.1); eventos.emite('carinho', { cao: c }); } });
     return melhor;
   }

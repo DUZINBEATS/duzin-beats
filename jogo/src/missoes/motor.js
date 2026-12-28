@@ -19,7 +19,7 @@ export const ETAPAS = {
   // { tipo:'falar', com:'cida', falas:[...] | (dados, jogo)=>[...], objetivo, auto }
   falar: {
     atualiza(e, m) { if (e.auto && m.pertoDe(e.com, 6) && m.jogo.jogador.rapidez < 2.5 && m.jogo.jogador.caidoPor <= 0) m.conversa(e); }, alvo: (e, m) => m.jogo.pessoa(e.com),
-    acao(e, m) { return m.pertoDe(e.com, 3.2) && m.jogo.jogador.rapidez < 1.5 ? { rotulo: `FALAR COM ${m.jogo.hud.nome(e.com).toUpperCase()}`, faz: () => m.conversa(e) } : null; },
+    acao(e, m) { return m.pertoDe(e.com, 3.7) && m.jogo.jogador.rapidez < 1.5 ? { rotulo: `FALAR COM ${m.jogo.hud.nome(e.com).toUpperCase()}`, faz: () => m.conversa(e) } : null; },
   },
   // { tipo:'montar', veiculo:'magrela' }
   montar: {
@@ -58,13 +58,14 @@ export class Missoes {
   sugestao() { if (this.atual) return null; const a = this.abertas().filter((m) => !m.quieta); return a.find((m) => !m.repete) ?? a[0]; }
 
   inicia(m) {
+    if (this.atual?.m === m) return;
     this.atual = { m, i: -1, dados: {}, etapas: null }; this.ocupada = false; this.atual.etapas = typeof m.etapas === 'function' ? m.etapas(this.jogo, this.atual.dados) : m.etapas; eventos.emite('missao', { tipo: 'inicio', id: m.id }); m.aoIniciar?.(this.jogo, this.atual.dados); this.proxima();
   }
   proxima() { if (this.atual) this._vai(this.atual.i + 1); }
   vaiPara(nome) { const i = this.atual.etapas.findIndex((e) => e.nome === nome); this._vai(i); }
   _vai(i) {
     const a = this.atual; a.i = i; const e = a.etapas[i]; if (!e) return this._conclui(); if (e.pula?.(a.dados, this.jogo)) return this._vai(i + 1);
-    this.jogo.hud.objetivo(valor(e.objetivo, a.dados), a.m.titulo); ETAPAS[e.tipo].inicia?.(e, this); if (this.atual !== a || a.i !== i) return; e.aoIniciar?.(this); if (i === 0 && e.tipo === 'falar' && !e.longe) this.conversa(e);
+    this.jogo.hud.objetivo(valor(e.objetivo, a.dados), a.m.titulo); ETAPAS[e.tipo].inicia?.(e, this); if (this.atual !== a || a.i !== i) return; e.aoIniciar?.(this); if (i === 0 && e.tipo === 'falar' && (!e.longe || this.pertoDe(e.com, 3.7))) this.conversa(e);
   }
   conversa(e) { if (this.jogo.dialogo.aberto || this.jogo.cartaoAberto) return; const a = this.atual, falas = typeof e.falas === 'function' ? e.falas(this.dados, this.jogo) : e.falas; this.jogo.conversa(e.com, falas, () => { if (this.atual === a) this.proxima(); }); }
   pertoDe(id, r) { const p = this.jogo.pessoa(id), j = this.jogo.jogador; return !!p && dist2d(p.x, p.z, j.x, j.z) < r; }

@@ -8,7 +8,7 @@ import { laco, come } from '../vida/corpo.js';
 import { EU } from '../atores/personagens.js';
 
 export const CONTA_DE_LUZ = 18700, PRAZO_LUZ = 6;
-const NA_PADARIA = { x: 21, z: 26.4, yaw: Math.PI / 2 }, NA_COZINHA = { x: -20.8, z: 30.4, yaw: 0 }, MIRANTE = { x: 0, z: -174.5, r: 6 };
+const NA_PADARIA = { x: 21, z: 28.9, yaw: 0 }, NA_COZINHA = { x: -20.8, z: 30.4, yaw: 0 }, MIRANTE = { x: 0, z: -174.5, r: 6 };
 
 const pao = {
   id: 'pao-da-mae', vida: 'honesta', quem: 'mae', titulo: 'O pão de Dona Marlene', refaz: NA_COZINHA, quieta: true,

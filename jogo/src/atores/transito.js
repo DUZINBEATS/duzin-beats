@@ -57,7 +57,7 @@ export class Transito {
     for (let k = 0; k < 26; k++) {
       const a = r.item(NOS), b = r.item(viz[a]), f = faixa(a, b); if (f.morro && (c.tipo !== 'moto' || c.M.malha === 'onibus')) continue; if (c.M.malha === 'onibus' && !f.larga && k < 18) continue;
       const s = r() * f.total, p = ponto(f, s), dx = p.x - j.x, dz = p.z - j.z, d = hypot(dx, dz); if (d < (inicio ? 24 : 85) || d > 215) continue; if (!inicio && d < 165 && (dx * sin(cam.yaw) + dz * cos(cam.yaw)) / d > 0.25) continue;
-      if (this.carros.some((o) => o !== c && o.f && hypot(o.x - p.x, o.z - p.z) < 15)) continue; this._larga(c); Object.assign(c, { f, s, x: p.x, z: p.z, yaw: p.yaw, vel: c.max * 0.7, prox: null, dx: 0, dz: 0, ix: 0, iz: 0, dyaw: 0, susto: 0, preso: 0, parado: 0 }); c.y = altura(p.x, p.z); this._escolhe(c); return true;
+      if (this.carros.some((o) => o !== c && o.f && hypot(o.x - p.x, o.z - p.z) < 15)) continue; this._larga(c); Object.assign(c, { f, s, x: p.x, z: p.z, yaw: p.yaw, vel: c.max * 0.7, prox: null, dx: 0, dz: 0, ix: 0, iz: 0, dyaw: 0, susto: 0, preso: 0, parado: 0, contorna: null, desvio: 0 }); c.y = altura(p.x, p.z); this._escolhe(c); return true;
     } return false;
   }
   _escolhe(c) {
@@ -77,7 +77,7 @@ export class Transito {
       this._dirige(c, dt, t, jogador, j, dj, veiculos, corpos);
       // batida empurra de verdade; andando, o motorista volta para a faixa
       c.dx += c.ix * dt; c.dz += c.iz * dt; const k = Math.exp(-4.2 * dt); c.ix *= k; c.iz *= k; const volta = 1 - Math.exp(-0.42 * c.vel * dt); c.dx -= c.dx * volta; c.dz -= c.dz * volta; c.dyaw -= c.dyaw * volta;
-      const p = ponto(c.f, c.s), ya = c.yaw; c.x = p.x + c.dx; c.z = p.z + c.dz; c.yaw = amorteceAng(c.yaw, p.yaw + c.dyaw - limita(((c.dx * cos(p.yaw) - c.dz * sin(p.yaw)) * 0.2 * c.vel) / 8, -0.3, 0.3), 9, dt);
+      const p = ponto(c.f, c.s), ya = c.yaw, ds = c.desvio; c.desvio = amortece(ds, c.contorna && c.contorna.re <= 0 ? c.contorna.lado : 0, 1.5 * min(1, abs(c.vel) / 1.6), dt); const vai = atan2((c.desvio - ds) / dt, max(c.vel, 1.2)); c.x = p.x + c.dx + cos(p.yaw) * c.desvio; c.z = p.z + c.dz - sin(p.yaw) * c.desvio; c.yaw = amorteceAng(c.yaw, p.yaw + c.dyaw + limita(vai, -0.6, 0.6) - limita(((c.dx * cos(p.yaw) - c.dz * sin(p.yaw)) * 0.2 * c.vel) / 8, -0.3, 0.3), 9, dt);
       const w = difAng(ya, c.yaw) / dt; c.esterco = amortece(c.esterco, c.vel > 0.4 ? limita((w * (c.M.fisica.entreEixos ?? 1.3)) / c.vel, -0.5, 0.5) : c.esterco, 8, dt); c.giro += (c.vel * dt) / (c.M.fisica.R ?? 0.3156);
       const e = c.tam * 0.6, sn = sin(c.yaw), cs = cos(c.yaw), perto = dj < 130; if (perto) { const hf = altura(c.x + sn * e, c.z + cs * e, c.tipo === 'moto'), ht = altura(c.x - sn * e, c.z - cs * e, c.tipo === 'moto'); c.y = amortece(c.y, (hf + ht) / 2, 18, dt); c.pitch = amortece(c.pitch, -atan2(hf - ht, e * 2), 12, dt); } else c.y = altura(c.x, c.z);
       c.roll = amortece(c.roll, c.tipo === 'moto' ? limita(-Math.atan((c.vel * w) / 9.8), -0.6, 0.6) : limita(-c.vel * w * 0.006, -0.05, 0.05) * -1, 7, dt); if (c.tipo === 'moto' && c.vel < 0.5) c.roll = amortece(c.roll, 0.07, 4, dt);
@@ -88,12 +88,13 @@ export class Transito {
   }
 
   _dirige(c, dt, t, jogador, j, dj, veiculos, corpos) {
-    const sn = sin(c.yaw), cs = cos(c.yaw), f = c.f, resta = f.total - c.s, frente = c.tam; let folga = 99, largado = null;
-    const olha = (x, z, raio) => { const dx = x - c.x, dz = z - c.z, a = dx * sn + dz * cs; if (a > 0 && a < 28 && abs(dx * cs - dz * sn) < 0.85 + raio * (c.tipo === 'moto' ? 0.7 : 1)) folga = min(folga, a - frente - raio); };
+    const cn = c.contorna, yb = cn ? ponto(c.f, c.s).yaw : c.yaw, sn = sin(yb), cs = cos(yb), f = c.f, resta = f.total - c.s, frente = c.tam; let folga = 99, largado = null, culpa = null;
+    const lx = c.x + (cn ? cs * (cn.lado - c.desvio) : 0), lz = c.z - (cn ? sn * (cn.lado - c.desvio) : 0); // quem está contornando olha pelo caminho que vai fazer
+    const olha = (x, z, raio) => { const dx = x - lx, dz = z - lz, a = dx * sn + dz * cs; if (a > 0 && a < 28 && abs(dx * cs - dz * sn) < 0.85 + raio * (c.tipo === 'moto' ? 0.7 : 1)) folga = min(folga, a - frente - raio); };
     for (const o of this.carros) if (o !== c && abs(o.x - c.x) < 30 && abs(o.z - c.z) < 30 && !(o.espera !== undefined && o.espera === f.no)) { olha(o.x, o.z, 0.8); if (o.tam > 4) { olha(o.x + sin(o.yaw) * 4, o.z + cos(o.yaw) * 4, 1); olha(o.x - sin(o.yaw) * 4, o.z - cos(o.yaw) * 4, 1); } else { olha(o.x - sin(o.yaw) * o.tam * 0.7, o.z - cos(o.yaw) * o.tam * 0.7, 0.7); } }
-    if (dj < 34) { olha(j.x, j.z, j.tipo === 'carro' ? 1.5 : 0.55); const ve = j.v ?? j.vel ?? 0; if (abs(ve) > 1) for (const q of [0.4, 0.85]) olha(j.x + sin(j.yaw) * ve * q, j.z + cos(j.yaw) * ve * q, 0.45); }
-    for (const v of veiculos) if (v !== j && abs(v.x - c.x) < 28 && abs(v.z - c.z) < 28) { const a = folga; olha(v.x, v.z, v.tipo === 'carro' ? 1.6 : 0.6); if (folga < a) largado = v; }
-    for (const o of corpos) if (abs(o.x - c.x) < 26 && abs(o.z - c.z) < 26) olha(o.x, o.z, o.raio ?? 0.4);
+    if (dj < 34) { const a = folga, rj = j.tipo === 'carro' ? 1.5 : 0.55; olha(j.x, j.z, rj); if (folga < a) culpa = { x: j.x, z: j.z, r: rj }; const ve = j.v ?? j.vel ?? 0; if (abs(ve) > 1) for (const q of [0.4, 0.85]) olha(j.x + sin(j.yaw) * ve * q, j.z + cos(j.yaw) * ve * q, 0.45); }
+    for (const v of veiculos) if (v !== j && abs(v.x - c.x) < 28 && abs(v.z - c.z) < 28) { const a = folga; olha(v.x, v.z, v.tipo === 'carro' ? 1.6 : 0.6); if (folga < a) { largado = v; culpa = { x: v.x, z: v.z, r: v.tipo === 'carro' ? 1.6 : 0.6 }; } }
+    for (const o of corpos) if (abs(o.x - c.x) < 26 && abs(o.z - c.z) < 26) { const a = folga; olha(o.x, o.z, o.raio ?? 0.4); if (folga < a) culpa = { x: o.x, z: o.z, r: o.raio ?? 0.4 }; }
     // velocidade da rua, esquina, lombada, água
     let alvo = c.max * (f.morro ? 0.62 : f.larga ? 1.2 : 1) * (c.pressa ?? 1); if (!f.reta) alvo = min(alvo, f.v * (c.tipo === 'moto' ? 1.15 : c.tam > 4 ? 0.75 : 1));
     c.espera = undefined; if (f.reta) {
@@ -105,8 +106,17 @@ export class Transito {
     c.freio = (antes - c.vel) / dt > 1.2 || c.vel < 0.2 ? 1 : 0;
     // veículo largado no meio da rua: depois de um tempo o guincho leva
     c.travado = largado && c.vel < 0.4 ? (c.travado ?? 0) + dt : 0; if (c.travado > 14 && hypot(largado.x - jogador.x, largado.z - jogador.z) > 25) { c.travado = 0; eventos.emite('guincho', { veiculo: largado }); }
-    c.preso = c.vel < 0.4 && c.susto <= 0 && c.espera === undefined ? c.preso + dt : 0; if (c.preso > (c.pressa ? 1.5 : 3.5)) { c.preso = 0; if (dj < 16) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); }
-    c.s += c.vel * dt; while (c.s >= c.f.total) { c.s -= c.f.total; if (c.f.reta) c.f = curva(c.f.a, c.f.b, c.prox); else { const n = c.f.no; c.f = faixa(c.f.a, c.f.b); this._escolhe(c); if (this.cruz.get(n) === c) this.cruz.delete(n); } }
+    c.preso = c.vel < 0.4 && c.susto <= 0 && c.espera === undefined ? c.preso + dt : 0; if (c.preso > (c.pressa ? 1 : 3)) { c.preso = 0; if (dj < 16) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); if (culpa && !cn) this._contorna(c, culpa, resta); }
+    if (cn) { if (cn.re > 0) { cn.re -= dt; c.vel = amortece(c.vel, -1.5, 5, dt); if (this.carros.some((o) => o !== c && this._atras(c, o))) cn.re = 0; } else { c.vel = min(c.vel, 3.4); cn.t += dt; if (c.s > cn.ate || cn.t > 9 || !f.reta) c.contorna = null; } }
+    c.s = max(0, c.s + c.vel * dt); while (c.s >= c.f.total) { c.s -= c.f.total; if (c.f.reta) c.f = curva(c.f.a, c.f.b, c.prox); else { const n = c.f.no; c.f = faixa(c.f.a, c.f.b); this._escolhe(c); if (this.cruz.get(n) === c) this.cruz.delete(n); } }
+  }
+
+  _atras(c, o) { const dx = o.x - c.x, dz = o.z - c.z, a = dx * sin(c.yaw) + dz * cos(c.yaw); return a < 0 && a > -(c.tam + o.tam + 1.2) && abs(dx * cos(c.yaw) - dz * sin(c.yaw)) < 1.6; }
+  /** Alguém plantado na frente: dá uma rezinha e passa por fora, pela direita se couber, senão pela contramão livre. */
+  _contorna(c, o, resta) {
+    if (!c.f.reta || c.f.morro) return; const p = ponto(c.f, c.s), sn = sin(p.yaw), cs = cos(p.yaw), lado = (x, z) => (x - p.x) * cs - (z - p.z) * sn, longe = (x, z) => (x - p.x) * sn + (z - p.z) * cs, a = longe(o.x, o.z), l = lado(o.x, o.z), vao = (c.tipo === 'moto' ? 0.75 : c.tam > 4 ? 1.75 : 1.35) + o.r; if (resta < a + c.tam + 3) return;
+    const livre = (q) => !this.carros.some((k) => k !== c && abs(lado(k.x, k.z) - q) < 2 && longe(k.x, k.z) > -2 && longe(k.x, k.z) < 32); let q = l - vao; if (q < -1.3 || !livre(q)) { q = l + vao; if (q > 5.6 || !livre(q)) return; }
+    c.contorna = { lado: q, ate: c.s + a + c.tam + 1.5, re: a - c.tam - o.r < 3.4 ? 1.1 : 0, t: 0 };
   }
 
   desenha(fr, elenco, cam, noite) {

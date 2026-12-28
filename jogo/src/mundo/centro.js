@@ -9,17 +9,17 @@ import { QUADRAS, BURACOS, quadra } from './mapa.js';
 const L = (w, op) => ({ w, op, faz: loja }), P = (w, op) => ({ w, op, faz: predio }), auto = (peso) => ({ peso }), vazio = (w) => ({ w, faz: () => {} });
 const recado = (texto, w = 8) => ({ op: { recado: { texto, fundo: '#d8b483', tinta: '#4a2f1c', estilo: 'mao' } }, w });
 const LOJAS = {
-  C2n: [recado('VENDE-SE\nGELINHO'), L(16, { nome: 'PADARIA DONA CIDA', sub: 'PÃO QUENTE A TODA HORA', fundo: '#b8322c', tinta: '#ffe08a', sombra: '#5e1512', parede: '#f6dfae', toldo: ['#d8433b', '#fbf1dc'] }), L(14, { nome: 'OFICINA DO NECO', sub: 'MOTO · BICICLETA · SOLDA', fundo: '#23405c', tinta: '#ffd23f', parede: '#8a96a0', brilho: '#e6f0ff' }), auto()],
+  C2n: [recado('VENDE-SE\nGELINHO'), L(16, { tipo: 'padaria', nome: 'PADARIA DONA CIDA', sub: 'PÃO QUENTE A TODA HORA', fundo: '#b8322c', tinta: '#ffe08a', sombra: '#5e1512', parede: '#f6dfae', toldo: ['#d8433b', '#fbf1dc'] }), L(14, { tipo: 'oficina', nome: 'OFICINA DO NECO', sub: 'MOTO · BICICLETA · SOLDA', fundo: '#23405c', tinta: '#ffd23f', parede: '#8a96a0', brilho: '#e6f0ff' }), auto()],
   // o vão de 9 m é a casa da mãe, que tem interior de verdade e é feita em casa.js
-  B2n: [L(12, { nome: 'MERCADINHO DA ESQUINA', fundo: '#1f7a4d', tinta: '#ffffff', sombra: '#0e4028', parede: '#f3ead8', toldo: ['#2f9a63', '#fbf1dc'] }), L(9, { nome: 'NAVALHA FINA', sub: 'BARBEARIA', fundo: '#2a2a33', tinta: '#ffffff', tintaSub: '#e0524d', parede: '#5a9bd4', brilho: '#e6f0ff' }), auto(), vazio(9), L(9, { nome: 'SALÃO DA JUREMA', sub: 'ESCOVA · TRANÇA · UNHA', fundo: '#c2457e', tinta: '#ffffff', parede: '#f6c9d6', brilho: '#ffc8e4' })],
-  B2s: [P(14, { andares: 5, nome: 'ED. MARESIA' }), L(12, { nome: 'AÇAÍ DO SOL', sub: 'TIGELA · COPO · BARCA', fundo: '#5b2a7a', tinta: '#ffe45e', sombra: '#2e1140', parede: '#e9b13b', toldo: ['#7a3fa0', '#ffe45e'], brilho: '#e0b0ff' }), P(14, { andares: 4 }), auto()],
-  C2s: [L(13, { nome: 'POUSADA SIRI AZUL', sub: 'QUARTO COM VENTILADOR', fundo: '#1d6fa5', tinta: '#ffffff', parede: '#f4e7cf', andares: 3 }), P(14, { andares: 5, nome: 'ED. JANGADA' }), auto(), P(12, { andares: 4 })],
-  A2s: [auto(), L(14, { nome: 'BAR DO TIÃO', sub: 'FIADO SÓ AMANHÃ', fundo: '#e9a21f', tinta: '#7a1f1a', parede: '#3fa79f', toldo: ['#e9a21f', '#fbf1dc'], andares: 1 }), auto()],
-  D2s: [auto(), P(14, { andares: 4, nome: 'ED. CORAL' }), L(11, { nome: 'FARMÁCIA DO BAIRRO', fundo: '#ffffff', tinta: '#c0392b', parede: '#cfe0e3', brilho: '#f0f6ff' })],
-  D2n: [L(12, { nome: 'CONSTRUÇÃO & CIA', sub: 'TIJOLO · AREIA · CIMENTO', fundo: '#d8622b', tinta: '#ffffff', parede: '#c9b99c', andares: 1 }), auto()],
-  A1s: [auto(), recado('CONSERTA-SE\nPANELA'), auto(), L(10, { nome: 'LAN HOUSE TURBO', fundo: '#1b1b2f', tinta: '#59f0c2', parede: '#b28ac0', brilho: '#8fffe0' })],
+  B2n: [L(12, { nome: 'MERCADINHO DA ESQUINA', fundo: '#1f7a4d', tinta: '#ffffff', sombra: '#0e4028', parede: '#f3ead8', toldo: ['#2f9a63', '#fbf1dc'] }), L(9, { tipo: 'barbearia', nome: 'NAVALHA FINA', sub: 'BARBEARIA', fundo: '#2a2a33', tinta: '#ffffff', tintaSub: '#e0524d', parede: '#5a9bd4', brilho: '#e6f0ff' }), auto(), vazio(9), L(9, { tipo: 'salao', nome: 'SALÃO DA JUREMA', sub: 'ESCOVA · TRANÇA · UNHA', fundo: '#c2457e', tinta: '#ffffff', parede: '#f6c9d6', brilho: '#ffc8e4' })],
+  B2s: [P(14, { andares: 5, nome: 'ED. MARESIA' }), L(12, { tipo: 'acai', nome: 'AÇAÍ DO SOL', sub: 'TIGELA · COPO · BARCA', fundo: '#5b2a7a', tinta: '#ffe45e', sombra: '#2e1140', parede: '#e9b13b', toldo: ['#7a3fa0', '#ffe45e'], brilho: '#e0b0ff' }), P(14, { andares: 4 }), auto()],
+  C2s: [L(13, { tipo: 'pousada', nome: 'POUSADA SIRI AZUL', sub: 'QUARTO COM VENTILADOR', fundo: '#1d6fa5', tinta: '#ffffff', parede: '#f4e7cf', andares: 3 }), P(14, { andares: 5, nome: 'ED. JANGADA' }), auto(), P(12, { andares: 4 })],
+  A2s: [auto(), L(14, { tipo: 'bar', nome: 'BAR DO TIÃO', sub: 'FIADO SÓ AMANHÃ', fundo: '#e9a21f', tinta: '#7a1f1a', parede: '#3fa79f', toldo: ['#e9a21f', '#fbf1dc'], andares: 1 }), auto()],
+  D2s: [auto(), P(14, { andares: 4, nome: 'ED. CORAL' }), L(11, { tipo: 'farmacia', nome: 'FARMÁCIA DO BAIRRO', fundo: '#ffffff', tinta: '#c0392b', parede: '#cfe0e3', brilho: '#f0f6ff' })],
+  D2n: [L(12, { tipo: 'construcao', nome: 'CONSTRUÇÃO & CIA', sub: 'TIJOLO · AREIA · CIMENTO', fundo: '#d8622b', tinta: '#ffffff', parede: '#c9b99c', andares: 1 }), auto()],
+  A1s: [auto(), recado('CONSERTA-SE\nPANELA'), auto(), L(10, { tipo: 'lan', nome: 'LAN HOUSE TURBO', fundo: '#1b1b2f', tinta: '#59f0c2', parede: '#b28ac0', brilho: '#8fffe0' })],
   D1n: [auto(), recado('ALUGO QUARTO'), auto()],
-  D1s: [{ w: 12 }, L(12, { nome: 'GARAGEM DA MODA', sub: 'CAMISA · BONÉ · TÊNIS', fundo: '#e0524d', tinta: '#ffffff', sombra: '#6b1512', parede: '#f4e7cf', toldo: ['#26252c', '#fbf1dc'], brilho: '#ffe0e0' }), auto()],
+  D1s: [{ w: 12 }, L(12, { tipo: 'roupa', nome: 'GARAGEM DA MODA', sub: 'CAMISA · BONÉ · TÊNIS', fundo: '#e0524d', tinta: '#ffffff', sombra: '#6b1512', parede: '#f4e7cf', toldo: ['#26252c', '#fbf1dc'], brilho: '#ffe0e0' }), auto()],
 };
 export function quarteiroes() {
   for (const q of QUADRAS) if (q.uso === 'casas') {
@@ -31,6 +31,7 @@ export function quarteiroes() {
 }
 
 // ---------------------------------------------------------------- feira livre (rua x = 0)
+export function patioDaOficina() { vaga(37.3, 29.7, Math.PI / 2 + 0.12, 'moto', '#2f6fa8'); } // moto no conserto, em cima da mancha de óleo
 export function feira() {
   const FRUTA = [['#f08a24', '#f4c543', '#6db33f'], ['#d8332f', '#8fbd5e', '#e9d3a4'], ['#f4d03f', '#7a3fa1', '#e67b58'], ['#6db33f', '#c03a2b', '#f08a24']]; material(TX.FRUTA, FRUTA.flat());
   const LONA = [['#d8433b', '#fbf1dc'], ['#2f86c4', '#fbf1dc'], ['#2f9a63', '#fbf1dc'], ['#e9a21f', '#fbf1dc'], ['#7a3fa0', '#fbf1dc']];

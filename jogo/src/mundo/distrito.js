@@ -80,16 +80,16 @@ export function viaduto() {
 
 export function servicos() {
   { // Z1: delegacia, posto de saúde e escola
-    const f = loja(-204, -178, -4, 12, 's', { nome: 'DELEGACIA DA VILA', sub: 'POLÍCIA CIVIL · 24 HORAS', fundo: '#22304f', tinta: '#ffffff', parede: '#cfd6dc', andares: 2, laterais: ['l', 'o'], brilho: '#cfe0ff' }), m = em(-191, 6);
-    f.quad(-13, 13, 0, 1, 0.12, '#2f5f8a'); f.quad(-1.2, 1.2, 0, 2.5, 0.2, '#35505f'); for (const u of [-1.3, 1.3]) { const p = f.p(u * 2.2, 2.4, 0.4); m.det.bloco(p[0], p[1], p[2], 0.2, 0.24, 0.2, '#7fd1ff'); luz(p[0], p[1], p[2], '#5a9bff', 9, 1.1, 0.5); }
+    const f = loja(-204, -178, -4, 12, 's', { tipo: 'delegacia', nome: 'DELEGACIA DA VILA', sub: 'POLÍCIA CIVIL · 24 HORAS', fundo: '#22304f', tinta: '#ffffff', parede: '#cfd6dc', andares: 2, laterais: ['l', 'o'], brilho: '#cfe0ff' }), m = em(-191, 6);
+    for (const u of [-1.3, 1.3]) { const p = f.p(u * 2.2, 2.4, 0.4); m.det.bloco(p[0], p[1], p[2], 0.2, 0.24, 0.2, '#7fd1ff'); luz(p[0], p[1], p[2], '#5a9bff', 9, 1.1, 0.5); }
     m.bloco(-177, 4, 13.2, 0.1, 8, 0.1, '#c9ccd1'); m.quad([-177, 6.4, 13.2], [-174.9, 6.4, 13.2], [-174.9, 7.8, 13.2], [-177, 7.8, 13.2], '#2f9a63'); m.quad([-174.9, 6.4, 13.19], [-177, 6.4, 13.19], [-177, 7.8, 13.19], [-174.9, 7.8, 13.19], '#2f9a63', 0.8);
-    const g = loja(-173, -150, -2, 12, 's', { nome: 'POSTO DE SAÚDE', sub: 'ATENDIMENTO DE GRAÇA', fundo: '#ffffff', tinta: '#1f7a6d', parede: '#f4f1ea', andares: 1, laterais: ['o', 'l'], brilho: '#f0fbff' }); g.quad(-11.5, 11.5, 0, 1, 0.12, '#3fa79f'); K.placas.naFachada(g, { texto: '+', fundo: '#d8433b', tinta: '#ffffff' }, 6, 7.6, 2.2, 3.8, 0.16);
+    const g = loja(-173, -150, -2, 12, 's', { tipo: 'saude', nome: 'POSTO DE SAÚDE', sub: 'ATENDIMENTO DE GRAÇA', fundo: '#ffffff', tinta: '#1f7a6d', parede: '#f4f1ea', andares: 1, laterais: ['o', 'l'], brilho: '#f0fbff' }); K.placas.naFachada(g, { texto: '+', fundo: '#d8433b', tinta: '#ffffff' }, 6, 7.6, 2.2, 3.8, 0.16);
     predio(-204, -152, -42, -28, 'n', { andares: 2, parede: '#f1e6d2', viva: '#3fa79f', nome: 'ESCOLA SABIÁ-LARANJEIRA' });
     muro(-206.8, -206.4, -42, 11.8, 2.2, '#e6dfd2'); muro(-148.4, -148, -42, 11.8, 2.2, '#e6dfd2'); piso(-196, -172, -23, -10, '#3f9a68'); piso(-195.6, -172.4, -22.6, -10.4, '#2f6fa8', 0.036);
     for (const [x, z] of [[-202, -22], [-202, -12], [-166, -22], [-158, -10], [-154, -20], [-166, -9]]) arvore(x, z, Y, 1.2, undefined, true); vaga(-196, 15.9, -H, 'viatura', '#e9e6df'); vaga(-186.5, 15.9, -H, 'viatura', '#e9e6df');
   }
   { // Z2: posto de gasolina, motel e comércio de estrada
-    fileira('n', -194, -148, 28, 38, [L(11, { nome: 'BORRACHARIA DO GORDO', sub: '24 HORAS · TOQUE A CAMPAINHA', fundo: '#26252c', tinta: '#ffd23f', parede: '#8a96a0', andares: 1 }), L(12, { nome: 'LANCHONETE PONTO FINAL', sub: 'COXINHA · CALDO · CAFÉ', fundo: '#d8622b', tinta: '#fff6df', parede: '#f4e7cf', toldo: ['#d8622b', '#fbf1dc'] }), auto()]);
+    fileira('n', -194, -148, 28, 38, [L(11, { tipo: 'oficina', nome: 'BORRACHARIA DO GORDO', sub: '24 HORAS · TOQUE A CAMPAINHA', fundo: '#26252c', tinta: '#ffd23f', parede: '#8a96a0', andares: 1 }), L(12, { tipo: 'lanche', nome: 'LANCHONETE PONTO FINAL', sub: 'COXINHA · CALDO · CAFÉ', fundo: '#d8622b', tinta: '#fff6df', parede: '#f4e7cf', toldo: ['#d8622b', '#fbf1dc'] }), auto()]);
     for (const z of [30, 31]) pneus(-195 + (z - 30) * 0.8, z, Y, 5);
     const m = em(-192, 64), a = -204, b = -181, c = 57, d = 71; m.caixa(a, 5, c, b, 5.8, d, '#e6dfd2', { fundo: true }); for (const [q, w, e, t] of [[a, b, c - 0.05, c], [a, b, d, d + 0.05]]) m.caixa(q, 5.05, e, w, 5.75, t, '#e9a21f'); m.caixa(a - 0.05, 5.05, c, a, 5.75, d, '#e9a21f'); m.caixa(b, 5.05, c, b + 0.05, 5.75, d, '#e9a21f');
     placa({ texto: 'POSTO MARÉ', fundo: '#e9a21f', tinta: '#22304f', acesa: 1 }, -192.5, 5.08, d + 0.07, 8, 0.62, 0); placa({ texto: 'POSTO MARÉ', fundo: '#e9a21f', tinta: '#22304f', acesa: 1 }, a - 0.07, 5.08, 64, 6, 0.62, -H);

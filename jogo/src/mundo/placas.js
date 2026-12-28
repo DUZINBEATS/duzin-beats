@@ -9,7 +9,7 @@ export class Placas {
   constructor() { this.p = []; this.i = []; this.n = []; this.a = []; this.q = []; this.vistas = new Map(); }
   /** pintura: { texto, sub, fundo, tinta, tintaSub, sombra, borda, estilo, desenho, px, acesa } */
   _pede(pt, prop) {
-    const chave = JSON.stringify([pt.texto, pt.sub, pt.fundo, pt.tinta, pt.desenho?.name, pt.n]);
+    const chave = JSON.stringify([pt.texto, pt.sub, pt.fundo, pt.tinta, pt.desenho?.name, pt.n, pt.lista?.[0], pt.parede, pt.cor, pt.desenho && Math.round(prop * 3)]);
     let v = this.vistas.get(chave);
     if (!v) { const w = pt.px ?? (prop > 3 ? 500 : 250); this.vistas.set(chave, (v = { pt, w, h: Math.max(8, Math.round(w / prop)) })); }
     return v;

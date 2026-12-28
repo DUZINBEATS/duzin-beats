@@ -1,4 +1,4 @@
-// A cabeça do Caíque é só dele: malha inteira, pele de foto (domínio público, MakeHuman) com luz suave assada,
+// A cabeça do Ícaro é só dele: malha inteira, pele de foto (domínio público, MakeHuman) com luz suave assada,
 // cílios, barba e cabelo em camadas. Os dados saem de ferramentas/gente/heroi.py. Quem desenha é o Elenco.
 import * as THREE from 'three';
 import { pacote, pixels, tem } from '../nucleo/acervo.js';
