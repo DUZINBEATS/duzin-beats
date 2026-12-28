@@ -130,7 +130,7 @@ export class Veiculo {
 
   /** Bate com impulso: a parede devolve, raspa e gira a traseira, conforme onde pegou. */
   _colide(sn, cs) {
-    const P = this.p, carro = this.tipo === 'carro', I = P.inercia ?? 0.5; let pior = 0;
+    const P = this.p, carro = this.tipo === 'carro', I = P.inercia ?? 0.5; let pior = 0, bx = 0, bz = 0;
     for (const o of carro ? [P.comprimento, 0, -P.comprimento] : [P.comprimento, -P.comprimento * 0.7]) {
       const px = this.x + sn * o, pz = this.z + cs * o, s = resolve(px, pz, P.raio, this.y, this); if (!s.bateu) continue;
       this.x += s.x - px; this.z += s.z - pz; const nx = s.nx, nz = s.nz, d = s.dono;
@@ -139,10 +139,10 @@ export class Veiculo {
       const braco = o * (cs * nx - sn * nz), peso = d ? 0.62 : 1, j = (-(1 + (vn < -3 ? 0.18 : 0)) * vn * peso) / (1 + (carro ? (braco * braco) / I : 0));
       const tx = -nz, tz = nx, vt = vx * tx + vz * tz, atrito = limita(-vt, -j * 0.32, j * 0.32);
       this.poeVel(this.vx + nx * j + tx * atrito, this.vz + nz * j + tz * atrito); if (carro) this.giro += limita(((braco * j + o * (cs * tx - sn * tz) * atrito) / I) * 0.8, -2.2, 2.2); else this.yaw += limita(sign(cs * nx - sn * nz) * min(0.05, -vn * 0.006), -0.05, 0.05);
-      d?.dono.levouBatida?.(-vn, this, -nx, -nz); pior = max(pior, -vn);
+      d?.dono.levouBatida?.(-vn, this, -nx, -nz); if (-vn > pior) { pior = -vn; bx = px - nx * P.raio; bz = pz - nz * P.raio; }
     }
     if (pior > 2.4) {
-      this.dano = min(1, this.dano + max(0, pior - 5) * 0.012); eventos.emite('batida', { forca: pior, veiculo: this }); if (!carro && pior > (this.bike ? 7.5 : 9)) this.tomba();
+      this.dano = min(1, this.dano + max(0, pior - 5) * 0.012); eventos.emite('batida', { forca: pior, veiculo: this, x: bx, z: bz }); if (!carro && pior > (this.bike ? 7.5 : 9)) this.tomba();
     }
   }
 

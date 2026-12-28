@@ -41,7 +41,7 @@ async function monta() {
   const R = jogo.ritmo, sinal = $('qps'); jogo.r.setAnimationLoop((agora) => {
     if (jogo.manual) { R.ult = 0; return; } // os testes assumem o relógio
     if (jogo.mapao.aberto) { jogo.passo(0); R.escuta(agora); entrada.fimDoQuadro(); return; } if (entrada.pulso('pausa')) jogo.pausa(); if (jogo.estadoJogo === 'pausa') { R.escuta(agora); entrada.fimDoQuadro(); return; }
-    const dt = R.bate(agora); if (!dt) return; if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); if (estado.opcoes.qps && R.quadros % 20 === 0) troca(sinal, R.rotulo);
+    R.situa(jogo.jogador.veiculo ? 'roda' : 'pe'); const dt = R.bate(agora); if (!dt) return; const t0 = performance.now(); if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); R.custou(performance.now() - t0); if (estado.opcoes.qps && R.quadros % 20 === 0) troca(sinal, R.rotulo);
   });
 }
 monta();

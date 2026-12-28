@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { SOL } from './luz.js';
 import { pedacos } from './malha.js';
+import { limita } from '../nucleo/util.js';
 
 const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), CIMA = new THREE.Vector3(0, 1, 0), VILA = { x: 420, z0: -250, z1: 180, meio: -35 };
 const MEIO = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
@@ -49,15 +50,16 @@ export class Sombras {
     this.perto = new Mapa(r, perto, this.J.perto); this.longe = new Mapa(r, longe, this.J.longe);
   }
   qualidade(q) { this.J = JEITO[q]; this.perto.tamanho(this.J.perto); this.longe.tamanho(this.J.longe); this.refaz(); }
-  _comecaPerto(x, z) { this.perto.comeca(x, Math.max(0, z < -58 && Math.abs(x) < 190 ? 12 : 2), z, this.J.larg, this); }
+  /** O mapa nasce um pouco à frente de quem corre: assim dura mais e refaz menos vezes. */
+  _comecaPerto(x, z) { const f = this.J.larg / 66; x += limita((this.vx ?? 0) * 0.9, -14, 14) * f; z += limita((this.vz ?? 0) * 0.9, -14, 14) * f; this.perto.comeca(x, Math.max(0, z < -58 && Math.abs(x) < 190 ? 12 : 2), z, this.J.larg, this); }
   /** Faz tudo de uma vez. Só atrás da capa, da cortina ou quando a placa de vídeo perdeu a memória. */
   refaz(x = this.x ?? 0, z = this.z ?? 0) { this.longe.comeca(0, 0, 0, 0, this); this.longe.anda(this.r, this, 1e9); if (this.J.larg) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); } }
   /** Um passinho por quadro. x, z = onde o jogador está. Devolve quantos mapas estão no forno. */
-  passo(x, z) {
-    this.x = x; this.z = z; const { perto: P, longe: L, J, r } = this;
+  passo(x, z, vx = 0, vz = 0) {
+    this.x = x; this.z = z; this.vx = vx; this.vz = vz; const { perto: P, longe: L, J, r } = this;
     if (P.noForno) P.anda(r, this, J.tri); else if (L.noForno && !(J.larg && this._venceu(x, z))) L.anda(r, this, J.tri);
     else if (J.larg && this._venceu(x, z)) this._comecaPerto(x, z); else if (L.a.sol.distanceToSquared(SOL) > 0.0016) L.comeca(0, 0, 0, 0, this);
   }
   /** O mapa de perto venceu? Quem dá um salto (acordar, viajar) refaz na hora. */
-  _venceu(x, z) { const a = this.perto.a, d = Math.hypot(x - a.x, z - a.z); if (d > this.J.larg * 0.6) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); return false; } return d > 9 || a.sol.distanceToSquared(SOL) > 0.00005; }
+  _venceu(x, z) { const a = this.perto.a, d = Math.hypot(x - a.x, z - a.z); if (d > this.J.larg * 0.6) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); return false; } return d > 9 + Math.min(7, Math.hypot(this.vx, this.vz) * 0.6) * (this.J.larg / 66) || a.sol.distanceToSquared(SOL) > 0.00005; }
 }

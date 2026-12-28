@@ -116,7 +116,7 @@ export function materialCenario(op = {}) {
         const float RELEVO[${RELEVO.length}] = float[](${RELEVO.map((x) => x.toFixed(3)).join(',')});`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // de que lado olhar a textura: decide pela face, não pela normal lisa
-        int kx = int(vTx + .5), kt = kx < ${METROS.length} ? kx : 0; vec3 T, B, fn = cross(dFdx(vMundo), dFdy(vMundo)), na = abs(fn);
+        int kx = int(vTx + .5), kt = kx < ${METROS.length} ? kx : 0; vec3 T, B, dX = dFdx(vMundo), dY = dFdy(vMundo), fn = cross(dX, dY), na = abs(fn);
         if (na.y > .72*length(fn) && kt != ${TX.VIDRO}) {
           if (kt == ${TX.TELHA}) { if (na.x > na.z) { T = vec3(0.,0.,1.); B = vec3(-sign(fn.x),0.,0.); } else { T = vec3(1.,0.,0.); B = vec3(0.,0.,-sign(fn.z)); } }
           else { T = vec3(1.,0.,0.); B = vec3(0.,0.,1.); }
@@ -124,7 +124,7 @@ export function materialCenario(op = {}) {
         else { T = vec3(sign(fn.z),0.,0.); B = vec3(0.,1.,0.); }
         vec4 tex = texture(atlas, vec3(vec2(dot(vMundo, T), dot(vMundo, B)) / METROS[kt], float(kt)));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.40,.365,.32), tex.a) * tex.r * 2.;
-        if (qual > .5) { float largo = texture(atlas, vec3(vMundo.xz*.019 + vMundo.y*.031, ${TX.CONCRETO}.)).r * 2.; diffuseColor.rgb *= mix(1., largo, .75); } // manchas grandes quebram a repetição
+        if (qual > .5) { float largo = textureLod(atlas, vec3(vMundo.xz*.019 + vMundo.y*.031, ${TX.CONCRETO}.), max(0., .5*log2(max(dot(dX, dX), dot(dY, dY))*24.))).r * 2.; diffuseColor.rgb *= mix(1., largo, .75); } // manchas grandes quebram a repetição
         if (kx >= ${VITRINE}) totalEmissiveRadiance += diffuseColor.rgb * noite * (kx == ${LAMPADA} ? 3.4 : .85);`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         if (qual > .5) { vec2 r = (tex.gb * 2. - 1.) * RELEVO[kt]; normal = normalize(normal + (viewMatrix * vec4(T*r.x + B*r.y, 0.)).xyz); }`)

@@ -10,7 +10,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 button:focus-visible, input:focus-visible { outline: 3px solid var(--amb); outline-offset: 2px; }
 svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
 #palco { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-#lente { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(6, 7, 10, .34) 100%); }
+/* pequena e esticada: a mistura por cima da tela lê 16 vezes menos memória */
+#lente { position: fixed; left: 0; top: 0; width: 25vw; height: 25vh; width: 25dvw; height: 25dvh; transform: scale(4); transform-origin: 0 0; will-change: transform; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(6, 7, 10, .34) 100%); }
 #cortina { position: fixed; inset: 0; z-index: 30; background: #07080a; opacity: 0; pointer-events: none; transition: opacity .55s; display: grid; place-items: center; text-align: center; padding: 24px; }
 #cortina.fecha { opacity: 1; pointer-events: auto; } #cortina b { font: 400 clamp(20px, 5vw, 34px)/1.25 var(--placa); color: var(--claro); max-width: 24ch; white-space: pre-line; }
 
@@ -55,7 +56,7 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
 #b-acel { right: 0; bottom: 0; width: 92px; height: 92px; } #b-freio { right: 104px; bottom: 0; width: 76px; height: 76px; } #b-grau { right: 2px; bottom: 102px; width: 68px; height: 68px; } #b-mao { right: 82px; bottom: 88px; width: 62px; height: 62px; } #b-buzina { right: 188px; bottom: 6px; width: 48px; height: 48px; }
 #b-corre { right: 0; bottom: 0; width: 84px; height: 84px; } #b-pular { right: 96px; bottom: 4px; width: 68px; height: 68px; }
 #contexto { position: absolute; right: calc(var(--d) + 4px); bottom: calc(var(--b) + 6px); display: flex; align-items: center; gap: 9px; padding: 10px 17px; border-radius: 12px; background: var(--amb); color: #17181b; font: 800 18px/1.1 var(--num); letter-spacing: .02em; box-shadow: 0 3px 12px rgba(0, 0, 0, .4); max-width: 46vw; text-align: left; } .toque #contexto { bottom: calc(var(--b) + 184px); } kbd { font: 800 14px/1 var(--num); padding: 3px 7px; border-radius: 5px; background: rgba(0, 0, 0, .78); color: #fff; }
-#teclas { position: absolute; left: var(--e); bottom: var(--b); white-space: pre-line; font-size: 13px; color: rgba(255, 255, 255, .82); text-shadow: 0 1px 3px #000; }
+body:not(.toque) #rodape { bottom: calc(var(--b) + 44px); } #teclas { position: absolute; left: var(--e); bottom: var(--b); white-space: pre-line; font-size: 13px; color: rgba(255, 255, 255, .82); text-shadow: 0 1px 3px #000; }
 #hud.conversa > *:not(#baloes) { display: none !important; } #hud.foto > * { display: none !important; }
 
 /* ------------------------------------------------ conversa e apresentação */

@@ -26,7 +26,7 @@ const LUZES = INICIO.slice(0, A) + `
 #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
   getDirectionalLightInfo( directionalLights[ 0 ], directLight );
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
-    if ( receiveShadow ) directLight.color *= sombraDoSol();
+    if ( receiveShadow && dot( geometryNormal, directLight.direction ) > COSTAS ) directLight.color *= sombraDoSol(); // de costas para o sol já é escuro: nem pergunta
   #endif
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 #endif` + INICIO.slice(FIM);
@@ -55,14 +55,14 @@ export function ilumina(m, { compacta = false, vertice, fragmento, uniforms, cha
       .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
         #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
         float sombraDoSol() { // perto: mapa nítido que acompanha o jogador; longe: mapa grosso da vila toda
-          vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(a.xy - .5)*2.; float k = qual < .5 ? 1. : smoothstep(.84, .98, max(q.x, q.y)), s = 1.;
+          vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(a.xy - .5)*2.; float d = 1./gl_FragCoord.w, k = qual < .5 ? 1. : smoothstep(.84, .98, max(q.x, q.y)), s = 1.;
           DirectionalLightShadow p = directionalLightShadows[0];
-          if (k < 1.) { if (qual > 1.5) s = getShadow(directionalShadowMap[0], p.shadowMapSize, 1., p.shadowBias, p.shadowRadius, vDirectionalShadowCoord[0]); else if (a.z <= 1.) s = texture(directionalShadowMap[0], vec3(a.xy, a.z + p.shadowBias)); }
+          if (k < 1.) { if (qual > 1.5 && d < 30.) s = getShadow(directionalShadowMap[0], p.shadowMapSize, 1., p.shadowBias, p.shadowRadius*min(1., (30. - d)*.12), vDirectionalShadowCoord[0]); else if (a.z <= 1.) s = texture(directionalShadowMap[0], vec3(a.xy, a.z + p.shadowBias)); }
           if (k > 0. && b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) s = mix(s, texture(directionalShadowMap[1], vec3(b.xy, b.z + directionalLightShadows[1].shadowBias)), k);
           return mix(1., s, p.shadowIntensity);
         }
         #endif`)
-      .replace('#include <lights_fragment_begin>', LUZES)
+      .replace('#include <lights_fragment_begin>', LUZES.replace('COSTAS', compacta ? '0.' : '-.5'))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec4 ml = texture2D(mapaLuz, vMundo.xz*mapaEsc.xy + mapaEsc.zw);
         { float oc = mix(1., ml.a, clamp(1.12 - vAlt*.17, 0., 1.)); reflectedLight.indirectDiffuse *= oc;

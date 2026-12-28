@@ -65,7 +65,7 @@ export function criaAmbiente(cena, r) {
 
   const ceu = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 14), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u,
-    vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = (projectionMatrix * modelViewMatrix * vec4(position,1.)).xyww; }',
     fragmentShader: `varying vec3 d; uniform vec3 nuv, somb; ${CEU}
       float h3(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.71)))*43758.55); }
       void main(){
@@ -87,7 +87,8 @@ export function criaAmbiente(cena, r) {
         #include <colorspace_fragment>
       }`,
   }));
-  ceu.renderOrder = -10; ceu.frustumCulled = false; ceu.matrixAutoUpdate = true; cena.add(ceu);
+  ceu.renderOrder = 4; ceu.frustumCulled = false; // depois de tudo que é sólido: só pinta onde sobrou céu
+  ceu.matrixAutoUpdate = true; cena.add(ceu);
 
   // ------------------------------------------------------------- luzes: a segunda só empresta o mapa de sombra da vila toda
   const hemi = new THREE.HemisphereLight('#fff', '#fff', 1); cena.add(hemi);
@@ -150,7 +151,7 @@ export function criaAmbiente(cena, r) {
     /** Antes de desenhar: céu acompanha a câmera, blocos longe somem, sombras vencidas são refeitas. */
     atualiza(t, cam, foco, Q) {
       const p = cam.position; ceu.position.set(p.x, 0, p.z); ceu.updateMatrixWorld(); u.t.value = t;
-      sombra.passo(foco.x, foco.z); if (quadro++ % 8 === 0) nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista);
+      sombra.passo(foco.x, foco.z, foco.vx, foco.vz); if (quadro++ % 8 === 0) nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista);
       pipas.visible = this.dia && p.z < 60; if (!pipas.visible) return;
       for (let i = 0; i < 6; i++) {
         ob.position.set(-85 + i * 33 + Math.sin(t * 0.5 + i * 2) * 5, 42 + (i % 3) * 6 + Math.sin(t * 0.8 + i) * 2.5, -120 - (i % 2) * 40 + Math.cos(t * 0.4 + i) * 4);

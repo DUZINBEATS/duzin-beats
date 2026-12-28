@@ -82,8 +82,9 @@ export class Camera {
     const p = this.pitch + (v ? (v.pitchChao ?? 0) * 0.55 : 0), cp = cos(p), sp = sin(p);
     // parede empurra a câmera; poste, fio e galho passam na frente sem ela dar pulo. Olha também onde ela vai estar daqui a pouco:
     // na esquina do beco ela chega perto antes de a parede entrar na frente, e não depois
-    this.gy = this.yAntes === null ? 0 : amortece(this.gy, limita(difAng(this.yAntes, this.yaw) / dt, -4, 4), 14, dt); this.yAntes = this.yaw; const vx = v ? v.vx : j.mx, vz = v ? v.vz : j.mz;
+    const corte = this.yAntes === null; this.gy = corte ? 0 : amortece(this.gy, limita(difAng(this.yAntes, this.yaw) / dt, -4, 4), 14, dt); this.yAntes = this.yaw; const vx = v ? v.vx : j.mx, vz = v ? v.vz : j.mz;
     const ate = (h) => { const y = this.yaw + this.gy * h; return alcance(alvo.x + vx * h, alvo.y, alvo.z + vz * h, -sin(y) * cp, sp, -cos(y) * cp, dist, 0.2); }, q0 = max(0.35, ate(0)); let q = q0; if (vel > 0.5 || abs(this.gy) > 0.3) q = max(0.35, min(q0, ate(0.13) + 0.1, ate(0.28) + 0.4));
+    if (corte) { this.dist = min(this.dist, q0); this.distV = 0; } // acabou de aparecer aqui: já nasce do lado certo da parede
     if (q < this.dist - 0.001) { if (q < dist - 0.05) this.preso = true; mola(this, 'dist', 'distV', q, this.preso ? 15 : 10, dt); if (this.dist > q0) { this.dist = amortece(this.dist, q0, 30, dt); this.distV = min(0, this.distV); } }
     else { if (abs(q - this.dist) < 0.06) this.preso = false; mola(this, 'dist', 'distV', q, this.preso ? 3.6 : 11, dt); }
     cam.position.set(alvo.x - s * cp * this.dist, alvo.y + sp * this.dist, alvo.z - c * cp * this.dist); P.copy(cam.position); afasta(cam.position, 0.19); this.fx = amortece(this.fx, cam.position.x - P.x, 20, dt); this.fz = amortece(this.fz, cam.position.z - P.z, 20, dt); cam.position.x = P.x + this.fx; cam.position.z = P.z + this.fz; const chao = altura(cam.position.x, cam.position.z), mar = agua(cam.position.x, cam.position.z), piso = chao + max(0.28, mar > 0.15 ? mar + 0.3 : 0); if (cam.position.y < piso) cam.position.y = piso;

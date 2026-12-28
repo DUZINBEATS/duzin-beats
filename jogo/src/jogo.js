@@ -41,7 +41,7 @@ import { TIPOS } from './missoes/tipos.js';
 import { Painel } from './ui/painel.js';
 import { Hud, Dialogo, cartao, cortina, folha, $, mostra } from './ui/hud.js';
 
-const olhar = new THREE.Vector3(), Z = new THREE.Vector3(), foco = { x: 0, z: 0 }, { sin, cos, hypot, max, min, abs } = Math;
+const olhar = new THREE.Vector3(), Z = new THREE.Vector3(), foco = { x: 0, z: 0, vx: 0, vz: 0 }, { sin, cos, hypot, max, min, abs } = Math;
 
 export class Jogo {
   /** Monta tudo aos poucos, contando o andamento (0 a 1) para a barra da capa. */
@@ -115,7 +115,10 @@ export class Jogo {
   // ---------------------------------------------------------------- reações
   _ouve() {
     const longe = (e) => dist2d(e.x, e.z, this.jogador.x, this.jogador.z), hud = this.hud, eu = (e) => e.veiculo === this.jogador.veiculo;
-    eventos.em('solavanco', (e) => { if (!eu(e)) return; som.tranco(e.forca); if (e.forca > 0.3) this.camera.treme(limita(e.forca * 0.1, 0, 0.26)); }); eventos.em('batida', (e) => { if (!eu(e)) return; som.batida(e.forca); this.camera.treme(limita(e.forca * 0.03, 0, 0.36)); });
+    eventos.em('solavanco', (e) => { if (!eu(e)) return; som.tranco(e.forca); if (e.forca > 0.3) this.camera.treme(limita(e.forca * 0.1, 0, 0.26)); }); eventos.em('batida', (e) => {
+      if (e.x !== undefined && e.forca > 3.5 && e.veiculo.motorizado && hypot(e.x - this.jogador.x, e.z - this.jogador.z) < 60) this.rastro.faiscas(e.x, e.veiculo.y + 0.45, e.z, Math.min(16, e.forca * 1.4) | 0, e.veiculo.vx, e.veiculo.vz);
+      if (!eu(e)) return; som.batida(e.forca); this.camera.treme(limita(e.forca * 0.03, 0, 0.36));
+    });
     eventos.em('tombo', (e) => { if (eu(e)) { som.batida(6); this.camera.treme(0.32); this.jogador.cai(e.veiculo); hud.aviso(sorteia(['Eita! Levanta e sacode a poeira.', 'Foi pro chão. Ralou o cotovelo.', 'Ainda bem que ninguém filmou. Ou filmou?']), 2.4); } });
     eventos.em('queda', () => { som.batida(4); this.camera.treme(0.25); }); eventos.em('pouso', (e) => { som.passo(6.5); if (e.v > 7) som.passo(3); }); eventos.em('pulo', () => som.passo(3)); eventos.em('rolou', () => som.passo(5)); eventos.em('escalou', () => som.passo(4)); eventos.em('esbarrao', () => { som.batida(1.2); }); eventos.em('mergulho', (e) => { const j = this.jogador; som.respinga(min(1, 0.4 + e.v * 0.08)); this.rastro.gotas(j.x, altura(j.x, j.z) + agua(j.x, j.z), j.z, 12, 1.2 + e.v * 0.12, j.mx * 0.3, j.mz * 0.3); }); eventos.em('embarcou', (e) => { if (e.veiculo.tipo === 'carro') { this.daqui(0.4, () => som.porta()); this.daqui(1.15, () => som.porta()); } }); eventos.em('grito', (e) => { if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt); });
     eventos.em('buzinaram', (e) => { som.buzina(e.quem); hud.balao(e.quem, sorteia(['Anda, ô!', 'Vai morar aí?', 'Tem gente trabalhando!', 'Tá dormindo, filho?']), 2.2); }); eventos.em('bateram', (e) => { if (longe(e) < 40) { som.batida(e.forca); hud.balao(e.quem, sorteia(['Olha o estrago!', 'Vai pagar meu para-choque!', 'Cê é cego?!']), 2.3); } });
@@ -227,7 +230,9 @@ export class Jogo {
     this.transito.desenha(F, E, cam, noite); this.estacionados.desenha(F, E, cam); this.pedestres.desenha(E, cam, this.t, this.dialogo.falante); for (const s of this.sistemas) s.desenha?.(q); E.termina(); F.termina(); this._farois(q);
     // dentro de casa a lâmpada manda
     const casa = !capa && naCasa(cam.position.x, cam.position.z); if (casa) { LUZ.dentro.value.set(CASA.x0, CASA.z0, CASA.x1, CASA.z1); const k = noite ? (estado.marcas.luzCortada ? 0.1 : 0.62) : 0.44; LUZ.luzDentro.value.set(k * 1.05, k * 0.93, k * 0.76); } else LUZ.dentro.value.set(1e6, 1e6, 1e6, 1e6);
-    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.Q); if (!capa) this._tela(dt, v, cam); this.rastro.manda(cam.c, this.h * this.dpr); this.r.render(this.cena, cam.c); if (this._clique) this._revela(); entrada.fimDoQuadro();
+    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; foco.vx = capa ? 0 : v ? v.vx : j.mx; foco.vz = capa ? 0 : v ? v.vz : j.mz; this.ambiente.atualiza(this.t, cam.c, foco, this.Q); if (!capa) this._tela(dt, v, cam); this.rastro.manda(cam.c, this.h * this.dpr);
+    // o que muda a cada quadro sobe para a placa antes de começar: textura enviada no meio do desenho obriga o celular a guardar e reabrir a tela inteira
+    for (const x of [E.t, F.t, this.painel.tx, E.panos.h]) if (x && x.version !== x.foi) { this.r.initTexture(x); x.foi = x.version; } this.r.render(this.cena, cam.c); if (this._clique) this._revela(); entrada.fimDoQuadro();
   }
   _cabine(v) { const m = (this._mCab ??= new THREE.Matrix4()); m.copy(v.raiz).multiply((this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)); this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null); }
   _tela(dt, v, cam) {

@@ -21,7 +21,7 @@ export class Rastro {
     this.graos = new THREE.Points(h, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { escala: this.escala, noite: LUZ.noite, nevoa: { value: cena.fog.color } },
       vertexShader: `attribute vec4 d; attribute vec3 cor; uniform float escala; varying vec4 vC; varying vec3 vS;
-        void main(){ vec4 q = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; float z = max(.1, -q.z); gl_PointSize = d.y > 0. ? min(d.x * escala / z, 300.) : 0.; vC = vec4(cor, d.y * smoothstep(.3, 1.7, z)); vS = vec3(d.z, d.w, smoothstep(70., 420., z)); }`,
+        void main(){ vec4 q = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; float z = max(.1, -q.z); gl_PointSize = d.y > 0. ? clamp(d.x * escala / z, d.w * 1.7, 300.) : 0.; vC = vec4(cor, d.y * smoothstep(.3, 1.7, z)); vS = vec3(d.z, d.w, smoothstep(70., 420., z)); }`,
       // w = 0: fumaça que recebe luz; 1: gota ou faísca, dura e clara
       fragmentShader: `varying vec4 vC; varying vec3 vS; uniform float noite; uniform vec3 nevoa;
         void main(){ vec2 p = gl_PointCoord * 2. - 1.; float s = sin(vS.x), c = cos(vS.x); p = mat2(c, -s, s, c) * p; float r = dot(p, p); if (r > 1. || vC.a < .004) discard;
@@ -45,7 +45,7 @@ export class Rastro {
     for (let i = 0; i < n * 2; i++) { const a = random() * 6.28, v = (0.4 + random()) * f; this.solta(x + cos(a) * 0.12, y, z + sin(a) * 0.12, vx + cos(a) * v, (0.7 + random() * 1.1) * f, vz + sin(a) * v, 0.016 + random() * random() * 0.045, 0.02, 0.35 + random() * 0.3, 0.6, r, g, b, { peso: 9.8, arrasto: 0.3, duro: 1 }); }
     this.solta(x, y + 0.05, z, vx * 0.5, 0.75 * f, vz * 0.5, 0.18 + 0.14 * f, 0.9 + f * 0.5, 0.42, 0.13, r, g, b, { peso: 4 });
   }
-  faiscas(x, y, z, n, vx = 0, vz = 0) { for (let i = 0; i < n; i++) { const a = random() * 6.28, v = 1 + random() * 3; this.solta(x, y, z, vx * 0.5 + cos(a) * v, 0.6 + random() * 2.6, vz * 0.5 + sin(a) * v, 0.035 + random() * 0.03, 0, 0.18 + random() * 0.25, 1, 1, 0.72, 0.3, { peso: 9.8, arrasto: 0.4, duro: 1 }); } }
+  faiscas(x, y, z, n, vx = 0, vz = 0) { for (let i = 0; i < n; i++) { const a = random() * 6.28, v = 1 + random() * 3; this.solta(x, y, z, vx * 0.5 + cos(a) * v, 0.5 + random() * 2.4, vz * 0.5 + sin(a) * v, 0.012 + random() * random() * 0.022, 0, 0.14 + random() * 0.28, 1, 1, 0.78, 0.36, { peso: 9.8, arrasto: 0.4, duro: 1 }); } }
 
   /** Um pedaço de risco entre o último ponto desta roda e agora. */
   _risca(q, x, z, nx, nz, meia, f) {
@@ -58,6 +58,8 @@ export class Rastro {
   }
   /** Olha um veículo por passo: risca, solta fumaça, levanta poeira ou água. */
   veiculo(v, dt) {
+    // ferro no asfalto: paralama raspando no grau, ou a moto deitada escorregando
+    if (v.motorizado && v.molhada < 0.04 && !v.noAr) { if (v.raspa && random() < dt * 60) this.faiscas(v.x - sin(v.yaw) * (v.p.entreEixos * 0.5 + 0.34), v.y + 0.05, v.z - cos(v.yaw) * (v.p.entreEixos * 0.5 + 0.34), 2, v.vx * 0.8, v.vz * 0.8); else if (v.tombada && v.rapidez > 2.5 && random() < dt * 9 * v.rapidez) this.faiscas(v.x + (random() - 0.5) * 0.8, v.y + 0.05, v.z + (random() - 0.5) * 0.8, 2, v.vx, v.vz); }
     const R = (v._rodas ??= [roda(), roda(), roda(), roda()]), av = abs(v.v), rF = v.rF ?? 0, rT = v.rT ?? 0; if (v.noAr || (av < 0.6 && rT < 0.1)) { for (const q of R) q.vivo = false; if (v.noAr) return; }
     const carro = v.tipo === 'carro', s = sin(v.yaw), c = cos(v.yaw), e = v.p.entreEixos / 2, t = carro ? v.p.bitola : 0, meia = carro ? 0.085 : v.bike ? 0.02 : 0.045, duro = (v.solo?.[0] ?? 0) < 0.1, seco = v.molhada < 0.04;
     for (let i = 0; i < 4; i++) {
