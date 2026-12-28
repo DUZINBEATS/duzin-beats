@@ -4,9 +4,12 @@
 import * as THREE from 'three';
 import { SOL } from './luz.js';
 import { pedacos } from './malha.js';
+import { VILA_X1 } from './mapa.js';
 import { limita } from '../nucleo/util.js';
 
-const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), CIMA = new THREE.Vector3(0, 1, 0), VILA = { x: 460, z0: -284, z1: 214, meio: -35 };
+const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), CIMA = new THREE.Vector3(0, 1, 0);
+/** O mapa de longe cobre um lado da serra por vez. O túnel está nos dois, então a troca acontece no escuro. */
+const VILA = { x0: -460, x1: 484, z0: -284, z1: 214 }, LESTE = { x0: 408, x1: 1000, z0: -262, z1: 150 }, DIVISA = 448;
 const MEIO = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
 function alvo(n) {
@@ -19,13 +22,13 @@ class Mapa {
   constructor(r, luz, n) { this.r = r; this.luz = luz; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000); this.cam.matrixAutoUpdate = false; this.fila = []; this.i = -1; this.n = 0; this.tamanho(n); }
   tamanho(n) { if (this.n === n) return; this.n = n; for (const a of [this.a, this.b]) a?.t.dispose(); this.a = alvo(n); this.b = alvo(n); this.i = -1; this.luz.shadow.mapSize.set(n, n); this.luz.shadow.map = this.a.t; for (const q of [this.a, this.b]) { this.r.setRenderTarget(q.t); this.r.clear(true, true, false); } this.r.setRenderTarget(null); }
   get noForno() { return this.i >= 0; }
-  /** Prepara o próximo: de onde o sol está agora, olhando para (x, y, z), com meia largura `larg` (ou a vila inteira). */
+  /** Prepara o próximo: de onde o sol está agora, olhando para (x, y, z), com meia largura `larg` (ou o lado inteiro da serra em que x está). */
   comeca(x, y, z, larg, S) {
     const c = this.cam, q = this.b; Z.copy(SOL); X.crossVectors(CIMA, Z).normalize(); Y.crossVectors(Z, X); q.x = x; q.z = z; q.sol.copy(SOL);
     if (larg) { // anda de texel em texel, senão a borda da sombra treme
       const px = (larg * 2) / this.n; O.set(x, y, z); const a = O.dot(X), b = O.dot(Y); O.addScaledVector(X, Math.round(a / px) * px - a).addScaledVector(Y, Math.round(b / px) * px - b); O.addScaledVector(Z, 170); c.left = c.bottom = -larg; c.right = c.top = larg; c.near = 20; c.far = 330;
     } else {
-      O.set(0, 0, VILA.meio).addScaledVector(Z, 650); let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (const px of [-VILA.x, VILA.x]) for (const pz of [VILA.z0, VILA.z1]) for (const py of [0, 40]) { const u = (px - O.x) * X.x + (py - O.y) * X.y + (pz - O.z) * X.z, v = (px - O.x) * Y.x + (py - O.y) * Y.y + (pz - O.z) * Y.z; a = Math.min(a, u); b = Math.max(b, u); d = Math.min(d, v); e = Math.max(e, v); }
+      const V = x > DIVISA ? LESTE : VILA; q.lado = V; O.set((V.x0 + V.x1) / 2, 0, (V.z0 + V.z1) / 2).addScaledVector(Z, 650); let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (const px of [V.x0, V.x1]) for (const pz of [V.z0, V.z1]) for (const py of [0, 40]) { const u = (px - O.x) * X.x + (py - O.y) * X.y + (pz - O.z) * X.z, v = (px - O.x) * Y.x + (py - O.y) * Y.y + (pz - O.z) * Y.z; a = Math.min(a, u); b = Math.max(b, u); d = Math.min(d, v); e = Math.max(e, v); }
       c.left = a; c.right = b; c.bottom = d; c.top = e; c.near = 100; c.far = 1300;
     }
     c.matrix.makeBasis(X, Y, Z).setPosition(O); c.matrixWorld.copy(c.matrix); c.matrixWorldInverse.copy(c.matrix).invert(); c.updateProjectionMatrix(); M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); q.m.multiplyMatrices(MEIO, M); S.fr.setFromProjectionMatrix(M);
@@ -51,15 +54,15 @@ export class Sombras {
   }
   qualidade(q) { this.J = JEITO[q]; this.perto.tamanho(this.J.perto); this.longe.tamanho(this.J.longe); this.refaz(); }
   /** O mapa nasce um pouco à frente de quem corre: assim dura mais e refaz menos vezes. */
-  _comecaPerto(x, z) { const f = this.J.larg / 66; x += limita((this.vx ?? 0) * 0.9, -14, 14) * f; z += limita((this.vz ?? 0) * 0.9, -14, 14) * f; this.perto.comeca(x, Math.max(0, z < -75 && Math.abs(x) < 208 ? 12 : 2), z, this.J.larg, this); }
+  _comecaPerto(x, z) { const f = this.J.larg / 66; x += limita((this.vx ?? 0) * 0.9, -14, 14) * f; z += limita((this.vz ?? 0) * 0.9, -14, 14) * f; this.perto.comeca(x, z < -75 && x > -208 && x < 208 ? 12 : x > VILA_X1 && x < 520 ? 6 : 2, z, this.J.larg, this); }
   /** Faz tudo de uma vez. Só atrás da capa, da cortina ou quando a placa de vídeo perdeu a memória. */
-  refaz(x = this.x ?? 0, z = this.z ?? 0) { this.longe.comeca(0, 0, 0, 0, this); this.longe.anda(this.r, this, 1e9); if (this.J.larg) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); } }
+  refaz(x = this.x ?? 0, z = this.z ?? 0) { this.x = x; this.z = z; this.longe.comeca(x, 0, z, 0, this); this.longe.anda(this.r, this, 1e9); if (this.J.larg) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); } }
   /** Um passinho por quadro. x, z = onde o jogador está. Devolve quantos mapas estão no forno. */
   passo(x, z, vx = 0, vz = 0) {
     this.x = x; this.z = z; this.vx = vx; this.vz = vz; const { perto: P, longe: L, J, r } = this;
     if (P.noForno) P.anda(r, this, J.tri); else if (L.noForno && !(J.larg && this._venceu(x, z))) L.anda(r, this, J.tri);
-    else if (J.larg && this._venceu(x, z)) this._comecaPerto(x, z); else if (L.a.sol.distanceToSquared(SOL) > 0.0016) L.comeca(0, 0, 0, 0, this);
+    else if (J.larg && this._venceu(x, z)) this._comecaPerto(x, z); else if (L.a.sol.distanceToSquared(SOL) > 0.0016 || L.a.lado !== (x > DIVISA ? LESTE : VILA)) L.comeca(x, 0, z, 0, this);
   }
   /** O mapa de perto venceu? Quem dá um salto (acordar, viajar) refaz na hora. */
-  _venceu(x, z) { const a = this.perto.a, d = Math.hypot(x - a.x, z - a.z); if (d > this.J.larg * 0.6) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); return false; } return d > 9 + Math.min(7, Math.hypot(this.vx, this.vz) * 0.6) * (this.J.larg / 66) || a.sol.distanceToSquared(SOL) > 0.00005; }
+  _venceu(x, z) { const a = this.perto.a, d = Math.hypot(x - a.x, z - a.z); if (d > this.J.larg * 0.6) { if (d > 150 && this.longe.a.lado !== (x > DIVISA ? LESTE : VILA)) { this.refaz(x, z); return false; } this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); return false; } return d > 9 + Math.min(7, Math.hypot(this.vx, this.vz) * 0.6) * (this.J.larg / 66) || a.sol.distanceToSquared(SOL) > 0.00005; }
 }

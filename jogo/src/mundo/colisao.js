@@ -1,5 +1,6 @@
 // Caixas paradas numa grade espacial + corpos móveis (trânsito) numa lista curta.
 import { aquiCaixa } from './medida.js';
+import { VILA_X1, terra, deque, noTunel } from './represa.js';
 
 const LADO = 8;
 const grade = new Map();
@@ -22,6 +23,16 @@ export function poeCaixa(x0, x1, z0, z1, topo = 99, base = -99) {
 }
 
 const saida = { x: 0, z: 0, bateu: false, nx: 0, nz: 0, dono: null };
+/** Na serra e na represa o próprio terreno é parede: barranco e paredão empurram de volta quem tenta subir reto. */
+const RUMOS = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.sin((k * Math.PI) / 4), Math.cos((k * Math.PI) / 4)]), INGREME = 1.3;
+function barranco(x, z, r, y) {
+  if (noTunel(x, z) || deque(x, z) > -90) return;
+  for (let k = 0; k < 8; k++) {
+    const a = RUMOS[k], qx = x + a[0] * r, qz = z + a[1] * r; if (noTunel(qx, qz)) continue; const passa = terra(qx, qz) - y - r * INGREME - 0.1; if (passa <= 0) continue;
+    const p = Math.min(r, passa / 2.2); x -= a[0] * p; z -= a[1] * p; saida.bateu = true; saida.nx = -a[0]; saida.nz = -a[1];
+  }
+  saida.x = x; saida.z = z;
+}
 /** Tira um círculo de dentro do que for sólido. Devolve posição corrigida e a normal da batida. */
 export function resolve(x, z, r, y, ignora = null) {
   saida.bateu = false; saida.nx = saida.nz = 0; saida.dono = null;
@@ -52,7 +63,7 @@ export function resolve(x, z, r, y, ignora = null) {
     x += (dx / d) * (s - d); z += (dz / d) * (s - d);
     saida.bateu = true; saida.nx = dx / d; saida.nz = dz / d; saida.dono = m;
   }
-  saida.x = x; saida.z = z;
+  saida.x = x; saida.z = z; if (x > VILA_X1 + 1) barranco(x, z, r, y);
   return saida;
 }
 
@@ -77,6 +88,9 @@ export function alcance(x, y, z, dx, dy, dz, L, r) {
       if (a < b) m = q ? a : Math.max(0, a - r);
     }
   }
+  if (Math.max(x, xf) > VILA_X1 && !noTunel(x, z)) for (let k = 1, a = 0; k <= 12; k++) { // a lente também não entra no morro
+    const t = (L * k) / 12; if (t >= m + 0.3) break; const px = x + dx * t, pz = z + dz * t, f = px > VILA_X1 ? y + dy * t - terra(px, pz) - r : 9; if (f < 0) { const v = (L * (k - 1)) / 12; m = Math.min(m, Math.max(0, v + ((t - v) * a) / (a - f || 1))); break; } a = f;
+  }
   return m;
 }
 
@@ -84,7 +98,7 @@ export function alcance(x, y, z, dx, dy, dz, L, r) {
 export function solido(x, y, z) {
   const l = grade.get(chave(Math.floor(x / LADO), Math.floor(z / LADO)));
   if (l) for (const c of l) if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && y < c.topo && y > c.base) return true;
-  return false;
+  return x > VILA_X1 && y < terra(x, z) - 0.1 && !noTunel(x, z);
 }
 
 /** Folga da lente: empurra o ponto p para no mínimo r longe de parede larga, senão a borda da tela atravessa. Poste e corpo não contam. */

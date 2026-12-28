@@ -6,11 +6,11 @@ import { cor } from './malha.js';
 import { ilumina } from './luz.js';
 
 const N = 256;
-export const TX = { LISO: 0, REBOCO: 1, TIJOLO: 2, TELHA: 3, ASFALTO: 4, CALCADA: 5, CONCRETO: 6, GRAMA: 7, TERRA: 8, AREIA: 9, FOLHA: 10, MADEIRA: 11, PEDRINHA: 12, ZINCO: 13, VIDRO: 14, MATA: 15, PINTURA: 16, FRUTA: 17, PARALELO: 18, MURO: 19 };
+export const TX = { LISO: 0, REBOCO: 1, TIJOLO: 2, TELHA: 3, ASFALTO: 4, CALCADA: 5, CONCRETO: 6, GRAMA: 7, TERRA: 8, AREIA: 9, FOLHA: 10, MADEIRA: 11, PEDRINHA: 12, ZINCO: 13, VIDRO: 14, MATA: 15, PINTURA: 16, FRUTA: 17, PARALELO: 18, MURO: 19, ROCHA: 20, PALHA: 21 };
 /** Acabamentos sem textura própria. BORRACHA, CROMADO e LUZINHA são da lataria; VITRINE e LAMPADA acendem à noite. */
 export const BORRACHA = 40, CROMADO = 41, LUZINHA = 42, VITRINE = 43, LAMPADA = 44;
-const METROS = [3, 3.4, 1.2, 1.7, 5.4, 2, 3.2, 2.2, 4.4, 4, 2.1, 1.3, 1.5, 1.2, 1, 46, 2.4, 1.05, 1.9, 1.6]; // tamanho de um ladrilho
-const RELEVO = [0.2, 0.5, 1.1, 1.25, 0.55, 0.8, 0.5, 0.9, 0.7, 0.55, 1.3, 0.7, 0.9, 1.1, 0, 0.8, 0.3, 1.5, 1.2, 0.9];
+const METROS = [3, 3.4, 1.2, 1.7, 5.4, 2, 3.2, 2.2, 4.4, 4, 2.1, 1.3, 1.5, 1.2, 1, 46, 2.4, 1.05, 1.9, 1.6, 7, 1.6]; // tamanho de um ladrilho
+const RELEVO = [0.2, 0.5, 1.1, 1.25, 0.55, 0.8, 0.5, 0.9, 0.7, 0.55, 1.3, 0.7, 0.9, 1.1, 0, 0.8, 0.3, 1.5, 1.2, 0.9, 1.35, 1];
 
 /** Diz de que material é cada cor. */
 export const material = (id, ...cores) => cores.flat().forEach((h) => (cor(h).tx = id));
@@ -34,6 +34,9 @@ function voronoi(u, v, p, s, solto = 0.8) {
   celula.d1 = d1; celula.d2 = d2; celula.id = id; return celula;
 }
 const passo = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** Onde cada lâmina de pedra acaba, de 0 a 1. */
+const LAJES = (() => { const l = [0]; for (let k = 0; l.at(-1) < 0.95; k++) l.push(Math.min(1, l.at(-1) + 0.014 + 0.085 * hash(k, 5, 221) ** 2)); l.push(1); return l; })();
 
 // cada receita devolve [claridade, altura, cimento]
 const RECEITA = {
@@ -81,6 +84,13 @@ const RECEITA = {
     const e = (fbm(u, v, 6, 191) - 0.5) * 0.06, k = voronoi(u + e, v * 1.0 - e, 6, 192, 0.75), b = k.d2 - k.d1, junta = 1 - passo(0.04, 0.14, b), g = fbm(u, v, 10, 193);
     return [(0.8 + k.id * 0.36 + (g - 0.5) * 0.25) * (1 - junta * 0.4), (1 - junta) * (0.7 + k.id * 0.6) + g * 0.3, 0];
   },
+  [TX.ROCHA](u, v) { // quartzito: lâminas deitadas de grossura desigual, quebradas em blocos, com líquen e grão
+    const y = (((v + (fbm(u, v, 3, 201) - 0.5) * 0.05 + (ruido(u, v, 14, 209) - 0.5) * 0.008) % 1) + 1) % 1; let k = 0; while (LAJES[k + 1] <= y) k++;
+    const beira = Math.min(y - LAJES[k], LAJES[k + 1] - y), grossa = LAJES[k + 1] - LAJES[k], n = fbm(u, v, 5, 205), g = ruido(u, v, 120, 203), liq = passo(0.6, 0.72, ruido(u, v, 30, 217) * 0.6 + n * 0.4), N = 2 + Math.floor(hash(k, 2, 207) * 5), x = u * N + hash(k, 1, 208) + (ruido(u, v, 32, 210) - 0.5) * 0.12, q = ((Math.floor(x) % N) + N) % N, fx = Math.min(x - Math.floor(x), 1 - x + Math.floor(x)) / N;
+    const solta = hash(k, q, 206), racha = grossa > 0.03 ? (1 - passo(0.001, 0.006, fx)) * (0.3 + 0.7 * hash(k, q, 215)) : 0, corre = passo(0.3, 0.6, ruido(u, v, 7, 218, 40)), fenda = (1 - passo(0.0005, 0.0065, beira)) * (0.15 + 0.85 * corre);
+    return [(0.78 + solta * 0.2 + (n - 0.5) * 0.44 + (g - 0.5) * 0.16 - liq * 0.12) * (1 - fenda * 0.36) * (1 - racha * 0.3), solta * 1.2 + n * 0.9 + g * 0.25 - fenda * 0.9 - racha * 0.8, 0];
+  },
+  [TX.PALHA](u, v) { const f = ruido(u, v, 70, 211, 5), g = ruido(u, v, 34, 212, 3), l = (v * 3) % 1, n = fbm(u, v, 4, 213); return [(0.62 + f * 0.42 + g * 0.2) * (0.72 + 0.36 * passo(0, 0.5, l)) * (0.86 + n * 0.28), f * 1.2 + g * 0.8 + l * 0.6, 0]; },
   [TX.PINTURA](u, v) { const g = ruido(u, v, 90, 161), n = fbm(u, v, 5, 162); return [0.95 + g * 0.08, g * 0.3, passo(0.6, 0.68, n * 0.7 + g * 0.3) * 0.8]; },
 };
 

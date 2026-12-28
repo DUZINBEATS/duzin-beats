@@ -4,14 +4,16 @@
 import { limita } from '../nucleo/util.js';
 import * as P from './planta.js';
 import { paraX, paraZ, daX, daZ, W, leva, levaCaixa, MEIA } from './medida.js';
+import { REP, VILA_X1, RETALHOS, DEQUES, ESTRADA, PISTA, LOCAIS_REPRESA, ZONAS_REPRESA, CAMINHO, RAMAIS, TUNEL, tipoNaRepresa, relevoNaRepresa, alturaNaRepresa, aguaNaRepresa, ruaNaRepresa } from './represa.js';
 
 const { T } = P;
-export { T, W };
+export { T, W, VILA_X1 };
 export { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA } from './planta.js';
 const { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA } = P;
 
-export const MUNDO = { x0: -440, x1: 440, z0: -296, z1: 226 };
-export const LIMITE = { x0: -409, x1: 409, z0: paraZ(-226), z1: paraZ(172) };
+/** A vila vai até VILA_X1; dali para leste é a serra e a represa (represa.js). */
+export const MUNDO = { x0: -440, x1: 1040, z0: -296, z1: 226 };
+export const LIMITE = { x0: -409, x1: REP.limite, z0: paraZ(-226), z1: paraZ(172) };
 /** Linha média da água no mar. */
 export const BEIRA_MAR = paraZ(133.8);
 
@@ -48,12 +50,13 @@ export const BECOS = P.BECOS.map(levaCaixa);
 export const LAGOA = (() => { const l = P.LAGOA, a = levaCaixa({ x0: l.x - l.rx, x1: l.x + l.rx, z0: l.z - l.rz, z1: l.z + l.rz }); return { x: (a.x0 + a.x1) / 2, z: (a.z0 + a.z1) / 2, rx: (a.x1 - a.x0) / 2, rz: (a.z1 - a.z0) / 2 }; })();
 export const PIER = levaCaixa(P.PIER);
 /** Os retângulos de chão, na ordem em que se pintam (minimapa). */
-export const RETANGULOS = [...P.RETANGULOS.map(([t, x0, x1, z0, z1]) => { const c = levaCaixa({ x0, x1, z0, z1 }); return [t, c.x0, c.x1, c.z0, c.z1]; }), ...CANTEIROS.map((c) => [T.GRAMA, c.x0, c.x1, c.z0, c.z1])];
+export const RETANGULOS = [...P.RETANGULOS.map(([t, x0, x1, z0, z1]) => { const c = levaCaixa({ x0, x1, z0, z1 }); return [t, c.x0, c.x1, c.z0, c.z1]; }), ...CANTEIROS.map((c) => [T.GRAMA, c.x0, c.x1, c.z0, c.z1]),
+  [T.MATO, VILA_X1, MUNDO.x1, MUNDO.z0, MUNDO.z1], ...RETALHOS, ...DEQUES.map((d) => [T.DECK, d.x0, d.x1, d.z0, d.z1])];
 
 // ---------------------------------------------------------------- chão
-export function tipoEm(x, z) { if (noCanteiro(x, z)) return T.GRAMA; const b = daZ(z); return P.tipoEm(daX(x, b), b); }
+export function tipoEm(x, z) { if (x > VILA_X1) return tipoNaRepresa(x, z); if (noCanteiro(x, z)) return T.GRAMA; const b = daZ(z); return P.tipoEm(daX(x, b), b); }
 /** Relevo sem os detalhes pequenos. */
-export function relevo(x, z, t = tipoEm(x, z)) { const b = daZ(z); return P.relevo(daX(x, b), b, t); }
+export function relevo(x, z, t = tipoEm(x, z)) { if (x > VILA_X1) return relevoNaRepresa(x, z, t); const b = daZ(z); return P.relevo(daX(x, b), b, t); }
 
 const DO_MORRO = (z) => z < -58, meiaDa = (l) => (l.eixo === 'x' ? (DO_MORRO(l.z) ? MEIA.nivel : l.z === -50 ? MEIA.sabia : l.z === 90 ? MEIA.praia : MEIA.rua) : MEIA.rua);
 export const LOMBADAS = P.LOMBADAS.map((l) => ({ ...leva(l), meia: meiaDa(l) }));
@@ -70,6 +73,7 @@ for (const l of LOMBADAS) poeDetalhe(0, l, Math.max(l.meia, LOMB_L)); for (const
 
 /** Altura real do chão. `roda` liga os detalhes que só pneu sente (degraus). */
 export function altura(x, z, roda = false) {
+  if (x > VILA_X1) return alturaNaRepresa(x, z);
   if (x > PIER.x0 && x < PIER.x1 && z > PIER.z0 + 1.5 && z < PIER.z1) return PIER.y;
   const b = daZ(z), a = daX(x, b), t = noCanteiro(x, z) ? T.GRAMA : P.tipoEm(a, b), rua = t === T.ASFALTO || t === T.VIELA || t === T.PARALELO; let h = P.relevo(a, b, t);
   if (roda && (t === T.ESCADA || t === T.DEGRAU)) h += 0.045 * Math.sin((b / 0.9) * Math.PI * 2);
@@ -87,6 +91,7 @@ export function altura(x, z, roda = false) {
 const naLagoa = (a, b) => ((a - P.LAGOA.x) / P.LAGOA.rx) ** 2 + ((b - P.LAGOA.z) / P.LAGOA.rz) ** 2;
 /** Profundidade da água num ponto (mar, lagoa ou rua alagada). */
 export function agua(x, z) {
+  if (x > VILA_X1) return aguaNaRepresa(x, z);
   const b = daZ(z);
   if (b > 120) return x > PIER.x0 && x < PIER.x1 && z < PIER.z1 ? 0 : Math.max(0, NIVEL_MAR - relevo(x, z));
   if (b < -45 && b > -55) { const a = daX(x, b); return a > -62 && a < -8 ? Math.max(0, NIVEL_ENCHENTE - relevo(x, z)) : 0; }
@@ -98,14 +103,15 @@ export const ENCHENTE = { ...levaCaixa({ x0: -62, x1: -8, z0: -55, z1: -45 }) };
 
 // ---------------------------------------------------------------- lugares
 /** Onde fica cada coisa. x,z = a porta. O mapa e o celular leem daqui. */
-export const LOCAIS = Object.fromEntries(Object.entries(P.LOCAIS).map(([id, l]) => [id, leva(l)]));
-export const ZONAS = P.ZONAS.map(([nome, f, x, z]) => { const m = W(x, z); return [nome, f, m.x, m.z]; });
+export const LOCAIS = { ...Object.fromEntries(Object.entries(P.LOCAIS).map(([id, l]) => [id, leva(l)])), ...LOCAIS_REPRESA };
+const DA_VILA = P.ZONAS.map(([nome, f, x, z]) => { const m = W(x, z); return [nome, f, m.x, m.z]; });
+export const ZONAS = [...DA_VILA, ...ZONAS_REPRESA];
 /** Nome do bairro em que o ponto está. */
-export const zonaEm = (x, z) => { const b = daZ(z), a = daX(x, b); return ZONAS.find(([, f]) => f(a, b))[0]; };
+export const zonaEm = (x, z) => { if (x > VILA_X1) return ZONAS_REPRESA.find(([, f]) => f(x, z))[0]; const b = daZ(z), a = daX(x, b); return DA_VILA.find(([, f]) => f(a, b))[0]; };
 /** Nome de rua, para o mapa e para o GPS falarem língua de gente. */
 export const RUAS = P.RUAS.map((r) => (r.x !== undefined ? { ...r, x: paraX(r.x, 20), m: MEIA.rua } : { ...r, z: paraZ(r.z), m: ZS.find((s) => s.c === paraZ(r.z)).m }));
 /** Rua onde o ponto está, ou nada se estiver longe de todas. */
-export const ruaEm = (x, z) => { let n = null, d = 8; if (z > ZS[2].c + ZS[2].m || z < ZS[0].c - ZS[0].m - CALCADA) return null; for (const r of RUAS) { const q = (r.x !== undefined ? Math.abs(x - r.x) : Math.abs(z - r.z)) - r.m; if (q < d) { d = q; n = r.nome; } } return n; };
+export const ruaEm = (x, z) => { if (x > VILA_X1) return ruaNaRepresa(x, z); let n = null, d = 8; if (z > ZS[2].c + ZS[2].m || z < ZS[0].c - ZS[0].m - CALCADA) return null; for (const r of RUAS) { const q = (r.x !== undefined ? Math.abs(x - r.x) : Math.abs(z - r.z)) - r.m; if (q < d) { d = q; n = r.nome; } } return n; };
 /** Portas que podem receber entrega nos bicos. */
 export const ENTREGAS = P.ENTREGAS.map(leva);
 
@@ -129,6 +135,9 @@ grade.forEach((l, j) => l.forEach((n, i) => {
   const m = linha(-95, [-140, -60, 0, 60, 140]), c = linha(-135, [-140, -60, 0, 60, 140]), topo = no(0, paraZ(-174), L, N, { morro: true });
   liga(grade[0][centro], m[0]); liga(m[-60], c[-60]); liga(m[60], c[60]); liga(c[0], topo);
   for (const s of [-140, 140]) { liga(grade[0][P.XS.indexOf(s)], m[s]); liga(m[s], c[s]); }
+}
+{ // túnel, estrada da represa e o que sai dela
+  const l = CAMINHO.map(([x, z], i) => no(x, z, PISTA, PISTA, { solta: true, tunel: i < 2 })); liga(grade[0][XS.length - 1], l[0]); l.forEach((n, i) => i && liga(l[i - 1], n)); for (const [k, x, z] of RAMAIS) liga(l[k], no(x, z, PISTA, PISTA, { solta: true }));
 }
 export const GRAFO = { nos, arestas };
 /** Empurra um ponto para dentro do mundo. */

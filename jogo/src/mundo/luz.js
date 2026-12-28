@@ -1,7 +1,7 @@
 // Luz compartilhada por tudo que é sólido: sol com duas sombras (nítida perto, grossa longe),
 // cantos escuros, postes à noite, farol e neblina. Quem quiser essa luz passa por `ilumina`.
 import * as THREE from 'three';
-import { relevo, tipoEm, MUNDO } from './mapa.js';
+import { relevo, tipoEm, MUNDO, VILA_X1 } from './mapa.js';
 import { solido, caixas } from './colisao.js';
 import { Malha } from './malha.js';
 import { TX, BORRACHA, CROMADO, LUZINHA } from './texturas.js';
@@ -89,6 +89,8 @@ export function ilumina(m, { compacta = false, vertice, fragmento, uniforms, cha
 /** Desenha os mapas de luz a partir das caixas de colisão (quem tapa o céu) e da lista de postes. */
 export function pintaMapasDeLuz(luzes, tetos = []) {
   const L = MUNDO.x1 - MUNDO.x0, C = MUNDO.z1 - MUNDO.z0, n = L * C, X0 = MUNDO.x0, Z0 = MUNDO.z0;
+  // onde existe casa: a vila inteira e a beira da represa. No resto (serra, lago, chapada) não há o que borrar
+  const JANELAS = [[0, VILA_X1 - 0.5 - X0, 0, C], [VILA_X1 - 0.5 - X0, L - 60, -100 - Z0, 100 - Z0]].map((j) => j.map(Math.round));
   // altura do chão, a cada 2 m
   const aw = L / 2, ah = C / 2, al = new Uint8Array(aw * ah);
   for (let j = 0; j < ah; j++) for (let i = 0; i < aw; i++) { const x = X0 + i * 2 + 1, z = Z0 + j * 2 + 1; al[j * aw + i] = Math.max(0, Math.min(255, ((relevo(x, z) + 6) / 40) * 255 + 0.5)); }
@@ -107,8 +109,10 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
   for (const [x0, x1, z0, z1] of tetos) for (let j = Math.round(z0 - Z0); j < Math.round(z1 - Z0); j++) for (let i = Math.round(x0 - X0); i < Math.round(x1 - X0); i++) o[j * L + i] = 1.1; // debaixo de teto não entra céu
   const borra = (a, R) => { // caixa separável com soma corrida
     const b = new Float32Array(n), c = new Float32Array(n), q = 1 / (2 * R + 1);
-    for (let j = 0; j < C; j++) { let s = 0; for (let i = -R; i < L; i++) { if (i + R < L) s += a[j * L + i + R]; if (i - R - 1 >= 0) s -= a[j * L + i - R - 1]; if (i >= 0) b[j * L + i] = s * q; } }
-    for (let i = 0; i < L; i++) { let s = 0; for (let j = -R; j < C; j++) { if (j + R < C) s += b[(j + R) * L + i]; if (j - R - 1 >= 0) s -= b[(j - R - 1) * L + i]; if (j >= 0) c[j * L + i] = s * q; } }
+    for (const [i0, i1, j0, j1] of JANELAS) {
+      for (let j = j0; j < j1; j++) { let s = 0; for (let i = i0 - R; i < i1; i++) { if (i + R < i1) s += a[j * L + i + R]; if (i - R - 1 >= i0) s -= a[j * L + i - R - 1]; if (i >= i0) b[j * L + i] = s * q; } }
+      for (let i = i0; i < i1; i++) { let s = 0; for (let j = j0 - R; j < j1; j++) { if (j + R < j1) s += b[(j + R) * L + i]; if (j - R - 1 >= j0) s -= b[(j - R - 1) * L + i]; if (j >= j0) c[j * L + i] = s * q; } }
+    }
     return c;
   };
   o = borra(borra(o, 2), 1); const largo = borra(borra(cheio, 5), 4);

@@ -183,7 +183,7 @@ export function pier() {
 export function mata() {
   const perto = (x, z) => { for (const [a, b] of [[0, 0], [2.6, 0], [-2.6, 0], [0, 2.6], [0, -2.6]]) if (tipoEm(x + a, z + b) !== T.MATO) return true; return false; };
   const planta = (n, x0, x1, z0, z1, s0, s1) => { for (let k = 0; k < n; k++) { const x = r.entre(x0, x1), z = r.entre(z0, z1); if (perto(x, z) || Math.hypot(x + 262, z + 196) < 9) continue; const y = relevo(x, z), s = r.entre(s0, s1); arvoreLonge(x, z, y, s); poeCaixa(x - 0.3, x + 0.3, z - 0.3, z + 0.3, y + 4).fina = true; if (r.chance(0.4)) arbusto(x + r.entre(-3, 3), z + r.entre(-3, 3), undefined, r.entre(0.8, 1.6)); } };
-  planta(330, -374, -150, -230, -62, 1.2, 2.3); planta(130, -150, 150, -238, -193, 1.2, 2.2); planta(110, 150, 374, -238, -170, 1.3, 2.4); planta(30, 353, 374, -170, -62, 1.2, 2); planta(26, 359, 372, -56, 94, 0.9, 1.4); planta(26, -372, -359, -56, 94, 0.9, 1.4);
+  planta(330, -374, -150, -230, -62, 1.2, 2.3); planta(130, -150, 150, -238, -193, 1.2, 2.2); planta(110, 150, 374, -238, -170, 1.3, 2.4); planta(30, 353, 374, -170, -62, 1.2, 2); planta(26, 359, 372, -38, 94, 0.9, 1.4); planta(26, -372, -359, -56, 94, 0.9, 1.4);
   // cruzeiro: cruz de madeira, fitas e a vista
   const x = -262, z = -196, y = relevo(x, z), m = em(x, z); m.cil(x, y - 0.4, z, 1.9, 1.7, 0.8, 10, '#a99c88'); m.cil(x, y + 0.4, z, 1.1, 0.95, 0.5, 10, '#c9b897'); m.bloco(x, y + 3.6, z, 0.36, 6, 0.36, '#6b4a30'); m.bloco(x, y + 5, z, 2.8, 0.36, 0.36, '#6b4a30'); poeCaixa(x - 1.5, x + 1.5, z - 1.5, z + 1.5, y + 6);
   for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.28, c = ['#e0524d', '#f4c542', '#4aa3df', '#5cb85c', '#ffffff', '#f08cb0'][k % 6], p = [x + Math.sin(a) * 0.24, y + 2.4, z + Math.cos(a) * 0.24], q = [x + Math.sin(a) * 1.3, y + 1.0, z + Math.cos(a) * 1.3], s = 0.05; m.det.quad([q[0] - s, q[1], q[2]], [q[0] + s, q[1], q[2]], [p[0] + s, p[1], p[2]], [p[0] - s, p[1], p[2]], c); m.det.quad([q[0] + s, q[1], q[2]], [q[0] - s, q[1], q[2]], [p[0] - s, p[1], p[2]], [p[0] + s, p[1], p[2]], c, 0.8); }
@@ -194,8 +194,7 @@ export function mata() {
 export function horizonte() {
   const m = K.longe.em(0, 0), V = ['#5f9150', '#6d9c5a', '#7ba86b', '#4f8246'], morro = (x, z, a, h, c, s, det = 2) => m.bolota(x, -10, z, a, h, c, r.item(V), { semente: s, irreg: 0.15, det });
   for (let k = 0; k < 20; k++) morro(-560 + k * 60 + r.entre(-14, 14), -r.entre(330, 400), r.entre(52, 84), r.entre(56, 104), r.entre(46, 70), k, 3);
-  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) morro(s * r.entre(470, 560), -240 + k * 62 + r.entre(-12, 12), r.entre(46, 74), r.entre(26, 66), r.entre(44, 60), k + s * 9);
+  for (let k = 0; k < 6; k++) morro(-r.entre(470, 560), -240 + k * 62 + r.entre(-12, 12), r.entre(46, 74), r.entre(26, 66), r.entre(44, 60), k - 9); // do lado de cá; do outro lado agora existe a represa
   for (const [a, b, c, d] of K.fora) { const y = -0.05; m.quad([a, y, d], [b, y, d], [b, y, c], [a, y, c], '#6f9f45'); }
   for (const [x, z, a, h] of [[-250, 560, 60, 34], [-150, 620, 34, 20], [280, 600, 84, 48], [430, 520, 40, 26]]) m.bolota(x, -5, z, a, h, a * 0.6, '#6f9f7c', { semente: x, irreg: 0.2, det: 2 });
-  for (let k = 0; k < 40; k++) { const x = 430 + (k % 20) * 13 + r.entre(-4, 4), z = 20 + r.entre(-60, 70), h = r.entre(18, 70), w = r.entre(7, 13); m.caixa(x, -2, z, x + w, h, z + w, r.item(['#cfd8dc', '#dfe3dc', '#c3ccd0', '#d9d4ca'])); }
 }

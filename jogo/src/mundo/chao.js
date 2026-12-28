@@ -24,6 +24,8 @@ function celula(x0, x1, z0, z1, t, fundo = 0) {
   const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n), b = h.map((p) => m.vert(...p, n[0] / l, n[1] / l, n[2] / l, k, ruido(p[0], p[2])));
   m.face(b[1], b[2], b[0]); m.face(b[2], b[3], b[0]);
 }
+/** Onde o chão da vila acaba, na planta: dali em diante quem desenha é a represa (represa_obra.js). */
+const LESTE = 374;
 /** Meio-fio: só o lado mais alto desenha, olhando o vizinho pelo mapa. */
 function bordas(x0, x1, z0, z1, t) {
   const m = em((x0 + x1) / 2, (z0 + z1) / 2), e = 0.05, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
@@ -42,8 +44,8 @@ function grade(X, Z, serve) {
 
 export function chao() {
   // cidade e praia
-  const xs = [MUNDO.x0, MUNDO.x1], zs = [-58, MUNDO.z1];
-  for (const [t, x0, x1, z0, z1] of RETANGULOS) if (t !== T.BECO && t !== T.DEGRAU && z1 > -58) { xs.push(x0, x1); if (z0 >= -58) zs.push(z0); zs.push(z1); }
+  const xs = [MUNDO.x0, LESTE], zs = [-58, MUNDO.z1];
+  for (const [t, x0, x1, z0, z1] of RETANGULOS) if (t !== T.BECO && t !== T.DEGRAU && z1 > -58) { xs.push(Math.min(x0, LESTE), Math.min(x1, LESTE)); if (z0 >= -58) zs.push(z0); zs.push(z1); }
   grade(linhas(xs, (x) => (x > -63 && x < -7 ? 4 : 12)), linhas(zs, (z) => (z > 106 ? 8 : 12)));
 
   // morro: ruas e escadões em grade, becos um a um, barro por baixo de tudo
@@ -68,9 +70,9 @@ export function chao() {
 
   // mata do oeste e parque do leste: mesmas linhas de z do morro, para não abrir fresta na divisa
   const flor = (z) => (z < -60 ? 1 : 1);
-  grade(linhas([MUNDO.x0, -372, -148], () => 8 * flor(0)), zn); grade(linhas([148, 166, 352, MUNDO.x1], (x) => (x > 160 && x < 345 ? 5.2 : 9)), zn);
+  grade(linhas([MUNDO.x0, -372, -148], () => 8 * flor(0)), zn); grade(linhas([148, 166, 352, LESTE], (x) => (x > 160 && x < 345 ? 5.2 : 9)), zn);
   // terra além do mapa, para o horizonte não ficar vazio
-  for (const [x0, x1, z0, z1] of [[-900, 900, -700, -259], [-900, -399, -260, 100], [399, 900, -260, 100]]) K.fora.push([x0, x1, z0, z1]);
+  for (const [x0, x1, z0, z1] of [[-900, 374, -700, -259], [-900, -399, -260, 100]]) K.fora.push([x0, x1, z0, z1]);
 
   // trilha que sobe a mata
   for (let i = 1; i < TRILHA.length; i++) {

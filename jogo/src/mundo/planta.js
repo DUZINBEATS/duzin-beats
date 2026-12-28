@@ -4,7 +4,7 @@
 import { suave, sorteador } from '../nucleo/util.js';
 
 export const T = { MATO: 0, ASFALTO: 1, CALCADA: 2, LOTE: 3, TERRA: 4, AREIA: 5, VIELA: 6, ESCADA: 7, CALCADAO: 8, MORRO: 9, GRAMA: 10, BECO: 11, DEGRAU: 12, PARALELO: 13, DECK: 14 };
-const ELEV = [0, 0, 0.14, 0.14, 0.14, 0, 0, 0, 0.14, 0, 0.14, 0, 0, 0, 0.14];
+export const ELEV = [0, 0, 0.14, 0.14, 0.14, 0, 0, 0, 0.14, 0, 0.14, 0, 0, 0, 0.14];
 
 export const MUNDO = { x0: -400, x1: 400, z0: -260, z1: 190 };
 export const NIVEL_MAR = -1.0, NIVEL_ENCHENTE = -0.1, NIVEL_LAGOA = -0.42;
@@ -128,6 +128,7 @@ export const RETANGULOS = [
   ...ESCADAS.map((e) => [T.ESCADA, ...e]),
   ...BECOS.map((b) => [b.eixo === 'z' && DENTRO_DO_MORRO(b.x0, b.z1) ? T.DEGRAU : T.BECO, b.x0, b.x1, b.z0, b.z1]),
   [T.DECK, PIER.x0, PIER.x1, 97, 106],
+  [T.ASFALTO, 355, 362, -54, -46], [T.ASFALTO, 362, 374, -52.5, -47.5], // a avenida afina e entra no túnel da represa
 ];
 
 // ---------------------------------------------------------------- raster de meio metro

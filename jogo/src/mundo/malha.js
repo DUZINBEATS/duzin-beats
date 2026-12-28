@@ -182,13 +182,19 @@ export class Malha {
 }
 
 // ---------------------------------------------------------------- blocos do cenário, com distância de desenho
-export const pedacos = []; // { o: malha, x, z, r, d: até onde se vê }
+export const pedacos = []; // { o: malha, x, z, r, d: até onde se vê, vila, leste: de que lado da serra ele aparece }
 export const NIVEL = { det: 92, base: 470 };
+/** A serra do túnel esconde a vila da represa e a represa da vila: só no meio dela as duas existem ao mesmo tempo. */
+export const SERRA = { x0: 412, x1: 480 };
 /** Mostra só o que está perto o bastante para valer a pena. */
 export function nivelDeDetalhe(x, z, miudo = NIVEL.det, vista = NIVEL.base) {
-  for (let i = 0; i < pedacos.length; i++) { const p = pedacos[i], dx = p.x - x, dz = p.z - z, d = p.r + Math.min(p.d, p.d > 300 ? vista : (p.d * miudo) / NIVEL.det); p.o.visible = dx * dx + dz * dz < d * d; }
+  const vila = x < SERRA.x1, leste = x > SERRA.x0;
+  for (let i = 0; i < pedacos.length; i++) { const p = pedacos[i]; if (!((vila && p.vila) || (leste && p.leste))) { p.o.visible = false; continue; } const dx = p.x - x, dz = p.z - z, d = p.r + Math.min(p.d, p.d > 300 ? vista : (p.d * miudo) / NIVEL.det); p.o.visible = dx * dx + dz * dz < d * d; }
 }
-export function registraPedaco(o, d) { const e = o.geometry.boundingSphere; pedacos.push({ o, x: e.center.x, z: e.center.z, r: e.radius, d }); }
+export function registraPedaco(o, d) {
+  const e = o.geometry.boundingSphere, P = o.geometry.attributes.position.array; let a = 1e9, b = -1e9; for (let i = 0; i < P.length; i += 3) { if (P[i] < a) a = P[i]; if (P[i] > b) b = P[i]; }
+  pedacos.push({ o, x: e.center.x, z: e.center.z, r: e.radius, d, vila: d > 1e6 || a < SERRA.x1 - 12, leste: d > 1e6 || b > SERRA.x0 + 8 });
+}
 
 /** Cenário parado, dividido em blocos: o que está fora da tela não é desenhado, e miudeza só aparece de perto. */
 export class Obra {

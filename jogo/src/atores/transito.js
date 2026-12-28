@@ -12,7 +12,7 @@ import { montado, garupa } from './poses.js';
 import { sorteia } from './tipos.js';
 
 const { sin, cos, abs, hypot, sqrt, min, max, atan2 } = Math, r = sorteador(515), N = GRAFO.nos, viz = N.map(() => []);
-for (const [a, b, peso] of GRAFO.arestas) if (peso < 3 && !noCondominio(N[a].x, N[a].z) && !noCondominio(N[b].x, N[b].z)) { viz[a].push(b); viz[b].push(a); }
+for (const [a, b, peso] of GRAFO.arestas) if (peso < 3 && !N[a].solta && !N[b].solta && !noCondominio(N[a].x, N[a].z) && !noCondominio(N[b].x, N[b].z)) { viz[a].push(b); viz[b].push(a); }
 const NOS = N.map((_, i) => i).filter((i) => viz[i].length), subida = (a, b) => N[a].morro || N[b].morro;
 /** Centro de cada faixa de quem vai de a para b, do meio da rua para fora. */
 const pistas = (a, b) => FAIXAS(subida(a, b) ? 5 : emX(a, b) ? N[a].mz : N[a].mx).meio;

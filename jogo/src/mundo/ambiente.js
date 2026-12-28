@@ -1,7 +1,8 @@
 // Céu, sol, lua, mar, lagoa, rua alagada e pipas. A hora do dia manda em tudo aqui.
 import * as THREE from 'three';
 import { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA, LAGOA, BEIRA_MAR, ENCHENTE } from './mapa.js';
-import { Malha, nivelDeDetalhe } from './malha.js';
+import { REP, GRADE_BEIRA, terra } from './represa.js';
+import { Malha, nivelDeDetalhe, SERRA } from './malha.js';
 import { SOL, LUZ, forcaDaSombra } from './luz.js';
 import { Sombras } from './sombra.js';
 import { reflexoDoCeu } from './texturas.js';
@@ -127,6 +128,31 @@ export function criaAmbiente(cena, r) {
   { const e = ENCHENTE; agua(new THREE.PlaneGeometry(e.x1 - e.x0, e.z1 - e.z0 - 0.1), (e.x0 + e.x1) / 2, NIVEL_ENCHENTE, (e.z0 + e.z1) / 2, 1, parada('vec3(.40,.31,.19)', '.88')); }
   agua(new THREE.CircleGeometry(1, 40).scale(LAGOA.rx * 1.16, LAGOA.rz * 1.16, 1), LAGOA.x, NIVEL_LAGOA, LAGOA.z, 1, parada('vec3(.10,.33,.28)', '.9'));
 
+  // a represa: verde-esmeralda, clara no raso, com o paredão refletido. `fundo`: r = distância até a margem, g = fundura, b = altura da terra, a = distância até a margem, de longe
+  const G = GRADE_BEIRA, dl = new Uint8Array(G.l * G.a * 4); for (let j = 0; j < G.a; j++) for (let i = 0; i < G.l; i++) { const k = j * G.l + i, h = terra(REP.x0 + i * G.passo, REP.z0 + j * G.passo); dl[k * 4] = limita((G.d[k] + 14) / 18, 0, 1) * 255; dl[k * 4 + 1] = limita((REP.nivel - h) / 5.4, 0, 1) * 255; dl[k * 4 + 2] = limita((h - REP.nivel) / 36, 0, 1) * 255; dl[k * 4 + 3] = limita(-G.d[k] / 64, 0, 1) * 255; }
+  const fundo = new THREE.DataTexture(dl, G.l, G.a); fundo.magFilter = fundo.minFilter = THREE.LinearFilter; fundo.needsUpdate = true;
+  const L = { x0: 536, x1: 990, z0: -256, z1: 24 };
+  const lago = agua(new THREE.PlaneGeometry(L.x1 - L.x0, L.z1 - L.z0), (L.x0 + L.x1) / 2, REP.nivel, (L.z0 + L.z1) / 2, 1, `
+    uniform sampler2D fundo; uniform float qual; vec2 noFundo(vec2 p){ return (p - vec2(${REP.x0.toFixed(1)}, ${REP.z0.toFixed(1)}))/${G.passo.toFixed(1)}/vec2(${G.l}., ${G.a}.) + .5/vec2(${G.l}., ${G.a}.); }
+    void main(){
+      vec4 g = texture2D(fundo, noFundo(w.xz)); float m = g.r*18. - 14.; if (m > .9) discard;
+      vec3 V = cameraPosition - w; float d = length(V); V /= d; vec2 p = w.xz;
+      vec3 a = texture2D(nuvem, p*.034 + vec2(t*.008, -t*.006)).rgb, b = texture2D(nuvem, p*.15 + vec2(-t*.016, t*.012)).rgb; vec2 o = (a.rg - .5)*.20 + (b.gb - .5)*.26 + (texture2D(nuvem, p*.62 + vec2(t*.05, -t*.036)).rb - .5)*.34*smoothstep(150., 10., d);
+      vec3 N = normalize(vec3(o.x, 1.25 + d*.010, o.y)); float fr = .035 + .965*pow(1. - max(dot(N, V), 0.), 5.), dia = 1. - noite*.87;
+      vec3 c = mix(vec3(.23,.60,.41), vec3(.014,.225,.145), smoothstep(.04, .72, g.g)) * (.84 + .36*b.r) * dia;
+      vec3 R = reflect(-V, N); R.y = abs(R.y) + .02; vec3 e = ceuLimpo(R);
+      if (qual > .5 && fr > .07) { // o raio anda na água até a margem mais perto; lá, vê se a pedra é mais alta que ele
+        float s = 1.5, l = max(length(R.xz), .25), m2 = 9.; vec3 q; for (int i = 0; i < 8; i++) { q = w + R*s; m2 = texture2D(fundo, noFundo(q.xz)).a*64.; if (m2 < .5) break; s += max(m2*.97, 1.2)/l; }
+        if (m2 < 5.) { vec2 z = q.xz + R.xz/l*(m2 + 4.5); float h = texture2D(fundo, noFundo(z)).b*36. + ${REP.nivel.toFixed(1)}, f = smoothstep(-1., 2.2, h - q.y)*smoothstep(1.5, 6., h), k = texture2D(nuvem, vec2(z.x + z.y, q.y*4.)*.017).r;
+          e = mix(e, mix(vec3(.12,.22,.08), mix(vec3(.30,.21,.13), vec3(.60,.46,.31), k), smoothstep(.5, 3.5, h - q.y))*mix(vec3(1.), sol.yyy*.6 + .7, .7)*dia, f); }
+      }
+      c = mix(c, e, min(fr*.92, .8)); c += mix(vec3(1.,.92,.72), vec3(.55,.65,.9), noite)*pow(max(dot(R, sol), 0.), mix(210., 70., noite))*mix(1.5, .6, noite);
+      float esp = smoothstep(-.9, -.1, m + .28*sin(t*.9 + p.x*.6 + p.y*.5)) * smoothstep(.36, .62, b.r + .12); c = mix(c, vec3(.93,.96,.92)*mix(1., .3, noite), esp*.55);
+      c = mix(c, nevoa, smoothstep(110., 660., d)*.9);
+      gl_FragColor = vec4(c, mix(.42, 1., smoothstep(.02, .34, g.g)) * mix(1., .9, fr) * smoothstep(.9, .3, m));
+      #include <colorspace_fragment>
+    }`, { uniforms: { ...u, fundo: { value: fundo }, qual: LUZ.qual } });
+
   // ------------------------------------------------------------- pipas sobre o morro
   const mp = new Malha(), w = 0.9;
   for (const v of [1, -1]) mp.quad([0, -w * 1.2, 0], [w * v, 0, 0], [0, w, 0], [-w * v, 0, 0], '#ffffff');
@@ -151,8 +177,8 @@ export function criaAmbiente(cena, r) {
     /** Antes de desenhar: céu acompanha a câmera, blocos longe somem, sombras vencidas são refeitas. */
     atualiza(t, cam, foco, Q) {
       const p = cam.position; ceu.position.set(p.x, 0, p.z); ceu.updateMatrixWorld(); u.t.value = t;
-      sombra.passo(foco.x, foco.z, foco.vx, foco.vz); if (quadro++ % 8 === 0) nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista);
-      pipas.visible = this.dia && p.z < 60; if (!pipas.visible) return;
+      sombra.passo(foco.x, foco.z, foco.vx, foco.vz); if (quadro++ % 8 === 0) nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista); lago.visible = p.x > SERRA.x0;
+      pipas.visible = this.dia && p.z < 60 && p.x < SERRA.x0; if (!pipas.visible) return;
       for (let i = 0; i < 6; i++) {
         ob.position.set(-85 + i * 33 + Math.sin(t * 0.5 + i * 2) * 5, 42 + (i % 3) * 6 + Math.sin(t * 0.8 + i) * 2.5, -120 - (i % 2) * 40 + Math.cos(t * 0.4 + i) * 4);
         ob.rotation.set(0.2, Math.sin(t * 0.6 + i) * 0.5, Math.sin(t * 1.6 + i * 1.3) * 0.35);
