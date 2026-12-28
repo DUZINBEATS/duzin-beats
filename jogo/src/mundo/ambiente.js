@@ -1,6 +1,6 @@
 // Céu, sol, lua, mar, lagoa, rua alagada e pipas. A hora do dia manda em tudo aqui.
 import * as THREE from 'three';
-import { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA, LAGOA } from './mapa.js';
+import { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA, LAGOA, BEIRA_MAR, ENCHENTE } from './mapa.js';
 import { Malha, nivelDeDetalhe } from './malha.js';
 import { SOL, LUZ, forcaDaSombra } from './luz.js';
 import { Sombras } from './sombra.js';
@@ -97,9 +97,9 @@ export function criaAmbiente(cena, r) {
 
   // ------------------------------------------------------------- águas
   const agua = (geo, x, y, z, ordem, frag, op = {}) => { const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: VERT, fragmentShader: `varying vec3 w; uniform vec3 nevoa; ${CEU} ${frag}`, ...op })); m.position.set(x, y, z); m.renderOrder = ordem; m.updateMatrixWorld(); m.matrixAutoUpdate = false; cena.add(m); return m; };
-  const mar = agua(new THREE.PlaneGeometry(2400, 760), 0, NIVEL_MAR, 130 + 380, 2, `
+  const mar = agua(new THREE.PlaneGeometry(2400, 760), 0, NIVEL_MAR, BEIRA_MAR - 5 + 380, 2, `
     void main(){
-      float beira = 133.8 + 1.1*sin(t*.55 + w.x*.045) + .5*sin(w.x*.21 + t*.9), f = w.z - beira;
+      float beira = ${BEIRA_MAR.toFixed(2)} + 1.1*sin(t*.55 + w.x*.045) + .5*sin(w.x*.21 + t*.9), f = w.z - beira;
       if (f < 0.) discard;
       vec3 V = cameraPosition - w; float d = length(V); V /= d; vec2 p = w.xz;
       vec3 a = texture2D(nuvem, p*.021 + vec2(t*.006, -t*.012)).rgb, b = texture2D(nuvem, p*.083 + vec2(-t*.018, -t*.02)).rgb;
@@ -124,7 +124,7 @@ export function criaAmbiente(cena, r) {
       c = mix(c, nevoa, smoothstep(90., 640., d)); gl_FragColor = vec4(c, ${turva});
       #include <colorspace_fragment>
     }`;
-  agua(new THREE.PlaneGeometry(54, 9.9), -35, NIVEL_ENCHENTE, -50, 1, parada('vec3(.40,.31,.19)', '.88'));
+  { const e = ENCHENTE; agua(new THREE.PlaneGeometry(e.x1 - e.x0, e.z1 - e.z0 - 0.1), (e.x0 + e.x1) / 2, NIVEL_ENCHENTE, (e.z0 + e.z1) / 2, 1, parada('vec3(.40,.31,.19)', '.88')); }
   agua(new THREE.CircleGeometry(1, 40).scale(LAGOA.rx * 1.16, LAGOA.rz * 1.16, 1), LAGOA.x, NIVEL_LAGOA, LAGOA.z, 1, parada('vec3(.10,.33,.28)', '.9'));
 
   // ------------------------------------------------------------- pipas sobre o morro

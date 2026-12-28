@@ -5,6 +5,7 @@ import { eventos } from '../nucleo/eventos.js';
 import { reais } from '../nucleo/util.js';
 import { som } from '../nucleo/som.js';
 import { SINAIS, haQuanto, madrugada } from '../mundo/sinais.js';
+import { MEIA } from '../mundo/medida.js';
 
 const { abs, sin } = Math;
 export const INFRACOES = { sinal: { nome: 'Avançou o sinal vermelho', valor: 29347, pontos: 7 } };
@@ -17,10 +18,10 @@ export function multa(tipo) {
 export class Fiscal {
   constructor(jogo) { this.jogo = jogo; this.k = -1; this.emX = false; this.fora = false; }
   passo() {
-    const v = this.jogo.jogador.veiculo; if (!v || madrugada(estado.tempo.hora)) { this.k = -1; return; } let s = null; for (const q of SINAIS) if (abs(v.x - q.x) < 18 && abs(v.z - q.z) < 20) { s = q; break; } if (!s) { this.k = -1; return; }
+    const v = this.jogo.jogador.veiculo; if (!v || madrugada(estado.tempo.hora)) { this.k = -1; return; } let s = null; for (const q of SINAIS) if (abs(v.x - q.x) < 22 && abs(v.z - q.z) < 26) { s = q; break; } if (!s) { this.k = -1; return; }
     // passou da faixa de pedestre para dentro do cruzamento com o sinal fechado para ele?
-    const emX = abs(sin(v.yaw)) > 0.707, a = emX ? v.x - s.x : v.z - s.z, vel = emX ? v.vx : v.vz, l = abs(emX ? v.z - s.z : v.x - s.x), fora = abs(a) > (emX ? 5 : s.m) + 1.2;
-    if (this.k === s.k && this.emX === emX && this.fora && !fora && l < (emX ? s.m : 5) + 0.4 && vel * a < 0 && abs(vel) > 1.4 && haQuanto(s.k, emX, this.jogo.t) > 0.35) this._furou(s, v); this.k = s.k; this.emX = emX; this.fora = fora;
+    const emX = abs(sin(v.yaw)) > 0.707, a = emX ? v.x - s.x : v.z - s.z, vel = emX ? v.vx : v.vz, l = abs(emX ? v.z - s.z : v.x - s.x), fora = abs(a) > (emX ? MEIA.rua : s.m) + 1.2;
+    if (this.k === s.k && this.emX === emX && this.fora && !fora && l < (emX ? s.m : MEIA.rua) + 0.4 && vel * a < 0 && abs(vel) > 1.4 && haQuanto(s.k, emX, this.jogo.t) > 0.35) this._furou(s, v); this.k = s.k; this.emX = emX; this.fora = fora;
   }
   _furou(s, v) {
     const hud = this.jogo.hud; eventos.emite('infracao', { tipo: 'sinal', x: v.x, z: v.z });

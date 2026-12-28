@@ -41,7 +41,7 @@ export class Rastro {
   poeira(x, y, z, vx, vz, f = 1) { const c = COR_CHAO[tipoEm(x, z)] ?? [0.5, 0.48, 0.45]; this.solta(x + (random() - 0.5) * 0.2, y + 0.12, z + (random() - 0.5) * 0.2, vx + (random() - 0.5) * 0.8, 0.5 + random() * 0.7, vz + (random() - 0.5) * 0.8, 0.35 + 0.25 * f, 1.5 + f, 0.7 + random() * 0.6, 0.3 + 0.16 * f, c[0], c[1], c[2]); }
   /** Respingo da cor da água dali: limpa no mar e na lagoa, barrenta na enchente. */
   gotas(x, y, z, n, f, vx = 0, vz = 0) {
-    const barro = z < 40 && z > -70 && x < 60, r = barro ? 0.55 : 0.84, g = barro ? 0.48 : 0.93, b = barro ? 0.37 : 0.94;
+    const barro = z < 40 && z > -76 && x < 60, r = barro ? 0.55 : 0.84, g = barro ? 0.48 : 0.93, b = barro ? 0.37 : 0.94;
     for (let i = 0; i < n * 2; i++) { const a = random() * 6.28, v = (0.4 + random()) * f; this.solta(x + cos(a) * 0.12, y, z + sin(a) * 0.12, vx + cos(a) * v, (0.7 + random() * 1.1) * f, vz + sin(a) * v, 0.016 + random() * random() * 0.045, 0.02, 0.35 + random() * 0.3, 0.6, r, g, b, { peso: 9.8, arrasto: 0.3, duro: 1 }); }
     this.solta(x, y + 0.05, z, vx * 0.5, 0.75 * f, vz * 0.5, 0.18 + 0.14 * f, 0.9 + f * 0.5, 0.42, 0.13, r, g, b, { peso: 4 });
   }

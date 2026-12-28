@@ -3,7 +3,8 @@ import { Fachada } from './malha.js';
 import { TX, material } from './texturas.js';
 import { K, r, Y, em, placa, luz, faixa, fio, catenaria, arvore, coqueiro, banco, lixeira, sacos, mesa, guardaSol, bandeirinhas, poste, lampiao, vaga, grade, poeCaixa, relevo, tipoEm, T, CONCRETO, TINTAS } from './pecas.js';
 import { casa, loja, predio, fileira } from './predios.js';
-import { QUADRAS, BURACOS, quadra } from './mapa.js';
+import { QUADRAS, BURACOS, quadra } from './planta.js';
+import { aqui } from './medida.js';
 
 // ---------------------------------------------------------------- quarteirões de casas e comércio
 const L = (w, op) => ({ w, op, faz: loja }), P = (w, op) => ({ w, op, faz: predio }), auto = (peso) => ({ peso }), vazio = (w) => ({ w, faz: () => {} });
@@ -32,13 +33,14 @@ export function quarteiroes() {
 
 // ---------------------------------------------------------------- feira livre (rua x = 0)
 export function patioDaOficina() { vaga(37.3, 29.7, Math.PI / 2 + 0.12, 'moto', '#2f6fa8'); } // moto no conserto, em cima da mancha de óleo
+/** A Rua da Feira. Já escrita na medida do mundo: barraca não estica com a rua, ela chega mais perto do freguês. */
 export function feira() {
   const FRUTA = [['#f08a24', '#f4c543', '#6db33f'], ['#d8332f', '#8fbd5e', '#e9d3a4'], ['#f4d03f', '#7a3fa1', '#e67b58'], ['#6db33f', '#c03a2b', '#f08a24']]; material(TX.FRUTA, FRUTA.flat());
   const LONA = [['#d8433b', '#fbf1dc'], ['#2f86c4', '#fbf1dc'], ['#2f9a63', '#fbf1dc'], ['#e9a21f', '#fbf1dc'], ['#7a3fa0', '#fbf1dc']];
   let k = 0;
-  for (let z = -37; z < 7; z += 4.9, k++) for (const s of [-1, 1]) {
+  for (let z = -40.5; z < 3.5; z += 4.9, k++) for (const s of [-1, 1]) {
     if (s > 0 && k === 4) continue; // vão para atravessar
-    const m = em(s, z), xi = s * 1.95, xf = s * 4.1, a = Math.min(xi, xf), b = Math.max(xi, xf), z1 = z + 3.7, L2 = LONA[(k + (s > 0 ? 2 : 0)) % 5];
+    const m = em(s, z), xi = s * 2.9, xf = s * 5.05, a = Math.min(xi, xf), b = Math.max(xi, xf), z1 = z + 3.7, L2 = LONA[(k + (s > 0 ? 2 : 0)) % 5];
     for (const x of [a + 0.05, b - 0.05]) for (const q of [z + 0.05, z1 - 0.05]) m.bloco(x, 1.2, q, 0.06, 2.4, 0.06, '#8b8b90');
     m.caixa(a + 0.1, 0.62, z + 0.1, b - 0.1, 0.72, z1 - 0.1, '#c98d52', { fundo: true });
     const za = z + 0.1, zb = z1 - 0.1; m.quad([xi, 0.05, zb], [xi, 0.05, za], [xi, 0.7, za], [xi, 0.7, zb], L2[0], 0.85, 1); m.quad([xi, 0.05, za], [xi, 0.05, zb], [xi, 0.7, zb], [xi, 0.7, za], L2[0], 0.85, 1);
@@ -54,13 +56,15 @@ export function feira() {
     if (k % 3 === 1) placa({ texto: ['BANANA R$ 5 A DÚZIA', 'PASTEL + CALDO R$ 12', 'MAMÃO DOCE 3 POR 10'][(k + (s > 0 ? 1 : 0)) % 3], fundo: '#fbf1dc', tinta: '#c0392b', estilo: 'mao' }, xi - s * 0.02, 1.62, (z + z1) / 2, 1.9, 0.42, (-s * Math.PI) / 2);
     luz((a + b) / 2, 2.2, (z + z1) / 2, '#ffe0a8', 6, 0.8, 0.2);
   }
-  for (const z of [10.5, -40.5]) for (const s of [-1, 1]) { // cavaletes: carro não entra, moto passa no meio
-    const m = em(s, z), a = s > 0 ? 0.82 : -4.6, b = s > 0 ? 4.6 : -0.82;
-    for (let i = 0; i < 6; i++) m.bloco(a + ((b - a) * (i + 0.5)) / 6, 0.85, z, (b - a) / 6, 0.22, 0.06, i % 2 ? '#fbf1dc' : '#e0622f'); for (const x of [a + 0.3, b - 0.3]) m.bloco(x, 0.45, z, 0.08, 0.9, 0.5, '#e0622f');
-    poeCaixa(a, b, z - 0.12, z + 0.12, 1).fina = true;
+  for (const z of [7, -44]) for (const s of [-1, 1]) { // cavaletes: carro não entra, moto passa no meio
+    const m = em(s, z); for (const [p, q] of [[0.64, 3.9], [4.1, 7.35]]) {
+      const a = s > 0 ? p : -q, b = s > 0 ? q : -p; for (let i = 0; i < 5; i++) m.bloco(a + ((b - a) * (i + 0.5)) / 5, 0.85, z, (b - a) / 5, 0.22, 0.06, i % 2 ? '#fbf1dc' : '#e0622f'); for (const x of [a + 0.3, b - 0.3]) m.bloco(x, 0.45, z, 0.08, 0.9, 0.5, '#e0622f');
+      poeCaixa(a, b, z - 0.12, z + 0.12, 1).fina = true;
+    }
+    for (const x of [8.7, 10.55]) { m.cil(s * x, Y, z, 0.13, 0.12, 0.72, 8, '#a8a196'); m.cil(s * x, Y + 0.72, z, 0.12, 0.04, 0.09, 8, '#efc02f'); poeCaixa(s * x - 0.13, s * x + 0.13, z - 0.13, z + 0.13, 1).fina = true; } // frade na calçada
   }
-  const fl = { texto: 'FEIRA LIVRE', sub: 'CARRO NÃO PASSA', fundo: '#e9a21f', tinta: '#7a1f1a', borda: '#7a1f1a' }; placa(fl, 2.7, 1.02, 10.6, 2.6, 0.85, 0, true); placa(fl, -2.7, 1.02, -40.6, 2.6, 0.85, 0, true);
-  for (const z of [11.5, -8, -24, -41]) { bandeirinhas([-5.4, 5.6, z], [5.4, 5.6, z + 1]); for (const x of [-5.4, 5.4]) { em(x, z).bloco(x, 2.9, z + (x > 0 ? 1 : 0), 0.1, 5.6, 0.1, '#7a573a'); poeCaixa(x - 0.1, x + 0.1, z - 0.1, z + 1.1).fina = true; } }
+  const fl = { texto: 'FEIRA LIVRE', sub: 'CARRO NÃO PASSA', fundo: '#e9a21f', tinta: '#7a1f1a', borda: '#7a1f1a' }; placa(fl, 2.7, 1.02, 7.1, 2.6, 0.85, 0, true); placa(fl, -2.7, 1.02, -44.1, 2.6, 0.85, 0, true);
+  for (const z of [8.5, -3, -14.5, -27.5, -44.6]) { bandeirinhas([-7.9, 5.6, z], [7.9, 5.6, z + 1]); for (const x of [-7.9, 7.9]) { em(x, z).bloco(x, 2.9, z + (x > 0 ? 1 : 0), 0.1, 5.6, 0.1, '#7a573a'); poeCaixa(x - 0.1, x + 0.1, z - 0.1, z + 1.1).fina = true; } }
 }
 
 // ---------------------------------------------------------------- campo de várzea (C1)
@@ -175,6 +179,6 @@ export function miudezas() {
   for (const [x, z, yaw] of [[-61, 27.7, Math.PI], [119.5, 80.3, 0], [-179, 53.4, 0], [172.4, 27.7, Math.PI], [-300, 27.7, Math.PI], [68 - 6.4, 11.6, 0]]) {
     const s = Math.sin(yaw), c = Math.cos(yaw), m = em(x, z), zf = z + c * 0.36; m.caixa(x - 0.5, Y, z - 0.34, x + 0.5, Y + 2.2, z + 0.34, '#22304f'); m.quad(...(c > 0 ? [[x - 0.34, Y + 1.05, zf], [x + 0.34, Y + 1.05, zf], [x + 0.34, Y + 1.6, zf], [x - 0.34, Y + 1.6, zf]] : [[x + 0.34, Y + 1.05, zf], [x - 0.34, Y + 1.05, zf], [x - 0.34, Y + 1.6, zf], [x + 0.34, Y + 1.6, zf]]), '#e9f4ff');
     m.bloco(x, Y + 0.92, z + c * 0.4, 0.7, 0.05, 0.2, '#8f9399'); placa({ texto: 'SAQUE DA VILA', fundo: '#e9a21f', tinta: '#22304f', acesa: 0.9 }, x, Y + 1.78, z + c * 0.35, 0.96, 0.32, yaw);
-    poeCaixa(x - 0.5, x + 0.5, z - 0.34, z + 0.34, Y + 2.2).fina = true; luz(x, Y + 1.7, z + c * 1, '#cfe4ff', 5, 0.9, 0.2); K.pontos.caixas.push({ x: x + s, z: z + c * 0.95, yaw: yaw + Math.PI });
+    poeCaixa(x - 0.5, x + 0.5, z - 0.34, z + 0.34, Y + 2.2).fina = true; luz(x, Y + 1.7, z + c * 1, '#cfe4ff', 5, 0.9, 0.2); const [X, Z] = aqui(x, z); K.pontos.caixas.push({ x: X + s, z: Z + c * 0.95, yaw: yaw + Math.PI });
   }
 }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { sorteador, limita } from '../nucleo/util.js';
 import { altura, LIMITE } from './mapa.js';
+import { W } from './medida.js';
 import { eventos } from '../nucleo/eventos.js';
 import { Malha } from './malha.js';
 
@@ -13,8 +14,8 @@ export class Soltos {
     const laranja = new Malha(); laranja.bolota(0, 0.09, 0, 0.09, 0.09, 0.09, '#f08a24', { det: 0, irreg: 0.05 });
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const L = { caixote: [], cone: [], laranja: [] };
-    for (let k = 0; k < 12; k++) { const s = k % 2 ? 1 : -1, z = -33 + k * 3.4; L.caixote.push([s * r.entre(1.25, 1.5), z, r.entre(0, 6)]); if (k % 3 === 0) for (let j = 0; j < 4; j++) L.laranja.push([s * r.entre(0.9, 1.6), z + 1 + r.entre(-0.6, 0.6), 0]); }
-    for (const [x, z] of [[-0.6, 11.3], [0.62, 11.9], [-0.6, -41.6], [73.2, -13.4], [72.6, -18.6], [70.2, -13.6], [26, 116], [26, 120]]) L.cone.push([x, z, 0]);
+    for (let k = 0; k < 12; k++) { const s = k % 2 ? 1 : -1, z = -36.5 + k * 3.4; L.caixote.push([s * r.entre(2.1, 2.5), z, r.entre(0, 6)]); if (k % 3 === 0) for (let j = 0; j < 4; j++) L.laranja.push([s * r.entre(1.2, 2.4), z + 1 + r.entre(-0.6, 0.6), 0]); }
+    L.cone.push([-1.1, 7.9, 0], [1.3, 8.4, 0], [-1.2, -45.1, 0]); for (const [x, z] of [[73.2, -13.4], [72.6, -18.6], [71.4, -13.6], [26, 116], [26, 120]]) { const p = W(x, z); L.cone.push([p.x, p.z, 0]); }
     this.lotes = [[caixote, L.caixote], [cone, L.cone], [laranja, L.laranja]].map(([m, l]) => {
       const o = new THREE.InstancedMesh(m.geo(), mat, l.length); o.frustumCulled = false; cena.add(o);
       return { o, itens: l.map(([x, z, g]) => ({ x, z, y: altura(x, z), vx: 0, vy: 0, vz: 0, rx: 0, ry: g, gx: 0, acordado: true })) };

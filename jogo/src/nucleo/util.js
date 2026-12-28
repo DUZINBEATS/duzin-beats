@@ -23,6 +23,8 @@ export function sorteador(semente) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  /** Volta (ou pula) para um ponto conhecido da sequência. */
+  r.semente = (v) => { s = v | 0; };
   r.entre = (a, b) => a + (b - a) * r();
   r.item = (l) => l[Math.floor(r() * l.length)];
   r.chance = (p) => r() < p;

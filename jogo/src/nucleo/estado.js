@@ -1,9 +1,10 @@
 // Tudo que precisa sobreviver a fechar o jogo. Nada de Three.js aqui dentro.
 import { eventos } from './eventos.js';
+import { W } from '../mundo/medida.js';
 
 const CHAVE = 'vila-maracuja.v2';
 const inicial = () => ({
-  versao: 1,
+  versao: 1, mapa: 2, // mapa 2 = rua larga: posição guardada antes disso está na planta e é levada para o lugar novo
   dinheiro: 0, // centavos
   extrato: [], // últimos lançamentos
   vida: { honesta: 0, errada: 0 }, // missões concluídas de cada lado
@@ -38,10 +39,13 @@ const inicial = () => ({
 const objeto = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const junta = (base, salvo) => { for (const k in salvo) base[k] = objeto(base[k]) && objeto(salvo[k]) ? junta(base[k], salvo[k]) : salvo[k]; return base; };
 
+/** A rua alargou: moto, bicicleta e destino marcado mudam junto, para ninguém achar a Magrela dentro de uma parede. */
+function muda(s) { for (const p of [...Object.values(s.garagem ?? {}), s.celular?.destino, s.onde]) if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) Object.assign(p, W(p.x, p.z)); s.mapa = 2; }
+
 function carrega() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (salvo?.versao === 1) return junta(inicial(), salvo);
+    if (salvo?.versao === 1) { if (!(salvo.mapa >= 2)) muda(salvo); return junta(inicial(), salvo); }
   } catch { /* sem armazenamento: joga sem salvar */ }
   return inicial();
 }

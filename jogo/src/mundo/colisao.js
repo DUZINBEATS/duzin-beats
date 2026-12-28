@@ -1,4 +1,6 @@
 // Caixas paradas numa grade espacial + corpos móveis (trânsito) numa lista curta.
+import { aquiCaixa } from './medida.js';
+
 const LADO = 8;
 const grade = new Map();
 const chave = (i, j) => i * 4096 + j;
@@ -7,6 +9,7 @@ export const caixas = [];
 export const moveis = [];
 
 export function poeCaixa(x0, x1, z0, z1, topo = 99, base = -99) {
+  [x0, x1, z0, z1] = aquiCaixa(x0, x1, z0, z1); // quem constrói na planta põe a caixa no mundo
   const c = { x0, x1, z0, z1, topo, base };
   caixas.push(c);
   for (let i = Math.floor(x0 / LADO); i <= Math.floor(x1 / LADO); i++)

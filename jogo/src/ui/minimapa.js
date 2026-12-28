@@ -1,9 +1,9 @@
 // Mapa com cara de foto aérea: pré-desenhado uma vez; por quadro só gira e cola um recorte.
-import { RETANGULOS, T, LOCAIS, MUNDO } from '../mundo/mapa.js';
+import { RETANGULOS, T, LOCAIS, MUNDO, BEIRA_MAR } from '../mundo/mapa.js';
 import { caixas } from '../mundo/colisao.js';
 import { sorteador } from '../nucleo/util.js';
 
-const E = 2, X0 = MUNDO.x0, Z0 = MUNDO.z0, W = MUNDO.x1 - X0, H = MUNDO.z1 - Z0, FIM_AREIA = 134, { sin, cos, abs, min } = Math;
+const E = 2, X0 = MUNDO.x0, Z0 = MUNDO.z0, W = MUNDO.x1 - X0, H = MUNDO.z1 - Z0, FIM_AREIA = BEIRA_MAR, { sin, cos, abs, min } = Math;
 const COR = { [T.MATO]: '#4b5f35', [T.ASFALTO]: '#54565a', [T.CALCADA]: '#a29d92', [T.LOTE]: '#8f8574', [T.TERRA]: '#94704c', [T.AREIA]: '#d8c594', [T.VIELA]: '#6d6c6b', [T.ESCADA]: '#8d857b', [T.CALCADAO]: '#c2b9a7', [T.MORRO]: '#6b6543', [T.GRAMA]: '#5f7d3c', [T.BECO]: '#7b7671', [T.DEGRAU]: '#837d76', [T.PARALELO]: '#77716a', [T.DECK]: '#8a6746' };
 const D = (p) => new Path2D(p);
 /** Desenhinho de cada lugar, numa caixa de 24. */
@@ -26,7 +26,7 @@ export class Minimapa {
     for (let k = 0; k < 5200; k++) { const x = X0 + r() * W, z = Z0 + r() * (FIM_AREIA - Z0); g.fillStyle = r() < 0.5 ? 'rgba(0,0,0,.09)' : 'rgba(255,255,255,.06)'; const s = r.entre(0.6, 3.4); g.fillRect(x, z, s, s); }
     // telhados: sombra, telha/laje/zinco e a cumeeira
     const l = caixas.filter((c) => c.topo > 2.5 && !(c.base > 1) && c.x1 - c.x0 > 2.2 && c.z1 - c.z0 > 2.2 && c.x1 - c.x0 < 46); g.fillStyle = 'rgba(0,0,0,.42)'; for (const c of l) g.fillRect(c.x0 + 0.9, c.z0 + 1, c.x1 - c.x0, c.z1 - c.z0);
-    for (const c of l) { const morro = c.z1 < -58, w = c.x1 - c.x0, d = c.z1 - c.z0; g.fillStyle = r.item(morro ? ['#a6694b', '#8f8a84', '#9b958d', '#b0704f', '#77828a', '#a89f94'] : ['#a55a3b', '#b0663f', '#9a948b', '#8a5038', '#a7a199', '#6d7a80']); g.fillRect(c.x0, c.z0, w, d); g.fillStyle = 'rgba(255,255,255,.13)'; w > d ? g.fillRect(c.x0, c.z0, w, d / 2) : g.fillRect(c.x0, c.z0, w / 2, d); if (r() < 0.3) { g.fillStyle = '#3f7fb5'; g.beginPath(); g.arc(c.x0 + w * r.entre(0.25, 0.75), c.z0 + d * r.entre(0.25, 0.75), 0.75, 0, 7); g.fill(); } }
+    for (const c of l) { const morro = c.z1 < -75, w = c.x1 - c.x0, d = c.z1 - c.z0; g.fillStyle = r.item(morro ? ['#a6694b', '#8f8a84', '#9b958d', '#b0704f', '#77828a', '#a89f94'] : ['#a55a3b', '#b0663f', '#9a948b', '#8a5038', '#a7a199', '#6d7a80']); g.fillRect(c.x0, c.z0, w, d); g.fillStyle = 'rgba(255,255,255,.13)'; w > d ? g.fillRect(c.x0, c.z0, w, d / 2) : g.fillRect(c.x0, c.z0, w / 2, d); if (r() < 0.3) { g.fillStyle = '#3f7fb5'; g.beginPath(); g.arc(c.x0 + w * r.entre(0.25, 0.75), c.z0 + d * r.entre(0.25, 0.75), 0.75, 0, 7); g.fill(); } }
     this.fundo = f;
   }
   /** alvo = objetivo; marcas = [{x, z, cor, icone, tam, longe}]: missões abertas e o que se mexe (polícia, encontro, corrida). */

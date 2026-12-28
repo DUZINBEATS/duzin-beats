@@ -14,9 +14,9 @@ import { mapaDeReflexo, LUZ, Clarao } from './mundo/luz.js';
 import { criaAmbiente } from './mundo/ambiente.js';
 import { CASA, naCasa } from './mundo/casa.js';
 import { Soltos } from './mundo/soltos.js';
-import { rota, Setas, Marco } from './mundo/gps.js';
+import { rota, naMao, Setas, Marco } from './mundo/gps.js';
 import { livre, caixas } from './mundo/colisao.js';
-import { altura, agua, tipoEm, T, LOMBADAS, GRAFO, ruaEm, zonaEm } from './mundo/mapa.js';
+import { altura, agua, tipoEm, T, LOMBADAS, GRAFO, BEIRA_MAR, ruaEm, zonaEm } from './mundo/mapa.js';
 import { Elenco } from './atores/elenco.js';
 import { Frota } from './atores/frota.js';
 import { Veiculo } from './atores/veiculo.js';
@@ -72,7 +72,7 @@ export class Jogo {
   /** Mede o aparelho com a rua cheia na tela e escolhe o gráfico antes de o jogo aparecer. */
   async _calibra() {
     const R = this.ritmo, fixo = /q([0-2])/.exec(location.hash), gl = this.r.getContext(), px = new Uint8Array(4), c = this.camera.c; await R.mede(); R.prende(estado.opcoes.grafico); if (fixo) { R.modo = 'fixo'; this.qualidade(+fixo[1], min(devicePixelRatio || 1, 1.5)); return; }
-    const desenha = () => { const t = performance.now(); c.position.set(14, 3.4, 23); c.lookAt(2, 7, -70); this.camera._lente(1, 62, this.w / this.h); c.updateMatrixWorld(); for (const p of this.pedestres.gente) p.fora = false; this.elenco.comeca(); this.frota.comeca(c); this.transito.desenha(this.frota, this.elenco, this.camera, false); this.estacionados.desenha(this.frota, this.elenco, this.camera); this.pedestres.desenha(this.elenco, this.camera, 0); this.elenco.termina(); this.frota.termina(); this.ambiente.atualiza(0, c, { x: 10, z: 10 }, this.Q); this.r.render(this.cena, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+    const desenha = () => { const t = performance.now(); c.position.set(16, 3.4, 25); c.lookAt(2, 7, -84); this.camera._lente(1, 62, this.w / this.h); c.updateMatrixWorld(); for (const p of this.pedestres.gente) p.fora = false; this.elenco.comeca(); this.frota.comeca(c); this.transito.desenha(this.frota, this.elenco, this.camera, false); this.estacionados.desenha(this.frota, this.elenco, this.camera); this.pedestres.desenha(this.elenco, this.camera, 0); this.elenco.termina(); this.frota.termina(); this.ambiente.atualiza(0, c, { x: 10, z: 10 }, this.Q); this.r.render(this.cena, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
     await R.calibra(async (q, d) => { this.qualidade(q, d); const l = []; for (let k = 0; k < 9; k++) { const ms = desenha(); if (k > 1 || ms > 90) l.push(ms); if (ms > 90) break; if (k % 3 === 2) await new Promise((f) => setTimeout(f, 0)); } return l.sort((a, b) => a - b)[l.length >> 1]; });
   }
 
@@ -81,7 +81,7 @@ export class Jogo {
   pessoa(id) { return this.pedestres.nomeados[id]; }
   /** Cria no mundo o que está na garagem salva. */
   meus() {
-    let k = 0; for (const id in estado.garagem) { if (this.veiculo(id) || estado.garagem[id].patio) continue; const g = estado.garagem[id], M = MODELOS[g.modelo ?? id], p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: 26.5, yaw: Math.PI / 2 }; k++; const v = new Veiculo({ id, modelo: g.modelo ?? id, x: p.x, z: p.z, yaw: p.yaw, cor: g.cor, visual: g.visual, dono: 'meu', combustivel: estado.tanque[id] ?? 1 }); v.dano = estado.dano[id] ?? 0; v.leva(p.x, p.z, p.yaw); this.veiculos.push(v); }
+    let k = 0; for (const id in estado.garagem) { if (this.veiculo(id) || estado.garagem[id].patio) continue; const g = estado.garagem[id], M = MODELOS[g.modelo ?? id], p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: CASA.porta.z - 2, yaw: Math.PI / 2 }; k++; const v = new Veiculo({ id, modelo: g.modelo ?? id, x: p.x, z: p.z, yaw: p.yaw, cor: g.cor, visual: g.visual, dono: 'meu', combustivel: estado.tanque[id] ?? 1 }); v.dano = estado.dano[id] ?? 0; v.leva(p.x, p.z, p.yaw); this.veiculos.push(v); }
   }
   poeVeiculo(op) { const v = op instanceof Veiculo ? op : new Veiculo(op); v.leva(v.x, v.z, v.yaw); this.veiculos.push(v); return v; }
   tiraVeiculo(v) { const i = this.veiculos.indexOf(v); if (i >= 0) this.veiculos.splice(i, 1); if (this.jogador.veiculo === v) this.jogador.desmonta(); }
@@ -96,7 +96,7 @@ export class Jogo {
     const rua = (x, z) => { const t = tipoEm(x, z); return t === T.ASFALTO || t === T.PARALELO; }; let P = null; for (let d = 1; d < 17 && !P; d += 0.8) for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.2832, x = j.x + sin(a) * d, z = j.z + cos(a) * d; if (rua(x, z) && abs(altura(x, z) - altura(j.x, j.z)) < 1) { P = { x, z }; break; } } if (!P) return null;
     let nx = 0, nz = 0; for (let k = 1; k < 12; k++) { nx += rua(P.x + k, P.z) + rua(P.x - k, P.z); nz += rua(P.x, P.z + k) + rua(P.x, P.z - k); } const emX = nx >= nz, lado = (emX ? j.z - P.z : j.x - P.x) >= 0 ? 1 : -1, off = carro ? 1.05 : 0.75;
     for (const s of [0, 1.6, -1.6, 3.2, -3.2, 5, -5, 7, -7, 9.5, -9.5, 12, -12]) {
-      const px = emX ? P.x + s : P.x, pz = emX ? P.z : P.z + s; if (!rua(px, pz)) continue; let q = 0; while (q < 9 && rua(px + (emX ? 0 : lado * q), pz + (emX ? lado * q : 0))) q += 0.1; if (q >= 9) continue; // cruzamento: não tem calçada deste lado
+      const px = emX ? P.x + s : P.x, pz = emX ? P.z : P.z + s; if (!rua(px, pz)) continue; let q = 0; while (q < 12.5 && rua(px + (emX ? 0 : lado * q), pz + (emX ? lado * q : 0))) q += 0.1; if (q >= 12.5) continue; // cruzamento: não tem calçada deste lado
       const x = emX ? px : px + lado * (q - off), z = emX ? pz + lado * (q - off) : pz, e = carro ? 1.7 : 0.7, r = carro ? 0.9 : 0.4; let ok = true; for (const o of [-e, 0, e]) if (!livre(x + (emX ? o : 0), z + (emX ? 0 : o), r, altura(x, z))) ok = false;
       for (const o of this.veiculos) if (o !== v && dist2d(o.x, o.z, x, z) < (carro ? 4 : 2)) ok = false; for (const o of this.transito.carros) if (dist2d(o.x, o.z, x, z) < 4.5) ok = false; if (ok) return { x, z, yaw: emX ? (lado * Math.PI) / 2 : lado > 0 ? Math.PI : 0 };
     }
@@ -180,7 +180,7 @@ export class Jogo {
     if (!j.veiculo && j.vel > 0.5) { const p = Math.floor(j.fase / Math.PI); if (p !== this._pe) { this._pe = p; if (!j.noAr) this._pisou(j); } }
     const usa = !entrada.bloqueada && entrada.pulso('interagir'); this.tCtx = (this.tCtx ?? 0) - dt; if (entrada.bloqueada || this.celular.aberto) this.contexto = null; else if (usa || this.tCtx <= 0) { this.tCtx = 0.09; this.contexto = this._contexto(); } if (this.contexto && usa) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
     // GPS: missão manda; sem missão, o lugar marcado no celular ou a próxima história
-    if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino; this.tRota -= dt; if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo, vale = a && (this.missoes.etapa || estado.celular.destino); this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) { estado.celular.destino = null; this.hud.aviso('Você chegou.', 2); } }
+    if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino; this.tRota -= dt; if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo, vale = a && (this.missoes.etapa || estado.celular.destino); this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; this.trilho = this.rota && naMao(this.rota); if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) { estado.celular.destino = null; this.hud.aviso('Você chegou.', 2); } }
     // solto na vila: o convite aparece um pouco e some; quem quer escolher abre o mapa ou a agenda
     if (!this.missoes.atual && !this.dialogo.aberto) { const s = this.missoes.sugestao(), id = s?.id ?? ''; if (id !== this.sug) { this.sug = id; this.tSug = 11; } this.tSug -= dt; this.hud.objetivo(s && this.tSug > 0 ? s.convite : null, s ? s.titulo : ''); }
     if ((this.tPinos = (this.tPinos ?? 0) - dt) <= 0) { this.tPinos = 0.5; this._marcas(); }
@@ -213,7 +213,7 @@ export class Jogo {
     if (abs(this.dpr - nitidez) > 0.01 || !this.w) { this.dpr = nitidez; this.redimensiona(); }
   }
   redimensiona() { const w = innerWidth, h = innerHeight; this.w = w; this.h = h; this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false); }
-  voo() { const a = this.t * 0.045 + 0.5, c = this.camera.c, x = sin(a) * 74, z = 34 + cos(a) * 66; c.position.set(x, 21 + sin(a * 1.7) * 6, z); c.lookAt(-x * 0.2, 7, -70); this.camera.yaw = Math.atan2(-x, -70 - z); this.camera._lente(1, 55, this.w / this.h); } // câmera passeando atrás da capa
+  voo() { const a = this.t * 0.045 + 0.5, c = this.camera.c, x = sin(a) * 82, z = 38 + cos(a) * 74; c.position.set(x, 21 + sin(a * 1.7) * 6, z); c.lookAt(-x * 0.2, 7, -84); this.camera.yaw = Math.atan2(-x, -84 - z); this.camera._lente(1, 55, this.w / this.h); } // câmera passeando atrás da capa
 
   /** Farol, lanterna e giroflex: mancha de luz no chão para os 4 mais importantes e clarão para todos por perto. */
   _farois(q) {
@@ -236,9 +236,9 @@ export class Jogo {
   }
   _cabine(v) { const m = (this._mCab ??= new THREE.Matrix4()); m.copy(v.raiz).multiply((this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)); this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null); }
   _tela(dt, v, cam) {
-    const viv = !this.dialogo.aberto && !cortina.fechada, a = this.alvo, j = this.jogador; $('hud').classList.toggle('conversa', !viv || !!this.semTela); this.marco.poe(viv && !this.semTela ? a : null, a?.raio); this.marco.atualiza(this.t, cam.c); this.setas.atualiza(viv ? this.rota : null, this.t);
+    const viv = !this.dialogo.aberto && !cortina.fechada, a = this.alvo, j = this.jogador; $('hud').classList.toggle('conversa', !viv || !!this.semTela); this.marco.poe(viv && !this.semTela ? a : null, a?.raio); this.marco.atualiza(this.t, cam.c); this.setas.atualiza(viv ? this.trilho : null, this.t);
     const k = (this.nTela = (this.nTela ?? -1) + 1) % 3, fora = v?.grau > 0.12 || v?.rl > 0.12; this.hud.atualiza(dt, cam.c, this.w, this.h); if (fora || this._grau) this.hud.grau(viv ? v : null); this._grau = fora;
     if (k === 0) { this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao }); this.hud.corrida(this.missoes.dados, this.missoes.etapa); } if (k === 1 && viv) this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota, LUZ.noite.value, v?.rapidez ?? 0);
-    if ((this.tSom = (this.tSom ?? 0) + dt) < 0.045) return; const ds = this.tSom; this.tSom = 0; if (!som.ligado) return; let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(ds, { veiculo: v, distMar: max(0, 128 - j.z), distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
+    if ((this.tSom = (this.tSom ?? 0) + dt) < 0.045) return; const ds = this.tSom; this.tSom = 0; if (!som.ligado) return; let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(ds, { veiculo: v, distMar: max(0, BEIRA_MAR - 6 - j.z), distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
   }
 }

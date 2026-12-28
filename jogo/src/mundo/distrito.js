@@ -2,7 +2,8 @@
 import { Fachada } from './malha.js';
 import { K, r, Y, em, placa, luz, faixa, fio, catenaria, arvore, arvoreLonge, arbusto, palmeira, coqueiro, cercaViva, muro, grade, banco, lixeira, sacos, mesa, lampiao, vaga, varal, laje, mureta, poeCaixa, relevo, tipoEm, T, CONCRETO, FERRO, VIDRO, VERDES, escurece } from './pecas.js';
 import { loja, predio, torre, sobrado, mansao, fileira, vitrine, casa } from './predios.js';
-import { CONDOMINIO, LAGOA, PIER, TRILHA, quadra, NIVEL_LAGOA } from './mapa.js';
+import { CONDOMINIO, LAGOA, PIER, quadra, NIVEL_LAGOA } from './planta.js';
+import { aqui, firme } from './medida.js';
 
 const L = (w, op) => ({ w, op, faz: loja }), auto = (peso) => ({ peso }), H = Math.PI / 2;
 /** Retângulo pintado no chão plano do quarteirão. */
@@ -114,7 +115,7 @@ export function chique() {
     const a = 166, b = 190, c = -10, m = em(178, 2), f = new Fachada(m, a, b, c, z1, 's', Y); m.caixa(a, Y, c, b, 6.4, 4, '#26252c', { ao: 0.85 }); m.caixa(a - 0.4, 5.4, 3.5, b + 0.4, 6.4, z1 + 0.5, '#d8433b', { fundo: true }); piso(a, b, 4, z1, '#d9d4ca'); poeCaixa(a, b, c, 4, 7);
     for (const x of [a + 0.1, a + 6, 184, b - 0.1]) m.bloco(x, 2.8, z1 - 0.1, 0.16, 5.3, 0.16, '#f4f1ea'); for (const [u, w] of [[a, a + 6], [184, b]]) { m.quad([u, Y, z1 - 0.1], [w, Y, z1 - 0.1], [w, 1.1, z1 - 0.1], [u, 1.1, z1 - 0.1], '#8fb8c4'); m.quad([w, Y, z1 - 0.12], [u, Y, z1 - 0.12], [u, 1.1, z1 - 0.12], [w, 1.1, z1 - 0.12], '#8fb8c4', 0.7); poeCaixa(u, w, z1 - 0.2, z1, 3).fina = true; }
     K.placas.naFachada(f, { texto: 'TIÊ MOTORS', sub: 'SEU PRÓXIMO CARRO MORA AQUI', fundo: '#d8433b', tinta: '#ffffff', acesa: 1.1 }, -7, 7, 5.35, 6.2, 0.56); for (const x of [171, 178, 185]) { m.quad([x - 1.6, 5.38, 7], [x + 1.6, 5.38, 7], [x + 1.6, 5.38, 9], [x - 1.6, 5.38, 9], '#e9f4ff'); luz(x, 5, 8, '#f4f8ff', 11, 1.1, 0.3, true); } poeCaixa(a - 0.4, b + 0.4, 3.5, z1 + 0.5, 6.4, 5.4);
-    for (const [x, mod, cor] of [[170, 'tie', '#d8433b'], [178, 'suv', '#26252c'], [186, 'seda', '#e9e6df']]) { m.cil(x, Y, 7.6, 2.6, 2.6, 0.14, 18, '#f4f1ea'); K.vagas.push({ x, z: 7.6, y: Y + 0.14, yaw: 0.5, modelo: mod === 'tie' ? 'esportivo' : mod, cor, vitrine: true, caixa: poeCaixa(x - 1.5, x + 1.5, 5.6, 9.6, 1.6) }); }
+    for (const [x, mod, cor] of [[170, 'tie', '#d8433b'], [178, 'suv', '#26252c'], [186, 'seda', '#e9e6df']]) { m.cil(x, Y, 7.6, 2.6, 2.6, 0.14, 18, '#f4f1ea'); const [X, Z] = aqui(x, 7.6); K.vagas.push({ x: X, z: Z, y: Y + 0.14, yaw: 0.5, modelo: mod === 'tie' ? 'esportivo' : mod, cor, vitrine: true, caixa: poeCaixa(x - 1.5, x + 1.5, 5.6, 9.6, 1.6) }); }
     loja(192, x1, -1, z1, 's', { nome: 'GARÇA FINA', sub: 'ROUPA SOB MEDIDA', fundo: '#26252c', tinta: '#e9d3a4', parede: '#f4f1ea', andares: 2, chique: true, laterais: ['l'], brilho: '#ffe9c8' });
     torre(x0 + 2, 166, z0, -26, 'n', { andares: 9, nome: 'ED. GARÇA BRANCA', viva: '#8b8f92' }); loja(170, 186, z0, -30, 'n', { nome: 'RESTAURANTE MARÉ BRAVA', sub: 'FRUTOS DO MAR', fundo: '#1f5f6d', tinta: '#fff6df', parede: '#e6dfd2', andares: 2, chique: true, laterais: ['l', 'o'] }); torre(190, x1, z0, -26, 'n', { andares: 11, nome: 'ED. TUIUIÚ', viva: '#7a573a' });
     for (const [x, z] of [[152, -8], [160, -14], [170, -20], [180, -18], [190, -14], [200, -10], [204, -18]]) (r.chance(0.5) ? palmeira(x, z, Y) : arvore(x, z, Y, 1.2, r.item(['#e0a33a', '#4f9440', '#d0567f']), true));

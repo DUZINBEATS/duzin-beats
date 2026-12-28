@@ -169,7 +169,7 @@ export function noSol(x, y, z) {
 /** Plano do chão em volta de um ponto: [altura em z0, inclinação em z, z0, força da sombra]. */
 export function planoDoChao(out, i, x, z, forca) {
   const t = tipoEm(x, z), h = relevo(x, z, t);
-  out[i] = h; out[i + 1] = z > -58 ? 0 : (relevo(x, z + 1, t) - relevo(x, z - 1, t)) / 2; out[i + 2] = z; out[i + 3] = forca;
+  out[i] = h; out[i + 1] = z > -75 ? 0 : (relevo(x, z + 1, t) - relevo(x, z - 1, t)) / 2; out[i + 2] = z; out[i + 3] = forca;
 }
 
 /** Guarda em dono.chao onde a sombra dele cai. O teste de sol é caro: um a cada 8 quadros. */

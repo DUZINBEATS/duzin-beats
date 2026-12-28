@@ -1,6 +1,6 @@
 // Caminho mais curto pelas ruas (Dijkstra num grafo pequeno) e as setas no chão.
 import * as THREE from 'three';
-import { GRAFO, altura } from './mapa.js';
+import { GRAFO, FAIXAS, altura } from './mapa.js';
 
 const { nos, arestas } = GRAFO;
 const comp = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -35,6 +35,17 @@ export function rota(ox, oz, dx, dz) {
   }
   let metros = 0; for (let i = 1; i < pontos.length; i++) metros += comp(pontos[i - 1], pontos[i]);
   return { pontos, metros };
+}
+
+/** A rota como a seta do chão desenha: pela mão direita, e na avenida já na faixa certa para a próxima curva. */
+export function naMao(pontos) {
+  const fim = pontos.at(-1), P = pontos.slice(0, -1).filter((p, i) => !i || comp(p, pontos[i - 1]) > 0.05); if (P.length < 2) return pontos;
+  const S = []; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], l = comp(a, b) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, no = a.mx ? a : b.mx ? b : nos[a.a]; S.push({ a, b, ux, uz, m: FAIXAS(a.morro || b.morro || no.morro ? 5 : Math.abs(ux) > 0.5 ? no.mz : no.mx).meio, nx: 0, nz: 0 }); }
+  S.forEach((s, i) => { const q = S[i + 1], v = q ? s.ux * q.uz - s.uz * q.ux : s.ux * (fim.z - s.b.z) - s.uz * (fim.x - s.b.x), o = v > 0.3 ? s.m.at(-1) : s.m[0]; s.nx = -s.uz * o; s.nz = s.ux * o; });
+  const l = [{ x: S[0].a.x + S[0].nx, z: S[0].a.z + S[0].nz }]; for (let i = 1; i < S.length; i++) {
+    const p = S[i - 1], s = S[i], c = p.ux * s.ux + p.uz * s.uz, { x, z } = s.a; if (Math.abs(c) < 0.5) l.push({ x: x + p.nx + s.nx, z: z + p.nz + s.nz }); else { l.push({ x: x + p.nx, z: z + p.nz }); if (c < 0) l.push({ x: x + s.nx, z: z + s.nz }); }
+  }
+  const u = S.at(-1); l.push({ x: u.b.x + u.nx, z: u.b.z + u.nz }, fim); return l;
 }
 
 const MAX = 16, PASSO = 5.5;

@@ -2,7 +2,8 @@
 // e some quando fica longe. Feirantes, pelada, bar e quem tem nome ficam no lugar deles.
 import { sorteador, amortece, amorteceAng, limita, dist2d } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
-import { altura, QUADRAS, BECOS, CONDOMINIO } from '../mundo/mapa.js';
+import { altura, QUADRAS, BECOS, ZS } from '../mundo/mapa.js';
+import { W, MEIA, daX, daZ, levaCaixa } from '../mundo/medida.js';
 import { resolve, livre } from '../mundo/colisao.js';
 import { PERSONAGENS, EU } from './personagens.js';
 import { sorteia } from './tipos.js';
@@ -26,13 +27,15 @@ const FALAS = {
 };
 
 // ---------------------------------------------------------------- por onde se anda
-const ROTAS = [], zona = (x, z) => (z > 97 ? 'praia' : z < -58 && abs(x) < 150 ? 'morro' : x > 145 ? 'rico' : x < -145 ? 'baixada' : 'centro');
-for (const q of QUADRAS) { if (q.id === 'F1') continue; const e = 1.35; ROTAS.push({ p: [[q.x0 - e, q.z0 - e], [q.x1 + e, q.z0 - e], [q.x1 + e, q.z1 + e], [q.x0 - e, q.z1 + e]], roda: true }); }
-ROTAS.push({ p: [[CONDOMINIO.x0 + 1, 14.4], [276, 14.4]] }, { p: [[295, 14.4], [CONDOMINIO.x1 - 1, 14.4]] });
-for (const z of [99, 100.6, 102.2]) for (let x = -340; x < 330; x += 85) ROTAS.push({ p: [[x, z], [x + 85, z]] });
-for (const [x0, x1, z] of [[-132, -8, -98.2], [8, 132, -92], [-132, -8, -132], [8, 132, -138.2], [-132, -8, -92], [8, 132, -132]]) ROTAS.push({ p: [[x0, z], [x1, z]] });
-for (const [x, z0, z1] of [[-2.9, -88, -60], [2.9, -164, -142], [-30, -88, -60], [20, -128, -101], [85.5, -88, -60], [-94.5, -128, -101]]) ROTAS.push({ p: [[x, z0], [x, z1]] });
-for (const s of [-1, 1]) ROTAS.push({ p: [[s * 146.6, -127], [s * 146.6, -97.5], [s * 143, -94], [s * 143, -60]] }); // a lateral do morro: em cima, por fora das casas
+// `P` = ponto escrito na planta, levado para o mundo
+const P = (x, z) => { const m = W(x, z); return [m.x, m.z]; }, BEIRA = 1.8, CAMPO = W(35, -13);
+const ROTAS = [], zona = (X, Z) => { const z = daZ(Z), x = daX(X, z); return z > 97 ? 'praia' : z < -58 && abs(x) < 150 ? 'morro' : x > 145 ? 'rico' : x < -145 ? 'baixada' : 'centro'; };
+for (const q of QUADRAS) { if (q.id === 'F1') continue; const e = BEIRA; ROTAS.push({ p: [[q.x0 - e, q.z0 - e], [q.x1 + e, q.z0 - e], [q.x1 + e, q.z1 + e], [q.x0 - e, q.z1 + e]], roda: true }); }
+ROTAS.push({ p: [P(222.5, 14.2), P(276, 14.2)] }, { p: [P(295, 14.2), P(342.5, 14.2)] });
+for (const z of [113.2, 115.2, 117.1, 119.9]) for (let x = -374; x < 365; x += 93) ROTAS.push({ p: [[x, z], [x + 93, z]] }); // calçadão
+for (const [x0, x1, z] of [[-132, -8, -98.2], [8, 132, -92], [-132, -8, -132], [8, 132, -138.2], [-132, -8, -92], [8, 132, -132]]) ROTAS.push({ p: [P(x0, z), P(x1, z)] });
+for (const [x, z0, z1] of [[-2.9, -88, -60], [2.9, -164, -142], [-30, -88, -60], [20, -128, -101], [85.5, -88, -60], [-94.5, -128, -101]]) ROTAS.push({ p: [P(x, z0), P(x, z1)] });
+for (const s of [-1, 1]) ROTAS.push({ p: [P(s * 143, -128), P(s * 143, -60)] }); // a ladeira da lateral do morro
 for (const b of BECOS) { const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2, l = b.eixo === 'x' ? b.x1 - b.x0 : b.z1 - b.z0; if (l > 7) ROTAS.push({ p: b.eixo === 'x' ? [[b.x0 + 0.6, mz], [b.x1 - 0.6, mz]] : [[mx, b.z0 + 0.6], [mx, b.z1 - 0.6]], beco: true, larg: b.eixo === 'x' ? b.z1 - b.z0 : b.x1 - b.x0 }); }
 const CELA = 40, grade = new Map(), chave = (x, z) => Math.floor(x / CELA) * 512 + Math.floor(z / CELA);
 ROTAS.forEach((o, i) => { const n = o.p.length; for (let k = 0; k < (o.roda ? n : n - 1); k++) { const a = o.p[k], b = o.p[(k + 1) % n], l = hypot(b[0] - a[0], b[1] - a[1]), q = max(1, Math.round(l / 9)); for (let j = 0; j < q; j++) { const t = (j + 0.5) / q, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, c = chave(x, z); if (!grade.has(c)) grade.set(c, []); grade.get(c).push([i, k, x, z]); } } });
@@ -40,7 +43,7 @@ ROTAS.forEach((o, i) => { const n = o.p.length; for (let k = 0; k < (o.roda ? n 
 // esquina com sinal: de cada canto de quarteirão, para que outro canto dá para atravessar na faixa
 {
   const canto = (x, z) => { let m = null, md = 3; ROTAS.forEach((o, i) => { if (o.roda) o.p.forEach((q, j) => { const d = hypot(q[0] - x, q[1] - z); if (d < md) { md = d; m = { rota: i, canto: j, x: q[0], z: q[1] }; } }); }); return m; };
-  for (const s of SINAIS) { const C = [-1, 1].map((sx) => [-1, 1].map((sz) => canto(s.x + sx * 6.65, s.z + sz * (s.m + 1.65)))); for (const a of [0, 1]) for (const b of [0, 1]) { const de = C[a][b]; if (!de) continue; const l = []; if (C[a][1 - b]) l.push({ k: s.k, emX: true, ...C[a][1 - b] }); if (C[1 - a][b]) l.push({ k: s.k, emX: false, ...C[1 - a][b] }); if (l.length) (ROTAS[de.rota].esquinas ??= {})[de.canto] = l; } }
+  for (const s of SINAIS) { const C = [-1, 1].map((sx) => [-1, 1].map((sz) => canto(s.x + sx * (MEIA.rua + 4 - BEIRA), s.z + sz * (s.m + 4 - BEIRA)))); for (const a of [0, 1]) for (const b of [0, 1]) { const de = C[a][b]; if (!de) continue; const l = []; if (C[a][1 - b]) l.push({ k: s.k, emX: true, ...C[a][1 - b] }); if (C[1 - a][b]) l.push({ k: s.k, emX: false, ...C[1 - a][b] }); if (l.length) (ROTAS[de.rota].esquinas ??= {})[de.canto] = l; } }
 }
 
 /** Para onde ir quando tem coisa na frente: escolhe um lado, contorna e só larga dele quando o caminho abre. Fica em D. */
@@ -64,20 +67,20 @@ export class Pedestres {
     this.gente = []; this.naRua = []; this.quantos = quantos; this.ve = 75; this.soltos = []; this.rotas = ROTAS;
     const poe = (this.poe = (o) => { const p = { tipo: 'anda', x: 0, z: 0, yaw: 0, vel: 0, fase: r.entre(0, 6), caido: 0, foge: 0, medo: 0, fx: 0, fz: 0, calado: r.entre(0, 6), ritmo: r.entre(1.05, 1.6), grupo: 'centro', v: null, t0: r.entre(0, 9), tom: 200, ...o }; p.v ??= figurante('trabalhador'); p.y = altura(p.x, p.z); this.gente.push(p); return p; });
     // feira: quem vende e quem compra
-    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.75) && !(s > 0 && k === 4)) poe({ tipo: 'vende', x: s * 4.75, z: -37 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', das: 6, ate: 17, v: sorteia('feirante', 60 + k * 2 + s) });
-    for (let k = 0; k < 7; k++) { const x = (k % 2 ? 1 : -1) * r.entre(1.05, 1.35), z = -36 + k * 6; poe({ tipo: 'anda', rota: { p: [[x, z], [x, z + r.entre(5, 11)]] }, alvo: 1, x, z, ritmo: 0.7, para: true, das: 6, ate: 17, grupo: 'centro', v: sorteia(r.item(['senhora', 'trabalhador', 'moca', 'igreja']), 90 + k) }); }
+    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.75) && !(s > 0 && k === 4)) poe({ tipo: 'vende', x: s * 5.8, z: -40.5 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', das: 6, ate: 17, v: sorteia('feirante', 60 + k * 2 + s) });
+    for (let k = 0; k < 7; k++) { const x = (k % 2 ? 1 : -1) * r.entre(1.7, 2.3), z = -39.5 + k * 6; poe({ tipo: 'anda', rota: { p: [[x, z], [x, z + r.entre(5, 11)]] }, alvo: 1, x, z, ritmo: 0.7, para: true, das: 6, ate: 17, grupo: 'centro', v: sorteia(r.item(['senhora', 'trabalhador', 'moca', 'igreja']), 90 + k) }); }
     // bar do Tião, praça e trailer
-    for (const [i, [x, z, yaw, tipo]] of [[-110.8, 81.4, 1.57, 'tiozinho'], [-100.2, 81.4, -1.57, 'tiozinho'], [-109, 82.6, 3.1, 'torcedor']].entries()) poe({ tipo: 'senta', x, z, yaw, grupo: 'bar', das: 10, ate: 25, v: sorteia(tipo, 140 + i) });
-    for (const [i, [x, z, yaw, tipo]] of [[-43, -4.9, 0, 'senhora'], [-27, -14.9, 0.2, 'tiozinho']].entries()) poe({ tipo: 'senta', x, z, yaw, das: 6, ate: 21, v: sorteia(tipo, 150 + i) });
+    for (const [i, [x, z, yaw, tipo]] of [[-110.8, 81.4, 1.57, 'tiozinho'], [-100.2, 81.4, -1.57, 'tiozinho'], [-109, 82.6, 3.1, 'torcedor']].entries()) poe({ tipo: 'senta', ...W(x, z), yaw, grupo: 'bar', das: 10, ate: 25, v: sorteia(tipo, 140 + i) });
+    for (const [i, [x, z, yaw, tipo]] of [[-43, -4.9, 0, 'senhora'], [-27, -14.9, 0.2, 'tiozinho']].entries()) poe({ tipo: 'senta', ...W(x, z), yaw, das: 6, ate: 21, v: sorteia(tipo, 150 + i) });
     // festa no mirante
-    for (const [i, [x, z, yaw, tipo]] of [[-6, -177, 2.4, 'senhora'], [-3.4, -179.4, 1, 'moca'], [5.5, -178.4, -1.2, 'cria'], [9, -177, 3, 'tiozinho'], [-11, -178, 2.8, 'igreja']].entries()) poe({ tipo: 'festa', x, z, yaw, grupo: 'festa', v: sorteia(tipo, 160 + i) });
+    for (const [i, [x, z, yaw, tipo]] of [[-6, -177, 2.4, 'senhora'], [-3.4, -179.4, 1, 'moca'], [5.5, -178.4, -1.2, 'cria'], [9, -177, 3, 'tiozinho'], [-11, -178, 2.8, 'igreja']].entries()) poe({ tipo: 'festa', ...W(x, z), yaw, grupo: 'festa', v: sorteia(tipo, 160 + i) });
 
     this.nomeados = {}; for (const [id, p] of Object.entries(PERSONAGENS)) if (p.v) this.nomeados[id] = poe({ tipo: 'fixo', id, nome: p.nome, x: p.x, z: p.z, yaw: p.yaw, yaw0: p.yaw, v: p.v, tom: p.tom });
 
     // pelada: 4 contra 4
-    this.bola = { x: 35, z: -13, y: 0.25, vx: 0, vz: 0, vy: 0, rx: 0, ry: 0 }; this.jogo = [];
-    for (let k = 0; k < 8; k++) { const t = k % 2, casa = [20 + (k >> 1) * 5 + (t ? 13 : 0), -25 + ((k >> 1) * 8 + t * 4) % 28]; this.jogo.push(poe({ tipo: 'bola', x: casa[0], z: casa[1], casa, time: t, grupo: 'bola', das: 8, ate: 21, v: sorteia('cria', 170 + k, t ? 'jogador2' : 'jogador1') })); }
-    this.caes = [['#a8713c', -8, 27, [-30, 20, 25.8, 27]], ['#23201f', -40, -97.6, [-60, -12, -98.4, -97.2]], ['#c9b592', -232, 26.6, [-262, -226, 25.8, 27]]].map(([pelo, x, z, area]) => ({ pelo, x, z, area, y: altura(x, z), yaw: 0, fase: 0, vel: 0, amigo: 0, alvo: null, espera: 2, deita: 0 }));
+    this.bola = { ...CAMPO, y: 0.25, vx: 0, vz: 0, vy: 0, rx: 0, ry: 0 }; this.jogo = [];
+    for (let k = 0; k < 8; k++) { const t = k % 2, casa = [CAMPO.x - 15 + (k >> 1) * 5 + (t ? 13 : 0), CAMPO.z - 12 + ((k >> 1) * 8 + t * 4) % 28]; this.jogo.push(poe({ tipo: 'bola', x: casa[0], z: casa[1], casa, time: t, grupo: 'bola', das: 8, ate: 21, v: sorteia('cria', 170 + k, t ? 'jogador2' : 'jogador1') })); }
+    this.caes = [['#a8713c', -8, 27, [-30, 20, 25.8, 27]], ['#23201f', -40, -97.6, [-60, -12, -98.4, -97.2]], ['#c9b592', -232, 26.6, [-262, -226, 25.8, 27]]].map(([pelo, a, b, l]) => { const { x, z } = W(a, b), c = levaCaixa({ x0: l[0], x1: l[1], z0: l[2], z1: l[3] }); return { pelo, x, z, area: [c.x0, c.x1, c.z0, c.z1], y: altura(x, z), yaw: 0, fase: 0, vel: 0, amigo: 0, alvo: null, espera: 2, deita: 0 }; });
     eventos.em('crime', (e) => this.panico(e.x, e.z, e.peso > 14 ? 34 : 16));
   }
   get cao() { return this.caes[0]; }
@@ -146,20 +149,20 @@ export class Pedestres {
   _atravessa(p, dt) {
     const c = p.cruza, x = c.x + (p.desvio ?? 0), z = c.z + (p.desvio ?? 0), dx = x - p.x, dz = z - p.z, l = hypot(dx, dz) || 1;
     if (!c.indo) { p.vel = amortece(p.vel, 0, 8, dt); p.yaw = amorteceAng(p.yaw, atan2(dx, dz), 6, dt); if (podeAtravessar(c.k, c.emX, this.t, this.hora)) c.indo = true; else if ((c.t += dt) > 45) p.cruza = null; return; }
-    if (l > 0.6) { this._passo(p, dx / l, dz / l, max(p.ritmo, 1.8), dt); return; } const o = ROTAS[c.rota], n = o.p.length; p.rota = o; p.passo ??= 1; p.alvo = (c.canto + p.passo + n) % n; p.cruza = null;
+    if (l > 0.6) { this._passo(p, dx / l, dz / l, max(p.ritmo, 2), dt); return; } const o = ROTAS[c.rota], n = o.p.length; p.rota = o; p.passo ??= 1; p.alvo = (c.canto + p.passo + n) % n; p.cruza = null;
   }
 
   _pelada(p, dt) {
-    const b = this.bola, golX = p.time ? 14 : 56, perto = this.jogo.filter((o) => o.time === p.time && o.caido <= 0).reduce((m, o) => (dist2d(o.x, o.z, b.x, b.z) < dist2d(m.x, m.z, b.x, b.z) ? o : m), p) === p;
-    const ax = perto ? b.x : p.casa[0] + (b.x - 35) * 0.45, az = perto ? b.z : p.casa[1] + (b.z + 13) * 0.3, dx = ax - p.x, dz = az - p.z, l = hypot(dx, dz), v = l < 0.6 && !perto ? 0 : perto ? 4.6 : 2.8; p.vel = amortece(p.vel, v, 5, dt);
+    const b = this.bola, golX = CAMPO.x + (p.time ? -21 : 21), perto = this.jogo.filter((o) => o.time === p.time && o.caido <= 0).reduce((m, o) => (dist2d(o.x, o.z, b.x, b.z) < dist2d(m.x, m.z, b.x, b.z) ? o : m), p) === p;
+    const ax = perto ? b.x : p.casa[0] + (b.x - CAMPO.x) * 0.45, az = perto ? b.z : p.casa[1] + (b.z - CAMPO.z) * 0.3, dx = ax - p.x, dz = az - p.z, l = hypot(dx, dz), v = l < 0.6 && !perto ? 0 : perto ? 4.6 : 2.8; p.vel = amortece(p.vel, v, 5, dt);
     if (l > 0.05) { p.x += (dx / l) * p.vel * dt; p.z += (dz / l) * p.vel * dt; p.yaw = amorteceAng(p.yaw, atan2(dx, dz), 9, dt); } p.fase += passada(p.vel) * dt; p.y = altura(p.x, p.z); p.chute = (p.chute ?? 0) - dt;
-    if (perto && l < 0.75 && b.y < 0.9 && p.chute <= 0) { p.chute = 0.7; const gx = golX - b.x, gz = -11 - b.z + r.entre(-7, 7), g = hypot(gx, gz), f = r.chance(0.25) ? 13 : r.entre(5, 8); b.vx = (gx / g) * f; b.vz = (gz / g) * f; b.vy = r.entre(0.5, f * 0.35); eventos.emite('chute', { x: b.x, z: b.z }); }
+    if (perto && l < 0.75 && b.y < 0.9 && p.chute <= 0) { p.chute = 0.7; const gx = golX - b.x, gz = CAMPO.z + 2 - b.z + r.entre(-7, 7), g = hypot(gx, gz), f = r.chance(0.25) ? 13 : r.entre(5, 8); b.vx = (gx / g) * f; b.vz = (gz / g) * f; b.vy = r.entre(0.5, f * 0.35); eventos.emite('chute', { x: b.x, z: b.z }); }
   }
   _bola(dt, j) {
     const b = this.bola, d = dist2d(b.x, b.z, j.x, j.z); if (d < 0.7 && b.y < 1.2 && abs(j.y) < 2) { const f = max(4, j.rapidez * 1.5); b.vx = ((b.x - j.x) / (d || 1)) * f; b.vz = ((b.z - j.z) / (d || 1)) * f; b.vy = f * 0.3; eventos.emite('chute', { x: b.x, z: b.z }); }
     b.x += b.vx * dt; b.z += b.vz * dt; b.vy -= 12 * dt; b.y += b.vy * dt; const v = hypot(b.vx, b.vz); b.rx += (v / 0.11) * dt; if (v > 0.2) b.ry = atan2(b.vx, b.vz); if (b.y < 0.25) { b.y = 0.25; b.vy = abs(b.vy) > 1 ? -b.vy * 0.55 : 0; const k = Math.exp(-1.1 * dt); b.vx *= k; b.vz *= k; }
-    if (b.x < 13.5 || b.x > 56.5) { if (abs(b.z + 13) < 2.4 && b.y < 2.2) { eventos.emite('gol', { x: b.x, z: b.z, time: b.x > 35 ? 0 : 1 }); Object.assign(b, { x: 35, z: -13, vx: 0, vz: 0, vy: 3 }); this.jogo.forEach((p) => { p.x = p.casa[0]; p.z = p.casa[1]; p.vel = 0; }); return; } b.vx *= -0.6; b.x = limita(b.x, 13.5, 56.5); }
-    if (b.z < -31 || b.z > 5) { b.vz *= -0.6; b.z = limita(b.z, -31, 5); }
+    const { x: X, z: Z } = CAMPO; if (abs(b.x - X) > 21.5) { if (abs(b.z - Z) < 2.4 && b.y < 2.2) { eventos.emite('gol', { x: b.x, z: b.z, time: b.x > X ? 0 : 1 }); Object.assign(b, { x: X, z: Z, vx: 0, vz: 0, vy: 3 }); this.jogo.forEach((p) => { p.x = p.casa[0]; p.z = p.casa[1]; p.vel = 0; }); return; } b.vx *= -0.6; b.x = limita(b.x, X - 21.5, X + 21.5); }
+    if (abs(b.z - Z) > 18) { b.vz *= -0.6; b.z = limita(b.z, Z - 18, Z + 18); }
   }
 
   _cao(c, dt, j) {

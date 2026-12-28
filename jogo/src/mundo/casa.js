@@ -2,15 +2,19 @@
 import { TX, material } from './texturas.js';
 import { Fachada } from './malha.js';
 import { K, r, Y, em, placa, luz, vaso, arvore, varal, caixaDagua, antena, poeCaixa, escurece } from './pecas.js';
+import { W, leva, levaCaixa, aquiCaixa } from './medida.js';
 
 const AZUL = '#7cb5d6', SALA = '#f3e3b8', QUARTO = '#a9d3c4', ROSA = '#f0cfc4', LADRILHO = '#e4efee', PISO = '#cdb08a', PISO2 = '#dfe5e2', TETO = '#f6f2e7';
 material(TX.LISO, SALA, QUARTO, ROSA); material(TX.CALCADA, LADRILHO, PISO, PISO2);
 
-/** Pontos que o resto do jogo usa. */
-export const CASA = {
+const PLANTA = {
   x0: -26, x1: -17, z0: 28, z1: 39, teto: 2.78, porta: { x: -21.5, z: 28 },
   cama: { x: -25.2, z: 37.4, yaw: Math.PI, pe: { x: -24.2, z: 36.9 } }, mae: { x: -19.7, z: 32.2, yaw: Math.PI }, banheiro: { x: -20.6, z: 36.9 }, geladeira: { x: -18.3, z: 32.7 }, guardaRoupa: { x: -24.7, z: 34.4 }, tv: { x: -24, z: 30.6 },
 };
+/** Os mesmos pontos no mundo: é o que o resto do jogo usa. */
+export const CASA = { ...levaCaixa(PLANTA), ...Object.fromEntries(['porta', 'cama', 'mae', 'banheiro', 'geladeira', 'guardaRoupa', 'tv'].map((k) => [k, leva(PLANTA[k])])) }; CASA.cama.pe = leva(PLANTA.cama.pe);
+/** Ponto escrito na planta da casa → mundo. */
+export const daCasa = W;
 export const naCasa = (x, z) => x > CASA.x0 && x < CASA.x1 && z > CASA.z0 && z < CASA.z1;
 
 /** Parede com vãos. eixo 'x' corre em x, de a até b; c0..c1 é a espessura. vaos: [a, b, embaixo, em cima]. fora/dentro = cor de cada face. */
@@ -25,11 +29,11 @@ function parede(m, eixo, a, b, c0, c1, h, dentro, fora = dentro, vaos = []) {
 const solto = (x0, x1, z0, z1, h) => { poeCaixa(x0, x1, z0, z1, Y + h).fina = true; };
 
 export function casaDaMae() {
-  const { x0, x1, z0, z1, teto: H } = CASA, m = em(-21.5, 33.5), D = m.det, e = 0.16, P = z0 + 5.4; // P = parede que separa a sala dos quartos
+  const { x0, x1, z0, z1, teto: H } = PLANTA, m = em(-21.5, 33.5), D = m.det, e = 0.16, P = z0 + 5.4; // P = parede que separa a sala dos quartos
   const bx = (a, b, c, d, y0, y1, hex, op) => D.caixa(a, Y + y0, c, b, Y + y1, d, hex, { fundo: y0 > 0, ...op });
   // piso e teto
   const chao = (a, b, c, d, k) => D.quad([a, Y + 0.004, d], [b, Y + 0.004, d], [b, Y + 0.004, c], [a, Y + 0.004, c], k); chao(x0, x1, z0, P, PISO); chao(x0, -21.55, P, z1, PISO); chao(-21.55, -19.55, P, z1, PISO2); chao(-19.55, x1, P, z1, PISO);
-  m.caixa(x0, Y + H, z0, x1, Y + H + 0.14, z1, TETO, { fundo: true }); poeCaixa(x0, x1, z0, z1, Y + H + 2, Y + H); K.tetos.push([x0, x1, z0, z1]);
+  m.caixa(x0, Y + H, z0, x1, Y + H + 0.14, z1, TETO, { fundo: true }); poeCaixa(x0, x1, z0, z1, Y + H + 2, Y + H); K.tetos.push(aquiCaixa(x0, x1, z0, z1));
   m.telhado(x0 - 0.35, x1 + 0.35, z0 - 0.4, z1 + 0.4, Y + H + 0.14, 1.5, '#c1603a', 'x', AZUL);
   // paredes de fora
   parede(m, 'x', x0, x1, z0, z0 + e, H, SALA, AZUL, [[-25.1, -23.6, 1, 2.1], [-22.0, -21.0, 0, 2.12], [-19.4, -18, 1.05, 2.1]]);

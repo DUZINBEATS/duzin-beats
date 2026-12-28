@@ -2,13 +2,14 @@
 // Uma fala é { quem, texto }, { marca, opcoes:[{ valor, texto, nota, resposta, faz }] } ou uma função.
 import { estado, movimenta } from '../nucleo/estado.js';
 import { LOCAIS, ENTREGAS } from '../mundo/mapa.js';
+import { leva } from '../mundo/medida.js';
 import { rota } from '../mundo/gps.js';
 import { reais } from '../nucleo/util.js';
 import { laco, come } from '../vida/corpo.js';
 import { EU } from '../atores/personagens.js';
 
 export const CONTA_DE_LUZ = 18700, PRAZO_LUZ = 6;
-const NA_PADARIA = { x: 21, z: 28.9, yaw: 0 }, NA_COZINHA = { x: -20.8, z: 30.4, yaw: 0 }, MIRANTE = { x: 0, z: -174.5, r: 6 };
+const NA_PADARIA = leva({ x: 21, z: 28.9, yaw: 0 }), NA_COZINHA = leva({ x: -20.8, z: 30.4, yaw: 0 }), MIRANTE = leva({ x: 0, z: -174.5, r: 6 });
 
 const pao = {
   id: 'pao-da-mae', vida: 'honesta', quem: 'mae', titulo: 'O pão de Dona Marlene', refaz: NA_COZINHA, quieta: true,
@@ -55,11 +56,11 @@ const bolo = {
       { quem: 'cida', texto: 'Escuta: buraco, lombada correndo e graça acabam com o meu bolo. Eu amarro a caixa na sua garupa.' },
     ] },
     { tipo: 'montar', veiculo: 'magrela', objetivo: 'Suba na Magrela, a bicicleta que era do seu pai' },
-    { tipo: 'levar', volta: 1, objetivo: 'Leve o bolo até o mirante', destino: MIRANTE, tempo: 160, carga: { nome: 'Bolo' },
+    { tipo: 'levar', volta: 1, objetivo: 'Leve o bolo até o mirante', destino: MIRANTE, tempo: 185, carga: { nome: 'Bolo' },
       falhaCarga: 'O bolo virou farofa. Dona Cida já está batendo outro.', falhaTempo: 'Cantaram parabéns com uma vela enfiada num pão de sal.',
       radio: [
         { em: 2, quem: 'cida', texto: 'Segue as setas no chão. Se for pela feira, vai na manha!' },
-        { perto: { x: 0, z: -84, r: 9 }, quem: 'caique', texto: 'Vamo, Magrela. É só ladeira agora.' },
+        { perto: leva({ x: 0, z: -84, r: 9 }), quem: 'caique', texto: 'Vamo, Magrela. É só ladeira agora.' },
         { restante: 40, quem: 'cida', texto: `${EU.nome}! Já tão acendendo a vela, menino!` },
       ] },
     { tipo: 'falar', com: 'lurdes', auto: true, objetivo: 'Entregue o bolo para a Dona Lurdes', falas: (d) => [
@@ -113,7 +114,7 @@ let ultimo = null;
 const bico = {
   id: 'bico-da-padaria', vida: 'honesta', quem: 'cida', titulo: 'Entrega da padaria', repete: true, refaz: NA_PADARIA, carreira: 'entregador', requer: (s) => s.missoes['bolo-da-lurdes'], convite: 'Pegue uma entrega com a Dona Cida',
   etapas(jogo, dados) {
-    const op = ENTREGAS.filter((e) => e !== ultimo && Math.hypot(e.x - LOCAIS.padaria.x, e.z - LOCAIS.padaria.z) < 260), d = (ultimo = op[Math.floor(Math.random() * op.length)]), { metros } = rota(LOCAIS.padaria.x, LOCAIS.padaria.z, d.x, d.z); jogo.cliente(d); dados.metros = metros;
+    const op = ENTREGAS.filter((e) => e !== ultimo && Math.hypot(e.x - LOCAIS.padaria.x, e.z - LOCAIS.padaria.z) < 285), d = (ultimo = op[Math.floor(Math.random() * op.length)]), { metros } = rota(LOCAIS.padaria.x, LOCAIS.padaria.z, d.x, d.z); jogo.cliente(d); dados.metros = metros;
     return [
       { tipo: 'falar', com: 'cida', objetivo: 'Pegue o pedido', falas: [{ quem: 'cida', texto: `Pedido de ${d.nome}, ${d.lugar}. Quentinho, então não demora!` }] },
       { tipo: 'montar', objetivo: 'Pegue a sua condução' },

@@ -1,15 +1,15 @@
 // Chão da vila inteira: cidade em grade, morro degrau por degrau, mata e parque da lagoa.
-// Só usa o mapa: mudou a rua lá, muda aqui.
+// Só usa a planta: mudou a rua lá, muda aqui. A régua (medida.js) estica tudo para o tamanho do mundo.
 import { cor } from './malha.js';
-import { K, r, em, sobre, faixa, limita, Y } from './pecas.js';
-import { T, MUNDO, RETANGULOS, XS, ZS, VIELAS, ESCADAS, BECOS, LOMBADAS, BURACOS, RAMPAS, TRILHA, CONDOMINIO, relevo, tipoEm } from './mapa.js';
+import { K, em } from './pecas.js';
+import { T, MUNDO, RETANGULOS, VIELAS, ESCADAS, BECOS, TRILHA, relevo, tipoEm } from './planta.js';
 
 const CORES = {
   [T.MATO]: '#6f9f45', [T.ASFALTO]: '#5d5b63', [T.CALCADA]: '#bdb3a2', [T.LOTE]: '#a99b86', [T.TERRA]: '#c08a55', [T.AREIA]: '#f1d99b', [T.VIELA]: '#8f877d', [T.ESCADA]: '#c9bfae',
   [T.CALCADAO]: '#e6dcc6', [T.MORRO]: '#9a7b58', [T.GRAMA]: '#7db04c', [T.BECO]: '#9c958a', [T.DEGRAU]: '#878077', [T.PARALELO]: '#8d857c', [T.DECK]: '#a0713f',
 };
 const ruido = (x, z) => 1 + 0.05 * Math.sin(x * 0.31 + z * 0.17) * Math.cos(z * 0.23 - x * 0.11) + 0.03 * Math.sin(x * 1.7 + z * 2.3);
-const MEIO_FIO = '#d8d0c0';
+export const MEIO_FIO = '#d8d0c0';
 
 /** Junta cortes obrigatórios e completa os vãos com o passo pedido. */
 function linhas(cortes, passo) {
@@ -76,49 +76,5 @@ export function chao() {
   for (let i = 1; i < TRILHA.length; i++) {
     const [ax, az] = TRILHA[i - 1], [bx, bz] = TRILHA[i], L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 2.6), ux = (bx - ax) / L, uz = (bz - az) / L;
     for (let k = 0; k < n; k++) { const p = (d, w) => { const x = ax + ux * d - uz * w, z = az + uz * d + ux * w; return [x, relevo(x, z, T.TERRA) + 0.1, z]; }, a = (L * k) / n - 0.4, b = (L * (k + 1)) / n + 0.4, w = 1.7 + 0.3 * Math.sin(k * 1.7 + i); K.dec.em(ax, az).quad(p(a, w), p(b, w), p(b, -w), p(a, -w), k % 2 ? '#c08a55' : '#a9835a'); }
-  }
-}
-
-export function marcas() {
-  const AM = '#e8b73b', BR = '#e9e6de', FEIRA = 0;
-  const vaos = (c, de, ate, folga = 8) => { const l = []; for (let i = 0; i < c.length - 1; i++) if (c[i] >= de && c[i + 1] <= ate) l.push([c[i] + folga, c[i + 1] - folga]); return l; };
-  for (const { c, m: meia } of ZS) for (const [x0, x1] of vaos(XS, -350, 350)) {
-    if (c === 20 && x0 > 215) continue; // paralelepípedo não leva faixa
-    for (let x = x0; x < x1 - 1; x += 4.5) { if (meia === 7) { faixa(x, x + 2, c - 3.55, c - 3.43, BR); faixa(x, x + 2, c + 3.43, c + 3.55, BR); } else faixa(x, x + 2.2, c - 0.07, c + 0.07, AM); }
-    if (meia === 7) for (let x = x0; x < x1; x += 9) { const b = Math.min(x1, x + 9); faixa(x, b, c - 0.2, c - 0.08, AM); faixa(x, b, c + 0.08, c + 0.2, AM); }
-    for (const xf of [x0 - 1.4, x1 - 0.6]) for (let z = c - meia + 0.6; z < c + meia - 0.4; z += 1.1) faixa(xf, xf + 2, z, z + 0.55, BR);
-  }
-  for (const c of XS) for (const [z0, z1] of [[-42, 12], [28, 80]]) {
-    if (c === 285 && z0 < 0) continue;
-    if (c !== FEIRA || z0 > 0) for (let z = z0; z < z1 - 1; z += 4.5) faixa(c - 0.07, c + 0.07, z, z + 2.2, AM);
-    for (const zf of [z0 - 1.4, z1 - 0.6]) for (let x = c - 4.4; x < c + 4.6; x += 1.1) faixa(x, x + 0.55, zf, zf + 2, BR);
-  }
-  // remendos, manchas de óleo e bueiros
-  for (let k = 0; k < 120; k++) {
-    const h = r.chance(0.5), a = h ? r.item([-50, 20, 90]) : r.item(XS), u = h ? r.entre(-340, 210) : r.entre(-40, 78), d = r.entre(-3.4, 3.4), w = r.entre(1, 2.6), q = r.entre(0.7, 1.5), x = h ? u : a + d, z = h ? a + d : u;
-    if (tipoEm(x + w, z + q) === T.ASFALTO && tipoEm(x, z) === T.ASFALTO && !(Math.abs(z + 50) < 6 && x > -64 && x < -6)) faixa(x, x + w, z, z + q, r.item(['#504e56', '#6a676e']), 0.012);
-  }
-  for (const [x, z] of [[-90, 20], [30, 90], [-68, -20], [72, 40], [100, -50], [-2, 60], [-250, 20], [-212, 60], [180, 20], [213, -20], [-318, 90]]) K.dec.em(x, z).cil(x, sobre(x, z, 0), z, 0.42, 0.42, 0.02, 12, '#46444b');
-  // buracos
-  for (const b of BURACOS) for (const [f, hex, a, s, k0, k1] of [[1.2, tipoEm(b.x, b.z) === T.VIELA ? '#9c958a' : '#6a676e', 0.016, 0.1, 0.8, 0.95], [0.98, '#7d766c', 0.024, 0.2, 0.62, 0.86], [0.8, '#857460', 0.029, 0.22, 0.55, 0.8], [0.4, '#68777c', 0.033, 0.3, 0.72, 0.6]]) {
-    const n = 14, p = (i) => { const j = i % n, g = (j / n) * Math.PI * 2, q = b.r * f * (0.9 + s * (Math.sin(j * 2.4 + b.x) * 0.6 + Math.sin(j * 5.1 + b.z) * 0.4)); return [b.x + Math.cos(g) * q, sobre(b.x + Math.cos(g) * q, b.z - Math.sin(g) * q, a), b.z - Math.sin(g) * q]; }, m = K.dec.em(b.x, b.z);
-    for (let i = 0; i < n; i++) m.tri([b.x, sobre(b.x, b.z, a), b.z], p(i), p(i + 1), hex, k0, k1);
-  }
-  // lombadas listradas
-  for (const l of LOMBADAS) {
-    const N = Math.round((l.meia * 2) / 0.7), S = 8, hh = (d) => 0.13 * Math.cos((d / 3) * Math.PI) ** 2 + 0.02, X = l.eixo === 'x', m = K.dec.em(l.x, l.z);
-    const p = (a, d) => { const x = X ? l.x + d : l.x + a, z = X ? l.z + a : l.z + d; return [x, relevo(X ? x : limita(x, l.x - l.meia + 0.01, l.x + l.meia - 0.01), X ? limita(z, l.z - l.meia + 0.01, l.z + l.meia - 0.01) : z) + hh(d), z]; };
-    for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) {
-      const a0 = -l.meia + (i * l.meia * 2) / N, a1 = -l.meia + ((i + 1) * l.meia * 2) / N, d0 = -1.5 + (3 * j) / S, d1 = -1.5 + (3 * (j + 1)) / S, hex = i % 2 ? '#efc02f' : '#38363d';
-      X ? m.quad(p(a1, d0), p(a1, d1), p(a0, d1), p(a0, d0), hex) : m.quad(p(a0, d1), p(a1, d1), p(a1, d0), p(a0, d0), hex);
-    }
-  }
-  // faixa clara nas laterais da rua de dentro do condomínio
-  { const c = CONDOMINIO; for (const z of [c.rua.z - c.rua.meia, c.rua.z + c.rua.meia - 0.35]) for (const [a, b] of z < c.rua.z ? [[c.rua.x0, c.rua.x1]] : [[c.rua.x0, 280], [290, c.rua.x1]]) faixa(a, b, z, z + 0.35, '#d8d0c0', 0.02); }
-  for (const q of RAMPAS) {
-    const m = em(q.x, q.z), s = Math.sin(q.yaw), c = Math.cos(q.yaw), w = q.larg / 2, p = (f, l, h) => { const x = q.x + s * f + c * l, z = q.z + c * f - s * l; return [x, relevo(x, z) + h, z]; };
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * q.comp, b = ((i + 1) / 5) * q.comp - 0.04; m.quad(p(a, w, (a / q.comp) * q.alt + 0.02), p(b, w, (b / q.comp) * q.alt + 0.02), p(b, -w, (b / q.comp) * q.alt + 0.02), p(a, -w, (a / q.comp) * q.alt + 0.02), i % 2 ? '#c58b4e' : '#b67a40'); }
-    m.quad(p(q.comp, w, -0.3), p(q.comp, -w, -0.3), p(q.comp, -w, q.alt), p(q.comp, w, q.alt), '#7d5430');
-    m.quad(p(0, w, -0.3), p(q.comp, w, -0.3), p(q.comp, w, q.alt), p(0, w, 0), '#94652f'); m.quad(p(q.comp, -w, -0.3), p(0, -w, -0.3), p(0, -w, 0), p(q.comp, -w, q.alt), '#94652f');
   }
 }

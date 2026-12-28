@@ -2,14 +2,14 @@
 // O jogo fica parado enquanto ele está aberto.
 import { estado, salva } from '../nucleo/estado.js';
 import { som } from '../nucleo/som.js';
-import { LOCAIS, MUNDO, RUAS, ZONAS, ruaEm, zonaEm } from '../mundo/mapa.js';
+import { LOCAIS, MUNDO, RUAS, ZONAS, XS, ZS, BEIRA_MAR, ruaEm, zonaEm } from '../mundo/mapa.js';
 import { rota } from '../mundo/gps.js';
 import { dist2d, limita, valor } from '../nucleo/util.js';
 import { TIPOS, tipoDe } from '../missoes/tipos.js';
 import { ICONE, QUAL } from './minimapa.js';
 import { $, cria, mostra } from './hud.js';
 
-const { PI, abs, min, max, round, hypot } = Math, LARG = MUNDO.x1 - MUNDO.x0, ALT = MUNDO.z1 - MUNDO.z0, FIM = 134; // FIM = linha da água
+const { PI, abs, min, max, round, hypot } = Math, LARG = MUNDO.x1 - MUNDO.x0, ALT = MUNDO.z1 - MUNDO.z0, FIM = BEIRA_MAR; // FIM = linha da água
 const GRUPOS = { ...Object.fromEntries(Object.entries(TIPOS).map(([id, t]) => [id, { nome: t.curto, cor: t.cor }])), lugares: { nome: 'Lugares', cor: '#8a9099' }, lojas: { nome: 'Lojas', cor: '#5d7f8c' } };
 const DA_LOJA = { padaria: 'comida', mercado: 'sacola', bar: 'bar', lanche: 'comida', acai: 'comida', farmacia: 'cruz', roupa: 'roupa', barbearia: 'tesoura', salao: 'tesoura', oficina: 'oficina', construcao: 'oficina', lan: 'estrela', pousada: 'casa', saude: 'cruz', delegacia: 'escudo', adega: 'bar', banco: 'dinheiro', autoescola: 'carro', vendinha: 'sacola', feira: 'comida', cafe: 'comida', restaurante: 'comida', grife: 'roupa' };
 const metros = (d) => (d > 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : max(10, round(d / 10) * 10) + ' m');
@@ -94,7 +94,7 @@ export class Mapao {
   }
   _texto(g, t, x, y, f, c, giro = 0) { g.save(); g.translate(x, y); if (giro) g.rotate(giro); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(12,14,18,.82)'; g.strokeText(t, 0, 0); g.fillStyle = c; g.fillText(t, 0, 0); g.restore(); }
   _nomes(g, w, h, k) {
-    if (k > 1.7) for (const r of RUAS) for (let s = -2; s <= 2; s++) { const p = r.x !== undefined ? { x: r.x, z: 20 + s * 70 + 35 } : { x: s * 140 + 35, z: r.z }; if (r.x !== undefined && (p.z < -50 || p.z > 95)) continue; const [x, y] = this._tela(p); if (x > -60 && y > -60 && x < w + 60 && y < h + 60) this._texto(g, r.nome, x, y, `600 ${limita(4.2 * k, 10, 15)}px "Barlow Condensed"`, 'rgba(255,255,255,.86)', r.x !== undefined ? -PI / 2 : 0); }
+    if (k > 1.7) for (const r of RUAS) for (const m of r.x !== undefined ? [0, 1] : [1, 3, 5, 7, 9]) { const p = r.x !== undefined ? { x: r.x, z: (ZS[m].c + ZS[m + 1].c) / 2 } : { x: (XS[m] + XS[m + 1]) / 2, z: r.z }, [x, y] = this._tela(p); if (x > -60 && y > -60 && x < w + 60 && y < h + 60) this._texto(g, r.nome, x, y, `600 ${limita(4.2 * k, 10, 15)}px "Barlow Condensed"`, 'rgba(255,255,255,.86)', r.x !== undefined ? -PI / 2 : 0); }
     if (k < 2.6) for (const [nome, , cx, cz] of ZONAS) if (cx !== undefined) { const [x, y] = this._tela({ x: cx, z: cz }); this._texto(g, nome, x, y, `400 ${limita(9 * k, 13, 22)}px "Permanent Marker"`, 'rgba(255,240,205,.92)'); }
   }
 }

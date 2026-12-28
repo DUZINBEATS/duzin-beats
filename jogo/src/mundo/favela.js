@@ -3,7 +3,8 @@
 import { Fachada } from './malha.js';
 import { K, r, em, placa, luz, laje, roupas, catenaria, fio, vaso, arCond, arvore, bandeirinhas, banco, sacos, lixeira, vaga, poeCaixa, relevo, tipoEm, escurece, limita, T, TINTAS, CRUS, TIJOLO, CONCRETO, FERRO } from './pecas.js';
 import { vendinha } from './comercio.js';
-import { BARRACOS, BECOS, VIELAS } from './mapa.js';
+import { BARRACOS, BECOS, VIELAS } from './planta.js';
+import { aquiCaixa } from './medida.js';
 
 const PE = 2.65, PORTAS = ['#7b4a2e', '#2f6b8a', '#8f2f2a', '#e8e0cf', '#5b7f3b', '#8a6440'];
 const chaoEm = (x, z) => relevo(x, z, T.MORRO);
@@ -85,7 +86,7 @@ function beco(b) {
   const P = (d, o, h) => { const x = z ? b.x0 + o : b.x0 + d, k = z ? b.z1 - d : b.z0 + o; return [x, chaoEm(x, k) + h, k]; }; // d = ao longo, o = de lado
   if (b.coberto && L > 7) {
     const a = L / 2 - r.entre(1.6, 2.4), c = a + r.entre(3.4, 4.8), y = P(c, 0, 0)[1] + 2.42, t = r.chance(0.7) ? r.item(TIJOLO) : r.item(TINTAS), za = b.z1 - c, zb = b.z1 - a, m = em(mx, mz);
-    m.caixa(b.x0 - 0.06, y, za, b.x1 + 0.06, y + 2.5, zb, t, { ao: 0.9, fundo: true }); poeCaixa(b.x0, b.x1, za, zb, y + 2.5, y); K.tetos.push([b.x0, b.x1, za, zb]);
+    m.caixa(b.x0 - 0.06, y, za, b.x1 + 0.06, y + 2.5, zb, t, { ao: 0.9, fundo: true }); poeCaixa(b.x0, b.x1, za, zb, y + 2.5, y); K.tetos.push(aquiCaixa(b.x0, b.x1, za, zb));
     for (const d of ['s', 'n']) { const f = new Fachada(m, b.x0, b.x1, za, zb, d, y); f.quad(-w / 2, w / 2, 0, 0.2, 0.03, CONCRETO); if (w > 1.2) f.janela(0, 0.95, 0.7, 0.8); }
     const p = P((a + c) / 2, w / 2, 0); luz(p[0], y - 0.15, p[2], '#ffd09a', 5, 1.1, 0.25); em(p[0], p[2]).det.bloco(p[0], y - 0.08, p[2], 0.1, 0.14, 0.1, '#fff3c4');
   }

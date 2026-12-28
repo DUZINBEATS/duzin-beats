@@ -2,6 +2,7 @@
 // Primeiro junta os pedidos; na entrega arruma por altura, pinta e calcula onde cada um ficou.
 import * as THREE from 'three';
 import { ilumina } from './luz.js';
+import { aqui, firme } from './medida.js';
 
 const L = 2048;
 
@@ -56,8 +57,8 @@ export class Placas {
     g.restore();
   }
   /** Cantos: baixo-esq, baixo-dir, cima-dir, cima-esq (de quem lê). */
-  poe(pt, a, b, c, d) {
-    const larg = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), alt = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]), i = this.p.length / 3;
+  poe(pt, ...q) {
+    const [a, b, c, d] = q.map(([x, y, z]) => { const [X, Z] = aqui(x, z); return [X, y, Z]; }), larg = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), alt = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]), i = this.p.length / 3;
     const n = new THREE.Vector3().subVectors(new THREE.Vector3(...b), new THREE.Vector3(...a)).cross(new THREE.Vector3().subVectors(new THREE.Vector3(...d), new THREE.Vector3(...a))).normalize();
     this.q.push(this._pede(pt, larg / alt)); this.p.push(...a, ...b, ...c, ...d);
     for (let k = 0; k < 4; k++) { this.n.push(n.x, n.y, n.z); this.a.push(pt.acesa ?? 0.08); }
@@ -66,7 +67,8 @@ export class Placas {
   /** Letreiro de parede: à noite tem luz própria, a não ser que pt.acesa diga outra coisa. */
   naFachada(f, pt, u0, u1, v0, v1, o) { this.poe({ acesa: pt.estilo === 'mao' ? 0.05 : 0.75, ...pt }, f.p(u0, v0, o), f.p(u1, v0, o), f.p(u1, v1, o), f.p(u0, v1, o)); }
   /** Placa solta virada para yaw (0 = sul). dupla = legível dos dois lados. */
-  solta(pt, x, y, z, w, h, yaw, dupla = false) {
+  solta(pt, x, y, z, w, h, yaw, dupla = false) { firme(x, z, () => this._solta(pt, x, y, z, w, h, yaw, dupla)); }
+  _solta(pt, x, y, z, w, h, yaw, dupla) {
     const lado = (g) => {
       const rx = Math.cos(g), rz = -Math.sin(g), fx = Math.sin(g) * 0.03, fz = Math.cos(g) * 0.03;
       this.poe(pt, [x - (rx * w) / 2 + fx, y, z - (rz * w) / 2 + fz], [x + (rx * w) / 2 + fx, y, z + (rz * w) / 2 + fz],

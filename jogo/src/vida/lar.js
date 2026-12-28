@@ -3,14 +3,14 @@ import { estado, salva } from '../nucleo/estado.js';
 import { eventos } from '../nucleo/eventos.js';
 import { som } from '../nucleo/som.js';
 import { dist2d, mistura, suave } from '../nucleo/util.js';
-import { CASA } from '../mundo/casa.js';
+import { CASA, daCasa } from '../mundo/casa.js';
 import { dormindo, acordando, sonolento, mescla, comendo, andando } from '../atores/poses.js';
 import { cortina, cria } from '../ui/hud.js';
 import { cabeca, come, laco } from './corpo.js';
 import { abreGuardaRoupa } from '../ui/roupeiro.js';
 import { EU } from '../atores/personagens.js';
 
-const C = CASA.cama, PES = 36.87, COLCHAO = 0.56; // topo da colcha
+const C = CASA.cama, PES = daCasa(-25.2, 36.87).z, COLCHAO = 0.56; // topo da colcha
 /** Deitado de costas: os pés no fim da cama, a cabeça no travesseiro. */
 const DEITADO = (j) => ({ x: C.x - 0.03, y: j.alt(C.x, C.z) + COLCHAO + 0.125, z: PES, yaw: C.yaw, inclina: -Math.PI / 2 });
 export class Lar {

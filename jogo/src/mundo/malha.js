@@ -2,6 +2,7 @@
 // Uma malha = uma chamada de desenho, e é isso que segura o FPS no celular.
 // Cada vértice gasta 24 bytes: posição (12), normal (8), cor + material (4).
 import * as THREE from 'three';
+import { M, paraX, paraZ, aqui } from './medida.js';
 
 const cache = new Map();
 /** Hex sRGB -> [r,g,b] linear, com cache. `tx` diz de que material é a cor; `q` é a raiz, do jeito que vai para o vértice. */
@@ -54,6 +55,7 @@ export class Malha {
       const X = m[0] * x + m[4] * y + m[8] * z + m[12], Y = m[1] * x + m[5] * y + m[9] * z + m[13]; z = m[2] * x + m[6] * y + m[10] * z + m[14]; x = X; y = Y;
       const U = m[0] * nx + m[4] * ny + m[8] * nz, V = m[1] * nx + m[5] * ny + m[9] * nz; nz = m[2] * nx + m[6] * ny + m[10] * nz; nx = U; ny = V;
     }
+    if (M.modo === 1) { const X = paraX(x, z); z = paraZ(z); x = X; } else if (M.modo === 2) { x += M.dx; z += M.dz; } // da planta para o mundo
     this.P[a] = x; this.P[a + 1] = y; this.P[a + 2] = z;
     this.N[b] = nx * 32767; this.N[b + 1] = ny * 32767; this.N[b + 2] = nz * 32767;
     const q = c.q ?? c.map((w) => Math.sqrt(w) * 255), g = f === 1 ? 1 : Math.sqrt(f), C = this.C;
@@ -192,7 +194,7 @@ export function registraPedaco(o, d) { const e = o.geometry.boundingSphere; peda
 export class Obra {
   constructor(lado = 72) { this.lado = lado; this.blocos = new Map(); }
   em(x, z) {
-    const k = Math.floor(x / this.lado) * 4096 + Math.floor(z / this.lado); let m = this.blocos.get(k);
+    if (M.modo) [x, z] = aqui(x, z); const k = Math.floor(x / this.lado) * 4096 + Math.floor(z / this.lado); let m = this.blocos.get(k);
     if (!m) { m = new Malha(4096); m.det = new Malha(1024); m.det.det = m.det; this.blocos.set(k, m); }
     return m;
   }

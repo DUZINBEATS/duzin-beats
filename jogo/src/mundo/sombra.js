@@ -6,7 +6,7 @@ import { SOL } from './luz.js';
 import { pedacos } from './malha.js';
 import { limita } from '../nucleo/util.js';
 
-const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), CIMA = new THREE.Vector3(0, 1, 0), VILA = { x: 420, z0: -250, z1: 180, meio: -35 };
+const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), CIMA = new THREE.Vector3(0, 1, 0), VILA = { x: 460, z0: -284, z1: 214, meio: -35 };
 const MEIO = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
 function alvo(n) {
@@ -51,7 +51,7 @@ export class Sombras {
   }
   qualidade(q) { this.J = JEITO[q]; this.perto.tamanho(this.J.perto); this.longe.tamanho(this.J.longe); this.refaz(); }
   /** O mapa nasce um pouco à frente de quem corre: assim dura mais e refaz menos vezes. */
-  _comecaPerto(x, z) { const f = this.J.larg / 66; x += limita((this.vx ?? 0) * 0.9, -14, 14) * f; z += limita((this.vz ?? 0) * 0.9, -14, 14) * f; this.perto.comeca(x, Math.max(0, z < -58 && Math.abs(x) < 190 ? 12 : 2), z, this.J.larg, this); }
+  _comecaPerto(x, z) { const f = this.J.larg / 66; x += limita((this.vx ?? 0) * 0.9, -14, 14) * f; z += limita((this.vz ?? 0) * 0.9, -14, 14) * f; this.perto.comeca(x, Math.max(0, z < -75 && Math.abs(x) < 208 ? 12 : 2), z, this.J.larg, this); }
   /** Faz tudo de uma vez. Só atrás da capa, da cortina ou quando a placa de vídeo perdeu a memória. */
   refaz(x = this.x ?? 0, z = this.z ?? 0) { this.longe.comeca(0, 0, 0, 0, this); this.longe.anda(this.r, this, 1e9); if (this.J.larg) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); } }
   /** Um passinho por quadro. x, z = onde o jogador está. Devolve quantos mapas estão no forno. */

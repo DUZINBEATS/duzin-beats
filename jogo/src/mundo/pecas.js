@@ -5,7 +5,13 @@ import { Obra, escurece } from './malha.js';
 import { Placas } from './placas.js';
 import { poeCaixa } from './colisao.js';
 import { TX, material, VITRINE, LAMPADA } from './texturas.js';
-import { T, relevo, tipoEm } from './mapa.js';
+import * as planta from './planta.js';
+import * as mapa from './mapa.js';
+import { M, aqui, dura, firme, noMundo } from './medida.js';
+
+const { T } = planta;
+/** Chão na medida em que se está construindo: planta ou mundo. */
+const relevo = (x, z, t) => (M.modo ? planta.relevo(x, z, t) : mapa.relevo(x, z, t)), tipoEm = (x, z) => (M.modo ? planta.tipoEm(x, z) : mapa.tipoEm(x, z));
 
 export const r = sorteador(1987);
 export const Y = 0.14; // altura da calçada e dos lotes
@@ -35,7 +41,7 @@ export const K = { obra: new Obra(), dec: new Obra(150), placas: new Placas(), m
 export const em = (x, z) => K.obra.em(x, z);
 export const placa = (pt, x, y, z, w, h, yaw, dupla) => K.placas.solta(pt, x, y, z, w, h, yaw, dupla);
 /** Luz que acende à noite. claro = tamanho do clarão (0 = sem). livre = não para em parede. */
-export const luz = (x, y, z, cor = '#ffcf8a', raio = 11, forca = 1, claro = 0.5, livre = false) => K.luzes.push({ x, y, z, cor, raio, forca, claro, livre });
+export const luz = (x, y, z, cor = '#ffcf8a', raio = 11, forca = 1, claro = 0.5, livre = false) => { [x, z] = aqui(x, z); K.luzes.push({ x, y, z, cor, raio, forca, claro, livre }); };
 
 // ---------------------------------------------------------------- pintura no chão
 export const sobre = (x, z, a = 0.025) => relevo(x, z) + a;
@@ -44,9 +50,10 @@ export function faixa(x0, x1, z0, z1, hex, a) {
 }
 
 // ---------------------------------------------------------------- fios
-export const fio = (a, b) => K.fios.push([...a, ...b]);
+const noChao = (p) => { const [x, z] = aqui(p[0], p[2]); return [x, p[1], z]; };
+export const fio = (a, b) => K.fios.push([...noChao(a), ...noChao(b)]);
 export function catenaria(a, b, q = 0.7, N = 6) {
-  let p = a;
+  if (M.modo) { a = noChao(a); b = noChao(b); return noMundo(() => catenaria(a, b, q, N)); } let p = a; // o fio se curva por igual mesmo onde a rua esticou
   for (let k = 1; k <= N; k++) { const t = k / N, n = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - q * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; fio(p, n); p = n; }
 }
 
@@ -79,27 +86,27 @@ export function laje(m, x0, x1, z0, z1, y, { bruta = false, enfeite = true } = {
   if (r.chance(0.3)) antena(m, r.entre(x0 + 0.6, x1 - 0.6), y, z1 - 0.6);
   if (r.chance(0.35) && x1 - x0 > 4) varal(m, x0 + 0.7, x1 - 0.7, y, (z0 + z1) / 2 + 0.6);
 }
-export function vaso(m, x, y, z, verde = '#4f9440') { m = m.det; m.cil(x, y, z, 0.16, 0.22, 0.3, 7, '#b5613f'); m.bolota(x, y + 0.5, z, 0.28, 0.3, 0.28, verde, { det: 0, semente: x }); }
+export function vaso(m, x, y, z, verde = '#4f9440') { firme(x, z, () => { m = m.det; m.cil(x, y, z, 0.16, 0.22, 0.3, 7, '#b5613f'); m.bolota(x, y + 0.5, z, 0.28, 0.3, 0.28, verde, { det: 0, semente: x }); }); }
 /** Ar-condicionado de parede, no referencial de uma Fachada. */
 export function arCond(f, u, v) { f.caixa(u - 0.42, u + 0.42, v, v + 0.56, 0.02, 0.34, '#dfe1e2', {}, f.d); f.quad(u - 0.3, u + 0.12, v + 0.1, v + 0.46, 0.35, '#8f9399', 1, 1, f.d); f.quad(u - 0.02, u + 0.02, v - 1.1, v, 0.03, '#dfe1e2', 1, 1, f.d); }
 
 // ---------------------------------------------------------------- verde
-export function arvore(x, z, y = relevo(x, z), s = 1, verde = r.item(VERDES), firme = false) {
+export const arvore = dura(function arvore(x, z, y = relevo(x, z), s = 1, verde = r.item(VERDES), presa = false) {
   const m = em(x, z), h = r.entre(1.9, 2.6) * s, D = m.det, g = r() * 6.3;
   m.cil(x, y - 0.2, z, 0.2 * s, 0.12 * s, h + 0.5, 6, '#7a573a');
   m.bolota(x, y + h + 0.95 * s, z, 1.75 * s, 1.25 * s, 1.75 * s, verde, { semente: x + z, irreg: 0.24 });
   m.bolota(x + Math.sin(g) * 0.95 * s, y + h + 0.5 * s, z + Math.cos(g) * 0.95 * s, 1.15 * s, 0.85 * s, 1.15 * s, escurece(verde, 0.93), { semente: x - z, irreg: 0.24 });
   for (let k = 0; k < 3; k++) { const a = g + 1.7 + k * 1.6, q = r.entre(0.6, 1.0) * s; D.bolota(x + Math.sin(a) * 1.15 * s, y + h + r.entre(0.35, 1.5) * s, z + Math.cos(a) * 1.15 * s, q, q * 0.8, q, escurece(verde, r.entre(0.9, 1.12)), { semente: a * 9, irreg: 0.3 }); }
   for (const a of [g + 0.4, g + 3.3]) { const e = 0.045 * s, tx = x + Math.sin(a) * 0.8 * s, tz = z + Math.cos(a) * 0.8 * s, y0 = y + h * 0.62, y1 = y + h + 0.35 * s; D.quad([x - e, y0, z], [x + e, y0, z], [tx + e, y1, tz], [tx - e, y1, tz], '#7a573a'); D.quad([x + e, y0, z], [x - e, y0, z], [tx - e, y1, tz], [tx + e, y1, tz], '#7a573a', 0.7); }
-  if (firme) poeCaixa(x - 0.26, x + 0.26, z - 0.26, z + 0.26, y + h).fina = true;
-}
+  if (presa) poeCaixa(x - 0.26, x + 0.26, z - 0.26, z + 0.26, y + h).fina = true;
+});
 /** Árvore de fundo, barata: a mata tem centenas delas. */
-export function arvoreLonge(x, z, y, s) {
+export const arvoreLonge = dura(function arvoreLonge(x, z, y, s) {
   const m = em(x, z), v = r.item(['#5f9150', '#6d9c5a', '#4f8246', '#6f9f7c']), h = 2.4 * s;
   m.cil(x, y - 0.4, z, 0.22 * s, 0.14 * s, h + 0.6, 5, '#6b4a30', { tampas: false }); m.bolota(x, y + h + 1.1 * s, z, 2 * s, 1.7 * s, 2 * s, v, { semente: x + z, irreg: 0.28, det: 1 });
-}
-export function arbusto(x, z, y = relevo(x, z), s = 1, verde = r.item(VERDES)) { em(x, z).det.bolota(x, y + 0.35 * s, z, 0.7 * s, 0.5 * s, 0.7 * s, verde, { semente: x * 3 + z, irreg: 0.25 }); }
-export function coqueiro(x, z, y = relevo(x, z), s = 1) {
+});
+export const arbusto = dura((x, z, y = relevo(x, z), s = 1, verde = r.item(VERDES)) => { em(x, z).det.bolota(x, y + 0.35 * s, z, 0.7 * s, 0.5 * s, 0.7 * s, verde, { semente: x * 3 + z, irreg: 0.25 }); });
+export const coqueiro = dura(function coqueiro(x, z, y = relevo(x, z), s = 1) {
   const m = em(x, z), h = r.entre(5, 7) * s, bx = r.entre(-0.9, 0.9), bz = r.entre(-0.4, 0.9); let px = x, pz = z, py = y - 0.2;
   for (let k = 1; k <= 4; k++) {
     const t = k / 4, nx = x + bx * t * t, nz = z + bz * t * t, ny = y + h * t, a = 0.17 - 0.02 * k, b = 0.17 - 0.02 * (k - 1);
@@ -109,7 +116,7 @@ export function coqueiro(x, z, y = relevo(x, z), s = 1) {
   copaDePalma(m, px, py, pz, 8, 2.7, ['#5aa03c', '#4c9038', '#6cb043']);
   for (let k = 0; k < 3; k++) m.det.bolota(px + Math.sin(k * 2.1) * 0.22, py - 0.12, pz + Math.cos(k * 2.1) * 0.22, 0.15, 0.17, 0.15, '#7d9a3a', { det: 0 });
   poeCaixa(x - 0.18, x + 0.18, z - 0.18, z + 0.18, y + 5).fina = true;
-}
+});
 function copaDePalma(m, px, py, pz, n, L, V) {
   for (let k = 0; k < n; k++) {
     const g = (k / n) * 6.283 + r.entre(-0.2, 0.2), s1 = Math.sin(g), c1 = Math.cos(g), v = r.item(V), q = L / 2.7, cai = r.entre(-1, -0.5);
@@ -123,11 +130,11 @@ function copaDePalma(m, px, py, pz, n, L, V) {
   }
 }
 /** Palmeira imperial: tronco reto de coluna. Cara de bairro rico. */
-export function palmeira(x, z, y = relevo(x, z), s = 1) {
+export const palmeira = dura(function palmeira(x, z, y = relevo(x, z), s = 1) {
   const m = em(x, z), h = r.entre(7.5, 9) * s;
   m.cil(x, y - 0.2, z, 0.26 * s, 0.2 * s, h * 0.45, 8, '#b9b0a2', { tampas: false }); m.cil(x, y - 0.2 + h * 0.45, z, 0.2 * s, 0.16 * s, h * 0.55, 8, '#b9b0a2', { tampas: false }); m.cil(x, y + h - 0.25, z, 0.17 * s, 0.12 * s, 1.1 * s, 8, '#69a83f');
   copaDePalma(m, x, y + h + 0.8 * s, z, 9, 2.9 * s, ['#4f9440', '#5ca148']); poeCaixa(x - 0.25, x + 0.25, z - 0.25, z + 0.25, y + 6).fina = true;
-}
+});
 /** Cerca viva aparada. */
 export function cercaViva(x0, x1, z0, z1, h = 1.1, y = Y) { em((x0 + x1) / 2, (z0 + z1) / 2).caixa(x0, y, z0, x1, y + h, z1, '#357a3a', { ao: 0.7 }); poeCaixa(x0, x1, z0, z1, y + h); }
 
@@ -148,24 +155,25 @@ export function grade(x0, x1, z0, z1, h, hex = FERRO, { y = Y, passo = 0.32, bas
   if (caixa) poeCaixa(X ? x0 : cx - 0.08, X ? x1 : cx + 0.08, X ? cz - 0.08 : z0, X ? cz + 0.08 : z1, y + h).fina = true;
 }
 /** Banco de praça. eixo = para onde ele corre. */
-export function banco(x, z, y = relevo(x, z), eixo = 'x', hex = '#c98d52') {
+export const banco = dura(function banco(x, z, y = relevo(x, z), eixo = 'x', hex = '#c98d52') {
   const m = em(x, z), X = eixo === 'x', b = (a, c, l, y0, y1, h) => (X ? m.caixa(x - a, y + y0, z - c, x + l, y + y1, z + c, h, { fundo: true }) : m.caixa(x - c, y + y0, z - a, x + c, y + y1, z + l, h, { fundo: true }));
   b(1, 0.24, 1, 0.42, 0.5, hex); for (const s of [-0.8, 0.66]) (X ? m.caixa(x + s, y, z - 0.2, x + s + 0.14, y + 0.42, z + 0.2, CONCRETO) : m.caixa(x - 0.2, y, z + s, x + 0.2, y + 0.42, z + s + 0.14, CONCRETO));
   X ? poeCaixa(x - 1, x + 1, z - 0.24, z + 0.24, y + 0.6) : poeCaixa(x - 0.24, x + 0.24, z - 1, z + 1, y + 0.6);
-}
-export function lixeira(x, z, y = relevo(x, z), hex = '#2f7a4a') { const m = em(x, z).det; poeCaixa(x - 0.2, x + 0.2, z - 0.2, z + 0.2, y + 0.85); m.cil(x, y, z, 0.22, 0.27, 0.75, 9, hex); m.cil(x, y + 0.75, z, 0.29, 0.2, 0.1, 9, escurece(hex, 0.7)); }
-export function sacos(x, z, y = relevo(x, z), n = 4) { const m = em(x, z).det; for (let k = 0; k < n; k++) m.bolota(x + r.entre(-0.5, 0.5), y + 0.2 + (k > 2 ? 0.28 : 0), z + r.entre(-0.4, 0.4), 0.3, 0.26, 0.3, r.item(['#26252b', '#2f4a73', '#2b2a30']), { det: 1, irreg: 0.2, semente: k + x }); }
-export function mesa(x, z, y, hex, sombra) {
+});
+export const lixeira = dura((x, z, y = relevo(x, z), hex = '#2f7a4a') => { const m = em(x, z).det; poeCaixa(x - 0.2, x + 0.2, z - 0.2, z + 0.2, y + 0.85); m.cil(x, y, z, 0.22, 0.27, 0.75, 9, hex); m.cil(x, y + 0.75, z, 0.29, 0.2, 0.1, 9, escurece(hex, 0.7)); });
+export const sacos = dura((x, z, y = relevo(x, z), n = 4) => { const m = em(x, z).det; for (let k = 0; k < n; k++) m.bolota(x + r.entre(-0.5, 0.5), y + 0.2 + (k > 2 ? 0.28 : 0), z + r.entre(-0.4, 0.4), 0.3, 0.26, 0.3, r.item(['#26252b', '#2f4a73', '#2b2a30']), { det: 1, irreg: 0.2, semente: k + x }); });
+export const mesa = dura(function mesa(x, z, y, hex, sombra) {
   const m = em(x, z), k = escurece(hex, 0.85); m.bloco(x, y + 0.72, z, 0.75, 0.05, 0.75, hex); m.bloco(x, y + 0.36, z, 0.08, 0.72, 0.08, k); poeCaixa(x - 0.38, x + 0.38, z - 0.38, z + 0.38, y + 0.8);
   for (const s of [-0.75, 0.75]) { m.bloco(x + s, y + 0.42, z, 0.4, 0.05, 0.4, hex); m.bloco(x + s * 1.25, y + 0.68, z, 0.05, 0.5, 0.4, hex); m.bloco(x + s, y + 0.2, z, 0.3, 0.4, 0.3, k); }
   if (sombra) guardaSol(x, z, y, sombra, 0.3);
-}
-export function guardaSol(x, z, y, c, sobe = 0) {
+});
+export const guardaSol = dura(function guardaSol(x, z, y, c, sobe = 0) {
   const m = em(x, z), h = sobe; m.bloco(x, y + 1.05 + h / 2, z, 0.05, 2.1 + h, 0.05, '#f7f3ea');
   for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283, b = ((i + 1) / 8) * 6.283, p = (g) => [x + Math.sin(g) * 1.35, y + 1.85 + h, z + Math.cos(g) * 1.35], k = i % 2 ? c : '#fbf6ea'; m.tri([x, y + 2.35 + h, z], p(a), p(b), k); m.tri([x, y + 2.33 + h, z], p(b), p(a), k, 0.6); }
-}
+});
 const BANDEIRA = ['#e0524d', '#f4c542', '#4aa3df', '#5cb85c', '#f08cb0', '#ffffff'];
 export function bandeirinhas(a, b) {
+  if (M.modo) { a = noChao(a); b = noChao(b); return noMundo(() => bandeirinhas(a, b)); }
   const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.55)); let ant = null; const m = em((a[0] + b[0]) / 2, (a[2] + b[2]) / 2).det, dx = (b[0] - a[0]) / n, dz = (b[2] - a[2]) / n;
   for (let k = 0; k <= n; k++) {
     const t = k / n, p = [a[0] + dx * k, a[1] + (b[1] - a[1]) * t - 2.16 * t * (1 - t), a[2] + dz * k];
@@ -174,19 +182,19 @@ export function bandeirinhas(a, b) {
   }
 }
 /** Poste comum da rua. (ex,ez) = para que lado sai o braço da lâmpada. */
-export function poste(x, z, y, ex, ez, { trafo = r.chance(0.3), acesa = true } = {}) {
+export const poste = dura(function poste(x, z, y, ex, ez, { trafo = r.chance(0.3), acesa = true } = {}) {
   const m = em(x, z), D = m.det; m.cil(x, y - 0.3, z, 0.15, 0.1, 8.3, 6, '#a9a499'); m.bloco(x, y + 7.4, z, ez ? 0.12 : 1.9, 0.12, ez ? 1.9 : 0.12, '#7a6a55');
   if (trafo) m.cil(x + 0.3, y + 5.7, z, 0.25, 0.25, 0.7, 8, '#8f959b'); for (const o of [-0.8, 0, 0.8]) D.bloco(x + (ez ? 0 : o), y + 7.55, z + (ez ? o : 0), 0.08, 0.18, 0.08, '#e9e6df');
   const bx = x + ex * 1.7, bz = z + ez * 1.7; m.bloco(x + ex * 0.85, y + 6.72, z + ez * 0.85, ex ? 1.7 : 0.07, 0.07, ez ? 1.7 : 0.07, '#8b8b90'); m.bloco(bx, y + 6.64, bz, 0.36, 0.13, 0.36, '#8b8b90'); m.bloco(bx, y + 6.55, bz, 0.28, 0.06, 0.28, '#fff3c4');
   poeCaixa(x - 0.16, x + 0.16, z - 0.16, z + 0.16, y + 7).fina = true; if (acesa) luz(bx, y + 6.5, bz, '#ffc37a', 13, 1, 0.75);
-}
+});
 /** Poste baixo e elegante, com fiação enterrada. */
-export function lampiao(x, z, y = relevo(x, z), cor = '#ffe0b0', h = 3.6) { const m = em(x, z); m.cil(x, y, z, 0.09, 0.06, h, 6, '#2f3a40'); m.bloco(x, y + h + 0.16, z, 0.3, 0.32, 0.3, '#fff3c4'); m.bloco(x, y + h + 0.36, z, 0.4, 0.06, 0.4, '#2f3a40'); poeCaixa(x - 0.1, x + 0.1, z - 0.1, z + 0.1, y + h).fina = true; luz(x, y + h, z, cor, 9, 0.85, 0.5); }
+export const lampiao = dura((x, z, y = relevo(x, z), cor = '#ffe0b0', h = 3.6) => { const m = em(x, z); m.cil(x, y, z, 0.09, 0.06, h, 6, '#2f3a40'); m.bloco(x, y + h + 0.16, z, 0.3, 0.32, 0.3, '#fff3c4'); m.bloco(x, y + h + 0.36, z, 0.4, 0.06, 0.4, '#2f3a40'); poeCaixa(x - 0.1, x + 0.1, z - 0.1, z + 0.1, y + h).fina = true; luz(x, y + h, z, cor, 9, 0.85, 0.5); });
 
 /** Veículo parado na rua. Quem desenha é a Frota; dá para furtar, então a caixa pode sumir. */
-export function vaga(x, z, yaw, modelo, cor) {
+export const vaga = dura(function vaga(x, z, yaw, modelo, cor) {
   const h = Math.abs(Math.sin(yaw)) > 0.5, moto = modelo === 'moto', w = moto ? 0.35 : 0.9, c = moto ? 0.95 : 2.1, y = relevo(x, z);
-  K.vagas.push({ x, z, y, yaw, modelo, cor, caixa: poeCaixa(x - (h ? c : w), x + (h ? c : w), z - (h ? w : c), z + (h ? w : c), y + (moto ? 1.1 : 1.45)) });
-}
+  const [X, Z] = aqui(x, z); K.vagas.push({ x: X, z: Z, y, yaw, modelo, cor, caixa: poeCaixa(x - (h ? c : w), x + (h ? c : w), z - (h ? w : c), z + (h ? w : c), y + (moto ? 1.1 : 1.45)) });
+});
 export const naPista = (x, z) => [T.ASFALTO, T.VIELA, T.ESCADA, T.PARALELO].includes(tipoEm(x, z));
 export { poeCaixa, relevo, tipoEm, T, limita, escurece };
