@@ -16,7 +16,7 @@ const inicial = () => ({
   vida: { honesta: 0, errada: 0 }, // missões concluídas de cada lado
   missoes: {}, // id -> { vezes, melhor }
   marcas: {}, // decisões de história, ex.: zeca: 'recusou'
-  recordes: { grau: 0 },
+  recordes: { grau: 0, boias: 0 },
   opcoes: { vista: 1, som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false, volante: true }, // grafico: auto | bonito | leve; volante: false = setas também no carro
 
   tempo: { dia: 1, hora: 8 }, // hora com fração: 8.5 = 8h30
@@ -54,7 +54,8 @@ const inicial = () => ({
   },
   moradia: { onde: 'mae', minhas: [], atraso: 0 }, // onde: mae | rua | id de CASAS
   negocios: {}, // id -> { caixa, estoque, preco, gente, seguranca, vermelho }
-  represa: { pulseira: 0, vip: 0, poco: 0, vale: 0, passeios: 0 }, // pulseira, vip, poco: dia que foi pago | vale: passeios de graça
+  // pulseira, vip, poco: dia que foi pago | vale: passeios de lancha de graça | jetDeGraca: voltas de jet | jetBarato: preço de família
+  represa: { pulseira: 0, vip: 0, poco: 0, vale: 0, passeios: 0, jetDeGraca: 0, jetBarato: false },
   rede: { seguidores: 0, posts: [], lugares: {} }, // Biscoito. posts: [{ id, lugar, texto, dia, hora, biscoitos, ganhou, falas, foto }] | lugares: lugar -> último dia postado
   celular: { conversas: {}, vistos: {}, destino: null, fotos: [], papel: 0 }, // conversas: id -> [{ eu, t, dia, hora }]
 });

@@ -3,12 +3,14 @@
 import { VILA_X1 } from '../mundo/mapa/mapa.js';
 import { BAR } from '../mundo/mapa/represa.js';
 import { comCopo, joinha, posando } from '../gente/poses/cena.js';
+import { estado } from '../nucleo/estado.js';
 import { dist2d } from '../nucleo/util.js';
 import { povoa } from './gente.js';
 import { Marina } from './marina.js';
 import { Passeio } from './passeio.js';
 import { BoiaBar } from './boiabar.js';
 import { Entradas } from './entradas.js';
+import { Regata } from './regata.js';
 
 export class Represa {
   constructor(jogo) {
@@ -19,8 +21,16 @@ export class Represa {
     this.passeio = new Passeio(jogo, P);
     this.bar = new BoiaBar(jogo, P);
     this.entradas = new Entradas(jogo, P);
-    this.partes = [this.marina, this.passeio, this.bar, this.entradas];
+    this.regata = new Regata(jogo);
+    this.partes = [this.marina, this.passeio, this.bar, this.entradas, this.regata];
     this.mirantes = mirantes(P);
+  }
+  /** Tem gente que só aparece depois que a história dela passou por ali. */
+  presenca() {
+    const p = (id) => this.jogo.pessoa(id);
+    p('dulce').some = !estado.represa.jetBarato;
+    p('tobias').some = true;
+    p('violeta').some = true;
   }
   /** Do outro lado da serra nada disto roda. */
   get perto() {
@@ -29,8 +39,10 @@ export class Represa {
   passo(dt) {
     const perto = this.perto;
     if (perto || this.marina.aluguel || this.marina.chega) this.marina.passo(dt, perto);
-    if (perto) for (const p of this.partes) p !== this.marina && p.passo(dt);
-    else if (this.esteve) {
+    if (perto) {
+      for (const p of this.partes) p !== this.marina && p.passo(dt);
+      this.presenca();
+    } else if (this.esteve) {
       this.bar.larga();
       this.passeio.larga();
     }
@@ -54,6 +66,7 @@ export class Represa {
     if (!this.perto) return;
     this.marina.desenha(q);
     this.passeio.desenha(q);
+    this.regata.desenha(q);
   }
   larga() {
     for (const p of this.partes) p.larga?.();

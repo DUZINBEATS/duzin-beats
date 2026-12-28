@@ -44,6 +44,7 @@ import { Represa } from '../represa/represa.js';
 import { Teste, semeia } from '../vida/modo-teste.js';
 import { Missoes } from '../missoes/motor.js';
 import { HONESTA } from '../missoes/honesta.js';
+import { REPRESA } from '../missoes/represa.js';
 import { Minimapa } from '../tela/minimapa.js';
 import { Mapao } from '../tela/mapao.js';
 import { Celular } from '../celular/celular.js';
@@ -125,7 +126,7 @@ export class Jogo {
     this.mapa = new Minimapa($('mapa'));
     this.hud = new Hud();
     this.dialogo = new Dialogo(this.hud);
-    this.missoes = new Missoes(this, [...HONESTA]);
+    this.missoes = new Missoes(this, [...HONESTA, ...REPRESA]);
     this.mapao = new Mapao(this);
     this.celular = new Celular(this);
     this.caixas = caixas;

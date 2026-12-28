@@ -716,6 +716,36 @@ body:not(.toque) #rodape {
 
 /* ------------------------------------------------ conversa e apresentação */
 /* na conversa a tela está limpa e o nome fica no canto de cima; fora dela, no lugar da legenda. No meio, em cima do corpo de alguém, nunca. */
+#contagem {
+  position: fixed;
+  inset: 0 0 34%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font: 400 clamp(84px, 26vmin, 190px) / 1 var(--placa);
+  color: var(--amb);
+  text-shadow:
+    0 4px 22px rgba(0, 0, 0, 0.7),
+    0 1px 2px #000;
+  animation: conta 0.8s ease-out both;
+}
+@keyframes conta {
+  from {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  22% {
+    transform: none;
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 #apresenta {
   position: fixed;
   left: calc(var(--e) + 6px);

@@ -14,7 +14,7 @@ const SOLO = [0, 0.5];
 const PARADO = { acel: 0, freio: 0, dir: 0 };
 
 /** Marola da represa: quanto a água está acima ou abaixo do nível, ali e agora. */
-const onda = (x, z, t) =>
+export const onda = (x, z, t) =>
   0.042 * sin(0.55 * x + 0.21 * z + 0.95 * t) +
   0.03 * sin(0.77 * z - 0.33 * x - 1.25 * t) +
   0.016 * sin(1.9 * x + 1.3 * z + 2.1 * t);

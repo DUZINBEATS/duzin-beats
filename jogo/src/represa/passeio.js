@@ -2,20 +2,20 @@
 import * as THREE from 'three';
 import { estado, movimenta, salva } from '../nucleo/estado.js';
 import { cabeca } from '../vida/corpo.js';
-import { difAng, dist2d, limita, reais, sorteia } from '../nucleo/util.js';
+import { dist2d, reais, sorteia } from '../nucleo/util.js';
 import { CACHOEIRAS, LINHA_DO_CANION, REP } from '../mundo/mapa/represa.js';
 import { noBanco } from '../gente/poses/montado.js';
 import { posando } from '../gente/poses/cena.js';
+import { Leme, PARADO, caminho } from './leme.js';
 
-const { atan2, hypot, min, max, floor } = Math;
+const { atan2, hypot, min, max } = Math;
 const PRECO = 6000;
 const CARONA = 3000; // ida e volta até o Poço, para quem não pilota
 const TRAPICHE = { x: 628.9, z: -97.6, yaw: 0, pe: { x: 625.2, z: -97.6, yaw: -1.9 } };
-const PARADO = { acel: 0, freio: 0, mao: false, dir: 0 };
 const LAGO = 9.2;
 const CANION = 5.6;
 /** Por onde ele passa, no mundo: contorna a ilha, passa por trás do Boia Bar e entra na garganta. */
-const PONTOS = [
+const TRILHO = caminho([
   [562, -36],
   [586, -48],
   [610, -66],
@@ -26,28 +26,7 @@ const PONTOS = [
   [773.5, -100],
   ...LINHA_DO_CANION.slice(1, 5).map(([x, z]) => [x, z]),
   [805, -225],
-];
-/** O caminho em passos de um metro, já arredondado. */
-const TRILHO = (() => {
-  const l = [];
-  const p = (k) => PONTOS[limita(k, 0, PONTOS.length - 1)];
-  for (let i = 0; i < PONTOS.length - 1; i++) {
-    const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
-    const n = Math.round(dist2d(b[0], b[1], c[0], c[1]));
-    for (let k = 0; k < n; k++) {
-      const t = k / n;
-      const q = (j) =>
-        0.5 *
-        (2 * b[j] +
-          (c[j] - a[j]) * t +
-          (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t +
-          (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3);
-      l.push({ x: q(0), z: q(1) });
-    }
-  }
-  l.push({ x: p(99)[0], z: p(99)[1] });
-  return l;
-})();
+]);
 const BOCA = TRILHO.findIndex((p) => p.z < -112); // daqui em diante é garganta: devagar
 /** O que ele conta e em que metro do caminho. */
 const HISTORIAS = [
@@ -129,7 +108,7 @@ export class Passeio {
         j.monta(v);
         j.banco = this.banco;
         J.camera.corta(v.yaw);
-        Object.assign(this, { m: 0, h: 0, tFala: 0, parado: 0, t: 0 });
+        Object.assign(this, { leme: new Leme(TRILHO), h: 0, tFala: 0, parado: 0, t: 0 });
       },
     });
   }
@@ -162,27 +141,11 @@ export class Passeio {
         J.hud.radio('divino', 'Vai lá, uai. Eu espero. Só não espera a onça, que aquela história é comprida.'),
     });
   }
-  /** O Divino no leme: mira um ponto alguns metros à frente no caminho e controla a velocidade. */
+  /** O Divino no leme: corre no lago, vai devagar na garganta e para antes do fim. */
   _pilota() {
-    const v = this.v;
-    let d = 1e9;
-    for (let k = this.m; k < min(TRILHO.length, this.m + 24); k++) {
-      const q = dist2d(v.x, v.z, TRILHO[k].x, TRILHO[k].z);
-      if (q < d) {
-        d = q;
-        this.m = k;
-      }
-    }
-    const alvo = TRILHO[min(TRILHO.length - 1, this.m + 6 + floor(v.v * 0.7))];
-    const resta = TRILHO.length - 1 - this.m;
-    const quer = min(this.m > BOCA - 22 ? CANION : LAGO, max(0, resta - 1.5) * 0.45);
-    const dir = limita(-difAng(v.yaw, atan2(alvo.x - v.x, alvo.z - v.z)) * 2.1, -1, 1);
-    return {
-      acel: v.v < quer ? limita((quer - v.v) * 0.7 + 0.16, 0, 1) : 0.05,
-      freio: v.v > quer + 0.8 ? 0.6 : 0,
-      mao: false,
-      dir,
-    };
+    const L = this.leme;
+    const m = L.mede(this.v);
+    return L.pilota(this.v, min(m > BOCA - 22 ? CANION : LAGO, max(0, L.resta - 1.5) * 0.45));
   }
   passo(dt) {
     const v = this.v;
@@ -195,13 +158,13 @@ export class Passeio {
     this.t += dt;
     this.tFala -= dt;
     const h = HISTORIAS[this.h];
-    if (h && this.m >= h[0] && this.tFala <= 0) {
+    if (h && this.leme.m >= h[0] && this.tFala <= 0) {
       this.h++;
       J.hud.radio('divino', h[1]);
       this.tFala = 3.6 + h[1].length * 0.045;
     }
     this.parado = v.rapidez < 0.8 && this.t > 6 ? this.parado + dt : 0;
-    const chegou = this.m >= TRILHO.length - 6;
+    const chegou = this.leme.resta <= 5;
     if ((chegou && v.rapidez < 2.2 && this.tFala <= 1) || this.parado > 7) this._foto();
   }
   /** Lá no fundo: ele sobe na proa, abre os braços e a cachoeira fica atrás. */

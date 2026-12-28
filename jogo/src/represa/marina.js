@@ -1,18 +1,25 @@
-// A marina: barco dos outros balançando no píer e o jet de aluguel da Keila, com relógio, hora extra e resgate.
+// A marina: barco dos outros balançando no píer e o jet da Keila, alugado (com relógio, hora extra e resgate) ou emprestado para missão.
 import { estado, movimenta } from '../nucleo/estado.js';
 import { dist2d, mistura, reais, sorteia, suave } from '../nucleo/util.js';
 import { poeCaixa } from '../mundo/mapa/colisao.js';
 import { REP } from '../mundo/mapa/represa.js';
 import { Barco } from '../veiculos/barco.js';
+import { PARADO } from './leme.js';
 
 const { abs, sin, cos, min, max, floor } = Math;
 const PRECO = 9000;
+const FAMILIA = 6000; // depois que a Dona Dulce foi para o balcão
 const TEMPO = 180;
 const TOLERA = 40;
 const EXTRA = 100; // centavos por segundo depois da tolerância
 const TETO = 6000;
 const RESGATE = 5000;
-const SOLTO = { acel: 0, freio: 0, mao: 0, dir: 0 };
+/** A água na frente da vaga, entre os dois píeres: largo o bastante para acertar com o dedo. */
+const entrada = (vaga) => ({ x: vaga.x, z: vaga.z - 6, r: 10 });
+const naEntrada = (v, vaga) => {
+  const p = entrada(vaga);
+  return v.rapidez < 4 && dist2d(v.x, v.z, p.x, p.z) < p.r;
+};
 const COR = { '#f08a24': 'laranja', '#2f9a8f': 'verde', '#c2457e': 'rosa' };
 
 /** Casco parado vira degraus de verdade (popa, piso, proa, painel e bordas): dá para pisar no barco dos outros, e ele segura quem bate. */
@@ -44,6 +51,7 @@ export class Marina {
     this.jogo = jogo;
     this.P = P;
     this.aluguel = null;
+    this.emprestado = null; // jet da casa numa missão: { v, vaga, acabou }
     this.chega = null; // jet devolvido, voltando sozinho para a vaga
     this.barcos = P.barcos.map((b, i) => {
       const v = new Barco({ ...b, id: 'atracado' + i, dono: 'outro' });
@@ -62,8 +70,13 @@ export class Marina {
     }
   }
 
+  get preco() {
+    const R = estado.represa;
+    return R.jetDeGraca > 0 ? 0 : R.jetBarato ? FAMILIA : PRECO;
+  }
   keila() {
     const J = this.jogo;
+    const p = this.preco;
     if (this.aluguel)
       return J.conversa('keila', [
         { quem: 'keila', texto: 'O jet é aquele ali. Eu sou só a dona, não adianta montar em mim.' },
@@ -81,33 +94,81 @@ export class Marina {
       ],
       opcoes: [
         [
-          'Alugar um jet por 3 minutos',
+          p ? 'Alugar um jet por 3 minutos' : 'Usar uma volta das que você me deve',
           () => this.aluga(),
-          { nota: () => `R$ 90. Você tem ${reais(estado.dinheiro)}`, trava: () => estado.dinheiro < PRECO },
+          {
+            nota: () =>
+              p
+                ? `${reais(p).slice(0, -3)}. Você tem ${reais(estado.dinheiro)}`
+                : `Faltam ${estado.represa.jetDeGraca}`,
+            trava: () => estado.dinheiro < p,
+          },
         ],
       ],
       sai: ['Olhar é de graça. Olhar demais é aluguel.', 'Vai lá. O lago não sai daí. O jet, sim.'],
     });
   }
-  aluga() {
-    const J = this.jogo;
-    const vaga = sorteia(this.jets);
-    const cor = COR[vaga.visual.cor] ?? 'da ponta';
-    movimenta(-PRECO, 'Aluguel de jet', 'compra');
+  /** O jet parado da vaga dá lugar a um de verdade. */
+  _tira(vaga, op) {
     this._mostra(vaga, false);
-    const v = J.poeVeiculo({
-      id: 'jet-alugado',
+    const v = this.jogo.poeVeiculo({
       modelo: 'jet',
       nome: 'jet da Keila',
       x: vaga.x,
       z: vaga.z,
       yaw: vaga.yaw,
       cor: vaga.visual.cor,
-      dono: 'alugado',
+      ...op,
     });
     v.volta = this.P.jet;
+    return v;
+  }
+  _livres() {
+    return this.jets.filter((b) => !b.escondido);
+  }
+  /** Jet da casa para uma missão. Quem emprestou dá o nome; quando a missão acaba, a marina recolhe. */
+  empresta(id, nome) {
+    this.recolhe();
+    const vaga = sorteia(this._livres());
+    const v = this._tira(vaga, { id, nome, dono: 'emprestado' });
+    this.emprestado = { v, vaga, acabou: false };
+    return v;
+  }
+  /** Onde a missão manda devolver o jet emprestado: a água na frente da vaga. */
+  get vaga() {
+    const e = this.emprestado;
+    return e ? { ...entrada(e.vaga), alt: 1.9, naAgua: true } : this.P.jet;
+  }
+  /** Encosta o jet emprestado na vaga com ele em cima e segue. */
+  encosta(aoFim) {
+    const e = this.emprestado;
+    this.emprestado = null;
+    if (!e) return aoFim?.();
+    this._volta(e, aoFim);
+  }
+  recolhe() {
+    const e = this.emprestado;
+    this.emprestado = null;
+    if (!e) return;
+    if (this.jogo.jogador.veiculo === e.v) this.jogo.jogador.veiculo = null;
+    this.jogo.tiraVeiculo(e.v);
+    this._mostra(e.vaga, true);
+  }
+  _volta({ v, vaga }, aoFim) {
+    v.dono = 'venda'; // ninguém sobe mais nele
+    v.guia = () => PARADO; // e quem está em cima vai junto até a vaga
+    this.chega = { v, vaga, aoFim, k: 0 };
+  }
+  aluga() {
+    const J = this.jogo;
+    const vaga = sorteia(this._livres());
+    const cor = COR[vaga.visual.cor] ?? 'da ponta';
+    const pago = this.preco;
+    if (pago) movimenta(-pago, 'Aluguel de jet', 'compra');
+    else estado.represa.jetDeGraca--;
+    const v = this._tira(vaga, { id: 'jet-alugado', dono: 'alugado' });
     const alvo = { x: vaga.x, z: vaga.z, alt: 1.9, naAgua: true };
-    this.aluguel = { v, vaga, alvo, fase: 'espera', resta: TEMPO, extra: 0 };
+    this.aluguel = { v, vaga, alvo, pago, fase: 'espera', resta: TEMPO, extra: 0 };
     J.tarefa = { titulo: 'Jet da Keila', texto: `Suba no jet ${cor}`, alvo };
     J.hud.radio('keila', `Colete, aulinha e carteirinha de aluguel. Pronto. O teu é o ${cor}. Solta o gás e ele para.`);
   }
@@ -126,9 +187,7 @@ export class Marina {
   devolve() {
     const J = this.jogo;
     const a = this._fecha();
-    a.v.dono = 'venda'; // ninguém sobe mais nele
-    a.v.guia = () => SOLTO; // e quem está em cima vai junto até a vaga
-    this.chega = { v: a.v, vaga: a.vaga, k: 0 };
+    this._volta(a);
     const extra = this._cobra(a.extra, 'Hora extra do jet');
     J.daqui(1.4, () =>
       J.hud.radio(
@@ -171,8 +230,9 @@ export class Marina {
     const a = this._fecha();
     this.jogo.tiraVeiculo(a.v);
     this._mostra(a.vaga, true);
-    movimenta(PRECO, 'Jet devolvido sem uso', 'compra');
-    this.jogo.hud.radio('keila', 'Nem subiu? Toma seus noventa. De medroso eu não cobro.');
+    if (a.pago) movimenta(a.pago, 'Jet devolvido sem uso', 'compra');
+    else estado.represa.jetDeGraca++;
+    this.jogo.hud.radio('keila', 'Nem subiu? Toma de volta. De medroso eu não cobro.');
   }
   larga() {
     for (const a of [this.aluguel, this.chega])
@@ -182,14 +242,17 @@ export class Marina {
         this._mostra(a.vaga, true);
       }
     this.aluguel = this.chega = null;
+    this.recolhe();
   }
 
   ofertas(tenta, j) {
+    const e = this.emprestado;
+    if (e?.acabou && j.veiculo === e.v && naEntrada(e.v, e.vaga))
+      tenta(0, 1, { rotulo: 'DEVOLVER O JET', forte: 1, faz: () => this.encosta() });
     const a = this.aluguel;
     if (!a || a.fase === 'espera') return;
     const perto = j.veiculo === a.v || a.v.perto(j.x, j.z) < 2.4;
-    if (perto && a.v.rapidez < 2.5 && dist2d(a.v.x, a.v.z, a.vaga.x, a.vaga.z) < 9)
-      tenta(0, 1, { rotulo: 'DEVOLVER O JET', forte: 1, faz: () => this.devolve() });
+    if (perto && naEntrada(a.v, a.vaga)) tenta(0, 1, { rotulo: 'DEVOLVER O JET', forte: 1, faz: () => this.devolve() });
   }
   passo(dt, perto) {
     const J = this.jogo;
@@ -199,6 +262,13 @@ export class Marina {
       for (const b of this.barcos) if (!b.escondido && abs(b.x - c.x) + abs(b.z - c.z) < 170) b.balanca(dt);
     }
     if (this.chega) this._encosta(dt);
+    const e = this.emprestado;
+    if (
+      e?.acabou &&
+      j.veiculo !== e.v &&
+      (dist2d(j.x, j.z, e.v.x, e.v.z) > 40 || dist2d(j.x, j.z, e.vaga.x, e.vaga.z) < 34)
+    )
+      this.recolhe();
     const a = this.aluguel;
     if (!a) return;
     const longe = dist2d(j.x, j.z, a.v.x, a.v.z);
@@ -258,6 +328,7 @@ export class Marina {
     this.chega = null;
     this.jogo.tiraVeiculo(v);
     this._mostra(vaga, true);
+    c.aoFim?.();
   }
   desenha(q) {
     const c = q.cam.position;

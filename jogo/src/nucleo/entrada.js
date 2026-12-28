@@ -54,9 +54,13 @@ export const entrada = {
   aperta(nome) {
     this._pulsos.add(nome);
   },
+  /** Verdadeiro enquanto o dedo (ou a tecla) estiver em cima. */
+  presa(nome) {
+    return this._presas.has(nome) || this._toques.has(nome);
+  },
 
   atualiza() {
-    const p = (n) => this._presas.has(n) || this._toques.has(n);
+    const p = (n) => this.presa(n);
     if (this.bloqueada) {
       this.x = this.y = this.acel = this.freio = this.mao = 0;
       this.turbo = this.buzina = false;

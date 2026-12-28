@@ -624,6 +624,7 @@ export class Elenco {
       const Z = junta(J[9], N, 0, -SK.ante, 0, ma, tw * 0.55, -s * (q ? p.dD : p.dE));
       if (this.pega) for (let i = 0, P2 = this.pega[q]; i < 12; i++) Z[i] = i % 4 === 3 ? P2[i] : P2[i] * k; // mão num lugar exato: volante
       if (this.reto) this._reto(A, N, Z, B, s);
+      if (this.anota) this.anota[q].set(Z);
       poe(4 + d, A, s * OX, SK.ombroY, SK.z, G[4], CS, s * SN);
       poe(5 + d, N, bx, by, SK.z, G[5], CS, s * SN);
       poe(

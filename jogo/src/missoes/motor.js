@@ -6,6 +6,7 @@ import { dist2d, limita, valor } from '../nucleo/util.js';
 import { CFG } from '../config.js';
 import { TIPOS, tipoDe } from './tipos.js';
 
+const { max, min } = Math;
 const chegou = (m, p, vel = 4) => {
   const j = m.jogo.jogador;
   return dist2d(j.x, j.z, p.x, p.z) < (p.r ?? 5) && j.rapidez < vel;
@@ -27,6 +28,7 @@ function corre(e, m, dt) {
       m.jogo.hud.radio(r.quem, r.texto);
     }
   });
+  if (e.carga?.derrete) d.carga = max(0, d.carga - e.carga.derrete * dt);
   if (e.carga && d.carga <= 0) {
     m.falha(e.falhaCarga ?? `${e.carga.nome} não sobreviveu à viagem.`);
     return false;
@@ -73,7 +75,7 @@ const ETAPAS = {
       return { x: v.x, z: v.z, alt: 2.1 };
     },
   },
-  // { tipo:'levar', destino:{x,z,r}, tempo, carga:{nome}, radio:[{em|restante|perto, quem, texto}], volta: índice }
+  // { tipo:'levar', destino:{x,z,r}, tempo, carga:{nome, derrete: % por segundo}, radio:[{em|restante|perto, quem, texto}], volta: índice }
   levar: {
     inicia: zera,
     atualiza(e, m, dt) {
@@ -92,10 +94,39 @@ const ETAPAS = {
     },
     alvo: (e, m) => {
       const p = valor(e.destino, m);
-      return { ...p, raio: Math.min(4, (p.r ?? 5) * 0.7) };
+      return { ...p, raio: min(4, (p.r ?? 5) * 0.7) };
     },
   },
-  // { tipo:'fazer', em:{x,z,r}, rotulo, faz?(m, segue) } — espera o jogador apertar o botão num lugar
+  // { tipo:'passar', pontos:[{x,z,r}], tempo?, carga?, livre?, para?, aoPassar?(m, ponto) }
+  // circuito (na ordem) ou várias entregas (livre = na ordem que quiser; para = tem que parar em cada uma)
+  passar: {
+    inicia(e, m) {
+      zera(e, m);
+      m.dados.faltam = [...valor(e.pontos, m)];
+      m.dados.passados = 0;
+    },
+    proximo(e, m) {
+      const l = m.dados.faltam;
+      if (!e.livre) return l[0];
+      const j = m.jogo.jogador;
+      const d = (p) => dist2d(p.x, p.z, j.x, j.z);
+      return l.reduce((a, b) => (d(b) < d(a) ? b : a));
+    },
+    atualiza(e, m, dt) {
+      if (!corre(e, m, dt)) return;
+      const p = this.proximo(e, m);
+      if (!chegou(m, p, e.para ? 3 : 1e3)) return;
+      m.dados.faltam.splice(m.dados.faltam.indexOf(p), 1);
+      m.dados.passados++;
+      e.aoPassar?.(m, p);
+      if (!m.dados.faltam.length) m.proxima();
+    },
+    alvo(e, m) {
+      const p = this.proximo(e, m);
+      return { naAgua: e.naAgua, ...p, raio: (p.r ?? 5) * 0.7 };
+    },
+  },
+  // { tipo:'fazer', em:{x,z,r}, rotulo, faz?(m, segue), apé?, vel? } — espera o jogador apertar o botão num lugar (vel = até que velocidade vale)
   fazer: {
     inicia: zera,
     atualiza(e, m, dt) {
@@ -103,12 +134,15 @@ const ETAPAS = {
     },
     alvo: (e, m) => {
       const p = valor(e.em, m);
-      return { ...p, raio: Math.min(2, p.r ?? 2) };
+      return { ...p, raio: min(2, p.r ?? 2) };
     },
     acao(e, m) {
       const p = valor(e.em, m);
       const j = m.jogo.jogador;
-      return !m.ocupada && dist2d(j.x, j.z, p.x, p.z) < (p.r ?? 2.2) && j.rapidez < 1.5 && (!e.apé || !j.veiculo)
+      return !m.ocupada &&
+        dist2d(j.x, j.z, p.x, p.z) < (p.r ?? 2.2) &&
+        j.rapidez < (e.vel ?? 1.5) &&
+        (!e.apé || !j.veiculo)
         ? {
             rotulo: valor(e.rotulo, m),
             faz: () => {
@@ -320,7 +354,7 @@ export class Missoes {
     const total = linhas.reduce((s, l) => s + (typeof l[1] === 'number' ? l[1] : 0), 0);
     const reg = (estado.missoes[m.id] ??= { vezes: 0, melhor: 0 });
     reg.vezes++;
-    reg.melhor = Math.max(reg.melhor, total);
+    reg.melhor = max(reg.melhor, total);
     reg.dia = estado.tempo.dia;
     if (!m.repete) estado.vida[m.vida] = (estado.vida[m.vida] ?? 0) + 1;
     if (total) movimenta(total, m.titulo, m.vida);

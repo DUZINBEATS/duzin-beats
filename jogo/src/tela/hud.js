@@ -141,15 +141,33 @@ export class Hud {
     if (contexto) troca($('contexto-texto'), contexto.rotulo);
   }
   grau(v) {
-    const on = v && (v.grau > 0.12 || v.rl > 0.12);
-    mostra($('grau'), on);
-    if (!on) return;
+    if (!v || (v.grau <= 0.12 && v.rl <= 0.12)) return this.ponteiro(null);
     const rl = v.rl > 0;
     const G = rl ? CFG.grau.rl : CFG.grau;
     const a = rl ? v.rl : v.grau;
-    $('grau-agulha').setAttribute('transform', `rotate(${limita(a / G.limite, 0, 1) * 180} 60 60)`);
-    troca($('grau-tempo'), (rl ? 'RL ' : '') + (rl ? v.tempoRl : v.tempoGrau).toFixed(1).replace('.', ',') + ' s');
-    $('grau').classList.toggle('bom', a > G.zona[0] && a < G.zona[1]);
+    this.ponteiro({
+      k: a / G.limite,
+      texto: (rl ? 'RL ' : '') + (rl ? v.tempoRl : v.tempoGrau).toFixed(1).replace('.', ',') + ' s',
+      bom: a > G.zona[0] && a < G.zona[1],
+    });
+  }
+  /** Número grande no meio da tela: largada, contagem. */
+  contagem(texto) {
+    const e = $('contagem');
+    troca(e, texto);
+    e.hidden = true;
+    void e.offsetWidth;
+    mostra(e, true);
+    clearTimeout(this.tConta);
+    this.tConta = setTimeout(() => mostra(e, false), 820);
+  }
+  /** O mostrador redondo: k de 0 a 1, com a faixa boa entre 0,46 e 0,84. Serve ao grau e à linha de pesca. */
+  ponteiro(o) {
+    mostra($('grau'), o);
+    if (!o) return;
+    $('grau-agulha').setAttribute('transform', `rotate(${limita(o.k, 0, 1) * 180} 60 60)`);
+    troca($('grau-tempo'), o.texto);
+    $('grau').classList.toggle('bom', o.bom);
   }
   /** Barras do corpo: fome (cheia = bem), aperto (cheia = mal), cabeça (cheia = bem). */
   corpo({ fome, aperto, cabeca }) {

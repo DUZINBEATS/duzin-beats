@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HONESTA } from '../../src/missoes/honesta.js';
+import { REPRESA } from '../../src/missoes/represa.js';
 import { TIPOS, tipoDe } from '../../src/missoes/tipos.js';
 import { PERSONAGENS } from '../../src/gente/personagens.js';
 import { MODELOS } from '../../src/veiculos/modelos.js';
@@ -12,13 +13,13 @@ import { simula, VEZES } from '../../src/lojas/carne.js';
 import { estado } from '../../src/nucleo/estado.js';
 import { FALAS } from '../../src/gente/falas.js';
 
-const ETAPAS = ['falar', 'montar', 'levar', 'ir', 'fazer', 'esperar', 'cena'];
+const ETAPAS = ['falar', 'montar', 'levar', 'ir', 'fazer', 'esperar', 'cena', 'passar'];
 const jogoDeMentira = { jogador: { x: 0, z: 0 }, veiculo: () => null };
 const etapas = (m) => (typeof m.etapas === 'function' ? m.etapas(jogoDeMentira, {}) : m.etapas);
 
 test('toda missão tem dono, etapas conhecidas e fala de gente que existe', () => {
   const ids = new Set();
-  for (const m of HONESTA) {
+  for (const m of [...HONESTA, ...REPRESA]) {
     assert.ok(!ids.has(m.id), 'missão repetida ' + m.id);
     ids.add(m.id);
     assert.ok(PERSONAGENS[m.quem], `${m.id}: ${m.quem} não existe`);
@@ -90,6 +91,7 @@ test('nome que não pode aparecer no jogo não aparece', () => {
   const texto = [
     'gente/personagens.js',
     'missoes/honesta.js',
+    'missoes/represa.js',
     'gente/falas.js',
     'lojas/vendedores.js',
     'celular/resenha.js',
