@@ -15,11 +15,12 @@ export class Entradas {
     this.P = P;
     this.braco = new Cancela(jogo.cena, { x: PEDRA_VERDE.x0 + 1.4, z: PEDRA_VERDE.portao.z });
     this.autorizado = false; // entrega com o cliente esperando (missoes/represa.js)
+    this.livre = false; // catraca destravada: noite sem ninguém na bilheteria (represa/comadre.js)
     this.invasao = 0;
     jogo.assuntos.gilmar = () => this.gilmar();
   }
   get pagouPoco() {
-    return estado.represa.poco === estado.tempo.dia;
+    return this.livre || estado.represa.poco === estado.tempo.dia;
   }
   /** Morador, visita com dinheiro na conta ou entrega autorizada. */
   get podeEntrar() {

@@ -816,6 +816,7 @@ export const PERSONAGENS = {
   },
   // só voz: telefone, rádio e o que responde de cima da pedra
   marlucia: { nome: 'Marlúcia', quem: 'Casada com o Tobias há um dia e meio.', tom: 262 },
+  comadre: { nome: 'A Comadre', quem: 'Canta no Poço de noite. Ninguém sabe desde quando.', tom: 470 },
   loro: { nome: 'Dose Dupla', quem: 'Papagaio do Juca. Doze anos de balcão e nenhum segredo.', tom: 640 },
   eco: { nome: 'O eco', quem: 'Mora no cânion. Devia só repetir.', tom: 210 },
 };

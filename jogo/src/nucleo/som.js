@@ -78,6 +78,45 @@ function estouro(dur, vol, freq, { tipo = 'lowpass', t0 = 0, q = 0.7, destino = 
   s.stop(t + dur + 0.02);
 }
 
+// ---------------------------------------------------------------- a voz do Poço: melodia sem letra, bem devagar, com eco de pedra
+/** [meio-tom a partir do lá, segundos]; null = respira */
+const LAMENTO = [
+  [0, 1.5],
+  [3, 0.8],
+  [7, 2.3],
+  [5, 0.7],
+  [3, 0.7],
+  [2, 1.9],
+  [null, 0.9],
+  [0, 0.9],
+  [-2, 0.8],
+  [3, 2.4],
+  [2, 0.6],
+  [0, 2.7],
+  [null, 1.8],
+];
+let voz = null;
+function abreVoz() {
+  const g = ganho(0, mestre);
+  const eco = ctx.createDelay(1);
+  eco.delayTime.value = 0.43;
+  const volta = ganho(0.46, eco);
+  eco.connect(volta);
+  eco.connect(ganho(0.5, g));
+  const boca = ganho(0, g);
+  boca.connect(eco);
+  const f1 = filtro('bandpass', 760, 2.6, boca);
+  const f2 = filtro('bandpass', 1240, 5, ganho(0.7, boca));
+  const a = osc('sawtooth', 440, ganho(0.5, f1));
+  const b = osc('triangle', 440, ganho(0.9, f1));
+  a.connect(ganho(0.35, f2));
+  const vibra = osc('sine', 5.1, ganho(0, a.frequency));
+  const prof = ganho(7, a.frequency);
+  prof.connect(b.frequency);
+  vibra.connect(prof);
+  voz = { g, boca, a, b, t: ctx.currentTime + 0.1, k: 0 };
+}
+
 // ---------------------------------------------------------------- batidas originais, montadas nota por nota
 const RITMO = {
   // cada passo é 1/16; número = força
@@ -313,6 +352,41 @@ export const som = {
   },
   tranco(f) {
     if (ctx) nota('sine', 110, 0, 0.1, limita(f * 0.12, 0.03, 0.25), 60);
+  },
+  /** Alguém cantando ao longe. vol 0 a 1; alma = canta de verdade, sem falhar. Chamar a cada quadro enquanto durar. */
+  canto(vol, alma = false) {
+    if (!ctx || (!voz && !vol)) return;
+    if (!voz) abreVoz();
+    const t = ctx.currentTime;
+    voz.g.gain.setTargetAtTime(vol * 0.5, t, 0.25);
+    if (!vol) return void (voz.t = max(voz.t, t + 0.3));
+    if (t < voz.t - 0.05) return;
+    const [n, seg] = LAMENTO[voz.k++ % LAMENTO.length];
+    const t0 = max(voz.t, t);
+    voz.t = t0 + seg;
+    if (n === null) return void voz.boca.gain.setTargetAtTime(0, t0, 0.12);
+    const f = 440 * 2 ** ((n + (alma ? 5 : 0)) / 12);
+    for (const o of [voz.a, voz.b]) {
+      o.frequency.setTargetAtTime(f, t0, 0.07);
+      if (!alma && random() < 0.3) {
+        o.frequency.setTargetAtTime(f * 0.5, t0 + seg * 0.6, 0.012); // falsete de porteiro: a voz quebra e volta
+        o.frequency.setTargetAtTime(f, t0 + seg * 0.6 + 0.09, 0.02);
+      }
+    }
+    voz.boca.gain.setTargetAtTime(0.9, t0, 0.14);
+    voz.boca.gain.setTargetAtTime(0.5, t0 + seg * 0.7, 0.2);
+  },
+  /** Coruja-das-torres: o grito que parece pano rasgando. */
+  rasga() {
+    if (!ctx) return;
+    for (let k = 0; k < 9; k++) estouro(0.16, 0.34, 2500 + k * 170, { tipo: 'bandpass', q: 3.5, t0: k * 0.075 });
+    nota('sawtooth', 1500, 0.05, 0.7, 0.05, 2300);
+  },
+  /** Coração na garganta: duas pancadas. */
+  coracao(f = 1) {
+    if (!ctx) return;
+    nota('sine', 62, 0, 0.16, 0.5 * f, 40);
+    nota('sine', 54, 0.2, 0.2, 0.36 * f, 36);
   },
   /** Linha de pesca esticando: quanto mais tensa (0 a 1), mais fina. */
   linha(k) {

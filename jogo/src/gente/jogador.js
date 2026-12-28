@@ -252,7 +252,8 @@ export class Jogador {
       // na beira do deque: o botão de pular, ou nadar contra ela, puxa o corpo para cima
       this.tBeira = m > 0.5 && this.vel < 0.75 ? (this.tBeira ?? 0) + dt : 0;
       if (this.tBeira > 0.5 || ent.pulso('espaco')) {
-        const f = apoioNaFrente(this.x, this.z, this.y, sin(this.yaw), cos(this.yaw), P.boia + 1.2, 1.05);
+        const f =
+          apoioNaFrente(this.x, this.z, this.y, sin(this.yaw), cos(this.yaw), P.boia + 1.2, 1.05) ?? this._beira();
         this.tBeira = 0;
         if (f) return this._obstaculo(f);
       }
@@ -375,6 +376,23 @@ export class Jogador {
       },
     };
     eventos.emite('escalou', { h });
+  }
+  /** Nadando contra a beira: o primeiro chão firme logo à frente (deque, pedra, barranco baixo), se der para puxar o corpo. */
+  _beira() {
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
+    const ate = this.y + CFG.pe.boia + 1.5;
+    for (let d = 0.35; d < 1.5; d += 0.15) {
+      const x = this.x + s * d;
+      const z = this.z + c * d;
+      const px = x + s * 0.3;
+      const pz = z + c * 0.3;
+      const h = chaoDe(px, pz, ate);
+      if (h > ate) return null; // paredão
+      if (agua(x, z) < 0.9 && abs(h - chaoDe(x, z, ate)) < 0.5 && livre(px, pz, 0.26, h + 0.02))
+        return { x: px, z: pz, y: h };
+    }
+    return null;
   }
   /** Rolamento: de quem pousa correndo, ou de quem se joga para o lado. */
   rola(v = max(3.2, this.vel * 0.75), yaw = this.yaw) {

@@ -335,7 +335,11 @@ export class Pedestres {
     }
     for (const p of this.gente) {
       p.fora =
-        p.some || (p.das !== undefined && !(hora >= p.das && hora < p.ate) && !(p.ate > 24 && hora < p.ate - 24));
+        p.some ||
+        (p.das !== undefined &&
+          !(hora >= p.das && hora < p.ate) &&
+          !(p.ate > 24 && hora < p.ate - 24) &&
+          !(p.id && p.id === this.precisa)); // quem a missão mandou procurar espera, mesmo depois do expediente
       if (p.fora) continue;
       const d = dist2d(p.x, p.z, jx, jz);
       if (d > 120 && p.tipo !== 'bola') continue;

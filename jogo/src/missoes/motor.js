@@ -126,13 +126,15 @@ const ETAPAS = {
       return { naAgua: e.naAgua, ...p, raio: (p.r ?? 5) * 0.7 };
     },
   },
-  // { tipo:'fazer', em:{x,z,r}, rotulo, faz?(m, segue), apé?, vel? } — espera o jogador apertar o botão num lugar (vel = até que velocidade vale)
+  // { tipo:'fazer', em:{x,z,r}, rotulo, faz?(m, segue), apé?, vel?, semMarco? } — espera o jogador apertar o botão num lugar
+  // (vel = até que velocidade vale; semMarco = nada de seta, o lugar tem que ser achado no olho)
   fazer: {
     inicia: zera,
     atualiza(e, m, dt) {
       corre(e, m, dt);
     },
     alvo: (e, m) => {
+      if (e.semMarco) return null;
       const p = valor(e.em, m);
       return { ...p, raio: min(2, p.r ?? 2) };
     },

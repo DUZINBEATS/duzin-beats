@@ -40,6 +40,7 @@ import { Lar } from '../vida/lar.js';
 import { Lojas } from '../lojas/lojas.js';
 import { Carnes } from '../lojas/carne.js';
 import { Pesca } from '../vida/pesca.js';
+import { Lanterna } from '../vida/lanterna.js';
 import { Rede } from '../celular/biscoito.js';
 import { Represa } from '../represa/represa.js';
 import { Teste, semeia } from '../vida/modo-teste.js';
@@ -150,6 +151,7 @@ export class Jogo {
       (this.carnes = new Carnes(this)),
       (this.rede = new Rede(this)),
       (this.pesca = new Pesca(this)),
+      (this.lanterna = new Lanterna(this)),
       (this.represa = new Represa(this)),
     );
     this._ouve();
@@ -857,6 +859,7 @@ export class Jogo {
     const hora = estado.tempo.hora;
     this.sinais.atualiza(dt, this.t, hora);
     this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora);
+    this.pedestres.precisa = this.missoes.etapa?.com;
     this.pedestres.atualiza(dt, this.t, j, this.camera, hora);
     this.soltos.atualiza(dt, [j.onde]);
     this.missoes.atualiza(dt);
@@ -1088,6 +1091,12 @@ export class Jogo {
       n++;
     };
     const j = this.jogador;
+    const { forca, p, d } = this.lanterna;
+    if (forca) {
+      P[0].set(p.x, p.y, p.z, forca);
+      D[0].set(d.x, d.y, d.z);
+      n = 1;
+    }
     if (noite > 0.2) {
       if (j.veiculo?.motorizado) poe(j.veiculo, noite);
       for (let k = n, ja = -1; k < 4; k++) {

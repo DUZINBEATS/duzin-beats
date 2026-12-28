@@ -12,6 +12,7 @@ import { BoiaBar } from './boiabar.js';
 import { Entradas } from './entradas.js';
 import { Regata } from './regata.js';
 import { Bandeja } from './bandeja.js';
+import { Comadre } from './comadre.js';
 
 export class Represa {
   constructor(jogo) {
@@ -24,7 +25,8 @@ export class Represa {
     this.entradas = new Entradas(jogo, P);
     this.regata = new Regata(jogo);
     this.bandeja = new Bandeja(jogo);
-    this.partes = [this.marina, this.passeio, this.bar, this.entradas, this.regata, this.bandeja];
+    this.comadre = new Comadre(jogo, P);
+    this.partes = [this.marina, this.passeio, this.bar, this.entradas, this.regata, this.bandeja, this.comadre];
     this.mirantes = mirantes(P);
   }
   /** Tem gente que só aparece depois que a história dela passou por ali. */
@@ -47,6 +49,7 @@ export class Represa {
     } else if (this.esteve) {
       this.bar.larga();
       this.passeio.larga();
+      this.comadre.larga();
     }
     this.esteve = perto;
   }
@@ -69,6 +72,7 @@ export class Represa {
     this.marina.desenha(q);
     this.passeio.desenha(q);
     this.regata.desenha(q);
+    this.comadre.desenha(q);
   }
   larga() {
     for (const p of this.partes) p.larga?.();

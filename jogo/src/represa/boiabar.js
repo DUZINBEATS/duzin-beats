@@ -21,6 +21,16 @@ const POESIA = [
   '“Passa a gota, passa o rio, passa o moço bem-vestido. Quem não passa é o vazio de quem chega sem ter ido.” Essa eu gostei.',
   '“O bar boia, a vida afunda, a gente aprende a nadar.” Pode entrar. Ainda não achei a última linha.',
 ];
+const DEPOIS = {
+  conta: [
+    'Quinta eu canto. Couvert quinze reais. Para você, catorze e noventa.',
+    '“Contaram meu segredo ao vento. / O vento comprou ingresso.” Valeu, irmão. Eu acho.',
+  ],
+  guarda: [
+    '“Quem guarda o segredo alheio / tem sempre a corda no chão.” O camarote é logo ali.',
+    'Irmão. Do Poço eu não sei de nada. E você também não. … Ela tem cantado?',
+  ],
+};
 /** id -> nome, o que dizem dele, preço, fome que mata, bebida, álcool e o quanto alegra */
 const CARDAPIO = {
   comer: [
@@ -71,6 +81,7 @@ export class BoiaBar {
     this.corda = this._cancela(P.vipPorta.x - 0.8, P.vipPorta.x + 0.8, BAR.vip.z1 - 0.12, BAR.vip.z1 + 0.12);
     this.tempo = 0; // segundos lá dentro sem pulseira
     this.trabalha = false; // de bandeja na mão ninguém barra: a corda do camarote abre
+    this.folga = false; // o Montanha não está na porta
     this.ultima = -99;
     jogo.assuntos.tati = () => this.tati();
     jogo.assuntos.montanha = () => this.montanha();
@@ -90,8 +101,16 @@ export class BoiaBar {
   get dia() {
     return max(1, estado.tempo.dia - (estado.tempo.hora < 5 ? 1 : 0));
   }
+  /** Pulseira do dia. Quem já carregou bandeja aqui é da casa e não paga mais. */
   get pago() {
-    return estado.represa.pulseira === this.dia;
+    return this.daCasa || estado.represa.pulseira === this.dia;
+  }
+  get daCasa() {
+    return !!estado.missoes['quem-segura-a-bandeja'];
+  }
+  /** Quem guardou o segredo do Montanha não vê corda no camarote. */
+  get amigo() {
+    return estado.marcas['segredo-da-comadre'] === 'guarda';
   }
   get vip() {
     return estado.represa.vip === this.dia;
@@ -118,7 +137,11 @@ export class BoiaBar {
       return J.conversa('tati', [
         {
           quem: 'tati',
-          texto: sorteia(['Já tem pulseira. Duas fica brega.', 'Vai entrar ou veio me contar seu dia?']),
+          texto: sorteia(
+            this.daCasa
+              ? ['Funcionário não paga. Também não ganha.', 'Você é da casa. Meus pêsames.']
+              : ['Já tem pulseira. Duas fica brega.', 'Vai entrar ou veio me contar seu dia?'],
+          ),
         },
       ]);
     if (!this.aberto) return J.conversa('tati', [{ quem: 'tati', texto: 'Fechado. Abre às dez. Eu abro às onze.' }]);
@@ -195,13 +218,16 @@ export class BoiaBar {
   }
   montanha() {
     const J = this.jogo;
-    const oi = this.pago
-      ? PERSONAGENS.montanha.solta
-      : [
-          '“Sem pulseira, meu amigo, a passarela é parede.” A Tati vende ali do lado.',
-          'Pulseira é na cabine. Eu só cuido da porta e da rima.',
-          '“Queria poder deixar. Queria. Mas quem quer não é quem abre.” Fala com a Tati.',
-        ];
+    const segredo = estado.marcas['segredo-da-comadre'];
+    const oi = segredo
+      ? DEPOIS[segredo]
+      : this.pago
+        ? PERSONAGENS.montanha.solta
+        : [
+            '“Sem pulseira, meu amigo, a passarela é parede.” A Tati vende ali do lado.',
+            'Pulseira é na cabine. Eu só cuido da porta e da rima.',
+            '“Queria poder deixar. Queria. Mas quem quer não é quem abre.” Fala com a Tati.',
+          ];
     if (!J.missoes.ofertaDe('montanha')) return J.conversa('montanha', [{ quem: 'montanha', texto: sorteia(oi) }]);
     J.atende('montanha', { oi, texto: 'Ele fechou o caderno para te ouvir.', nada: 'Nada não' });
   }
@@ -305,10 +331,17 @@ export class BoiaBar {
   entraVip() {
     const J = this.jogo;
     const fama = estado.rede.seguidores >= FAMOSO;
-    if (!fama) movimenta(-CAMAROTE, 'Camarote do Boia Bar', 'compra');
+    if (!fama && !this.amigo) movimenta(-CAMAROTE, 'Camarote do Boia Bar', 'compra');
     estado.represa.vip = this.dia;
     salva();
-    J.hud.aviso(fama ? 'Entrou de graça. Seguidor paga entrada.' : 'Camarote liberado até fechar.', 3);
+    J.hud.aviso(
+      this.amigo
+        ? 'O segurança olhou para o Montanha. O Montanha piscou. A corda caiu.'
+        : fama
+          ? 'Entrou de graça. Seguidor paga entrada.'
+          : 'Camarote liberado até fechar.',
+      3,
+    );
   }
 
   /** Está no bar ou no caminho dele, a pé e fora d'água? */
@@ -334,7 +367,7 @@ export class BoiaBar {
     if (this.tocando) tenta(dist2d(j.x, j.z, 701.4, -51.4), 3.3, { rotulo: 'DANÇAR', faz: () => this.danca() });
     const p = this.P.vipPorta;
     if (!this.vip && !this.trabalha) {
-      const fama = estado.rede.seguidores >= FAMOSO;
+      const fama = this.amigo || estado.rede.seguidores >= FAMOSO;
       const pode = fama || estado.dinheiro >= CAMAROTE;
       tenta(dist2d(j.x, j.z, p.x, p.z), 1.7, {
         rotulo: fama ? 'ENTRAR NO CAMAROTE' : pode ? 'CAMAROTE, R$ 300' : 'CAMAROTE: R$ 300 OU 5 MIL SEGUIDORES',
@@ -358,7 +391,7 @@ export class BoiaBar {
     const M = J.pessoa('montanha');
     const canto = this.P.porteiro;
     const lugar = pago ? canto : { x: w.x, z: 16, yaw: 0 };
-    if (!M.vai && !J.dialogo.aberto && dist2d(M.x, M.z, lugar.x, lugar.z) > 0.3) M.vai = { ...lugar };
+    if (!this.folga && !M.vai && !J.dialogo.aberto && dist2d(M.x, M.z, lugar.x, lugar.z) > 0.3) M.vai = { ...lugar };
     this._musica(dt, j);
     if (!dentro || pago || !this.aberto || J.dialogo.aberto || J.cartaoAberto) {
       if (!dentro) this.tempo = max(0, this.tempo - dt);

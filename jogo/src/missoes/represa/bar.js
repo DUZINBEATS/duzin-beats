@@ -333,6 +333,7 @@ export const bandeja = {
   recompensa: (d) => [
     ['Turno no Boia Bar', 6000],
     ['Gorjetas', somaGorjetas(d)],
+    ['Pulseira do bar', 'da casa, para sempre'],
   ],
   aoConcluir(d, jogo) {
     encerra(jogo, d);

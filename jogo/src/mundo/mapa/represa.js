@@ -306,6 +306,7 @@ export const DEQUES = [
   { x0: 527.8, x1: 530.2, z0: -12, z1: 5.2, y: 0.02, nome: 'marina' },
   { x0: 538.6, x1: 541, z0: -12, z1: 5.2, y: 0.02, nome: 'marina' },
   { x0: 582, x1: 585.2, z0: -103, z1: -84, y: 0.25, nome: 'enseada' },
+  { x0: 585.2, x1: 585.9, z0: -88.7, z1: -85.3, y: -0.08, boia: true, nome: 'enseada' }, // degrau entre o píer e o embarcadouro
   { x0: 585.2, x1: 588, z0: -90, z1: -84, y: -0.4, boia: true, nome: 'enseada' },
   ...[722, 768, 814, 860].map((x) => ({ x0: x - 1.2, x1: x + 1.2, z0: 5, z1: 26, y: 0.02, nome: 'mansao' })),
   { x0: 484, x1: 497, z0: -73, z1: -68, y: 7.02, nome: 'mirante' },

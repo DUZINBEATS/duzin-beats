@@ -11,7 +11,7 @@ import { Leme, PARADO, caminho } from './leme.js';
 const { atan2, hypot, min, max } = Math;
 const PRECO = 6000;
 const CARONA = 3000; // ida e volta até o Poço, para quem não pilota
-const TRAPICHE = { x: 628.9, z: -97.6, yaw: 0, pe: { x: 625.2, z: -97.6, yaw: -1.9 } };
+export const TRAPICHE = { x: 628.9, z: -97.6, yaw: 0, pe: { x: 625.2, z: -97.6, yaw: -1.9 } };
 const LAGO = 9.2;
 const CANION = 5.6;
 /** Por onde ele passa, no mundo: contorna a ilha, passa por trás do Boia Bar e entra na garganta. */
@@ -127,14 +127,18 @@ export class Passeio {
     this.jogo.pessoa('divino').some = true;
     return v;
   }
+  /** Lancha parada no trapiche do Poço, com ele dentro, esperando. */
+  encosta() {
+    this._lancha(TRAPICHE).guia = () => PARADO;
+    this.espera = true;
+  }
   /** Carona até o trapiche do Poço: ele fica encostado, esperando para trazer de volta. */
   carona() {
     const J = this.jogo;
     movimenta(-CARONA, 'Lancha até o Poço, ida e volta', 'compra');
     J.corpo.pula(0.1, 'Cinco minutos de lancha, três histórias e meia. A meia ele termina na volta.', {
       noEscuro: () => {
-        this._lancha(TRAPICHE).guia = () => PARADO;
-        this.espera = true;
+        this.encosta();
         J.reposiciona(TRAPICHE.pe);
       },
       aoVoltar: () =>
@@ -227,7 +231,7 @@ export class Passeio {
     this.saindo = this.espera = false;
   }
   ofertas(tenta, j) {
-    if (this.espera && !this.saindo && !j.veiculo)
+    if (this.espera && !this.saindo && !j.veiculo && !this.jogo.represa.comadre.fase)
       tenta(this.v.perto(j.x, j.z), 3, {
         rotulo: 'VOLTAR COM O DIVINO',
         faz: () =>
