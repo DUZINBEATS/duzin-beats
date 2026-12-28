@@ -55,9 +55,15 @@ const VERTICE = (v) => v
     flat varying vec4 vC1, vC2, vC3, vT; varying vec3 vB, vNr; varying vec2 vU, vE, vP; varying float vArm; flat varying float vOx;`)
   .replace('#include <beginnormal_vertex>', `${OSSOS} vec3 objectNormal = normalize(vec3(dot(gA.xyz, gN), dot(gB.xyz, gN), dot(gC.xyz, gN)));`)
   .replace('#include <begin_vertex>', `vec3 transformed = vec3(dot(gA, vec4(gP, 1.)), dot(gB, vec4(gP, 1.)), dot(gC, vec4(gP, 1.)));
-    if (int(osso.w + .5) == ${T.PANO} && osso.x + osso.y + osso.z < .5 && position.z > -.09) { // barra da camisa: vai para o espaço da coxa, fica por cima dela e escorrega para o joelho
-      float s = position.x >= 0. ? 1. : -1., g = max(LER(${F.PELE}).w, 0.); int o = s > 0. ? 30 : 39; vec4 a = LER(o), b = LER(o + 1), c = LER(o + 2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/dot(R[0], R[0]);
-      float r = .114 + .04*g, x = L.x - s*${SK.coxaX}, h = sqrt(max(r*r - x*x, 0.))*smoothstep(1.03, .93, L.y) + .004, e = max(h - L.z, 0.)*smoothstep(r, r*.8, abs(x))*smoothstep(-.09, .01, position.z); L.z += e; L.y -= e*.55; transformed = R*L + t; }
+    if (int(osso.w + .5) == ${T.PANO} && extra.w > .001) { // calça: o que estiver acima da barra da camisa, nesta pose, encolhe para dentro dela
+      vec4 a = LER(0), b = LER(1), c = LER(2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/dot(R[0], R[0]); float h = LER(58).w;
+      L.xz = mix(L.xz, vec2(0., .002) + L.xz*vec2(.80, .85), smoothstep(h - .025, h + .02, L.y)*smoothstep(.21, .13, L.z)); transformed = R*L + t; }
+    else if (int(osso.w + .5) == ${T.PANO} && osso.x + osso.y + osso.z < .5) { // barra da camisa: olha as duas coxas e sai de dentro delas, para fora do corpo, escorregando um pouco para o joelho
+      vec4 cx = LER(58); float g = .04*max(LER(${F.PELE}).w, 0.); vec2 d = normalize(vec2(position.x, position.z + .01));
+      for (int q = 0; q < 2; q++) { float s = q == 0 ? 1. : -1.; int o = q == 0 ? 30 : 39; vec4 a = LER(o), b = LER(o + 1), c = LER(o + 2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/dot(R[0], R[0]);
+        vec2 r = vec2(L.x*s > ${SK.coxaX} ? cx.y : .12, d.y > 0. ? cx.x : cx.z) + g, p = vec2(L.x*s - ${SK.coxaX}, L.z)/r, v = vec2(d.x*s, d.y)/r, p2 = p*p; if (dot(p2, p2) >= 1.) continue;
+        float A = dot(v, v), h = dot(p, v), e = (sqrt(max(h*h - A*(dot(p, p) - 1.4142), 0.)) - h)/A; for (int i = 0; i < 2; i++) { vec2 k = p + v*e, k3 = k*k*k; e -= (dot(k3, k) - 1.)/(4.*dot(k3, v)); }
+        e = max(e, 0.)*smoothstep(1.03, .93, L.y); L.x += d.x*e; L.z += d.y*e; L.y -= e*.4; transformed = R*L + t; } }
     vC1 = c1; vC2 = c2; vC3 = c3; vT = vec4(osso.w, extra.z*255., LER(${F.PE}).w, extra.w*255.); vB = position; vNr = normal.xyz; vU = uvm; vE = extra.xy; vP = uvP*2. - .5; vOx = LER(${F.BAIXO}).w;
     { bvec2 br = bvec2(osso.x > 3.5 && osso.x < 9.5, osso.y > 3.5 && osso.y < 9.5); float w = osso.z/255.; vArm = (br.x ? w : 0.) + (br.y ? 1. - w : 0.); if (LER(57).z > .5) vArm -= 10.; } // primeira pessoa: só os braços
     #ifdef HEROI_
@@ -233,11 +239,16 @@ export class Elenco {
     for (let j = 0; j < n; j++) { for (let c = 0; c < 3; c++) { pos[j * 3 + c] = p[j * 3 + c] * i.e + i.c[c]; nor[j * 4 + c] = nn[j * 3 + c]; osso[j * 4 + c] = o[j * 3 + c]; } osso[j * 4 + 3] = e[j * 3 + 2]; ex[j * 4] = e[j * 3]; ex[j * 4 + 1] = e[j * 3 + 1]; ex[j * 4 + 2] = cam; ex[j * 4 + 3] = perna; tipos |= 1 << e[j * 3 + 2]; }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('uvm', new THREE.BufferAttribute(v[k + 'u'], 2, true)); g.setAttribute('osso', new THREE.BufferAttribute(osso, 4)); g.setAttribute('extra', new THREE.BufferAttribute(ex, 4, true));
     if (v[k + 'd']) { const d = v[k + 'd'], f = new Float32Array(n * 3); for (let j = 0; j < n * 3; j++) f[j] = d[j] * i.d; g.setAttribute('dF', new THREE.BufferAttribute(f, 3)); } if (v[k + 'k']) g.setAttribute('idc', new THREE.BufferAttribute(Float32Array.from(v[k + 'k']), 1)); if (v[k + 'P']) g.setAttribute('uvP', new THREE.BufferAttribute(v[k + 'P'], 2, true)); for (const [q, a] of [['mp', 'mPisca'], ['mb', 'mBoca'], ['mr', 'mRiso']]) if (v[k + q]) { const f = new Float32Array(n * 3), w = v[k + q]; for (let j = 0; j < n * 3; j++) f[j] = w[j] * i[q]; g.setAttribute(a, new THREE.BufferAttribute(f, 3)); } g.setIndex(new THREE.BufferAttribute(v[k + 'i'], 1));
-    const longe = nome.startsWith('longe'), cabeca = tipos & (1 << T.ROSTO), fios = tipos & ((1 << T.CASCA) | (1 << T.FIO)), q = longe ? this.max : /^heroi/.test(nome) ? 4 : lod ? 72 : 40;
+    if (!lod) this._mede(nome, pos, osso, perna); const longe = nome.startsWith('longe'), cabeca = tipos & (1 << T.ROSTO), fios = tipos & ((1 << T.CASCA) | (1 << T.FIO)), q = longe ? this.max : /^heroi/.test(nome) ? 4 : lod ? 72 : 40;
     if (longe) { const m = (this._ml ??= ilumina(new THREE.MeshLambertMaterial(), { vertice: LONGE_V, fragmento: LONGE_F, uniforms: this.u, chave: 'genteX' })), s = new THREE.InstancedBufferGeometry(); for (const a in g.attributes) s.setAttribute(a, g.attributes[a]); s.setIndex(g.index); this._poe(nome, g, m, q, true);
       this._ms ??= Object.assign(new THREE.ShaderMaterial({ uniforms: { sol: { value: SOL }, gente: this.u.gente, rostos: this.u.rostos, forca: FORCA_SOMBRA }, vertexShader: SOMBRA_V, fragmentShader: 'uniform float forca; varying float vF; void main(){ if (vF*forca < .02) discard; gl_FragColor = vec4(.035,.03,.05, .55*vF*forca); }', transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
       const b = this._poe('sombra' + nome.at(-1), s, this._ms, q, true); b.o.renderOrder = 1; b.o.receiveShadow = false; return; }
     this._poe(nome + '.' + lod, g, this._mat(nome === 'heroi' ? 'heroi' : /^heroi/.test(nome) ? 'heroiFios' : cabeca ? 'cara' : fios ? 'fios' : 'corpo', lod > 0), q);
+  }
+  /** Calça: até onde a coxa vai para a frente, para o lado e para trás. Camisa: onde a barra acaba. O shader usa para um não furar o outro. */
+  _mede(nome, p, o, perna) {
+    let f = 0, l = 0, t = 0; const R = new Float32Array(8).fill(9); for (let j = 0, n = p.length / 3; j < n; j++) { const x = p[j * 3], y = p[j * 3 + 1], z = p[j * 3 + 2]; if (perna) { if (y > 0.74 && y < 0.93) { f = max(f, z); t = max(t, -z); l = max(l, Math.abs(x) - SK.coxaX); } } else if (o[j * 4] < 3 && o[j * 4 + 1] < 3 && y > 0.7) { const a = Math.floor(((Math.atan2(z, x) / Math.PI + 1) / 2) * 7.99); R[a] = min(R[a], y); } }
+    (this.medida ??= {})[nome] = perna ? [f + 0.008, l + 0.007, t + 0.006] : R.sort()[3] + 0.014;
   }
   _poe(nome, g, m, q, soLinha) {
     const p = { nome, g, n: 0, max: q }; if (soLinha) { p.b = new THREE.InstancedBufferAttribute(new Float32Array(q), 1); p.b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('linha', p.b); p.passo = 1; }
@@ -275,8 +286,9 @@ export class Elenco {
     const he = v.rosto === 'caique' && this.heroi, corte = v.corte ?? (f ? 'longo' : 'disfarcado'), carta = { longo: 'cabeloLongoM', rabo: 'cabeloRaboM', coque: 'cabeloCoqueM', tranca: 'cabeloTrancaM', chanel: 'cabeloChanelM', solto: 'cabeloSoltoH' }[corte], tapa = (v.mais ?? []).some((x) => /^(bone|chapeu|capacete)/.test(x.peca)) || v.mascara, couro = he ? (he.corte[corte] ?? 0) + 16 * (BARBA[v.barba] ?? 0) : this.corte[carta ? 'cheio' : corte === 'careca' ? 'raspado' : corte] ?? 0, volume = he ? v.volume ?? he.volume[corte] ?? 0.014 : carta || corte === 'careca' || corte === 'raspado' ? 0 : v.volume ?? { curto: 0.012, cheio: 0.024, moicano: 0.022, trancas: 0.007, calvo: 0.007, americano: 0.017 }[corte] ?? 0.014;
     poe(he ? 'heroi' : 'cabeca', { c1: lin(v.mascara ?? '#0c0c0e'), pano: null, c2: pele, asp: 0.9, c3: pele, met: 0 }); if (he) { poe('heroiCilio', { c1: pele, pano: null, c2: pele, asp: 0.5, c3: pele, met: 0 }); if (volume > 0.002 && !tapa) for (const p of volume > 0.012 ? ['heroiCasca', 'heroiMecha'] : ['heroiCasca']) poe(p, { c1: pele, pano: null, c2: pele, asp: 0.6, c3: pele, met: 0 }); } else if (carta && !(v.mais ?? []).some((x) => x.peca === 'capacete')) poe(carta, { c1: pele, pano: null, c2: pele, asp: 0.5, c3: pele, met: 0 }); else if (volume && !tapa) poe('casca', { c1: pele, pano: null, c2: pele, asp: 0.6, c3: pele, met: 0 });
     for (const x of v.mais ?? []) poe(tem(x.peca), { ...roupa(x, x.pano, 0.7), met: x.met ?? 1 });
-    const cab = lin(v.cabelo ?? '#14100f'), tin = lin(v.tinta ?? v.cabelo ?? '#14100f'), d = new Float32Array(40), bota = (t, q, w) => { const i = (t - 48) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = w; };
+    const cab = lin(v.cabelo ?? '#14100f'), tin = lin(v.tinta ?? v.cabelo ?? '#14100f'), d = new Float32Array(44), bota = (t, q, w) => { const i = (t - 48) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = w; };
     bota(F.PELE, pele, v.corpo ?? 0); bota(F.CARA, [0, 0, id], v.mascara ? 1 : 0); bota(F.CABELO, cab, couro + (v.estampa ? 64 : 0)); bota(F.TINTA, tin, carta ? (v.tinta ? 0.01 : 0) : volume); bota(F.CIMA, c ? lin(c.cor ?? '#888888') : f ? lin(v.top ?? '#17171a') : pele, longa ? 9 : aberta ? 0.02 : 0.17); bota(F.BAIXO, b ? lin(b.cor ?? '#444444') : pele, SK.ombroX[f]); bota(F.PE, s ? lin(s.cor ?? '#3a3a42') : pele, -1); bota(F.IRIS, lin(v.olho ?? IRIS[id]), 0); d[(F.IRIS + 1 - 48) * 4] = !b ? 9 : curta ? (b.peca === 'short' ? 0.78 : b.peca === 'saia' ? 0.6 : 0.47) : 0.05;
+    d.set((b && this.medida[tem(b.peca)]) || [0.118, 0.085, 0.1], 40); d[43] = c ? this.medida[tem(c.peca)] || 9 : 9;
     return { d, itens, f, S, longa, k: v.esc ?? (f ? 0.92 : 1), pisca: (this.fio = (this.fio + 2.39) % 6.28), maos: { c1: palma, pano: null, liso: 0, c2: pele, asp: 0.6, c3: pele, met: 0 }, tat: v.tat };
   }
 
@@ -288,7 +300,7 @@ export class Elenco {
     const P = junta(J[4], W, 0, SK.peito - SK.cintura, 0, p.tronco * 0.55, p.giro * 0.6 - p.quadY * 0.5, -p.quadZ * 0.35); poe(2, P, 0, SK.peito, SK.z);
     poe(3, junta(J[5], P, 0, SK.cabeca - SK.peito, 0.014, p.cabX - (p.tronco + p.quadX) * 0.72, p.cabY, p.cabZ), 0, SK.cabeca, 0.004);
     for (let q = 0; q < 2; q++) {
-      const s = q ? -1 : 1, d = q * 3, om = q ? p.omD : p.omE, ab = q ? p.abD : p.abE, g = q ? p.gD : p.gE, ct = q ? p.cotD : p.cotE, ma = q ? p.maoD : p.maoE, bx = s * (OX + SN * SK.braco), by = SK.ombroY - CS * SK.braco;
+      const s = q ? -1 : 1, d = q * 3, om = q ? p.omD : p.omE, ab = (q ? p.abD : p.abE) + (f ? p.folga : 0), g = q ? p.gD : p.gE, ct = q ? p.cotD : p.cotE, ma = q ? p.maoD : p.maoE, bx = s * (OX + SN * SK.braco), by = SK.ombroY - CS * SK.braco;
       const A = junta(J[6], P, s * OX, SK.ombroY - SK.peito, 0, om, 0, s * ab); poe(4 + d, A, s * OX, SK.ombroY, SK.z, CS, s * SN);
       const U = g ? junta(J[7], A, 0, 0, 0, 0, -s * g, 0) : A, N = junta(J[8], U, 0, -SK.braco, 0, ct, 0, 0); poe(5 + d, N, bx, by, SK.z, CS, s * SN);
       poe(6 + d, junta(J[9], N, 0, -SK.ante, 0, ma, 0, 0), s * (OX + SN * (SK.braco + SK.ante)), SK.ombroY - CS * (SK.braco + SK.ante), SK.z, CS, s * SN);
@@ -306,7 +318,7 @@ export class Elenco {
     if (this.n >= this.max || !this.pronto) return; let r = v._r; if (!r) Object.defineProperty(v, '_r', { value: (r = this._receita(v)), enumerable: false, configurable: true, writable: true });
     const l = this.n++, D = this.d, base = l * LARG * 4; this._ossos(l, raiz, p, r.k, r.f); D.set(r.d, base + 192);
     const t = performance.now() * 0.001, i = base + F.CARA * 4; D[i] = p.olhos === 0 ? 1 : max(0, 1 - Math.abs(((t * 0.31 + r.pisca) % 1) - 0.5) * 60) ; D[i + 1] = min(1, p.boca ?? 0); D[base + F.IRIS * 4 + 3] = sin(t * 0.7 + r.pisca * 5) * 0.12 * (sin(t * 0.23 + r.pisca) > 0 ? 1 : 0.2);
-    D[base + 57 * 4 + 2] = so ? 1 : 0; const q = base + F.CHAO * 4; for (let k = 0; k < 4; k++) D[q + k] = this.chao[k]; if (!this.longe && this.sombraLigada && !so) this._bota('sombra' + r.S, l);
+    D[base + 57 * 4 + 2] = so ? 1 : 0; const q = base + F.CHAO * 4; for (let k = 0; k < 4; k++) D[q + k] = this.chao[k]; if (!this.longe && this.sombraLigada && (!so || so === 'sombra')) this._bota('sombra' + r.S, l); if (so === 'sombra') return;
     if (r.tat) D[base + F.PE * 4 + 3] = this.panos.pano(r.tat, true); const d = this.dist; if (d > this.raio[1] && !so) { this._bota('longe' + r.S, l); return; }
     const L = d > this.raio[0] && !so ? '.1' : '.0'; for (const x of r.itens) if (!so || x.so === 'braco') this._bota(x.nome + L, l, x); this._bota((p.punho ? 'punhos' : 'maos') + r.S + L, l, r.maos);
     if (p.celular) this._bota('celularH' + L, l, (this._cel ??= { c1: lin('#141418'), pano: null, c2: lin('#0a0a0c'), asp: 0.3, c3: lin('#ffffff'), met: 0 })); if (p.copo) this._bota('copoH' + L, l, (this._copo ??= { c1: lin('#d8d4cc'), pano: null, c2: lin('#d8d4cc'), asp: 0.2, c3: lin(p.copo === true ? '#c98a1e' : p.copo), met: 0 }));

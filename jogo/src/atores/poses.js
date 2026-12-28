@@ -8,7 +8,7 @@ const { sin, cos, max, min, abs, PI, hypot, atan2, acos, sqrt } = Math, VOLTA = 
 export const NEUTRA = {
   tronco: 0, giro: 0, quadX: 0, quadY: 0, quadZ: 0, lado: 0, desce: 0, cabX: 0, cabY: 0, cabZ: 0,
   omE: 0, omD: 0, abE: 0.09, abD: 0.09, gE: 0, gD: 0, cotE: -0.16, cotD: -0.16, maoE: 0, maoD: 0,
-  cxE: 0, cxD: 0, abre: 0.03, lE: 0, lD: 0, jlE: 0, jlD: 0, peE: undefined, peD: undefined, boca: 0, punho: false, celular: false, copo: false, olhos: 1,
+  cxE: 0, cxD: 0, abre: 0.03, lE: 0, lD: 0, jlE: 0, jlD: 0, peE: undefined, peD: undefined, boca: 0, punho: false, celular: false, copo: false, olhos: 1, folga: 0, // folga: quanto quem é mais largo abre o braço para não encostar no corpo
 };
 const pose = { ...NEUTRA };
 const limpa = () => Object.assign(pose, NEUTRA);
@@ -42,8 +42,9 @@ export function andando(fase, vel, t = 0, op = PADRAO) {
   pose.desce = 0.95 - H;
   // quadril e ombro giram ao contrário um do outro; o tronco cai para a frente com a pressa
   pose.quadY = -(0.1 * k + 0.12 * b + 0.17 * q) * c; pose.giro = (0.2 * k + 0.3 * b + 0.42 * q) * cos(f - 0.12) * ginga; pose.quadZ = (0.05 * k + 0.055 * b + 0.05 * q) * s * ginga; pose.lado = (0.022 * k + 0.012 * r) * s; pose.tronco = 0.03 * a + 0.11 * b + 0.2 * q; pose.quadX = 0.03 * b + 0.05 * q; pose.abre = 0.02 * a - 0.012 * r;
-  const x = cos(f - 0.18), A = 0.36 * k + 0.5 * b + 0.88 * q, base = 0.05 * a + 0.24 * b + 0.16 * q, cot = 0.27 * a + 1.62 * b + 1.6 * q, mola = 0.09 * k + 0.14 * b + 0.36 * q;
-  pose.omE = base + A * x; pose.omD = base - A * x; pose.cotE = -cot + mola * x; pose.cotD = -cot - mola * x; pose.abE = pose.abD = 0.1 * a + 0.19 * b + 0.16 * q; pose.gE = pose.gD = 0.24 * a + 0.52 * b + 0.42 * q; pose.maoE = pose.maoD = -0.06 * a; pose.punho = r > 0.4;
+  const x = cos(f - 0.18), A = 0.36 * k + 0.5 * b + 0.84 * q, base = 0.05 * a + 0.17 * b + 0.1 * q, cot = 0.27 * a + 1.55 * b + 1.56 * q, mola = 0.09 * k + 0.14 * b + 0.3 * q;
+  const ab = 0.155 * a + 0.27 * b + 0.24 * q, ab1 = 0.03 * k + 0.05 * b + 0.05 * q, g = 0.2 * a + 0.2 * b + 0.2 * q, g1 = 0.06 * k + 0.15 * b + 0.15 * q; // braço para trás abre e destorce: a mão passa por fora da camisa
+  pose.omE = base + A * x; pose.omD = base - A * x; pose.cotE = -cot + mola * x; pose.cotD = -cot - mola * x; pose.abE = ab + ab1 * x; pose.abD = ab - ab1 * x; pose.gE = g - g1 * x; pose.gD = g + g1 * x; pose.folga = 0.1 * a + 0.09 * r; pose.maoE = pose.maoD = -0.06 * a; pose.punho = r > 0.4;
   pose.cabY = -pose.giro * 0.55 - pose.quadY * 0.4; pose.cabX = 0.012 * cos(2 * f); pose.cabZ = -pose.quadZ * 0.4; if (manco) { pose.quadZ -= 0.09 * manco * max(0, -s); pose.tronco += 0.1 * manco * max(0, -s); }
   if (passo < 1) for (const n of MISTURA) pose[n] = mist(quieto[n], pose[n], passo); return pose;
 }

@@ -7,6 +7,7 @@ import { eventos } from './nucleo/eventos.js';
 import { som } from './nucleo/som.js';
 import { $, troca, mostra, cria } from './ui/hud.js';
 import { CFG } from './config.js';
+import * as poses from './atores/poses.js';
 
 const TECLADO = [['Andar ou dirigir', 'W A S D ou setas'], ['Olhar', 'arrastar o mouse'], ['Correr / grau na moto', 'segurar Shift'], ['Pular, escalar muro', 'Espaço'], ['Freio de mão', 'Espaço (no carro)'], ['Falar, subir, usar', 'E'], ['Celular', 'T'], ['Trocar câmera (4 vistas)', 'C'], ['Buzina', 'H'], ['Capacete', 'K'], ['Foto sem tela', 'O'], ['Pausa', 'P']];
 const TOQUE = [['Andar ou virar', 'polegar esquerdo ou as setas'], ['Olhar', 'arrastar do lado direito'], ['Correr', 'segurar o boneco correndo'], ['Escalar muro', 'pular de frente para ele'], ['Nadar', 'entrar no mar ou na lagoa'], ['Trocar câmera', 'botão da máquina: perto, média, longe e primeira pessoa'], ['Grau (na moto)', 'segurar o botão da moto empinada, soltar para equilibrar'], ['Descer', 'parar e tocar em DESCER']];
@@ -23,7 +24,7 @@ async function monta() {
   await Promise.all(['40px "Permanent Marker"', '700 20px Rubik', '600 20px "Barlow Condensed"', '800 20px "Barlow Condensed"', 'italic 900 20px "Barlow Condensed"'].map((f) => document.fonts.load(f, 'ÃÇÉ'))).catch(() => {});
   const b = $('joga'), rot = $('joga-texto'), barra = $('carregando'); await new Promise((r) => setTimeout(r, 30)); let jogo;
   try { jogo = await Jogo.cria($('palco'), (f) => { barra.style.width = Math.round(f * 100) + '%'; troca(rot, f < 0.55 ? 'Montando o bairro…' : f < 0.83 ? 'Chamando o pessoal…' : f < 1 ? 'Lavando os carros…' : 'Quase lá…'); }); } catch (e) { console.error(e); troca(rot, 'Este navegador não abriu o 3D (precisa de WebGL 2)'); return; }
-  window.jogo = jogo; window.entrada = entrada; window.estado = estado; window.eventos = eventos; window.mundo = { ...mapa, ...colisao }; // console e testes
+  window.jogo = jogo; window.entrada = entrada; window.estado = estado; window.eventos = eventos; window.mundo = { ...mapa, ...colisao }; window.CFG = CFG; window.poses = poses; // console e testes
   entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches; controles(); arcosDoGrau(); ligaEntrada({ palco: $('palco'), alavanca: $('alavanca'), pino: $('pino'), botoes: document.querySelectorAll('#hud [data-acao]'), aoTocar: controles });
   troca($('teclas'), 'WASD anda · mouse olha · Shift corre / grau\nEspaço pula · E usa · T celular · C câmera · P pausa'); setTimeout(() => mostra($('teclas'), false), 90000);
 

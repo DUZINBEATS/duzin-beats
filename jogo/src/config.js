@@ -1,7 +1,7 @@
 // Ajustes finos do jogo num lugar só. Mexa aqui antes de mexer na lógica.
 export const CFG = {
   // velocidades em m/s; sobe e escala: altura de muro que ele passa cansado e descansado; boia: quanto do corpo fica dentro d'água
-  pe: { andar: 1.65, trotar: 3.9, correr: 6.7, pulo: 4.7, raio: 0.3, gravidade: 15, sobe: 1.45, escala: 2.35, agarra: 1.9, nada: 1.35, nadaForte: 2.3, boia: 1.42 },
+  pe: { andar: 1.6, trotar: 3.3, correr: 5.7, pulo: 4.7, raio: 0.3, gravidade: 15, sobe: 1.45, escala: 2.35, agarra: 1.9, nada: 1.35, nadaForte: 2.3, boia: 1.42 },
 
   // Unidades: metros, segundos, radianos. acel e freio em m/s². aderencia = quantos g o pneu segura de lado.
   // duro = quão depressa o pneu pega; ajuda = quanto o jogo contra-esterça por você; mola = velocidade da suspensão.
@@ -37,6 +37,6 @@ export const CFG = {
   policia: {
     chama: 25, reforco: 65, // procurado que põe a 1ª e a 2ª viatura na rua
     ve: 38, some: 6, esfria: 1.7, // metros de visão, segundos até perder a pista, quanto baixa por segundo
-    vmax: 12.8, correPm: 5.4,
+    vmax: 12.8, correPm: 4.9,
   },
 };

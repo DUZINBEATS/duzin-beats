@@ -45,9 +45,9 @@ export class Jogador {
   }
 
   _anda(dt, ent, cam) {
-    const P = CFG.pe, m = min(1, hypot(ent.x, ent.y)), primeira = cam.modo === 'primeira' && !cam.cena, r = limita((this.vel - 1.2) / 5, 0, 1), fundo = agua(this.x, this.z), agora = this.vel; let alvo = 0, d = 0, rumo = this.yaw, corre = false;
+    const P = CFG.pe, m = min(1, hypot(ent.x, ent.y)), primeira = cam.modo === 'primeira' && !cam.cena, r = limita((this.vel - 1.2) / 4.2, 0, 1), fundo = agua(this.x, this.z), agora = this.vel; let alvo = 0, d = 0, rumo = this.yaw, corre = false;
     if (m > 0.05) {
-      const fx = sin(cam.yaw), fz = cos(cam.yaw); rumo = atan2(fx * ent.y - fz * ent.x, fz * ent.y + fx * ent.x); d = difAng(this.yaw, rumo); corre = ent.turbo && this.gas > 0.04 && this.folego >= 0.95;
+      const fx = sin(cam.yaw), fz = cos(cam.yaw); rumo = atan2(fx * ent.y - fz * ent.x, fz * ent.y + fx * ent.x); d = difAng(this.yaw, rumo); if (this.gas < 0.03) this.semGas = true; else if (this.gas > 0.28) this.semGas = false; corre = ent.turbo && !this.semGas && this.folego >= 0.95; // zerou o fôlego: trota até recuperar um pouco
       if (this.nadando) alvo = corre ? P.nadaForte : P.nada * max(0.5, m);
       else {
         alvo = corre ? P.correr : m > 0.75 ? P.trotar : mistura(0.9, P.andar, min(1, m / 0.6)); alvo *= (this.folego < 0.95 ? 0.72 : 1) * (1 - limita(fundo * 0.62, 0, 0.7)) * (1 - 0.35 * this.manco) * (1 - 0.45 * limita(this.ladeira, 0, 0.7));
@@ -65,7 +65,7 @@ export class Jogador {
       const fincado = this.pivo && agora > 1.5, teto = this.nadando ? 2.6 : mistura(10, 3.7, r); let pede = limita(d * mistura(9, 5.5, r), -teto, teto), responde = mistura(18, 10, r);
       if (fincado) { alvo = 0; pede = sign(d) * 1.6; } else if (this.pivo) { alvo = min(alvo, 1.4); pede = sign(d) * 11; responde = 26; } else alvo *= 1 - 0.4 * limita((abs(d) - 0.6) / 1.6, 0, 1);
       if (this.noAr) pede *= 0.18; this.giroV = amortece(this.giroV, pede, responde, dt); this.yaw += this.giroV * dt; if (this.yaw > PI) this.yaw -= 2 * PI; else if (this.yaw < -PI) this.yaw += 2 * PI;
-      const sobe = agora < 1.7 ? 7 : agora < 3.9 ? 5.8 : 3.7, desce = fincado ? 17 : this.nadando ? 2.4 : m > 0.05 ? 6.5 : 7.5 + 4.5 * r; this.ac = amortece(this.ac, limita((alvo - agora) * 9, -desce, this.nadando ? 2.2 : sobe) * (this.noAr ? 0.12 : 1), 16, dt); this.vel = max(0, agora + this.ac * dt); if (!alvo && this.vel < 0.07) this.vel = this.ac = 0;
+      const sobe = agora < 1.7 ? 6.6 : agora < P.trotar ? 4.9 : 2.9, desce = fincado ? 17 : this.nadando ? 2.4 : m > 0.05 ? 6.5 : 7.5 + 4.5 * r; this.ac = amortece(this.ac, limita((alvo - agora) * 9, -desce, this.nadando ? 2.2 : sobe) * (this.noAr ? 0.12 : 1), 16, dt); this.vel = max(0, agora + this.ac * dt); if (!alvo && this.vel < 0.07) this.vel = this.ac = 0;
       this.mx = sin(this.yaw) * this.vel; this.mz = cos(this.yaw) * this.vel;
     }
     this.curva = amortece(this.curva, limita(this.giroV * this.vel * 0.021, -0.27, 0.27), 9, dt); this.cai_ = amortece(this.cai_, this.noAr || this.nadando ? 0 : limita(this.ac * 0.03, -0.2, 0.19), 10, dt);
@@ -190,7 +190,8 @@ export class Jogador {
       const k = min(1, a.t / a.dur), r = a.raiz?.(k); p = a.pose(k, this.t); if (r) { copia(p, this.ultima); this.jeito = 'acao'; this.dtv = 0; elenco.pessoa(elenco.emPe(r.x, r.y, r.z, r.yaw, r.inclina ?? 0), this.v, p); return; }
       const o = a.onde?.(k); if (o) { x = o.x; y = o.y; z = o.z; } p = this._emenda(p, a, a.mist ?? 0); this.yv = null;
     } else if (this.caidoPor > 0) { p = this._emenda(tombado(this.queda - this.caidoPor, this.caidoPor, this.t, this.voo), 'caido', 0.12); this.yv = null; } else { p = this._emPe(cam, h); y = this.yv; RAIZ.rola = -this.curva; }
-    this.dtv = 0; elenco.pessoa(elenco.emPe(x + s * RAIZ.z, y + RAIZ.y, z + c * RAIZ.z, this.yaw, RAIZ.inclina, RAIZ.rola), this.caidoPor > 0 && this.caiuDeMoto && this.capacete ? this.vMoto : this.v, p);
+    this.some = !cam.cena && cam.dist < (this.some ? 0.76 : 0.6); // câmera espremida na parede: some do quadro em vez de mostrar o boneco por dentro
+    this.dtv = 0; elenco.pessoa(elenco.emPe(x + s * RAIZ.z, y + RAIZ.y, z + c * RAIZ.z, this.yaw, RAIZ.inclina, RAIZ.rola), this.caidoPor > 0 && this.caiuDeMoto && this.capacete ? this.vMoto : this.v, p, this.some ? 'sombra' : undefined);
   }
 }
 export { sentado };
