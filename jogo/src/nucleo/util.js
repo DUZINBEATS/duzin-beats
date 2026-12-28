@@ -51,4 +51,5 @@ export const valor = (v, ...a) => (typeof v === 'function' ? v(...a) : v);
 /** O jogo começa numa terça: dia 1 = terça. */
 const DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 export const diaDaSemana = (d) => DIAS[((d % 7) + 7) % 7];
-export const fimDeSemana = (d) => d % 7 > 3 && d % 7 < 7; // sexta, sábado e domingo
+/** Sexta, sábado e domingo. @public */
+export const fimDeSemana = (d) => d % 7 > 3 && d % 7 < 7;

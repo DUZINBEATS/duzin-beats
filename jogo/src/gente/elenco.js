@@ -3,10 +3,12 @@
 // a tabela `rostos` diz quanto cada vértice anda para virar cada pessoa.
 import * as THREE from 'three';
 import { ilumina, pisa, SOL, FORCA_SOMBRA } from '../grafico/luz.js';
-import { pacote, pixels } from '../nucleo/acervo.js';
+import { pacote } from '../nucleo/acervo.js';
+import { folga } from '../nucleo/folga.js';
 import { Panos } from './panos.js';
 import { ALTURA } from './passo.js';
-import { BARBA, HEROI, carregaHeroi } from './heroi.js';
+import { BARBA, HEROI, leHeroi } from './heroi.js';
+import { leFolhas } from './folhas.js';
 import { SK, CS, SN, F, IRIS, T } from './esqueleto.js';
 import { FRAGMENTO, VERTICE_P, LONGE_V, LONGE_F, SOMBRA_V } from './elenco-shader.js';
 
@@ -108,29 +110,11 @@ const tomDePele = (h) => {
   return [m + (c[0] - m) * 0.8, m + (c[1] - m) * 0.8 + 0.002, m + (c[2] - m) * 0.8];
 };
 
-// ---------------------------------------------------------------- dados do pacote
-function camadas(folhas, n) {
-  const t = new THREE.DataArrayTexture(folhas, n, n, folhas.length / (n * n * 4));
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.magFilter = THREE.LinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = 2;
-  t.needsUpdate = true;
-  return t;
-}
-/** Imagem 1024² com os quatro canais lado a lado → uma camada RGBA de 512². */
-function quatro(im, d, o) {
-  const N = 512;
-  const p = im.data;
-  for (let y = 0; y < N; y++)
-    for (let x = 0; x < N; x++) {
-      const a = (y * 1024 + x) * 4;
-      const i = o + (y * N + x) * 4;
-      d[i] = p[a];
-      d[i + 1] = p[a + 2048];
-      d[i + 2] = p[a + 2097152];
-      d[i + 3] = p[a + 2099200];
-    }
+/** Malhas e imagens do elenco, lidas antes de haver cena: é o que `prepara` espera receber. */
+export async function leElenco() {
+  const { meta, v } = await pacote('gente');
+  const [folhas, heroi] = await Promise.all([leFolhas(meta.relevos), leHeroi()]);
+  return { meta, v, folhas, heroi };
 }
 
 export class Elenco {
@@ -233,12 +217,11 @@ export class Elenco {
     }));
   }
 
-  /** Abre o pacote e monta tudo. aoAndar(0..1) entre um passo e outro. */
-  async prepara(aoAndar = () => {}) {
-    const { meta, v } = pacote('gente');
-    const N = 512;
-    const C = N * N * 4;
-    const folga = () => new Promise((f) => setTimeout(f));
+  /** Recebe o que `leElenco` leu e monta tudo. aoAndar(0..1) entre um passo e outro. */
+  async prepara(lido, aoAndar = () => {}) {
+    const { meta, v, folhas, heroi } = lido;
+    aoAndar(0.4);
+    await folga();
     this.meta = meta;
     this.ID = Object.fromEntries(meta.nomes.map((n, i) => [n, i]));
     this.corte = Object.fromEntries(meta.cortes.map((n, i) => [n, i]));
@@ -250,62 +233,13 @@ export class Elenco {
     const tr = new THREE.DataTexture(tb, 1002, 42, THREE.RGBAFormat, THREE.FloatType);
     tr.needsUpdate = true;
     this.u.rostos.value = tr;
-    const nr = meta.relevos;
-    const rel = new Uint8Array(C * nr);
-    const cou = new Uint8Array(C * 3);
-    const car = new Uint8Array(C * 20);
-    const cta = new Uint8Array(C * 6);
-    const total = nr + 3 + 5 + 2;
-    let feito = 0;
-    const anda = async () => {
-      aoAndar(++feito / total);
-      await folga();
-    };
-    const lote = async (n, f) => {
-      for (let i = 0; i < n; i += 4) {
-        await Promise.all(
-          Array.from({ length: min(4, n - i) }, async (_, k) => {
-            await f(i + k);
-            await anda();
-          }),
-        );
-      }
-    };
-    await lote(nr, async (i) => quatro(await pixels('gente-r' + i), rel, i * C));
-    await lote(3, async (i) => quatro(await pixels('gente-c' + i), cou, i * C));
-    await lote(5, async (s) => {
-      const p = (await pixels('gente-f' + s)).data;
-      for (let c = 0; c < 4; c++)
-        for (let y = 0, o = (s * 4 + c) * C; y < N; y++)
-          for (let x = 0; x < N; x++, o += 4) {
-            const a = (y * 2048 + c * N + x) * 4;
-            car[o] = p[a];
-            car[o + 1] = p[a + 1];
-            car[o + 2] = p[a + 2];
-            car[o + 3] = p[a + 4194304];
-          }
-    });
-    await lote(2, async (s) => {
-      const p = (await pixels('gente-h' + s)).data;
-      for (let c = 0; c < 4 && s * 4 + c < 6; c++)
-        for (let y = 0, o = (s * 4 + c) * C; y < N; y++)
-          for (let x = 0; x < N; x++, o += 4) {
-            const a = (y * 2048 + c * N + x) * 4;
-            cta[o] = p[a];
-            cta[o + 1] = p[a + 4194304];
-            cta[o + 3] = 255;
-          }
-    });
-    this.u.relevos.value = camadas(rel, N);
-    this.u.couros.value = camadas(cou, N);
-    this.u.caras.value = camadas(car, N);
-    this.u.cartas.value = camadas(cta, N);
+    for (const k in folhas) this.u[k].value = folhas[k];
     for (const nome in meta.pecas)
       for (let l = 0; l < meta.pecas[nome].lods; l++) this._monta(nome, l, meta.pecas[nome], v);
-    await this.panos.prepara(async () => {
-      await folga();
-    });
-    const h = (this.heroi = await carregaHeroi());
+    aoAndar(0.6);
+    await folga();
+    await this.panos.prepara((f) => aoAndar(0.6 + f * 0.4));
+    const h = (this.heroi = heroi);
     if (h)
       for (const nome in h.meta.pecas)
         for (let l = 0; l < h.meta.pecas[nome].lods; l++) this._monta(nome, l, h.meta.pecas[nome], h.v);
@@ -557,7 +491,7 @@ export class Elenco {
     if (curta) corpo('pernas');
     if (!s || s.peca === 'chinelo') corpo('pes');
     if (s) poe(tem(s.peca), { ...roupa(s, null, 0.6), met: f && s.peca === 'sapato' ? 1 : 0 });
-    const he = v.rosto === 'caique' && this.heroi;
+    const he = v.rosto === 'icaro' && this.heroi;
     const corte = v.corte ?? (f ? 'longo' : 'disfarcado');
     const carta = {
       longo: 'cabeloLongoM',

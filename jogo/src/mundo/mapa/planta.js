@@ -29,12 +29,12 @@ export const NIVEL_LAGOA = -0.42;
 
 // ---------------------------------------------------------------- ruas e quarteirões
 export const XS = [-350, -285, -215, -140, -70, 0, 70, 140, 215, 285, 350];
-export const ZS = [
+const ZS = [
   { c: -50, m: 5 },
   { c: 20, m: 5 },
   { c: 90, m: 7 },
 ];
-export const FIM = 355; // onde o asfalto do anel termina
+const FIM = 355; // onde o asfalto do anel termina
 
 // uso de cada quarteirão, de oeste para leste. Linha 1 = de cima (norte), linha 2 = da praia.
 const LETRAS = 'XYZABCDEFG';
@@ -312,7 +312,6 @@ const RX = MUNDO.x0;
 const RZ = MUNDO.z0;
 const RW = (MUNDO.x1 - RX) * PASSO;
 const RH = (MUNDO.z1 - RZ) * PASSO;
-export const RASTER = { x: RX, z: RZ, w: RW, h: RH, passo: PASSO };
 const raster = new Uint8Array(RW * RH);
 for (const [t, x0, x1, z0, z1] of RETANGULOS)
   for (let j = Math.round((z0 - RZ) * PASSO); j < (z1 - RZ) * PASSO; j++)

@@ -1,11 +1,11 @@
 // Tudo que precisa sobreviver a fechar o jogo. Nada de Three.js aqui dentro.
+import { cofre } from './cofre.js';
 import { eventos } from './eventos.js';
 import { W } from '../mundo/mapa/medida.js';
 
 // Duas vidas que nunca se misturam: a história de verdade e o modo teste, que já nasce com moto, carro e dinheiro.
 const CHAVES = { historia: 'vila-maracuja.v2', teste: 'vila-maracuja.teste' };
 const OPCOES = 'vila-maracuja.opcoes';
-const guardada = {};
 let vida = 'historia';
 export const noTeste = () => vida === 'teste';
 const inicial = () => ({
@@ -57,10 +57,18 @@ const inicial = () => ({
   celular: { conversas: {}, vistos: {}, destino: null, fotos: [], papel: 0 }, // conversas: id -> [{ eu, t, dia, hora }]
 });
 
-/** Completa um salvamento antigo com os campos que nasceram depois dele. */
 const objeto = (v) => v && typeof v === 'object' && !Array.isArray(v);
+/** Este valor guardado cabe no lugar do valor de fábrica? Número que virou NaN chega aqui como null. */
+const cabe = (fabrica, v) => {
+  if (typeof fabrica === 'number') return Number.isFinite(v);
+  if (Array.isArray(fabrica)) return Array.isArray(v);
+  return !objeto(fabrica) || objeto(v);
+};
+/** Completa um salvamento antigo com os campos que nasceram depois dele, e deixa de fora o que veio estragado. */
 const junta = (base, salvo) => {
-  for (const k in salvo) base[k] = objeto(base[k]) && objeto(salvo[k]) ? junta(base[k], salvo[k]) : salvo[k];
+  for (const k in salvo)
+    if (objeto(base[k]) && objeto(salvo[k])) junta(base[k], salvo[k]);
+    else if (cabe(base[k], salvo[k])) base[k] = salvo[k];
   return base;
 };
 
@@ -72,40 +80,25 @@ function muda(s) {
 }
 
 function carrega() {
-  let texto = guardada[vida];
-  if (!texto)
-    try {
-      texto = localStorage.getItem(CHAVES[vida]);
-    } catch {
-      /* sem armazenamento: joga sem salvar */
-    }
-  try {
-    const salvo = JSON.parse(texto ?? null);
-    if (salvo?.versao === 1) {
-      if (!(salvo.mapa >= 2)) muda(salvo);
-      return junta(inicial(), salvo);
-    }
-  } catch {
-    /* salvamento estragado: começa de novo */
-  }
-  return null;
+  const salvo = cofre.abre(CHAVES[vida], (s) => s.versao === 1);
+  if (!salvo) return null;
+  if (!(salvo.mapa >= 2)) muda(salvo);
+  const e = junta(inicial(), salvo);
+  const fotos = cofre.gaveta(CHAVES[vida]);
+  if (Array.isArray(fotos)) e.celular.fotos = fotos;
+  return e;
 }
 
 export const estado = carrega() ?? inicial();
-try {
-  Object.assign(estado.opcoes, JSON.parse(localStorage.getItem(OPCOES) ?? 'null'));
-} catch {
-  /* fica o padrão */
-}
+junta(estado.opcoes, cofre.abre(OPCOES) ?? {});
 
+let copiado = null; // dia do jogo em que a reserva foi renovada pela última vez
 export function salva() {
-  const texto = (guardada[vida] = JSON.stringify(estado));
-  try {
-    localStorage.setItem(CHAVES[vida], texto);
-    localStorage.setItem(OPCOES, JSON.stringify(estado.opcoes));
-  } catch {
-    /* idem */
-  }
+  const { fotos, ...celular } = estado.celular;
+  const reserva = copiado !== vida + estado.tempo.dia;
+  if (reserva) copiado = vida + estado.tempo.dia;
+  cofre.guarda(CHAVES[vida], { ...estado, celular }, { gaveta: fotos, reserva });
+  cofre.guarda(OPCOES, estado.opcoes);
 }
 
 /** Guarda a vida de agora e abre a outra ('historia' ou 'teste'). As opções valem para as duas. Devolve true se ela está nascendo agora. */
@@ -131,6 +124,7 @@ export function movimenta(valor, motivo, origem = 'honesta') {
 
 export function apagaProgresso() {
   const opcoes = estado.opcoes;
+  cofre.apaga(CHAVES[vida]);
   for (const k in estado) delete estado[k];
   Object.assign(estado, inicial(), { opcoes });
   salva();

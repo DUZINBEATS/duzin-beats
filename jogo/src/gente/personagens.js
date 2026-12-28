@@ -9,7 +9,7 @@ const it = (peca, cor, o) => ({ peca, cor, ...o });
 /** O protagonista. O nome mora só aqui: a mãe chama pelo nome, os cria chamam pelo vulgo. */
 export const EU = { nome: 'Ícaro', vulgo: 'Asa' };
 export const PERSONAGENS = {
-  caique: { nome: EU.nome, tom: 200 }, // o id ficou o antigo para não quebrar progresso salvo; o nome vem de EU
+  icaro: { nome: EU.nome, tom: 200 },
   mae: {
     nome: 'Dona Marlene',
     curto: 'Mãe',
@@ -316,7 +316,12 @@ export const PERSONAGENS = {
       baixo: { peca: 'jeans', cor: '#1d2027' },
       pe: { peca: 'sapato', cor: '#15110f' },
     },
-    solta: ['Eu lembro de rosto, rapaz.'],
+    solta: [
+      'Eu lembro de rosto, rapaz.',
+      'Às dez e doze o declarante passou aqui. De novo. Anotei.',
+      'Bom dia. Isto não é uma intimação. Ainda.',
+      'Quem não viu nada eu também anoto. Com horário.',
+    ],
   },
   // ---- quem vende (balcão em lojas/lojas.js)
   regua: {

@@ -1,5 +1,6 @@
 import * as mapa from './mundo/mapa/mapa.js';
 import * as colisao from './mundo/mapa/colisao.js';
+import { W } from './mundo/mapa/medida.js';
 import { Jogo } from './jogo/jogo.js';
 import { entrada, ligaEntrada } from './nucleo/entrada.js';
 import { estado, salva, noTeste } from './nucleo/estado.js';
@@ -112,7 +113,7 @@ async function monta() {
   window.entrada = entrada;
   window.estado = estado;
   window.eventos = eventos;
-  window.mundo = { ...mapa, ...colisao };
+  window.mundo = { ...mapa, ...colisao, W };
   window.CFG = CFG;
   window.poses = poses; // console e testes
   entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
@@ -249,11 +250,10 @@ async function monta() {
   addEventListener('pagehide', () => jogo.estadoJogo !== 'capa' && jogo.lembra());
   $('palco').addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
+    jogo.semPlaca = true;
     jogo.pausa(true);
   });
-  $('palco').addEventListener('webglcontextrestored', () => {
-    jogo.ambiente.sombra.refaz();
-  });
+  $('palco').addEventListener('webglcontextrestored', () => jogo.recupera());
 
   const R = jogo.ritmo;
   const sinal = $('qps');
@@ -277,7 +277,7 @@ async function monta() {
       return;
     }
     if (entrada.pulso('pausa')) jogo.pausa();
-    if (jogo.estadoJogo === 'pausa') {
+    if (jogo.estadoJogo === 'pausa' || jogo.semPlaca) {
       R.escuta(agora);
       entrada.fimDoQuadro();
       return;

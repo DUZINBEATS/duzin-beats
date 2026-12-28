@@ -73,6 +73,7 @@ const PAPO = {
 };
 const LACO = { mae: 'mae', cida: 'chefe', ruan: 'amigos', zeca: 'amigos' };
 const ACOES = [];
+/** Mais um botão na conversa: fn(id, cel) => [{ t, faz, trava, nota }]. @public */
 export const somaAcao = (fn) => ACOES.push(fn);
 const conhece = (id) => !!estado.celular.vistos['gente-' + id];
 let digita = null;
@@ -195,6 +196,7 @@ function conversa(cel, id) {
 }
 
 const DA_AGENDA = [];
+/** Mais uma linha na agenda: fn(cel) => Node | null. @public */
 export const somaNaAgenda = (fn) => DA_AGENDA.push(fn);
 registra({
   id: 'agenda',

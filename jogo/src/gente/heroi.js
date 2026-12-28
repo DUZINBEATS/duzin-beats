@@ -2,6 +2,8 @@
 // cílios, barba e cabelo em camadas. Os dados saem de ferramentas/gente/heroi.py. Quem desenha é o Elenco.
 import * as THREE from 'three';
 import { pacote, pixels, tem } from '../nucleo/acervo.js';
+import { folha } from '../grafico/folha.js';
+import { quatro } from './folhas.js';
 import { fazMecha, fazPelo, TELHA } from './pelo.js';
 
 export const H = { PELE: 13, FIO: 14, CASCA: 15, MECHA: 16 };
@@ -9,9 +11,11 @@ export const BARBA = { fino: 1, cavanhaque: 2, cheia: 3 };
 const uni = (value) => ({ value });
 export const HEROI = { hCor: uni(null), hRel: uni(null), hCorte: uni(null), hPelo: uni(null), hMecha: uni(null) };
 
+const N = 512;
+const CAMADA = N * N * 4;
+
 function textura(d, w, h, prof) {
   const t = prof ? new THREE.DataArrayTexture(d, w, h, prof) : new THREE.DataTexture(d, w, h);
-  if (prof) t.needsUpdate = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.generateMipmaps = true;
@@ -19,57 +23,48 @@ function textura(d, w, h, prof) {
   t.needsUpdate = true;
   return t;
 }
-/** Quatro canais lado a lado numa imagem de 2N × 2N → RGBA de N × N. */
-function quatro(im, N, d, o = 0) {
-  const p = im.data;
-  const W = N * 2;
-  for (let y = 0; y < N; y++)
-    for (let x = 0; x < N; x++) {
-      const a = (y * W + x) * 4;
-      const i = o + (y * N + x) * 4;
-      d[i] = p[a];
-      d[i + 1] = p[a + N * 4];
-      d[i + 2] = p[a + N * W * 4];
-      d[i + 3] = p[a + N * W * 4 + N * 4];
-    }
-}
-
-export async function carregaHeroi() {
-  if (!tem('caique')) return null;
-  const { meta, v } = pacote('caique');
-  const N = 512;
-  const C = N * N * 4;
-  const folhas = meta.cortes.length / 2 + 2;
-  const [cor, rel, ...c] = await Promise.all([
-    pixels('caique-cor'),
-    pixels('caique-rel'),
-    ...Array.from({ length: folhas }, (_, i) => pixels('caique-c' + i)),
-  ]);
-  const a = new Uint8Array(1024 * 1024 * 4);
-  const p = cor.data;
-  const meio = 1024 * 1024 * 4;
+/** Pele: em cima a cor, embaixo onde a cor é fixa (boca, sobrancelha) e onde muda com o tom escolhido. */
+async function pele() {
+  const p = (await pixels('icaro-cor')).data;
+  const meio = p.length / 2;
+  const d = new Uint8Array(meio);
   for (let i = 0; i < meio; i += 4) {
-    a[i] = p[i];
-    a[i + 1] = p[i + 1];
-    a[i + 2] = p[i + 2];
-    a[i + 3] = p[i + meio];
+    d[i] = p[i];
+    d[i + 1] = p[i + 1];
+    d[i + 2] = p[i + 2];
+    d[i + 3] = p[i + meio];
   }
-  HEROI.hCor.value = textura(a, 1024, 1024);
-  const r = new Uint8Array(C);
-  quatro(rel, N, r);
-  HEROI.hRel.value = textura(r, N, N);
-  const l = new Uint8Array(C * folhas);
-  c.forEach((im, i) => quatro(im, N, l, i * C));
-  HEROI.hCorte.value = textura(l, N, N, folhas);
-  const t = textura(fazPelo(), TELHA.n, TELHA.n, TELHA.fatias);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  HEROI.hPelo.value = t;
-  HEROI.hMecha.value = textura(fazMecha(), 256, 256);
+  return d;
+}
+async function relevo() {
+  const d = new Uint8Array(CAMADA);
+  quatro(await pixels('icaro-rel'), N, d);
+  return d;
+}
+const cortes = (n) => async () => {
+  const d = new Uint8Array(CAMADA * n);
+  const le = async (_, i) => quatro(await pixels('icaro-c' + i), N, d, i * CAMADA);
+  await Promise.all(Array.from({ length: n }, le));
+  return d;
+};
+
+/** Malha, pele, cortes e cabelo do protagonista. Pode correr enquanto a cidade é construída: não toca na cena. */
+export async function leHeroi() {
+  if (!tem('icaro')) return null;
+  const { meta, v } = await pacote('icaro');
+  const n = meta.cortes.length / 2 + 2;
+  const poe = async (onde, faz, ...tamanho) => (HEROI[onde].value = folha(textura(await faz(), ...tamanho), faz));
+  await poe('hCor', pele, 1024, 1024);
+  await poe('hRel', relevo, N, N);
+  await poe('hCorte', cortes(n), N, N, n);
+  const fios = await poe('hPelo', () => fazPelo(), TELHA.n, TELHA.n, TELHA.fatias);
+  fios.wrapS = fios.wrapT = THREE.RepeatWrapping;
+  await poe('hMecha', () => fazMecha(), 256, 256);
   return {
     meta,
     v,
-    corte: Object.fromEntries(meta.cortes.map((n, i) => [n, i])),
-    volume: Object.fromEntries(meta.cortes.map((n, i) => [n, meta.volume[i]])),
+    corte: Object.fromEntries(meta.cortes.map((c, i) => [c, i])),
+    volume: Object.fromEntries(meta.cortes.map((c, i) => [c, meta.volume[i]])),
   };
 }
 

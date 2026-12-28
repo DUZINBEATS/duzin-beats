@@ -411,7 +411,7 @@ export function montaVisual(prova = {}) {
   const e = { ...estado.visual, ...prova };
   const t = TINTAS_CABELO[e.tinta] ?? {};
   const v = {
-    rosto: 'caique',
+    rosto: 'icaro',
     pele: PELE,
     corpo: 0,
     cabelo: CABELO,
@@ -442,6 +442,3 @@ export const estilo = (prova = {}) => {
     (e.tatuagens ?? []).length * 2
   );
 };
-/** O que a testemunha descreveu para a polícia: se mudou o bastante, não batem mais com você. */
-export const retrato = () =>
-  [estado.visual.camisa, estado.visual.calca, estado.visual.cabeca, estado.visual.olhos].join('|');

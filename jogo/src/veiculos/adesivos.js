@@ -1,6 +1,7 @@
 // Kits de adesivo: cada um é um desenho nosso do lado inteiro do veículo, em duas cores (R = cor A, G = cor B).
 // A folha tem as duas laterais: em cima o lado esquerdo (frente para a esquerda), embaixo o direito.
 import * as THREE from 'three';
+import { folha } from '../grafico/folha.js';
 
 const L = 1024;
 const A = 512;
@@ -135,8 +136,8 @@ FOLHAS.forEach((k, i) => {
 });
 export const CAMADA_LETRAS = LETRAS.camada;
 
-/** Pinta todos os kits numa textura de duas cores. */
-export function pintaKits() {
+/** Os bytes de todos os kits, em duas cores (R e G). */
+function desenhaKits() {
   const l = FOLHAS;
   const d = new Uint8Array(L * A * 2 * 2 * l.length);
   const c = document.createElement('canvas');
@@ -168,7 +169,12 @@ export function pintaKits() {
         d[j + 1] = p[i + 1];
       }
   });
-  const t = new THREE.DataArrayTexture(d, L, A * 2, l.length);
+  c.width = c.height = 0;
+  return d;
+}
+/** Todos os kits numa textura só. */
+export function pintaKits() {
+  const t = folha(new THREE.DataArrayTexture(desenhaKits(), L, A * 2, FOLHAS.length), desenhaKits);
   t.format = THREE.RGFormat;
   t.type = THREE.UnsignedByteType;
   t.minFilter = THREE.LinearMipmapLinearFilter;

@@ -1,7 +1,6 @@
 // Desenha todo veículo: uma chamada por modelo e nível de detalhe. Cada veículo é uma linha de textura com
 // a matriz de cada parte que se mexe (roda, guidão, garfo...) e as cores dele; o vértice sabe de que parte é.
 import * as THREE from 'three';
-import { pacote } from '../nucleo/acervo.js';
 import { ilumina, SOL, FORCA_SOMBRA } from '../grafico/luz.js';
 import { KITS, pintaKits, CAMADA_LETRAS } from './adesivos.js';
 
@@ -278,8 +277,8 @@ export class Frota {
     }));
   }
   /** Abre um pacote de veículos embutido na página. */
-  carrega(id) {
-    const { meta, v } = pacote(id);
+  /** Recebe um pacote de veículos já lido (acervo.js). */
+  carrega({ meta, v }) {
     for (const [nome, info] of Object.entries(meta.veiculos)) {
       const niveis = [];
       for (let q = 0; q < info.niveis; q++) {

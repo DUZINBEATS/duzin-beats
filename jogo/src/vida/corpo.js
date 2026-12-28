@@ -16,7 +16,7 @@ export function laco(quem, v, calado = false) {
   if (L[quem] !== a) eventos.emite('laco', { quem, valor: L[quem] - a, nome: NOMES[quem], calado });
 }
 /** Para que lado a vida está indo: -100 errada ... 100 honesta. */
-export function rumo(v) {
+function rumo(v) {
   estado.rumo = limita(estado.rumo + v, -100, 100);
   eventos.emite('rumo', { valor: v });
 }
@@ -53,6 +53,10 @@ export class Corpo {
     this.avisos = {};
     this.tHud = 0;
     this.hInt = Math.floor(estado.tempo.hora);
+    // honesto sobe devagar; errado desce depressa
+    eventos.em('missao', (e) => {
+      if (e.tipo === 'fim') rumo(e.vida === 'errada' ? -8 : e.repete ? 1 : 4);
+    });
   }
   get hora() {
     return estado.tempo.hora;

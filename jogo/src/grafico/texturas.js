@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { cor } from './malha.js';
 import { ilumina } from './luz.js';
+import { folha } from './folha.js';
 
 const N = 256;
 export const TX = {
@@ -30,10 +31,7 @@ export const TX = {
   ROCHA: 20,
   PALHA: 21,
 };
-/** Acabamentos sem textura própria. BORRACHA, CROMADO e LUZINHA são da lataria; VITRINE e LAMPADA acendem à noite. */
-export const BORRACHA = 40;
-export const CROMADO = 41;
-export const LUZINHA = 42;
+/** Acabamentos sem textura própria: os dois acendem à noite. */
 export const VITRINE = 43;
 export const LAMPADA = 44;
 const METROS = [3, 3.4, 1.2, 1.7, 5.4, 2, 3.2, 2.2, 4.4, 4, 2.1, 1.3, 1.5, 1.2, 1, 46, 2.4, 1.05, 1.9, 1.6, 7, 1.6]; // tamanho de um ladrilho
@@ -49,7 +47,7 @@ const hash = (x, y, s) => {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
-/** Ruído que emenda nas bordas. p = quantas células por ladrilho. */
+/** Ruído que emenda nas bordas. p e q = quantas células por ladrilho, na largura e na altura. É chamado milhões de vezes na abertura: nada de função dentro dele. */
 function ruido(u, v, p, s, q = p) {
   const x = u * p;
   const y = v * q;
@@ -59,9 +57,15 @@ function ruido(u, v, p, s, q = p) {
   const g = y - j;
   const a = f * f * (3 - 2 * f);
   const b = g * g * (3 - 2 * g);
-  const m = (n, k) => ((n % k) + k) % k;
-  const h = (di, dj) => hash(m(i + di, p), m(j + dj, q), s);
-  return (h(0, 0) * (1 - a) + h(1, 0) * a) * (1 - b) + (h(0, 1) * (1 - a) + h(1, 1) * a) * b;
+  let i0 = i % p;
+  if (i0 < 0) i0 += p;
+  let j0 = j % q;
+  if (j0 < 0) j0 += q;
+  const i1 = i0 + 1 === p ? 0 : i0 + 1;
+  const j1 = j0 + 1 === q ? 0 : j0 + 1;
+  return (
+    (hash(i0, j0, s) * (1 - a) + hash(i1, j0, s) * a) * (1 - b) + (hash(i0, j1, s) * (1 - a) + hash(i1, j1, s) * a) * b
+  );
 }
 const fbm = (u, v, p, s) =>
   ruido(u, v, p, s) * 0.5 +
@@ -75,25 +79,30 @@ function voronoi(u, v, p, s, solto = 0.8) {
   const y = v * p;
   const i = Math.floor(x);
   const j = Math.floor(y);
-  let d1 = 9;
-  let d2 = 9;
-  let id = 0;
-  for (let a = -1; a <= 1; a++)
+  let d1 = 81;
+  let d2 = 81;
+  let qi = 0;
+  let qj = 0;
+  for (let a = -1; a <= 1; a++) {
+    let ci = (i + a) % p;
+    if (ci < 0) ci += p;
     for (let b = -1; b <= 1; b++) {
-      const ci = (((i + a) % p) + p) % p;
-      const cj = (((j + b) % p) + p) % p;
-      const px = i + a + 0.5 + (hash(ci, cj, s) - 0.5) * solto;
-      const py = j + b + 0.5 + (hash(ci, cj, s + 9) - 0.5) * solto;
-      const d = Math.hypot(px - x, py - y);
+      let cj = (j + b) % p;
+      if (cj < 0) cj += p;
+      const dx = i + a + 0.5 + (hash(ci, cj, s) - 0.5) * solto - x;
+      const dy = j + b + 0.5 + (hash(ci, cj, s + 9) - 0.5) * solto - y;
+      const d = dx * dx + dy * dy;
       if (d < d1) {
         d2 = d1;
         d1 = d;
-        id = hash(ci, cj, s + 5);
+        qi = ci;
+        qj = cj;
       } else if (d < d2) d2 = d;
     }
-  celula.d1 = d1;
-  celula.d2 = d2;
-  celula.id = id;
+  }
+  celula.d1 = Math.sqrt(d1);
+  celula.d2 = Math.sqrt(d2);
+  celula.id = hash(qi, qj, s + 5);
   return celula;
 }
 const passo = (a, b, x) => {
@@ -321,7 +330,8 @@ const RECEITA = {
   },
 };
 
-function geraAtlas() {
+/** Os bytes de todas as camadas, uma receita por camada. */
+function pintaCamadas() {
   const n = Object.keys(TX).length;
   const d = new Uint8Array(N * N * 4 * n);
   const al = new Float32Array(N * N);
@@ -341,12 +351,15 @@ function geraAtlas() {
         const i = y * N + x;
         const dx = al[y * N + ((x + 1) % N)] - al[y * N + ((x + N - 1) % N)];
         const dy = al[((y + 1) % N) * N + x] - al[((y + N - 1) % N) * N + x];
-        const q = Math.hypot(dx, dy, 1);
+        const q = Math.sqrt(dx * dx + dy * dy + 1);
         d[base + i * 4 + 1] = 127.5 - (dx / q) * 127;
         d[base + i * 4 + 2] = 127.5 - (dy / q) * 127;
       }
   }
-  const t = new THREE.DataArrayTexture(d, N, N, n);
+  return d;
+}
+function geraAtlas() {
+  const t = folha(new THREE.DataArrayTexture(pintaCamadas(), N, N, Object.keys(TX).length), pintaCamadas);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;

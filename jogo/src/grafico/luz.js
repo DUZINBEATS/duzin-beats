@@ -176,9 +176,10 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
   for (const [x0, x1, z0, z1] of tetos)
     for (let j = Math.round(z0 - Z0); j < Math.round(z1 - Z0); j++)
       for (let i = Math.round(x0 - X0); i < Math.round(x1 - X0); i++) o[j * L + i] = 1.1; // debaixo de teto não entra céu
+  const b = new Float32Array(n);
+  const soma = new Float64Array(L);
   const borra = (a, R) => {
-    // caixa separável com soma corrida
-    const b = new Float32Array(n);
+    // caixa separável com soma corrida: primeiro na linha, depois na coluna (sempre andando pela linha, que é como a memória gosta)
     const c = new Float32Array(n);
     const q = 1 / (2 * R + 1);
     for (const [i0, i1, j0, j1] of JANELAS) {
@@ -190,13 +191,14 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
           if (i >= i0) b[j * L + i] = s * q;
         }
       }
-      for (let i = i0; i < i1; i++) {
-        let s = 0;
-        for (let j = j0 - R; j < j1; j++) {
-          if (j + R < j1) s += b[(j + R) * L + i];
-          if (j - R - 1 >= j0) s -= b[(j - R - 1) * L + i];
-          if (j >= j0) c[j * L + i] = s * q;
-        }
+      soma.fill(0);
+      for (let j = j0 - R; j < j1; j++) {
+        const entra = (j + R) * L;
+        const sai = (j - R - 1) * L;
+        const aqui = j * L;
+        if (j + R < j1) for (let i = i0; i < i1; i++) soma[i] += b[entra + i];
+        if (j - R - 1 >= j0) for (let i = i0; i < i1; i++) soma[i] -= b[sai + i];
+        if (j >= j0) for (let i = i0; i < i1; i++) c[aqui + i] = soma[i] * q;
       }
     }
     return c;
@@ -212,13 +214,17 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
     const cx = l.x - X0;
     const cz = l.z - Z0;
     const f = l.forca ?? 1;
+    const meio = 1 / (l.raio * 0.42);
     for (let j = Math.max(0, Math.floor(cz - R)); j < Math.min(C, cz + R); j++)
       for (let i = Math.max(0, Math.floor(cx - R)); i < Math.min(L, cx + R); i++) {
         const dx = i + 0.5 - cx;
         const dz = j + 0.5 - cz;
-        const d = Math.hypot(dx, dz);
-        if (d > R) continue;
-        let a = (f / (1 + (d / (l.raio * 0.42)) ** 2) ** 1.5) * (1 - (d / R) ** 4);
+        const d2 = dx * dx + dz * dz;
+        if (d2 > R * R) continue;
+        const d = Math.sqrt(d2);
+        const w = 1 + d2 * meio * meio;
+        const k4 = d2 / (R * R);
+        let a = (f / (w * Math.sqrt(w))) * (1 - k4 * k4);
         if (a < 0.012) continue;
         if (!l.livre) {
           let tapa = 0;
@@ -343,7 +349,7 @@ export class Clarao {
     o.renderOrder = 5;
     cena.add(o);
     this.o = o;
-    if (!sempre) o.onBeforeRender = () => {};
+    this.noite = m.uniforms.noite;
   }
   zera() {
     this.g.instanceCount = 0;
@@ -356,9 +362,13 @@ export class Clarao {
     this.k.set(cor);
     this.c.setXYZ(i, this.k.r * f, this.k.g * f, this.k.b * f);
   }
+  /** De dia ninguém vê: então nem vai para a placa. */
+  acende() {
+    this.o.visible = this.g.instanceCount > 0 && this.noite.value >= 0.02;
+  }
   manda() {
-    this.p.needsUpdate = this.c.needsUpdate = true;
-    this.o.visible = this.g.instanceCount > 0;
+    this.acende();
+    if (this.o.visible) this.p.needsUpdate = this.c.needsUpdate = true;
   }
 }
 export { FORCA as FORCA_SOMBRA };

@@ -14,7 +14,8 @@ const TV = 12.5;
 const TA = 2.6;
 const TR = 1.6;
 const MEIO = TV + TA + TR;
-/** Quanto dura a volta completa. */ export const CICLO = MEIO * 2;
+/** Quanto dura a volta completa. */
+const CICLO = MEIO * 2;
 /** Cruzamentos com sinal. olho = tem câmera de fiscalização. */
 export const SINAIS = [
   [-70, 20, 1],

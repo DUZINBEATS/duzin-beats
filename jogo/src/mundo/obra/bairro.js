@@ -8,6 +8,7 @@ import { Lote } from '../../grafico/lote.js';
 import { chao } from './chao.js';
 import { marcas, encostados } from './rua.js';
 import { naPlanta, noMundo } from '../mapa/medida.js';
+import { folga } from '../../nucleo/folga.js';
 import { favela, mirante } from './vila/favela.js';
 import { quarteiroes, patioDaOficina } from './vila/quarteiroes.js';
 import { feira } from './vila/feira.js';
@@ -126,12 +127,11 @@ function entregaFios(cena) {
 
 /** Constrói a vila inteira. aoAndar(fração) é chamado entre um passo e outro. */
 export async function constroiBairro(cena, aoAndar = () => {}) {
-  const respira = () => new Promise((r) => setTimeout(r, 0));
   const N = PASSOS.length + 4;
   let feito = 0;
   const anda = async () => {
     aoAndar(++feito / N);
-    await respira();
+    await folga();
   };
   for (const [semente, faz, medida] of PASSOS) {
     r.semente(semente);

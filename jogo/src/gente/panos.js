@@ -4,6 +4,8 @@
 // Todas as marcas e desenhos daqui são inventados para o jogo.
 import * as THREE from 'three';
 import { sorteador } from '../nucleo/util.js';
+import { folga } from '../nucleo/folga.js';
+import { folha } from '../grafico/folha.js';
 
 const { PI, sin, cos, abs } = Math;
 const A = '#80ff00';
@@ -573,17 +575,18 @@ const PANOS = {
   },
 };
 
-/** Tatuagens: funções extras chegam de tatuagens.js. */
+/** Tatuagem e estampa novas entram por aqui. @public */
 export const registra = (o) => Object.assign(PANOS, o);
 
 const N1 = 320;
 const N2 = 1024;
 const VAGAS2 = 3;
+const CAMADA = new THREE.Vector3();
 /** Folha comum: todas as estampas já pintadas atrás da capa (320² chega de 2 m em diante). Folha grande: o que a câmera vê de perto. */
 export class Panos {
   constructor() {
     const faz = (n, k) => {
-      const t = new THREE.DataArrayTexture(new Uint8Array(n * n * 4 * k).fill(128), n, n, k);
+      const t = new THREE.DataArrayTexture(null, n, n, k);
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
       t.minFilter = THREE.LinearMipmapLinearFilter;
       t.magFilter = THREE.LinearFilter;
@@ -594,22 +597,45 @@ export class Panos {
     };
     this.nomes = Object.keys(PANOS).filter((n) => !n.startsWith('tat'));
     this.camada = new Map(this.nomes.map((n, i) => [n, i + 1]));
-    this.t = faz(N1, this.nomes.length + 1);
-    this.h = faz(N2, VAGAS2);
+    this.t = folha(faz(N1, this.nomes.length + 1), () => this._todas());
+    this.h = folha(faz(N2, VAGAS2), () => {
+      this.onde.clear(); // a placa esqueceu: quem está perto pede a estampa de novo
+      this.donoH.length = 0;
+    });
+    this.h.source.dataReady = false; // nasce em branco na placa; cada vaga sobe sozinha quando alguém chega perto
+    this.solta = new THREE.DataTexture(null, N2, N2);
+    this.fila = []; // estampas grandes pintadas e ainda não entregues à placa: [vaga, bytes]
     this.onde = new Map();
     this.donoH = [];
     this.usoH = new Float64Array(VAGAS2);
     this.q = 0;
     this.pintados = 0;
   }
-  /** Pinta tudo, um pouco por vez para a barra da capa andar. */
-  async prepara(anda) {
+  /** Pinta a folha comum inteira, com folga para a barra da capa andar. A camada 0 é pano liso. */
+  async _todas(anda) {
     const l = this.nomes;
+    const n = N1 * N1 * 4;
+    const d = new Uint8Array(n * (l.length + 1)).fill(128, 0, n);
     for (let i = 0; i < l.length; i++) {
-      this._pinta(PANOS[l[i]], this.t, N1, i + 1, l[i]);
-      if (i % 6 === 5) await anda(i / l.length);
+      this._pinta(PANOS[l[i]], N1, l[i], d, n * (i + 1));
+      anda?.((i + 1) / l.length);
+      await folga();
     }
+    return d;
+  }
+  async prepara(anda) {
+    this.t.image.data = await this._todas(anda);
     this.t.needsUpdate = true;
+  }
+  /** Leva para a placa as estampas grandes pintadas neste quadro. Chamado antes de desenhar, nunca no meio. */
+  entrega(r) {
+    if (!this.fila.length) return;
+    for (const [vaga, d] of this.fila) {
+      this.solta.image.data = d;
+      r.copyTextureToTexture(this.solta, this.h, null, CAMADA.set(0, 0, vaga));
+    }
+    this.solta.image.data = null;
+    this.fila.length = 0;
   }
   quadro() {
     this.q++;
@@ -634,30 +660,28 @@ export class Panos {
     this.donoH[i] = nome;
     this.usoH[i] = this.q;
     this.onde.set(nome, i);
-    this._pinta(faz, this.h, N2, i, nome);
-    this.h.addLayerUpdate(i);
-    this.h.needsUpdate = true;
+    this.fila.push([i, this._pinta(faz, N2, nome, new Uint8Array(N2 * N2 * 4))]);
     this.pintados++;
     return 100 + i;
   }
-  _pinta(faz, t, N, i, nome) {
+  /** Desenha uma estampa N × N e guarda em d, a partir do byte o, de baixo para cima (como a placa lê). */
+  _pinta(faz, N, nome, d, o = 0) {
     const c = (this._c ??= document.createElement('canvas'));
     if (c.width !== N) c.width = c.height = N;
     const g = c.getContext('2d', { willReadFrequently: true });
-    const d = lapis(g, N);
+    const tela = lapis(g, N);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, N, N);
-    d.fundo(nome.startsWith('tat') ? '#ffffff' : N0);
+    tela.fundo(nome.startsWith('tat') ? '#ffffff' : N0);
     g.save();
-    faz(d, N);
+    faz(tela, N);
     g.restore();
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (!nome.startsWith('tat')) uso(g, N, 7, nome.length);
     const p = g.getImageData(0, 0, N, N).data;
     const L = N * 4;
-    const o = i * N * L;
-    const D = t.image.data;
-    for (let y = 0; y < N; y++) D.set(p.subarray((N - 1 - y) * L, (N - y) * L), o + y * L);
+    for (let y = 0; y < N; y++) d.set(p.subarray((N - 1 - y) * L, (N - y) * L), o + y * L);
+    return d;
   }
   /** Joga fora um desenho que mudou (tatuagem nova). */
   esquece(nome) {

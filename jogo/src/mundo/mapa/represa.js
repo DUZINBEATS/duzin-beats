@@ -19,7 +19,6 @@ const ponto = (o) => ({ ...o, x: X(o.x), z: Z(o.z) });
 export const VILA_X1 = 412.5;
 /** O pedaço de mundo da represa. nivel: a linha da água. limite: até onde se anda para leste. */
 export const REP = { x0: VILA_X1, x1: 1040.5, z0: -296, z1: 226, nivel: -0.9, limite: X(944) };
-export const NIVEL_REPRESA = REP.nivel;
 
 // ---------------------------------------------------------------- água: distância até a margem (negativa dentro d'água)
 const CANION = [
@@ -70,8 +69,12 @@ const junta = (a, b, k) => {
   const h = max(k - abs(a - b), 0) / k;
   return min(a, b) - h * h * k * 0.25;
 };
-/** Lago grande, enseada e cânion. */
+/** Lago grande, enseada e cânion. Lembra a última resposta: quem monta a grade pergunta o mesmo ponto duas, três vezes. */
+let ultX;
+let ultZ;
+let ultD;
 function beira(x, z) {
+  if (x === ultX && z === ultZ) return ultD;
   const qx = abs(x - 715) - 170;
   const qz = abs(z + 37) - 17;
   let d = hypot(max(qx, 0), max(qz, 0)) + min(max(qx, qz), 0) - 45;
@@ -86,7 +89,9 @@ function beira(x, z) {
   const solto = z > 0 ? 0.35 : 1;
   d += (1.5 * sin(x * 0.071 + z * 0.052) + 0.8 * sin(x * 0.19 - z * 0.13)) * solto;
   for (const [ix, iz, r] of ilhas) d = max(d, r + 0.9 * sin(x * 0.4 + z * 0.3) - hypot(x - ix, z - iz));
-  return d;
+  ultX = x;
+  ultZ = z;
+  return (ultD = d);
 }
 /** O poço de água turquesa, separado do lago por pedra. */
 const beiraDoPoco = (x, z) => hypot(x - poco.x, (z - poco.z) * 1.08) - poco.r + 0.9 * sin(x * 0.5) * cos(z * 0.4);

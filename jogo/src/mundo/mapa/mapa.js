@@ -1,7 +1,6 @@
 // A vila no tamanho do MUNDO: é daqui que física, trânsito, gente, GPS, mapa e missões leem onde fica cada coisa.
 // Os dados vêm da planta e passam pela régua (medida.js); o que só existe no mundo, como canteiro e buraco redondo, mora aqui.
 // Eixos em metros: x cresce para leste (bairro de rico), z cresce para o sul (praia). Norte é o morro.
-import { limita } from '../../nucleo/util.js';
 import * as P from './planta.js';
 import { paraX, paraZ, daX, daZ, W, leva, levaCaixa, MEIA } from './medida.js';
 import {
@@ -42,11 +41,8 @@ export const ZS = [
   { c: paraZ(20), m: MEIA.rua, canteiro: 0 },
   { c: paraZ(90), m: MEIA.praia, canteiro: 1.4 },
 ];
-export const CALCADA = 4; // largura da calçada
-/** Onde o asfalto do anel termina. */
-export const FIM = paraX(P.FIM, 20);
+const CALCADA = 4; // largura da calçada
 export const QUADRAS = P.QUADRAS.map(levaCaixa);
-export const quadra = (id) => QUADRAS.find((q) => q.id === id);
 
 export const CONDOMINIO = (() => {
   const c = P.CONDOMINIO;
@@ -105,7 +101,7 @@ export const LAGOA = (() => {
   const a = levaCaixa({ x0: l.x - l.rx, x1: l.x + l.rx, z0: l.z - l.rz, z1: l.z + l.rz });
   return { x: (a.x0 + a.x1) / 2, z: (a.z0 + a.z1) / 2, rx: (a.x1 - a.x0) / 2, rz: (a.z1 - a.z0) / 2 };
 })();
-export const PIER = levaCaixa(P.PIER);
+const PIER = levaCaixa(P.PIER);
 /** Os retângulos de chão, na ordem em que se pintam (minimapa). */
 export const RETANGULOS = [
   ...P.RETANGULOS.map(([t, x0, x1, z0, z1]) => {
@@ -320,6 +316,4 @@ grade.forEach((l, j) =>
   for (const [k, x, z] of RAMAIS) liga(l[k], no(x, z, PISTA, PISTA, { solta: true }));
 }
 export const GRAFO = { nos, arestas };
-/** Empurra um ponto para dentro do mundo. */
-export const dentroDoMundo = (x, z) => [limita(x, LIMITE.x0, LIMITE.x1), limita(z, LIMITE.z0, LIMITE.z1)];
-export { T, W, VILA_X1 };
+export { T, VILA_X1 };

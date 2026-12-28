@@ -25,7 +25,7 @@ def g(sexo, anos, afr, asi, cau, musculo=0.5, peso=0.5, **x):
 
 GENTE = {
     # ---- quem tem nome
-    'caique': g(
+    'icaro': g(
         'male',
         25,
         0.22,

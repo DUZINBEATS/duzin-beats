@@ -29,7 +29,7 @@ const pao = {
       objetivo: 'Sua mãe está te chamando na cozinha',
       falas: [
         { quem: 'mae', texto: `Até que enfim, ${EU.nome}! Oito horas da manhã e o moço na cama.` },
-        { quem: 'caique', texto: 'Bença, mãe. Tem café?' },
+        { quem: 'icaro', texto: 'Bença, mãe. Tem café?' },
         { quem: 'mae', texto: 'Café tem. Pão não tem. Vai ali na Cida e me traz seis pãezinhos, dos branquinhos.' },
         { quem: 'mae', texto: 'Toma vinte reais. E eu sei quanto custa o pão, viu? Quero o troco.' },
         () => {
@@ -43,13 +43,13 @@ const pao = {
       objetivo: 'Compre pão na Padaria da Dona Cida',
       falas: [
         { quem: 'cida', texto: `Olha o ${EU.nome} da Marlene! Acordou antes do almoço, é festa?` },
-        { quem: 'caique', texto: 'Bom dia, Dona Cida. Seis pãezinhos, dos branquinhos.' },
+        { quem: 'icaro', texto: 'Bom dia, Dona Cida. Seis pãezinhos, dos branquinhos.' },
         {
           quem: 'cida',
           texto:
             'Sete e vinte. E ó, depois que sua mãe tomar o café, volta aqui. Tô precisando de alguém que tenha perna e juízo.',
         },
-        { quem: 'caique', texto: 'Perna eu tenho.' },
+        { quem: 'icaro', texto: 'Perna eu tenho.' },
         () => {
           movimenta(-720, 'Seis pãezinhos', 'casa');
         },
@@ -111,7 +111,7 @@ const pao = {
           texto:
             'Eu tô com a costura atrasada e a vista ruim. Você tem vinte e dois anos, meu filho. Me ajuda com essa.',
         },
-        { quem: 'caique', texto: 'Deixa comigo, mãe.' },
+        { quem: 'icaro', texto: 'Deixa comigo, mãe.' },
         () => {
           come(38);
           estado.marcas.luzVence = estado.tempo.dia + PRAZO_LUZ;
@@ -146,7 +146,7 @@ const bolo = {
           texto:
             'Dona Lurdes faz oitenta anos hoje. A festa é no mirante, lá no topo do Morro do Sabiá, e o bolo ainda tá aqui.',
         },
-        { quem: 'caique', texto: 'E a rua da feira, dá pra passar?' },
+        { quem: 'icaro', texto: 'E a rua da feira, dá pra passar?' },
         {
           quem: 'cida',
           texto:
@@ -170,7 +170,7 @@ const bolo = {
       falhaTempo: 'Cantaram parabéns com uma vela enfiada num pão de sal.',
       radio: [
         { em: 2, quem: 'cida', texto: 'Segue as setas no chão. Se for pela feira, vai na manha!' },
-        { perto: leva({ x: 0, z: -84, r: 9 }), quem: 'caique', texto: 'Vamo, Magrela. É só ladeira agora.' },
+        { perto: leva({ x: 0, z: -84, r: 9 }), quem: 'icaro', texto: 'Vamo, Magrela. É só ladeira agora.' },
         { restante: 40, quem: 'cida', texto: `${EU.nome}! Já tão acendendo a vela, menino!` },
       ],
     },
@@ -194,7 +194,7 @@ const bolo = {
           quem: 'lurdes',
           texto: 'Foi ele que escolheu o seu nome. “Esse aí vai voar”, ele dizia. Só cuidado com a altura, viu?',
         },
-        { quem: 'caique', texto: 'A senhora conheceu ele tocando?' },
+        { quem: 'icaro', texto: 'A senhora conheceu ele tocando?' },
         {
           quem: 'lurdes',
           texto:
@@ -211,7 +211,7 @@ const bolo = {
       objetivo: 'Zeca está te chamando na descida do mirante',
       falas: [
         { quem: 'zeca', texto: `Fala, ${EU.vulgo}! Suando a camisa por gorjeta de aniversário?` },
-        { quem: 'caique', texto: 'É trabalho, Zeca.' },
+        { quem: 'icaro', texto: 'É trabalho, Zeca.' },
         {
           quem: 'zeca',
           texto: 'Tenho um corre que paga vinte vezes isso. Uma mochila, dez minutos e nenhuma pergunta.',
@@ -285,7 +285,7 @@ const conta = {
       com: 'mae',
       objetivo: 'Fale com a sua mãe',
       falas: () => [
-        { quem: 'caique', texto: 'Mãe, tá aqui. Cento e oitenta e sete, contadinho.' },
+        { quem: 'icaro', texto: 'Mãe, tá aqui. Cento e oitenta e sete, contadinho.' },
         ...(estado.marcas.luzCortada
           ? [{ quem: 'mae', texto: 'Três noites de vela, meu filho. Mas veio.' }]
           : [{ quem: 'mae', texto: 'Meu filho... já?' }]),
@@ -315,7 +315,7 @@ const conta = {
                 ],
               },
             ]
-          : [{ quem: 'caique', texto: 'Tudo de entrega. Ladeira por ladeira.' }, () => laco('mae', 10)]),
+          : [{ quem: 'icaro', texto: 'Tudo de entrega. Ladeira por ladeira.' }, () => laco('mae', 10)]),
         { quem: 'mae', texto: 'Seu pai dizia que dinheiro limpo demora mais, mas dorme com a gente. Vem, tem café.' },
       ],
     },

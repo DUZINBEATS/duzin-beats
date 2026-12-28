@@ -252,7 +252,7 @@ export class Barco extends Veiculo {
     return op.semCorpo ? 0 : fr.poe(this.M.malha, this.raiz, e, d * 0.55, op.longe ? null : chao);
   }
 }
-/** Tem água funda em volta deste ponto? */
+/** O barco cabe ali, com água embaixo? @public */
 export const cabeBarco = (x, z, r = 1.6, fundo = 0.8) => {
   for (let k = 0; k < 8; k++) if (agua(x + sin(k * 0.785) * r, z + cos(k * 0.785) * r) < fundo) return false;
   return x > LIMITE.x0 && altura(x, z) < REP.nivel - fundo;

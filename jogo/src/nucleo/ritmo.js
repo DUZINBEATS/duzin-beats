@@ -46,7 +46,7 @@ export const QUALIDADE = [
   },
 ];
 /** Do melhor para o mais leve: [qualidade, nitidez, quadros por segundo, peso estimado]. No fim da escada, 30 firmes valem mais que 45 pulando. */
-const ESCADA = [
+export const ESCADA = [
   [2, 2, 60, 1],
   [2, 1.75, 60, 0.82],
   [2, 1.5, 60, 0.66],
@@ -156,35 +156,32 @@ export class Ritmo {
   /** Conta a batida da tela por um instante, sem desenhar nada. Na capa, 30 é só suspeita. */
   mede() {
     return new Promise((ok) => {
-      let n = 0;
       const fim = () => {
+        clearTimeout(limite);
         this.T = min(this.T, SESSENTA);
         this.travada = false;
         this._passo();
         ok();
       };
+      const limite = setTimeout(fim, 700);
       this.ant = performance.now();
-      const f = (t) => {
-        this.escuta(t);
-        if (++n > 27) fim();
-        else requestAnimationFrame(f);
-      };
+      const f = (t) => (this.escuta(t, 10) ? fim() : requestAnimationFrame(f));
       requestAnimationFrame(f);
-      setTimeout(fim, 1500);
     });
   }
-  /** Mede a batida da tela. Só vale quando nada pesado está sendo desenhado (pausa, mapa). */
-  escuta(agora) {
+  /** Mede a batida da tela com n intervalos; devolve se já decidiu. Só vale quando nada pesado está sendo desenhado (pausa, mapa). */
+  escuta(agora, n = 24) {
     const ms = agora - this.ant;
     this.ant = agora;
     this.ult = 0;
     if (ms > 3 && ms < 60) this.am.push(ms);
-    if (this.am.length < 24) return;
+    if (this.am.length < n) return false;
     this.am.sort((a, b) => a - b);
-    const T = perto(this.am[12]);
+    const T = perto(this.am[n >> 1]);
     this.am.length = 0;
     this.sondou = agora;
     this._tela(T);
+    return true;
   }
   /** Tela de 120 anda a 60: gasta menos bateria e esquenta menos. A de 90 fica em 90, porque 45 pula. */
   _passo() {

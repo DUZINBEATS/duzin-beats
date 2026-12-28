@@ -2,7 +2,7 @@
 // O cabelo do protagonista empilha essas fatias em volta da cabeça: de perto se vê o cacho, de longe vira volume.
 // É feito na hora de abrir o jogo, para não pesar no arquivo.
 
-const { sin, cos, min, max, floor, ceil, hypot, PI } = Math;
+const { sin, cos, min, max, floor, ceil, sqrt, PI } = Math;
 
 export const TELHA = { n: 256, fatias: 12, lado: 0.03, alto: 0.014 }; // metros
 
@@ -61,20 +61,26 @@ export function fazPelo({ n: N, fatias: K, lado } = TELHA, semente = 4) {
           const yb = ceil(max(ay, ay + dy) + ra + 1);
           const xa = floor(min(ax, ax + dx) - ra - 1);
           const xb = ceil(max(ax, ax + dx) + ra + 1);
-          for (let y = ya; y <= yb; y++)
+          const fora = (ra + 0.5) * (ra + 0.5); // daqui para longe do fio não pinta
+          for (let y = ya; y <= yb; y++) {
+            const v = y + 0.5 - ay;
+            const linha = (k * N + (((y % N) + N) % N)) * N;
             for (let x = xa; x <= xb; x++) {
-              const t = min(1, max(0, ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / L2));
-              const q = hypot(x + 0.5 - ax - dx * t, y + 0.5 - ay - dy * t);
-              const a = min(1, ra - q + 0.5);
-              if (a <= 0) continue;
-              const i = ((k * N + (((y % N) + N) % N)) * N + (((x % N) + N) % N)) * 4;
-              const v = a * 255;
-              if (v > d[i] * 0.85) {
-                d[i + 1] = ((claro * (1 - 0.3 * (q / (ra + 0.5)) ** 2)) / 1.6) * 255;
+              const u = x + 0.5 - ax;
+              const t = min(1, max(0, (u * dx + v * dy) / L2));
+              const eu = u - dx * t;
+              const ev = v - dy * t;
+              const q2 = eu * eu + ev * ev;
+              if (q2 >= fora) continue;
+              const i = (linha + (((x % N) + N) % N)) * 4;
+              const c = min(1, ra - sqrt(q2) + 0.5) * 255;
+              if (c > d[i] * 0.85) {
+                d[i + 1] = ((claro * (1 - (0.3 * q2) / fora)) / 1.6) * 255;
                 d[i + 2] = fim * 255;
               }
-              if (v > d[i]) d[i] = v;
+              if (c > d[i]) d[i] = c;
             }
+          }
         }
       }
     }
@@ -143,7 +149,9 @@ export function fazMecha(L = 256, A = 256, semente = 9) {
               u++
             ) {
               const k = min(1, max(0, ((u + 0.5 - px) * dx + (v + 0.5 - py) * dy) / L2));
-              const w = hypot(u + 0.5 - px - dx * k, v + 0.5 - py - dy * k);
+              const eu = u + 0.5 - px - dx * k;
+              const ev = v + 0.5 - py - dy * k;
+              const w = sqrt(eu * eu + ev * ev);
               const a = min(1, ra - w + 0.5);
               if (a <= 0) continue;
               const o = (v * L + u) * 4;

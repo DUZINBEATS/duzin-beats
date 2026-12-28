@@ -16,7 +16,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
 from scipy.spatial import cKDTree
 
-NOME = 'caique'
+NOME = 'icaro'
 C.N, C.S2 = 1024, 2048
 S2 = 2048  # mesma folha das outras cabeças, com o dobro da definição
 lin = lambda h: ((np.array([int(h[i : i + 2], 16) for i in (1, 3, 5)]) / 255) ** 2.2)
@@ -939,9 +939,9 @@ def malha(pasta, saida):
     )
     guarda('heroiMecha', 0, Z_, True)
     r = grava(
-        os.path.join(saida, 'caique.bin'), vet, dict(pecas=meta, cortes=CORTES, volume=[VOLUME[q] for q in CORTES])
+        os.path.join(saida, 'icaro.bin'), vet, dict(pecas=meta, cortes=CORTES, volume=[VOLUME[q] for q in CORTES])
     )
-    print('caique.bin', r // 1024, 'KB')
+    print('icaro.bin', r // 1024, 'KB')
 
 
 def folhas(pasta, saida):
@@ -956,8 +956,8 @@ def folhas(pasta, saida):
         [np.concatenate([im[..., 0], im[..., 1]], 1), np.concatenate([im[..., 2], im[..., 3]], 1)], 0
     )
     c = np.load(os.path.join(pasta, 'cor.npy'))
-    t = [salva('caique-cor', np.concatenate([c[..., :3], np.repeat(c[..., 3:], 3, 2)], 0), 88)]
-    t.append(salva('caique-rel', quatro(np.load(os.path.join(pasta, 'relevo.npy'))), 84))
+    t = [salva('icaro-cor', np.concatenate([c[..., :3], np.repeat(c[..., 3:], 3, 2)], 0), 88)]
+    t.append(salva('icaro-rel', quatro(np.load(os.path.join(pasta, 'relevo.npy'))), 84))
     A = np.load(os.path.join(pasta, 'cortes.npy'))
     B = np.load(os.path.join(pasta, 'barba.npy'))
     cil = np.asarray(Image.open(os.path.join(DADOS, 'textures', 'eyelashes_eyelashes01.png')).convert('RGBA'))[::-1][
@@ -968,7 +968,7 @@ def folhas(pasta, saida):
         np.concatenate([A[10], A[10]], 2),
     ]
     for i, f in enumerate(F):
-        t.append(salva(f'caique-c{i}', quatro(f), 86))
+        t.append(salva(f'icaro-c{i}', quatro(f), 86))
     print('folhas', t, 'KB, total', sum(t))
 
 

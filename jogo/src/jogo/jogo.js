@@ -6,6 +6,9 @@ import { eventos } from '../nucleo/eventos.js';
 import { estado, movimenta, salva, apagaProgresso, trocaVida, noTeste } from '../nucleo/estado.js';
 import { entrada } from '../nucleo/entrada.js';
 import { som } from '../nucleo/som.js';
+import { folga } from '../nucleo/folga.js';
+import { pacote } from '../nucleo/acervo.js';
+import { pesoDasFolhas, refazFolhas } from '../grafico/folha.js';
 import { dist2d, limita, reais, sorteia } from '../nucleo/util.js';
 import { Ritmo, QUALIDADE } from '../nucleo/ritmo.js';
 import { REVELA } from '../grafico/revela.js';
@@ -18,7 +21,7 @@ import { rota, naMao, Setas, Marco } from '../mundo/mapa/gps.js';
 import { livre, caixas } from '../mundo/mapa/colisao.js';
 import { altura, agua, tipoEm, T, LOMBADAS, GRAFO, BEIRA_MAR, VILA_X1, ruaEm, zonaEm } from '../mundo/mapa/mapa.js';
 import { praLonge, CACHOEIRAS } from '../mundo/mapa/represa.js';
-import { Elenco } from '../gente/elenco.js';
+import { Elenco, leElenco } from '../gente/elenco.js';
 import { Frota } from '../veiculos/frota.js';
 import { Veiculo } from '../veiculos/veiculo.js';
 import { Barco } from '../veiculos/barco.js';
@@ -73,6 +76,7 @@ export class Jogo {
       stencil: true,
       powerPreference: 'high-performance',
     }));
+    r.debug.checkShaderErrors = /q\d/.test(location.hash); // perguntar se o shader deu erro segura a abertura; só os testes (#q2) precisam da resposta
     r.shadowMap.enabled = true;
     r.shadowMap.autoUpdate = false;
     r.toneMapping = REVELA;
@@ -83,21 +87,23 @@ export class Jogo {
   }
   async _monta(anda) {
     const { cena, r } = this;
-    const respira = () => new Promise((f) => setTimeout(f, 0));
+    const lidos = Promise.all([leElenco(), pacote('motos'), pacote('carros')]); // leitura e descompactação correm enquanto a cidade é construída
+    lidos.catch(() => {}); // se falhar, quem reclama é o await lá embaixo
     const mundo = (this.mundo = await constroiBairro(cena, (f) => anda(f * 0.55)));
     this.ambiente = criaAmbiente(cena, r);
-    const envMap = mapaDeReflexo(r);
+    const envMap = (this.envMap = mapaDeReflexo(r));
     anda(0.58);
-    await respira();
+    await folga();
     this.elenco = new Elenco(cena, { max: 128, envMap });
-    await this.elenco.prepara((f) => anda(0.58 + f * 0.24));
+    const [gente, motos, carros] = await lidos;
+    await this.elenco.prepara(gente, (f) => anda(0.58 + f * 0.24));
     anda(0.83);
-    await respira();
-    this.frota = new Frota(cena, envMap, { max: 96 }).carrega('motos').carrega('carros');
+    await folga();
+    this.frota = new Frota(cena, envMap, { max: 96 }).carrega(motos).carrega(carros);
     this.frota.prepara();
     this.painel = new Painel(this.frota);
     anda(0.92);
-    await respira();
+    await folga();
     this.postes = new Clarao(cena, 1500);
     for (const l of mundo.luzes) if (l.claro) this.postes.poe(l.x, l.y, l.z, l.claro, l.cor);
     this.postes.manda();
@@ -150,6 +156,37 @@ export class Jogo {
     anda(1); // daqui em diante só o céu, o sol e o marco da missão mudam de lugar, e cada um avisa quando anda
   }
   /** Desenha tudo uma vez, pequenininho, atrás da capa: shader, textura e malha sobem agora e não no meio da rua. */
+  /** A placa de vídeo esqueceu tudo (acontece quando o celular volta de outro aplicativo): refaz o que só morava nela. */
+  async recupera() {
+    const velho = this.envMap;
+    this.envMap = mapaDeReflexo(this.r);
+    this.cena.traverse(({ material: m }) => {
+      if (m?.envMap === velho) m.envMap = this.envMap;
+    });
+    await refazFolhas();
+    this.ambiente.sombra.refaz();
+    this.semPlaca = false;
+  }
+  /** O que o jogo ocupa agora. testes/roteiros/peso.js cobra o teto. */
+  peso() {
+    let triangulos = 0;
+    let bytes = 0;
+    this.cena.traverse(({ geometry: g }) => {
+      if (!g) return;
+      triangulos += (g.index?.count ?? 0) / 3;
+      bytes += g.index?.array.byteLength ?? 0;
+      for (const a of Object.values(g.attributes)) bytes += (a.array ?? a.data?.array)?.byteLength ?? 0;
+    });
+    const { memory, programs } = this.r.info;
+    return {
+      triangulos: Math.round(triangulos),
+      malhasMB: +(bytes / 1048576).toFixed(1),
+      folhasMB: +(pesoDasFolhas() / 1048576).toFixed(1),
+      malhas: memory.geometries,
+      texturas: memory.textures,
+      programas: programs.length,
+    };
+  }
   async _esquenta(anda) {
     const { r, cena } = this;
     const c = this.camera.c;
@@ -185,7 +222,7 @@ export class Jogo {
       r.render(cena, c);
       for (let i = de; i < k; i++) T[i].o.visible = false;
       anda(0.4 + (0.6 * k) / T.length);
-      await new Promise((f) => setTimeout(f, 0));
+      await folga();
     }
     for (const q of T) {
       q.o.visible = q.v;
@@ -236,7 +273,7 @@ export class Jogo {
         const ms = desenha();
         if (k > 1 || ms > 90) l.push(ms);
         if (ms > 90) break;
-        if (k % 3 === 2) await new Promise((f) => setTimeout(f, 0));
+        await folga();
       }
       return l.sort((a, b) => a - b)[l.length >> 1];
     });
@@ -388,6 +425,9 @@ export class Jogo {
 
   // ---------------------------------------------------------------- reações
   _ouve() {
+    eventos.em('naoguardou', () =>
+      this.hud.aviso('Este navegador não está deixando guardar o jogo. Se fechar a página, o progresso some.', 9),
+    );
     const longe = (e) => dist2d(e.x, e.z, this.jogador.x, this.jogador.z);
     const hud = this.hud;
     const eu = (e) => e.veiculo === this.jogador.veiculo;
@@ -1025,6 +1065,7 @@ export class Jogo {
     this.sinais.perto = q.cam.position;
     this.sinais.claroes(cl, noite);
     cl.manda();
+    this.postes.acende();
   }
 
   desenha(dt) {
@@ -1045,7 +1086,7 @@ export class Jogo {
     E.comeca();
     F.comeca(cam.c);
     if (!capa) {
-      j.fala = this.dialogo.aberto ? this.dialogo.falante === 'caique' : null;
+      j.fala = this.dialogo.aberto ? this.dialogo.falante === 'icaro' : null;
       j.desenha(E, cam);
     }
     for (const o of this.veiculos)
@@ -1087,7 +1128,8 @@ export class Jogo {
     if (!capa) this._tela(dt, v, cam);
     this.rastro.manda(cam.c, this.h * this.dpr);
     // o que muda a cada quadro sobe para a placa antes de começar: textura enviada no meio do desenho obriga o celular a guardar e reabrir a tela inteira
-    for (const x of [E.t, F.t, this.painel.tx, E.panos.h])
+    E.panos.entrega(this.r);
+    for (const x of [E.t, F.t, this.painel.tx])
       if (x && x.version !== x.foi) {
         this.r.initTexture(x);
         x.foi = x.version;

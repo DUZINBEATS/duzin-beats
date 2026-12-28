@@ -307,7 +307,8 @@ const medidor = (nome, v, frase, inv) =>
     barra(v, cor(v, inv)),
   ]);
 const frase = (v, l) => l[min(l.length - 1, Math.floor(limita(v, 0, 99.9) / (100 / l.length)))];
-const EXTRAS = []; /** Outros módulos somam blocos à tela de vida: fn() => Node | null */
+const EXTRAS = [];
+/** Outros módulos somam blocos à tela de vida: fn() => Node | null. @public */
 export const somaNaVida = (fn) => EXTRAS.push(fn);
 registra({
   id: 'vida',

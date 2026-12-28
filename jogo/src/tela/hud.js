@@ -369,7 +369,7 @@ export class Dialogo {
     f.texto = valor(f.texto);
     troca($('dialogo-quem'), this.hud.nome(f.quem));
     $('dialogo-texto').textContent = '';
-    if (f.quem !== 'caique') this.hud.apresenta(f.quem);
+    if (f.quem !== 'icaro') this.hud.apresenta(f.quem);
     eventos.emite('falou', { quem: f.quem, texto: f.texto });
   }
   escolhe(o) {
@@ -402,7 +402,7 @@ export class Dialogo {
     $('dialogo-texto').textContent = this.fala.texto.slice(0, n);
     if (n - this.bip >= 3 && !eventos.vozAberta) {
       this.bip = n;
-      som.fala(this.fala.quem === 'caique' ? 178 : (PERSONAGENS[this.fala.quem]?.tom ?? 240));
+      som.fala(this.fala.quem === 'icaro' ? 178 : (PERSONAGENS[this.fala.quem]?.tom ?? 240));
     }
   }
 }

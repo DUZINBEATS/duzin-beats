@@ -2,6 +2,7 @@
 // Primeiro junta os pedidos; na entrega arruma por altura, pinta e calcula onde cada um ficou.
 import * as THREE from 'three';
 import { ilumina } from '../../grafico/luz.js';
+import { folha } from '../../grafico/folha.js';
 import { aqui, firme } from '../mapa/medida.js';
 
 const L = 2048;
@@ -174,10 +175,13 @@ export class Placas {
   entrega(cena) {
     const A = this._arruma();
     const tela = document.createElement('canvas');
-    tela.width = L;
-    tela.height = A;
-    const ctx = tela.getContext('2d');
-    for (const v of this.vistas.values()) this._pinta(ctx, v);
+    const pinta = () => {
+      tela.width = L;
+      tela.height = A;
+      const ctx = tela.getContext('2d');
+      for (const v of this.vistas.values()) this._pinta(ctx, v);
+    };
+    pinta();
     const uv = [];
     for (const v of this.q) {
       const u0 = v.x / L;
@@ -192,7 +196,7 @@ export class Placas {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setAttribute('acesa', new THREE.Float32BufferAttribute(this.a, 1));
     g.setIndex(this.i);
-    const t = new THREE.CanvasTexture(tela);
+    const t = folha(new THREE.CanvasTexture(tela), pinta);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
     const m = ilumina(
