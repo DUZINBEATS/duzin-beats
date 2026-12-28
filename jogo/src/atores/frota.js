@@ -54,6 +54,7 @@ const FRAGMENTO = (f) => f
       vec2 k = texture(kits, vec3(u, vK1.w)).rg*smoothstep(.22, .4, abs(vNo.x)); diffuseColor.rgb = mix(mix(diffuseColor.rgb, vK1.rgb, k.r), vK2.rgb, k.g); if (mt == ${ID.PLASTICO}) asp = mix(asp, .3, max(k.r, k.g));
     }
     #ifndef LONGE
+      if (mt == ${ID.ACRILICO} && ((int(gl_FragCoord.x) + int(gl_FragCoord.y)) & 1) == 0) discard; // para-brisa de acrílico: ponto sim, ponto não = vidro fumê
       if (mt == ${ID.BANCO}) { float n = ruido(vO.zx*340.) + ruido(vO.zx*190.); diffuseColor.rgb *= .75 + .28*n; asp = .6 + .16*n; float c = abs(fract((vO.z + abs(vO.x)*.35)*11.) - .5); diffuseColor.rgb *= 1. - .3*smoothstep(.06, .0, c)*step(.72, vNo.y); }
       else if (mt == ${ID.PLASTICO}) { float n = ruido(vO.yz*420. + vO.x*300.); diffuseColor.rgb *= .8 + .4*n; }
       else if (mt == ${ID.ALUMINIO} || mt == ${ID.MOTOR}) { float n = ruido(vO.yz*60. + vO.x*70.); diffuseColor.rgb *= .82 + .3*n; asp += .12*(n - .5); }

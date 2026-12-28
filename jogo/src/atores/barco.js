@@ -66,7 +66,7 @@ export class Barco extends Veiculo {
 
   desenha(fr, elenco, d, op = {}) {
     if (d > 260) return -1; const v = this.visual, e = (this.e ??= {}); let chao = null; if (d < 70) { const c = (chao = this.chao ??= [0, 0, 0, -1]), k = (this.solK = (this.solK ?? 0) + 1); if (c[3] < 0 || k % 8 === 0) this.solAlvo = noSol(this.x, REP.nivel, this.z); c[0] = REP.nivel + 0.01; c[1] = 0; c[2] = this.z; c[3] = (c[3] < 0 ? this.solAlvo : c[3] / 0.5 + (this.solAlvo - c[3] / 0.5) * 0.2) * 0.5; elenco.mancha(this.x, REP.nivel + 0.02, this.z, this.jet ? 1.9 : 3.3, this.jet ? 4.4 : 8.8, this.yaw); }
-    Object.assign(e, v, { esterco: this.esterco, giroF: 0, giroT: 0, suspF: 0, suspT: 0, farol: 0, freio: 0, seta: 0, sirene: 0, sujo: 0 }); return op.semCorpo ? 0 : fr.poe(this.M.malha, this.raiz, e, d, op.longe ? null : chao);
+    Object.assign(e, v, { esterco: this.esterco, giroF: 0, giroT: 0, suspF: 0, suspT: 0, farol: 0, freio: 0, seta: 0, sirene: 0, sujo: 0 }); return op.semCorpo ? 0 : fr.poe(this.M.malha, this.raiz, e, d * 0.55, op.longe ? null : chao);
   }
 }
 /** Tem água funda em volta deste ponto? */

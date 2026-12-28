@@ -5,6 +5,7 @@ import { CFG } from '../config.js';
 import { limita, mistura, suave, amorteceAng } from '../nucleo/util.js';
 import { agua, altura } from '../mundo/mapa.js';
 import { livre, pisoSolido } from '../mundo/colisao.js';
+import { REP } from '../mundo/represa.js';
 import { andando, montado, montando, noBanco, mescla, subindo, nadando, pulando, gira } from './poses.js';
 
 const V = new THREE.Vector3(), I = new THREE.Matrix4(), { sin, cos, abs, hypot, max, min, atan2, PI } = Math;
@@ -41,8 +42,8 @@ export function aBordo(j, v, banco = null) {
 export function desembarca(j, v) {
   const b = assento(v, j), monta = v.jet && !j.banco, s = sin(v.yaw), c = cos(v.yaw), M = v.p.comprimento + v.p.raio, W = v.jet ? 0.5 : 1.15, senta = () => (monta ? montado(v.M) : noBanco(b, { t: j.t })), de = { x: b.x ?? 0, y: b.y, z: b.z }, L = [], piso = 0.212; V.set(de.x, 0, de.z).applyMatrix4(v.raiz); const px = V.x, pz = V.z; let P = null, nota = 99;
   for (let d = 0.8; d < 5; d += 0.3) for (let k = 0; k < 20 && d < nota; k++) { // lugar seco vale mais que o raso
-    const a = k * 0.31416 + v.yaw, x = px + sin(a) * d, z = pz + cos(a) * d; if (agua(x, z) > 0.9 || (abs((x - v.x) * c - (z - v.z) * s) < W && abs((x - v.x) * s + (z - v.z) * c) < M)) continue;
-    const h = chao(x, z, v.y + 0.95); if (h > v.y + 1.35 || h < v.y - 0.9 || !livre(x, z, CFG.pe.raio, h)) continue; const n = d + (agua(x, z) > 0.08 ? 2.6 : 0); if (n < nota) { nota = n; P = { x, y: h, z }; }
+    const a = k * 0.31416 + v.yaw, x = px + sin(a) * d, z = pz + cos(a) * d; if (abs((x - v.x) * c - (z - v.z) * s) < W && abs((x - v.x) * s + (z - v.z) * c) < M) continue;
+    const h = chao(x, z, v.y + 0.95), w = h > REP.nivel + 0.05 ? 0 : agua(x, z); if (w > 0.9 || h > v.y + 1.35 || h < v.y - 0.9 || !livre(x, z, CFG.pe.raio, h)) continue; const n = d + (w > 0.08 ? 2.6 : 0); if (n < nota) { nota = n; P = { x, y: h, z }; }
   }
   const seco = !!P; if (!P) { const funda = (l) => agua(v.x + c * l * (W + 0.8), v.z - s * l * (W + 0.8)), l = funda(1) >= funda(-1) ? 1 : -1, z = limita(de.z, -1.4, 0); P = { x: v.x + c * l * (W + 0.8) + s * z, y: v.y + 0.3, z: v.z - s * l * (W + 0.8) + c * z }; }
   const p = noCasco(v, P.x, P.y, P.z); if (!v.jet) { const x = limita(p.x, -0.62, 0.62), z = limita(p.z, -1.45, -0.6), a = { x: de.x * 0.3, z: de.z - 0.08 }; L.push({ jeito: 'levanta', t: 0.4, x: a.x, y: piso, z: a.z }, { jeito: 'anda', t: max(0.15, hypot(x - a.x, z - a.z) / 1.8), x, y: piso, z }); }

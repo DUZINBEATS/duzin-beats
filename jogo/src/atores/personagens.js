@@ -78,4 +78,45 @@ export const PERSONAGENS = {
     v: { rosto: 'moca1', pele: '#5c3d2d', cabelo: '#0f0b0a', corte: 'coque', cima: cima('blusa', '#22262e'), baixo: { peca: 'jeans', cor: '#1d2027' }, pe: { peca: 'sapato', cor: '#15110f' } },
     solta: ['Eu lembro de rosto, rapaz.'],
   },
+  // ---- gente da represa (posição já no mapa do mundo)
+  divino: {
+    nome: 'Divino da Lancha', curto: 'Divino', quem: 'Barqueiro. Conhece cada pedra da represa. As que não conhece, inventa.', tom: 135, x: 530.4, z: -10.25, yaw: 0, lado: 'honesta', gosta: ['café', 'pescaria', 'conversa'],
+    v: { rosto: 'senhor', pele: '#9c6c4e', cabelo: '#b9b3aa', corte: 'curto', corpo: 0.55, esc: 0.97, cima: cima('botao', '#e9e4d8', { pano: 'listrada', cor2: '#2f6fa8', met: -1 }), baixo: { peca: 'bermuda', cor: '#c4b697' }, pe: { peca: 'chinelo', cor: '#2b4a78', cor2: '#e9e6dc' }, mais: [it('chapeu', '#d8c9a4', { cor2: '#1d3a5a' })] },
+    solta: ['Cê veio de moto ou de coragem, uai?', 'Aquela pedra ali tem quinhentos milhão de ano. E três, que eu contei faz três ano.', 'Vento sul, peixe azul. Num sei o que quer dizer, mas meu pai falava.', 'Lancha é igual casamento: bonita de fora, e quem paga a gasolina é ocê.'],
+  },
+  keila: {
+    nome: 'Keila', quem: 'Aluga jet. Campeã regional três vezes, e faz questão de contar as três.', tom: 270, x: 535.2, z: -10.25, yaw: 0, gosta: ['corrida', 'açaí'],
+    v: { rosto: 'moca1', pele: '#6d4a36', cabelo: '#120d0b', corte: 'tranca', corpo: 0.05, cima: cima('cropped', '#e8541e'), baixo: { peca: 'short', cor: '#1b1c20' }, pe: { peca: 'tenis', cor: '#e9e6df', cor2: '#dedad0', cor3: '#e8541e' }, mais: [it('relogio', '#1b1c20', { cor2: '#e8541e', cor3: '#0c0c0e' })] },
+    solta: ['Colete, aulinha e assinatura. Nessa ordem.', 'Eu ganhei em 2021, 2022 e 2024. Em 2023 roubaram.', 'Jet não tem freio, tem fé. Solta o gás e reza.'],
+  },
+  montanha: {
+    nome: 'Montanha', quem: 'Porteiro do Boia Bar. Dois metros de altura e um caderno de poesia no bolso.', tom: 105, x: 688.5, z: 16, yaw: 0, gosta: ['poesia', 'chá'],
+    v: { rosto: 'neco', pele: '#5a3b2b', cabelo: '#0f0b0a', corte: 'raspado', corpo: 1, esc: 1.17, cima: cima('terno', '#17181c', { cor2: '#17181c', cor3: '#17181c' }), baixo: { peca: 'alfaiate', cor: '#17181c' }, pe: { peca: 'sapato', cor: '#0f0d0c', asp: 0.3 }, mais: [it('lupa', '#1a1a1c', { cor2: '#1a1a1c', cor3: '#1c1a18' })] },
+    solta: ['“A água bate no deque / igual saudade no peito. / Sem pulseira, meu amigo, / não tem jeito.”', '“Grande é o mar, disse a gota. / Grande sou eu, disse o porteiro.” Ainda tô mexendo nessa.', 'Eu nunca bati em ninguém. Nunca precisou.'],
+  },
+  tati: {
+    nome: 'Tati da Pulseira', curto: 'Tati', quem: 'Vende a pulseira do Boia Bar. Já viu de tudo e não achou graça em nada.', tom: 255, x: 693.9, z: 17.5, yaw: 0, gosta: ['silêncio', 'chiclete'],
+    v: { rosto: 'moca2', pele: '#c9a287', cabelo: '#2a1a12', corte: 'coque', corpo: 0.15, cima: cima('camiseta', '#12333a'), baixo: jeans('#2c3542'), pe: { peca: 'tenis', cor: '#2a2b2f', cor2: '#8a867c' } },
+    solta: ['Pulseira.', 'Não, não tem meia. Nem pra estudante, nem pra coitado.', 'Se perder a pulseira, paga outra. Se perder a dignidade, aí é de graça.'],
+  },
+  juca: {
+    nome: 'Juca', quem: 'Barman. Escuta confissão, faz caipirinha e não mistura as duas.', tom: 165, x: 686.2, z: -50.1, yaw: 0, gosta: ['samba', 'limão'],
+    v: { rosto: 'cria2', pele: '#8d654a', cabelo: '#120d0b', corte: 'americano', corpo: 0.1, cima: cima('botao', '#1f8a8a', { pano: 'floral', cor2: '#f4c542', cor3: '#f1ede2', met: -1 }), baixo: { peca: 'bermuda', cor: '#17191f' }, pe: { peca: 'tenis', cor: '#d8d4ca', cor2: '#b9b5aa' } },
+    solta: ['Gelo aqui é igual promessa: derrete rápido.', 'O cliente tem sempre razão. Até a terceira dose.', 'Se for pra chorar, chora no copo que dilui.'],
+  },
+  pacoca: {
+    nome: 'DJ Paçoca', quem: 'Toca o que o povo pede, contanto que o povo peça o que ele quer.', tom: 175, x: 702, z: -59.5, yaw: 0, alto: 0.5, das: 11, ate: 26, gosta: ['baile'],
+    v: { rosto: 'cria1', pele: '#4a2f22', cabelo: '#0f0c0b', corte: 'trancas', corpo: 0, cima: cima('regata', '#f1ede2'), baixo: { peca: 'bermuda', cor: '#7a5fb0', cor2: '#e0dbcf' }, pe: { peca: 'mola', cor: '#b9bdc4', cor2: '#1a1b20', cor3: '#1f55b5' }, mais: [it('boneTras', '#c2457e', { cor2: '#f1ede2' }), it('lupa', '#1a1a1c', { cor2: '#1a1a1c', cor3: '#e2701a' }), it('correntinha', '#d9a13a', { asp: 0.22 })] },
+    solta: ['Pediu sertanejo? Tá na lista. A lista queimou.', 'Isso aqui não é volume, é compromisso.'],
+  },
+  neuza: {
+    nome: 'Neuza do Peixe', curto: 'Neuza', quem: 'Frita tilápia há vinte anos. O pescador mente o tamanho, ela não.', tom: 300, x: 604, z: 27.2, yaw: Math.PI, das: 9, ate: 21, gosta: ['peixe', 'novela'],
+    v: { rosto: 'irma', pele: '#a5775a', cabelo: '#4a3f38', corte: 'coque', corpo: 0.85, esc: 0.9, cima: cima('blusa', '#d9a08a'), baixo: { peca: 'legging', cor: '#22242a' }, pe: { peca: 'chinelo', cor: '#1d6fa5', cor2: '#e9e6dc' }, mais: [it('avental', '#1d6fa5', { cor2: '#f3e8d2' })] },
+    solta: ['Tilápia, limão e paciência. Dois eu vendo.', 'Peixe fresco! Ontem ele ainda reclamava da água.', 'Rico come com garfo e paga dobrado. Come com a mão, meu filho.'],
+  },
+  gilmar: {
+    nome: 'Seu Gilmar', quem: 'Porteiro do Pedra Verde. Decorou o regulamento e gosta de recitar.', tom: 150, x: 738, z: 50.4, yaw: -Math.PI / 2, gosta: ['regulamento'],
+    v: { rosto: 'lobo', pele: '#bb9173', cabelo: '#5a544e', corte: 'entradas', corpo: 0.5, cima: cima('camisa', '#a9b8c4', { pano: 'social' }), baixo: { peca: 'alfaiate', cor: '#22283a' }, pe: { peca: 'sapato', cor: '#17120f' }, mais: [it('bone', '#22283a', { pano: 'bonePM', cor2: '#22283a', cor3: '#c9b26a' })] },
+    solta: ['Artigo quarto: é proibido parar aqui. O senhor está parado.', 'Eu não faço as regras. Mas sei todas.', 'Teve um que entrou pulando o muro. Hoje ele é síndico.'],
+  },
 };

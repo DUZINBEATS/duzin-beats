@@ -114,6 +114,21 @@ export function dancando(t, jeito = 0) {
   pose.tronco = 0.08 + k * 0.05; pose.cabY = s * 0.2; pose.cabZ = s * 0.08; assenta(); return pose;
 }
 export function maosAoAlto(t = 0) { limpa(); pose.omE = pose.omD = -2.75 + sin(t * 9) * 0.02; pose.cotE = pose.cotD = -0.55; pose.abE = pose.abD = 0.42; pose.abre = 0.1; pose.cabX = 0.05; return pose; }
+/** De copo na mão: conversa, balança e de vez em quando dá um gole. */
+export function comCopo(t, jeito = 0) {
+  andando(0, 0, t); const u = (t / 7.3) % 1, g = sv(lim(u / 0.06, 0, 1)) * (1 - sv(lim((u - 0.16) / 0.07, 0, 1))), b = sin(t * (jeito % 2 ? 4.4 : 2.1)), s = sin(t * 0.9); pose.copo = true; pose.punho = true;
+  pose.omD = -0.42 - g * 0.62; pose.cotD = -1.5 - g * 0.62; pose.gD = 0.42 + g * 0.2; pose.abD = 0.2 + g * 0.22; pose.tD = -0.2; pose.cabX = -0.16 * g + 0.03 * s; pose.cabY = 0.3 * s * (1 - g);
+  if (jeito % 3 === 1) { pose.omE = 0.3; pose.cotE = -1.62; pose.abE = 0.62; pose.gE = 0.55; } else if (jeito % 3 === 2) { pose.omE = -0.3 - 0.2 * max(0, b); pose.cotE = -1.1 - 0.25 * b; pose.gE = 0.1; pose.abE = 0.26; }
+  if (jeito % 2) { pose.quadZ += b * 0.045; pose.lado += b * 0.018; pose.tronco += 0.02 * abs(b); } return pose;
+}
+/** Pose para a foto: braço aberto mostrando o lugar, ou de braço cruzado fazendo cara de rico. */
+export function posando(t, jeito = 0) {
+  if (jeito === 1) return bracosCruzados(t); andando(0, 0, t); const s = sin(t * 1.7) * 0.03; pose.omE = -0.25 + s; pose.abE = 1.28; pose.cotE = -0.42; pose.gE = 0; pose.tE = -0.9; pose.omD = -0.25 - s; pose.abD = 1.28; pose.cotD = -0.42; pose.gD = 0; pose.tD = -0.9; pose.cabX = -0.1; pose.tronco = -0.05; pose.abre = 0.13; return pose;
+}
+/** DJ: uma mão no disco, a outra no botão, cabeça no compasso. */
+export function noDj(t) {
+  andando(0, 0, t); const b = sin(t * 6.9), l = sin(t * 0.5); pose.tronco = 0.16 + 0.02 * b; pose.omE = -0.72 + 0.1 * sin(t * 3.4) * (l > 0 ? 1 : 0.2); pose.cotE = -0.95; pose.gE = 0.1; pose.abE = 0.22; pose.omD = -0.68; pose.cotD = -1.02 + 0.12 * sin(t * 2.6) * (l > 0 ? 0.2 : 1); pose.gD = 0.1; pose.abD = 0.24; if (l > 0.82) { pose.omE = -2.5 + 0.18 * b; pose.cotE = -0.55; pose.abE = 0.4; } pose.cabX = 0.12 + 0.09 * b; pose.cabY = l * 0.4; pose.jlE = pose.jlD = 0.12 + 0.05 * abs(b); pose.cxE = pose.cxD = -0.06 - 0.02 * abs(b); assenta(); return pose;
+}
 export function sentado(t = 0) {
   medido(); const s = sin(t * 1.6); pose.cxE = -1.46; pose.cxD = -1.52; pose.jlE = 1.42; pose.jlD = 1.5; pose.abre = 0.16; pose.quadX = -0.06; pose.tronco = 0.18 + s * 0.012; pose.omE = -0.62; pose.omD = -0.66; pose.cotE = pose.cotD = -0.78; pose.gE = pose.gD = 0.3; pose.abE = pose.abD = 0.16; pose.cabY = sin(t * 0.7) * 0.42; pose.cabX = 0.04; pose.desce = 0.45; return pose;
 }

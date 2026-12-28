@@ -23,6 +23,8 @@ const FALAS = {
   praia: ['Olha o mate, olha o biscoito!', 'Água tá uma delícia.', 'Passa protetor, menino.', 'Vai dar onda à tarde.'],
   feira: ['Olha a banana, freguesa!', 'É doce, é mel, pode provar!', 'Três por dez, leva quatro!', 'Pastel de vento, mas com muito vento!', 'Fim de feira, tudo barato!', 'Cuidado com o tomate, ô da bicicleta!'],
   bola: ['Toca, toca!', 'Era pênalti, juiz!', 'Tá sozinho!', 'Marca ele!'], festa: ['Parabéns, Dona Lurdes!', 'Cadê o bolo?', 'Guarda um pedaço pra mim.'], bar: ['Bate esse dominó!', 'Mais uma e eu vou.', 'No meu tempo isso aqui era tudo mato.', 'Fiado, Tião? Não custa perguntar.'],
+  represa: ['Amor, tira outra. Nessa eu saí com cara de boleto.', 'Meu sócio tá vindo de helicóptero. Ele falou isso mês passado.', 'Caiu meu drone na água. De novo.', 'Terceiro drink, primeira conversa.', 'A gente podia comprar essa ilha, né?', 'Aqui é o mar de quem não quer descer a serra.', 'Vou postar só amanhã, pra parecer que vim mais.'],
+  lago: ['A água tá boa! Fria, mas boa.', 'Trouxe a farofa, né?', 'Não entra depois da boia, menino!', 'Quem passou meu protetor no cachorro?', 'Peixe do meu tio tinha esse tamanho, ó.', 'Segura o guarda-sol!'],
   susto: ['Ei! Olha por onde anda!', 'Tá maluco?!', 'Quase, hein!', 'Calçada é de gente!', 'Ô, abençoado!'], esbarra: ['Ô, licença né.', 'Calma, corre não.', 'Opa! Desculpa.', 'Tá com pressa?'], panico: ['Corre!', 'Meu Deus do céu!', 'Chama a polícia!', 'Sai daí, menino!'],
 };
 
@@ -75,7 +77,7 @@ export class Pedestres {
     // festa no mirante
     for (const [i, [x, z, yaw, tipo]] of [[-6, -177, 2.4, 'senhora'], [-3.4, -179.4, 1, 'moca'], [5.5, -178.4, -1.2, 'cria'], [9, -177, 3, 'tiozinho'], [-11, -178, 2.8, 'igreja']].entries()) poe({ tipo: 'festa', ...W(x, z), yaw, grupo: 'festa', v: sorteia(tipo, 160 + i) });
 
-    this.nomeados = {}; for (const [id, p] of Object.entries(PERSONAGENS)) if (p.v) this.nomeados[id] = poe({ tipo: 'fixo', id, nome: p.nome, x: p.x, z: p.z, yaw: p.yaw, yaw0: p.yaw, v: p.v, tom: p.tom });
+    this.nomeados = {}; for (const [id, p] of Object.entries(PERSONAGENS)) if (p.v) this.nomeados[id] = poe({ tipo: 'fixo', id, nome: p.nome, x: p.x, z: p.z, yaw: p.yaw, yaw0: p.yaw, v: p.v, tom: p.tom, alto: p.alto, das: p.das, ate: p.ate });
 
     // pelada: 4 contra 4
     this.bola = { ...CAMPO, y: 0.25, vx: 0, vz: 0, vy: 0, rx: 0, ry: 0 }; this.jogo = [];
