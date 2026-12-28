@@ -2,6 +2,27 @@
 
 Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: cada galho usa o que veio antes.
 
+## Onde parou e o que vem agora
+
+```
+JÁ NO SEU CELULAR ........ Teste 5: corrida, mapa grande, celular com conversas, semáforo e multa
+│
+AGORA ─ TESTE 6 .......... 🔨 bike e moto sem deitar demais, no jeito do Projeto Grau 2; carro no jeito do GTA 5
+│                          🔨 câmera que afasta e chega perto com a velocidade
+│                          🔨 caixa da missão fora do meio da tela
+│                          🔨 câmera e gente não atravessam parede
+│                          🔨 FPS na bike
+│                          🔨 corpo mais largo e um pouco mais baixo
+│                          🔨 parado: olha para os lados, mexe o braço, coça a cabeça (você e os NPCs)
+│
+DEPOIS ─ TESTE 7 ......... ⬜ rua larga e distância maior, no nível do GTA 5
+│
+DEPOIS ─ TESTE 8 ......... 🔨 Represa do Tucano (terreno em números já pronto e guardado) e a paquera
+│
+DEPOIS ................... Asa narrando + xingamento + quatro celulares → dinheiro, mochila e comida → emoções,
+                           bebida e vício → missões e história → trabalho, carteira e carro → polícia e crime
+```
+
 ```
 VILA MARACUJÁ
 │
@@ -15,6 +36,11 @@ VILA MARACUJÁ
 │   ├─ ✅ Câmera: perto no ombro, média, longe e primeira pessoa; correr sem a tela pular; não atravessa parede no beco
 │   ├─ ✅ Corrida mais calma; braço e coxa não entram mais na camisa
 │   ├─ ✅ Marca de pneu, fumaça, poeira e respingo
+│   ├─ 🔨 Moto e bike no jeito do Projeto Grau 2: deita pouco devagar, grau no botão e no acelerador, RL no freio da
+│   │     frente, borrachão; carro no jeito do GTA 5. Igual em 1ª e em 3ª pessoa
+│   ├─ 🔨 Câmera com efeito de velocidade: afasta quando acelera, chega perto quando freia
+│   ├─ 🔨 Parado, ele olha para os lados, mexe o braço, coça a cabeça; os NPCs também
+│   ├─ 🔨 FPS na bike: o jogo cai menos e volta mais rápido
 │   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;
 │         agachar e rolar só com arma na mão; mira primeiro, atira depois
 │
@@ -26,6 +52,7 @@ VILA MARACUJÁ
 │   │     curtida e mais seguidor
 │   ├─ ⬜ Asa narrando: quando conhece alguém ele apresenta a pessoa, com graça; cada um com seu jeito de falar,
 │   │     de mandar mensagem e de postar
+│   ├─ ⬜ Xingamento de rua na batida, no esbarrão e na fechada; nos Ajustes: solto ou com "piii"
 │   └─ ⬜ Som do Brasil: funk, samba, propaganda, carro de som, rua; voz de cada personagem (ou só o apitinho)
 │
 ├─ 3. HISTÓRIA E MISSÕES — três tamanhos
@@ -95,7 +122,9 @@ VILA MARACUJÁ
 │   └─ ⬜ Duas barras que brigam: MULHERENGO (fica com várias, ganha fama) x FIEL (só a namorada, ganha apoio)
 │
 ├─ 8. CASA
-│   ├─ ⬜ Casas para comprar ou alugar, da kitnet à mansão
+│   ├─ ⬜ Três casas para comprar e ENTRAR, cada uma com seu interior: simples na favela, uma na cidade, uma no
+│   │     condomínio; e outras para alugar, da kitnet à mansão
+│   ├─ ⬜ Hora de virar gente: na história, chega o dia de sair da casa da mãe
 │   ├─ ⬜ Vida errada: mãe expulsa. Faliu e a mãe não aceita de volta: vai para a rua
 │   └─ ⬜ Rua: canto do Seu Jonas, comida do lixo, roubado enquanto dorme, volta por cima
 │
@@ -112,6 +141,8 @@ VILA MARACUJÁ
 │   └─ ⬜ Festa em casa; barra do evento; levar para comer e para casa
 │
 ├─ 10. LUGARES
+│   ├─ ⬜ Cidade no tamanho do GTA 5: avenida larga com canteiro e duas faixas por lado, rua e calçada mais largas,
+│   │     distância maior; gente e carro ficam na proporção certa
 │   ├─ ⬜ Condomínio fechado: portaria, autorização, visita com R$ 100 mil, mansões
 │   └─ 🔨 Represa do Tucano, inspirada em Capitólio: água verde, cânion, cachoeira com ingresso (foto lá rende
 │         seguidor), bar flutuante só com gente de dinheiro, passeio de lancha, jet ski alugado, marina, condomínio
@@ -119,6 +150,7 @@ VILA MARACUJÁ
 │
 └─ 11. VISUAL
     ├─ 🔨 Protagonista detalhado; ⬜ tela "quem é você?" com dois protagonistas
+    ├─ 🔨 Corpo mais largo para os lados e um pouco mais baixo, em todo mundo
     ├─ ⬜ Todo personagem com quem se fala no mesmo capricho; barbearia, tatuagem, roupa
     ├─ ⬜ Motos e carros que faltam
     └─ ⬜ Rua, prédio, céu e mar mais realistas (sem perder o jogo liso)
