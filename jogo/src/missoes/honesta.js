@@ -1,12 +1,12 @@
 // Capítulo 1: acordar em casa, o pão da mãe, o bolo da Dona Lurdes e a conta de luz.
 // Uma fala é { quem, texto }, { marca, opcoes:[{ valor, texto, nota, resposta, faz }] } ou uma função.
 import { estado, movimenta } from '../nucleo/estado.js';
-import { LOCAIS, ENTREGAS } from '../mundo/mapa.js';
-import { leva } from '../mundo/medida.js';
-import { rota } from '../mundo/gps.js';
+import { LOCAIS, ENTREGAS } from '../mundo/mapa/mapa.js';
+import { leva } from '../mundo/mapa/medida.js';
+import { rota } from '../mundo/mapa/gps.js';
 import { reais } from '../nucleo/util.js';
 import { laco, come } from '../vida/corpo.js';
-import { EU } from '../atores/personagens.js';
+import { EU } from '../gente/personagens.js';
 
 const CONTA_DE_LUZ = 18700;
 const PRAZO_LUZ = 6;

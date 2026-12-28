@@ -22,7 +22,7 @@ const js = await build({
   tsconfigRaw: '{}',
   banner: { js: '"use strict";' },
 }); // a configuração do site, na pasta de cima, não entra aqui
-const css = await build({ entryPoints: [join(aqui, 'src/ui/estilo.css')], minify: true, write: false });
+const css = await build({ entryPoints: [join(aqui, 'src/tela/estilo.css')], minify: true, write: false });
 
 const fonte = (nome, peso, arq) =>
   `@font-face{font-family:"${nome}";font-weight:${peso};font-display:block;src:url(data:font/woff2;base64,${ler('node_modules/@fontsource/' + arq).toString('base64')}) format("woff2")}`;

@@ -1,13 +1,13 @@
-import * as mapa from './mundo/mapa.js';
-import * as colisao from './mundo/colisao.js';
-import { Jogo } from './jogo.js';
+import * as mapa from './mundo/mapa/mapa.js';
+import * as colisao from './mundo/mapa/colisao.js';
+import { Jogo } from './jogo/jogo.js';
 import { entrada, ligaEntrada } from './nucleo/entrada.js';
 import { estado, salva, noTeste } from './nucleo/estado.js';
 import { eventos } from './nucleo/eventos.js';
 import { som } from './nucleo/som.js';
-import { $, troca, mostra, cria } from './ui/hud.js';
+import { $, troca, mostra, cria } from './tela/hud.js';
 import { CFG } from './config.js';
-import * as poses from './atores/poses.js';
+import * as poses from './gente/poses/index.js';
 
 const TECLADO = [
   ['Andar ou dirigir', 'W A S D ou setas'],

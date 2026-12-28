@@ -4,8 +4,8 @@ import { estado, salva } from '../nucleo/estado.js';
 import { eventos } from '../nucleo/eventos.js';
 import { reais } from '../nucleo/util.js';
 import { som } from '../nucleo/som.js';
-import { SINAIS, haQuanto, madrugada } from '../mundo/sinais.js';
-import { MEIA } from '../mundo/medida.js';
+import { SINAIS, haQuanto, madrugada } from '../mundo/vivo/sinais.js';
+import { MEIA } from '../mundo/mapa/medida.js';
 
 const { abs, sin } = Math;
 const INFRACOES = { sinal: { nome: 'Avançou o sinal vermelho', valor: 29347, pontos: 7 } };

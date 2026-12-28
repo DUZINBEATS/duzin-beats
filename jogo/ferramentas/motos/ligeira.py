@@ -13,7 +13,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 from tela import reduz, oclusao
 
-# material de cada vértice (a cor de verdade fica em src/atores/frota.js, na mesma ordem)
+# material de cada vértice (a cor de verdade fica em src/veiculos/frota.js, na mesma ordem)
 MAT = [
     'PINTURA',
     'PINTURA2',

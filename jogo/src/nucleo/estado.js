@@ -1,6 +1,6 @@
 // Tudo que precisa sobreviver a fechar o jogo. Nada de Three.js aqui dentro.
 import { eventos } from './eventos.js';
-import { W } from '../mundo/medida.js';
+import { W } from '../mundo/mapa/medida.js';
 
 // Duas vidas que nunca se misturam: a história de verdade e o modo teste, que já nasce com moto, carro e dinheiro.
 const CHAVES = { historia: 'vila-maracuja.v2', teste: 'vila-maracuja.teste' };
@@ -31,7 +31,7 @@ const inicial = () => ({
   // cnh: dia em que tirou (0 = não tem)
   garagem: { magrela: {} }, // id -> {} pago, ou { restam, parcela, atraso } no carnê
   usando: 'magrela', // último veículo meu que usei
-  carnes: [], // [{ id, nome, com, parcela, faltam, atraso }] (ver vida/carne.js)
+  carnes: [], // [{ id, nome, com, parcela, faltam, atraso }] (ver lojas/carne.js)
   tanque: {},
   dano: {}, // id do veículo -> combustível (0..1) e lataria amassada
   gente: {}, // id -> { nivel, xp, num, dia } (ver vida/gente.js)

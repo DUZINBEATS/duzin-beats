@@ -3,7 +3,7 @@
 import numpy as np
 from humano import BASE, corpo, juntas, pesos, veste, pele
 
-# o mesmo esqueleto de src/atores/esqueleto.js (metros; lado esquerdo = +x)
+# o mesmo esqueleto de src/gente/esqueleto.js (metros; lado esquerdo = +x)
 ABRE = 0.62
 SK = dict(
     quadril=0.95,

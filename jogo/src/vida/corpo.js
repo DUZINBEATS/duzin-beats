@@ -3,8 +3,8 @@ import { estado, salva, movimenta, noTeste } from '../nucleo/estado.js';
 import { eventos } from '../nucleo/eventos.js';
 import { limita, sorteia } from '../nucleo/util.js';
 import { CFG } from '../config.js';
-import { LOCAIS } from '../mundo/mapa.js';
-import { cortina } from '../ui/hud.js';
+import { LOCAIS } from '../mundo/mapa/mapa.js';
+import { cortina } from '../tela/hud.js';
 import { som } from '../nucleo/som.js';
 
 const NOMES = { mae: 'Dona Marlene', amigos: 'A rapaziada', chefe: 'Dona Cida' };
