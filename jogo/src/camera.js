@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { CFG } from './config.js';
 import { limita, amortece, amorteceAng, mistura } from './nucleo/util.js';
 import { altura, agua } from './mundo/mapa.js';
-import { solido } from './mundo/colisao.js';
+import { solido, afasta } from './mundo/colisao.js';
 import { naCasa } from './mundo/casa.js';
 import { estado } from './nucleo/estado.js';
 
@@ -22,7 +22,7 @@ const mola = (o, n, nv, alvo, w, dt) => { const d = o[n] - alvo, e = exp(-w * dt
 export class Camera {
   constructor() {
     this.c = new THREE.PerspectiveCamera(CFG.camera.fov3, 1, 0.08, 1100); this.modo = 'terceira';
-    Object.assign(this, { yaw: 0, pitch: 0.16, dist: 3.7, livre: 9, desvio: 0, desvioP: 0, tremor: 0, cena: null, fov: 58, ombro: 0, rol: 0, dentro: false, dJogador: 4, t: 0, alturaVis: null, alturaV: 0, distV: 0, foto: null, vista: 1, px: null, pz: 0, ax: 0, az: 0, resto: 0, restoP: 0, curva: 0, tapado: 0, coice: 0 }); this.mira = new THREE.Vector3();
+    Object.assign(this, { yaw: 0, pitch: 0.16, dist: 3.7, livre: 9, desvio: 0, desvioP: 0, tremor: 0, cena: null, fov: 58, ombro: 0, rol: 0, dentro: false, dJogador: 4, t: 0, alturaVis: null, alturaV: 0, distV: 0, foto: null, vista: 1, px: null, pz: 0, ax: 0, az: 0, resto: 0, restoP: 0, curva: 0, tapado: 0, qAntes: 9, fx: 0, fz: 0, coice: 0 }); this.mira = new THREE.Vector3();
   }
   get position() { return this.c.position; }
   /** Botão da câmera: perto, média, longe, primeira pessoa. */
@@ -71,15 +71,18 @@ export class Camera {
     // corpo sobe degrau e guia de uma vez; a câmera sobe em curva
     const yv = v ? (v.base ?? v.y) : j.y; if (this.alturaVis === null || abs(this.alturaVis - yv) > 2.2) { this.alturaVis = yv; this.alturaV = 0; } else mola(this, 'alturaVis', 'alturaV', yv, v ? 13 : j.noAr ? 15 : 8.5, dt);
     if (this.px === null || hypot(o.x - this.ax, o.z - this.az) > 2.5) { this.px = o.x; this.pz = o.z; } else { const k = v ? 40 : 12; this.px = segue(this.px, this.ax, o.x, k, dt); this.pz = segue(this.pz, this.az, o.z, k, dt); } this.ax = o.x; this.az = o.z;
-    this.ombro = amortece(this.ombro, v ? 0 : this.dentro ? 0.24 : L.ombro, 4, dt); alvo.set(this.px - c * this.ombro, this.alturaVis + alt, this.pz + s * this.ombro); if (this.ombro > 0.05 && solido(alvo.x, alvo.y, alvo.z)) alvo.set(this.px, alvo.y, this.pz);
+    // em beco o ombro encolhe: a lente nunca encosta na parede
+    let om = v ? 0 : this.dentro ? 0.24 : L.ombro; if (om) for (let d = 0.1; d <= L.ombro + 0.24; d += 0.06) if (solido(this.px - c * d, this.alturaVis + alt, this.pz + s * d)) { om = max(0, min(om, d - 0.26)); break; }
+    this.ombro = amortece(this.ombro, om, om < this.ombro ? 14 : 4, dt); alvo.set(this.px - c * this.ombro, this.alturaVis + alt, this.pz + s * this.ombro); if (!v) afasta(alvo, 0.2);
     const p = this.pitch + (v ? (v.pitchChao ?? 0) * 0.55 : 0), cp = cos(p), sp = sin(p); let q = dist;
     // parede empurra a câmera; poste, fio e galho passam na frente sem ela dar pulo
     for (let d = 0.3; d <= dist + 0.25; d += 0.13) {
       const x = alvo.x - s * cp * d, y = alvo.y + sp * d + 0.06, z = alvo.z - c * cp * d; if (!solido(x, y, z)) continue;
-      const larga = solido(x + c * 0.34, y, z - s * 0.34) || solido(x - c * 0.34, y, z + s * 0.34) || (abs(sp) > 0.35 && solido(x - s * 0.3, y, z - c * 0.3)); if (larga || abs(d - dist) < 0.3) { q = max(0.35, d - 0.32); break; }
+      const larga = solido(x + c * 0.34, y, z - s * 0.34) || solido(x - c * 0.34, y, z + s * 0.34) || (abs(sp) > 0.35 && solido(x - s * 0.3, y, z - c * 0.3)); if (larga || abs(d - dist) < 0.3) { let a = d - 0.13, b = d; for (let i = 0; i < 4; i++) { const m = (a + b) / 2; if (solido(alvo.x - s * cp * m, alvo.y + sp * m + 0.06, alvo.z - c * cp * m)) b = m; else a = m; } q = max(0.35, a - 0.32); break; }
     }
-    this.tapado = q < this.dist - 0.02 ? this.tapado + dt : 0; if (q < this.dist) { if (this.tapado > 0.05 || q < this.dist * 0.6) mola(this, 'dist', 'distV', q, 15, dt); } else mola(this, 'dist', 'distV', q, abs(q - this.dist) < 0.02 ? 12 : 3.6, dt);
-    cam.position.set(alvo.x - s * cp * this.dist, alvo.y + sp * this.dist, alvo.z - c * cp * this.dist); const chao = altura(cam.position.x, cam.position.z), mar = agua(cam.position.x, cam.position.z), piso = chao + max(0.28, mar > 0.15 ? mar + 0.3 : 0); if (cam.position.y < piso) cam.position.y = piso;
+    // parede chegando aos poucos (virando no beco): vai junto, sem atraso. De uma vez (esquina): a mola resolve
+    const dq = q - this.qAntes; if (dq < 0 && dq > -0.2 && this.dist > this.qAntes - 0.05) this.dist = max(q, this.dist + dq); this.qAntes = q; this.tapado = q < this.dist - 0.02 ? this.tapado + dt : 0; if (q < this.dist) { if (this.tapado > 0.05 || q < this.dist * 0.6) mola(this, 'dist', 'distV', q, 15, dt); } else mola(this, 'dist', 'distV', q, abs(q - this.dist) < 0.02 ? 12 : 3.6, dt);
+    cam.position.set(alvo.x - s * cp * this.dist, alvo.y + sp * this.dist, alvo.z - c * cp * this.dist); P.copy(cam.position); afasta(cam.position, 0.19); this.fx = amortece(this.fx, cam.position.x - P.x, 20, dt); this.fz = amortece(this.fz, cam.position.z - P.z, 20, dt); cam.position.x = P.x + this.fx; cam.position.z = P.z + this.fz; const chao = altura(cam.position.x, cam.position.z), mar = agua(cam.position.x, cam.position.z), piso = chao + max(0.28, mar > 0.15 ? mar + 0.3 : 0); if (cam.position.y < piso) cam.position.y = piso;
     mira.set(alvo.x + s * 4, alvo.y - sp * 4 / max(0.3, cp) + (v ? 0.32 : 0.1), alvo.z + c * 4); cam.lookAt(mira);
     this.rol = amortece(this.rol, v ? (moto ? -v.roll * 0.13 : limita(-v.ay * 0.0016, -0.02, 0.02)) : 0, 4, dt); cam.rotateZ(this.rol); this.dJogador = this.dist;
     if (v && vel > 16) this.treme(min(0.01, (vel - 16) * 0.0004)); this._treme(dt); this._lente(dt, (this.dentro ? 66 : C.fov3) + (v ? limita(vel * 0.62, 0, 19) : limita((vel - 4) * 1.1, 0, 3)), aspecto);

@@ -6,7 +6,7 @@ const TECLAS = {
   KeyA: 'esq', ArrowLeft: 'esq', KeyD: 'dir', ArrowRight: 'dir',
   ShiftLeft: 'turbo', ShiftRight: 'turbo', KeyG: 'turbo', Space: 'espaco',
   KeyE: 'interagir', KeyF: 'interagir', Enter: 'interagir', KeyC: 'camera', KeyV: 'camera',
-  KeyH: 'buzina', KeyP: 'pausa', Escape: 'pausa', KeyT: 'celular', Tab: 'celular', KeyK: 'capacete', KeyO: 'foto',
+  KeyH: 'buzina', KeyP: 'pausa', Escape: 'pausa', KeyT: 'celular', Tab: 'celular', KeyK: 'capacete', KeyO: 'foto', KeyM: 'mapa',
 };
 
 export const entrada = {

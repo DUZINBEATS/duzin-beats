@@ -12,16 +12,21 @@ VILA MARACUJÁ
 │   ├─ ✅ Defeitos das fotos: frase na frente da porta, porta piscando, manchas pretas na rua
 │   ├─ ✅ Fome e banheiro bem mais devagar; câmera mais perto
 │   ├─ ✅ Movimento no padrão GTA 5: a pé, pulo, queda, subir muro, nadar, montar e desmontar
-│   ├─ ✅ Câmera: perto no ombro, média, longe e primeira pessoa; correr sem a tela pular
+│   ├─ ✅ Câmera: perto no ombro, média, longe e primeira pessoa; correr sem a tela pular; não atravessa parede no beco
+│   ├─ ✅ Corrida mais calma; braço e coxa não entram mais na camisa
 │   ├─ ✅ Marca de pneu, fumaça, poeira e respingo
 │   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;
 │         agachar e rolar só com arma na mão; mira primeiro, atira depois
 │
 ├─ 2. LIBERDADE
 │   ├─ ✅ Semáforo: carro e pedestre respeitam; quem fura o vermelho leva multa; de madrugada pisca
-│   ├─ 🔨 Mapa grande tipo GTA: missão marcada, escolhe qualquer uma, toca e marca destino, GPS
-│   ├─ 🔨 Celular: mensagens, vida, banco, lugares, fotos
-│   └─ ⬜ Som do Brasil: funk, samba, propaganda, carro de som, rua; voz de cada personagem
+│   ├─ ✅ Mapa grande tipo GTA: missão marcada, escolhe qualquer uma, toca e marca destino, GPS
+│   ├─ ✅ Celular: Resenha (conversas), Vida, Banco, Agenda, Mapa, Fotos, Ajustes
+│   ├─ ⬜ Quatro celulares, paródia de marca: do trincado que tira foto embaçada ao mais caro; foto melhor = mais
+│   │     curtida e mais seguidor
+│   ├─ ⬜ Asa narrando: quando conhece alguém ele apresenta a pessoa, com graça; cada um com seu jeito de falar,
+│   │     de mandar mensagem e de postar
+│   └─ ⬜ Som do Brasil: funk, samba, propaganda, carro de som, rua; voz de cada personagem (ou só o apitinho)
 │
 ├─ 3. HISTÓRIA E MISSÕES — três tamanhos
 │   ├─ ⬜ PRINCIPAL, um fio só que todo caminho atravessa: a casa da mãe → a proposta → o nome na rua →
@@ -59,6 +64,12 @@ VILA MARACUJÁ
 │   ├─ ⬜ QUATRO VÍCIOS, cada um com a sua barra: BEBIDA · DROGA · APOSTA · LUXÚRIA. Caminhos diferentes, mesmo fim:
 │   │     dinheiro some → falência; corpo cai → hospital
 │   ├─ ⬜ Saída: CAPS, grupo de apoio, igreja, namorada e amigo de verdade
+│   ├─ ⬜ Todas as emoções de gente: alegria, tristeza, ansiedade, raiva, medo, solidão, culpa, vergonha, confiança,
+│   │     orgulho, amor, saudade, tédio, esperança. Uma cara só na tela, o resto no celular
+│   ├─ ⬜ Depressão em níveis, que se constrói em dias. Tratamento: consulta, receita, antidepressivo na farmácia,
+│   │     um por dia, junto com psicóloga, amigo, bola, música, igreja; largar de repente faz mal
+│   ├─ ⬜ Comida do Brasil: pão na chapa, PF, feijoada, coxinha, pastel, X-tudo, cuscuz, açaí, refri de marca
+│   │     inventada; três refeições por dia contam
 │   └─ ⬜ Felicidade x depressão; igreja (não entra com a vida errada alta)
 │
 ├─ 6. PERIGO
@@ -78,7 +89,9 @@ VILA MARACUJÁ
 │   ├─ ⬜ Barra e nível com cada pessoa: mãe, amigos, namorada, chefe
 │   ├─ ⬜ Amigo certo x amigo errado; mulheres com barra de dinheiro e de beleza; elegância
 │   ├─ ⬜ Namoro por nível (5 beijo, 15 porta fechada, 20 pedido); fiel ou traição
-│   ├─ ⬜ Luana, a namorada fiel (bonita e marcante): ficar, terminar ou trair com a "top"; cada escolha pesa
+│   ├─ ⬜ Paquera: dar em cima, pedir o número, chamar pra dançar, até o beijo; mais fácil que namorar; "não" é "não"
+│   ├─ ⬜ Luana, a namorada fiel (bonita e marcante): história própria, mais longa; ficar, terminar ou trair com a
+│   │     "top"; cada escolha pesa
 │   └─ ⬜ Duas barras que brigam: MULHERENGO (fica com várias, ganha fama) x FIEL (só a namorada, ganha apoio)
 │
 ├─ 8. CASA
@@ -100,7 +113,9 @@ VILA MARACUJÁ
 │
 ├─ 10. LUGARES
 │   ├─ ⬜ Condomínio fechado: portaria, autorização, visita com R$ 100 mil, mansões
-│   └─ ⬜ Represa: cânion, cachoeira, jet ski, corrida de lancha, pesca
+│   └─ 🔨 Represa do Tucano, inspirada em Capitólio: água verde, cânion, cachoeira com ingresso (foto lá rende
+│         seguidor), bar flutuante só com gente de dinheiro, passeio de lancha, jet ski alugado, marina, condomínio
+│         mais caro do jogo, corrida de barco e pesca
 │
 └─ 11. VISUAL
     ├─ 🔨 Protagonista detalhado; ⬜ tela "quem é você?" com dois protagonistas

@@ -16,7 +16,7 @@ import { CASA, naCasa } from './mundo/casa.js';
 import { Soltos } from './mundo/soltos.js';
 import { rota, Setas, Marco } from './mundo/gps.js';
 import { livre, caixas } from './mundo/colisao.js';
-import { altura, agua, tipoEm, T, LOMBADAS, GRAFO } from './mundo/mapa.js';
+import { altura, agua, tipoEm, T, LOMBADAS, GRAFO, ruaEm, zonaEm } from './mundo/mapa.js';
 import { Elenco } from './atores/elenco.js';
 import { Frota } from './atores/frota.js';
 import { Veiculo } from './atores/veiculo.js';
@@ -34,6 +34,10 @@ import { Lar } from './vida/lar.js';
 import { Missoes } from './missoes/motor.js';
 import { HONESTA } from './missoes/honesta.js';
 import { Minimapa } from './ui/minimapa.js';
+import { Mapao } from './ui/mapao.js';
+import { Celular } from './ui/celular.js';
+import './ui/resenha.js';
+import { TIPOS } from './missoes/tipos.js';
 import { Painel } from './ui/painel.js';
 import { Hud, Dialogo, cartao, cortina, folha, $, mostra } from './ui/hud.js';
 
@@ -52,7 +56,7 @@ export class Jogo {
     this.frota = new Frota(cena, envMap, { max: 96 }).carrega('motos').carrega('carros'); this.frota.prepara(); this.painel = new Painel(this.frota); anda(0.92); await respira();
     this.postes = new Clarao(cena, 1500); for (const l of mundo.luzes) if (l.claro) this.postes.poe(l.x, l.y, l.z, l.claro, l.cor); this.postes.manda(); this.claroes = new Clarao(cena, 240);
     this.veiculos = []; this.jogador = new Jogador(CASA.cama.pe.x, CASA.cama.pe.z, 0); this.transito = new Transito(24); this.estacionados = new Estacionados(mundo.vagas); this.pedestres = new Pedestres(38); this.soltos = new Soltos(cena); this.setas = new Setas(cena); this.rastro = new Rastro(cena); this.sinais = new Sinais(cena); this.transito.naRua = this.pedestres.naRua; this.marco = new Marco(cena); this.camera = new Camera();
-    this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]);
+    this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]); this.mapao = new Mapao(this); this.celular = new Celular(this);
     this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; this.lombadas = LOMBADAS; this.contexto = null; this.rota = null; this.tRota = 0; this.corpos = []; this.meus();
     this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)), (this.fiscal = new Fiscal(this)));
     this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); this.ambiente.sombra.refaz(); await this._esquenta((f) => anda(0.92 + f * 0.07)); await this._calibra(); anda(1);
@@ -115,7 +119,7 @@ export class Jogo {
     eventos.em('tombo', (e) => { if (eu(e)) { som.batida(6); this.camera.treme(0.32); this.jogador.cai(e.veiculo); hud.aviso(sorteia(['Eita! Levanta e sacode a poeira.', 'Foi pro chão. Ralou o cotovelo.', 'Ainda bem que ninguém filmou. Ou filmou?']), 2.4); } });
     eventos.em('queda', () => { som.batida(4); this.camera.treme(0.25); }); eventos.em('pouso', (e) => { som.passo(6.5); if (e.v > 7) som.passo(3); }); eventos.em('pulo', () => som.passo(3)); eventos.em('rolou', () => som.passo(5)); eventos.em('escalou', () => som.passo(4)); eventos.em('esbarrao', () => { som.batida(1.2); }); eventos.em('mergulho', (e) => { const j = this.jogador; som.respinga(min(1, 0.4 + e.v * 0.08)); this.rastro.gotas(j.x, altura(j.x, j.z) + agua(j.x, j.z), j.z, 12, 1.2 + e.v * 0.12, j.mx * 0.3, j.mz * 0.3); }); eventos.em('embarcou', (e) => { if (e.veiculo.tipo === 'carro') { this.daqui(0.4, () => som.porta()); this.daqui(1.15, () => som.porta()); } }); eventos.em('grito', (e) => { if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt); });
     eventos.em('buzinaram', (e) => { som.buzina(e.quem); hud.balao(e.quem, sorteia(['Anda, ô!', 'Vai morar aí?', 'Tem gente trabalhando!', 'Tá dormindo, filho?']), 2.2); }); eventos.em('bateram', (e) => { if (longe(e) < 40) { som.batida(e.forca); hud.balao(e.quem, sorteia(['Olha o estrago!', 'Vai pagar meu para-choque!', 'Cê é cego?!']), 2.3); } });
-    eventos.em('chute', (e) => { if (longe(e) < 28) som.chute(); }); eventos.em('gol', (e) => { if (longe(e) < 60) hud.balao(this.pedestres.jogo[this.quadros % 8], 'GOOOL!', 2.2); }); eventos.em('dinheiro', (e) => (e.valor > 0 ? som.moeda() : som.gasta())); eventos.em('missao', (e) => { if (e.tipo === 'falha') som.falha(); });
+    eventos.em('chute', (e) => { if (longe(e) < 28) som.chute(); }); eventos.em('gol', (e) => { if (longe(e) < 60) hud.balao(this.pedestres.jogo[this.quadros % 8], 'GOOOL!', 2.2); }); eventos.em('dinheiro', (e) => (e.valor > 0 ? som.moeda() : som.gasta())); eventos.em('missao', (e) => { if (e.tipo === 'falha') som.falha(); else if (e.tipo === 'inicio') estado.celular.destino = null; this.sug = null; this.tPinos = 0; });
     eventos.em('laco', (e) => { if (e.nome && !e.calado && abs(e.valor) >= 2) hud.aviso(`${e.nome} ${e.valor > 0 ? 'confia mais em você' : 'perdeu um pouco da confiança'}`, 2.2); });
     eventos.em('guincho', ({ veiculo: v }) => { v.leva(); hud.aviso(`Alguém tirou ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome} do meio da rua. Está no ponto de sempre.`, 3.5); });
     eventos.em('fimgrau', (e) => { if (!eu(e) || e.caiu || e.segundos < 1.5) return; const s = e.segundos.toFixed(1).replace('.', ','); if (e.segundos > estado.recordes.grau) { estado.recordes.grau = e.segundos; salva(); hud.aviso(`Novo recorde no grau: ${s} s`, 2.4); } else hud.aviso(`Grau de ${s} s`, 1.4); });
@@ -138,7 +142,7 @@ export class Jogo {
     this.estadoJogo = 'jogo'; mostra($('capa'), false); mostra($('hud'), true); entrada.solta(); const j = this.jogador;
     if (!estado.missoes['pao-da-mae'] && !estado.marcas.acordou) return this.lar.acorda(true); const p = estado.onde; if (p) j.poe(p.x, p.z, p.yaw); this.camera.alterna(estado.opcoes.vista ?? 1); this.camera.corta(j.yaw);
   }
-  pausa(sim = this.estadoJogo === 'jogo') { if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) this.lembra(); }
+  pausa(sim = this.estadoJogo === 'jogo') { if (sim && this.celular.aberto) return this.celular.fecha(); if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) this.lembra(); }
   lembra() { const j = this.jogador, v = j.veiculo; estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) }; if (v) this.guarda(v); salva(); }
   chama() {
     const j = this.jogador, v = this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu'); if (!v) return 'Você não tem condução nenhuma.'; if (j.veiculo) return 'Você já está dirigindo.'; if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.'; const custo = v.bike ? 0 : 1000; if (custo > estado.dinheiro) return `O Neco cobra ${reais(custo)} para trazer ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}.`;
@@ -161,19 +165,28 @@ export class Jogo {
   papo(id) { const l = PERSONAGENS[id].solta; this._volta = (this._volta ?? -1) + 1; this.conversa(id, [{ quem: id, texto: l[this._volta % l.length] }]); }
 
   passo(dt) {
+    if (this.mapao.aberto) { if (entrada.pulso('mapa') || entrada.pulso('pausa')) this.mapao.fecha(); return; } if (entrada.pulso('mapa') && this.mapao.abre()) return; if (entrada.pulso('celular')) this.celular.aberto ? this.celular.fecha() : this.celular.abre();
     this.t += dt; const j = this.jogador; for (let i = 0; i < this.agenda.length; i++) if (this.agenda[i].t <= this.t) this.agenda.splice(i--, 1)[0].faz(); entrada.atualiza(); if (entrada.pulso('camera') && !this.camera.cena) this.hud.aviso(this.camera.alterna(), 1); if (this.dialogo.aberto && (entrada.pulso('interagir') || entrada.pulso('espaco'))) this.dialogo.avanca(); this.dialogo.atualiza(dt);
     if (entrada.pulso('buzina') && j.veiculo && !entrada.bloqueada) { som.buzina(j.veiculo); eventos.emite('buzina', { x: j.x, z: j.z }); } if (entrada.pulso('capacete') && j.veiculo?.motorizado && j.veiculo.tipo === 'moto') { j.capacete = !j.capacete; this.hud.aviso(j.capacete ? 'Capacete na cabeça' : 'Sem capacete: a polícia multa', 1.6); }
     if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto();
     // passos curtos: a física é a mesma a 30 ou a 120 quadros por segundo
     const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n; for (let k = 0; k < n; k++) { j.atualiza(h, entrada, this.camera); for (const v of this.veiculos) if (v !== j.veiculo && !v.piloto && (v.rapidez > 0 || v.tombada || v.noAr || abs(v.roll) > 0.012)) v.atualiza(h); }
     for (const v of this.veiculos) if (!v.escondido && (v.rapidez > 0.5 || v === j.veiculo)) this.rastro.veiculo(v, dt); this.rastro.passo(dt);
-    const hora = estado.tempo.hora; this.sinais.atualiza(dt, this.t, hora); this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora); this.pedestres.atualiza(dt, this.t, j, this.camera, hora); this.soltos.atualiza(dt, [j.onde]); this.missoes.atualiza(dt); for (const s of this.sistemas) s.passo?.(dt);
+    const hora = estado.tempo.hora; this.sinais.atualiza(dt, this.t, hora); this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora); this.pedestres.atualiza(dt, this.t, j, this.camera, hora); this.soltos.atualiza(dt, [j.onde]); this.missoes.atualiza(dt); for (const s of this.sistemas) s.passo?.(dt); this.celular.passo(dt);
     if (!j.veiculo && j.vel > 0.5) { const p = Math.floor(j.fase / Math.PI); if (p !== this._pe) { this._pe = p; if (!j.noAr) this._pisou(j); } }
-    const usa = !entrada.bloqueada && entrada.pulso('interagir'); this.tCtx = (this.tCtx ?? 0) - dt; if (entrada.bloqueada) this.contexto = null; else if (usa || this.tCtx <= 0) { this.tCtx = 0.09; this.contexto = this._contexto(); } if (this.contexto && usa) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
+    const usa = !entrada.bloqueada && entrada.pulso('interagir'); this.tCtx = (this.tCtx ?? 0) - dt; if (entrada.bloqueada || this.celular.aberto) this.contexto = null; else if (usa || this.tCtx <= 0) { this.tCtx = 0.09; this.contexto = this._contexto(); } if (this.contexto && usa) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
     // GPS: missão manda; sem missão, o lugar marcado no celular ou a próxima história
-    if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino ?? this.missoes.alvo(); this.tRota -= dt; if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo, vale = a && (this.missoes.etapa || estado.celular.destino); this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) { estado.celular.destino = null; this.hud.aviso('Você chegou.', 2); } }
-    if (!this.missoes.atual && !this.dialogo.aberto) { const s = this.missoes.sugestao(); this.hud.objetivo(s ? s.convite : null, s ? s.titulo : ''); }
+    if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino; this.tRota -= dt; if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo, vale = a && (this.missoes.etapa || estado.celular.destino); this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) { estado.celular.destino = null; this.hud.aviso('Você chegou.', 2); } }
+    // solto na vila: o convite aparece um pouco e some; quem quer escolher abre o mapa ou a agenda
+    if (!this.missoes.atual && !this.dialogo.aberto) { const s = this.missoes.sugestao(), id = s?.id ?? ''; if (id !== this.sug) { this.sug = id; this.tSug = 11; } this.tSug -= dt; this.hud.objetivo(s && this.tSug > 0 ? s.convite : null, s ? s.titulo : ''); }
+    if ((this.tPinos = (this.tPinos ?? 0) - dt) <= 0) { this.tPinos = 0.5; this._marcas(); }
     if (abs(hora - this.horaLuz) > 0.004) { this.horaLuz = hora; this.ambiente.acerta(hora); } if ((this.tSalva = (this.tSalva ?? 25) - dt) < 0) { this.tSalva = 25; this.lembra(); }
+  }
+  /** O que aparece no mapinha e em cima da cabeça de quem tem assunto com você. */
+  _marcas() {
+    const j = this.jogador, D = estado.celular.destino, l = [], perto = []; for (const v of this.veiculos) if (v.dono === 'meu' && v !== j.veiculo && !v.escondido) l.push({ x: v.x, z: v.z, cor: '#6d7480', icone: v.tipo === 'carro' ? 'carro' : v.bike ? 'bici' : 'moto', tam: 8 });
+    for (const p of this.missoes.pontos()) { const T = TIPOS[p.tipo], d = dist2d(p.x, p.z, j.x, j.z); l.push({ x: p.x, z: p.z, cor: T.cor, icone: T.icone, tam: 12 }); if (d < 55 && !(D && dist2d(D.x, D.z, p.x, p.z) < 2)) perto.push({ x: p.x, y: altura(p.x, p.z) + (p.quem ? 2.25 : 1.7), z: p.z, d, cor: T.cor, svg: T.svg }); }
+    this.mapa.marcas = l; this.hud.pinos(perto.sort((a, b) => a.d - b.d).slice(0, 4)); this.hud.rua(ruaEm(j.x, j.z) ?? zonaEm(j.x, j.z));
   }
   /** Cada passada: som do chão, poeira na terra e na areia, respingo na água rasa. */
   _pisou(j) {
@@ -182,7 +195,12 @@ export class Jogo {
   }
   /** Atrás da capa a rua continua viva. */
   vitrine(dt) { this.t += dt; const h = estado.tempo.hora; this.sinais.atualiza(dt, this.t, h); this.transito.atualiza(dt, this.t, this.jogador, this.veiculos, this.camera, [], h); this.pedestres.atualiza(dt, this.t, this.jogador, this.camera, h); }
-  foto() { const h = this.hud.raiz; if (h.classList.toggle('foto')) { som.camera(); setTimeout(() => h.classList.remove('foto'), 6000); } }
+  /** Foto sem a tela por cima; vai para o celular. */
+  foto() { const h = this.hud.raiz; if (h.classList.contains('foto')) { h.classList.remove('foto'); return; } h.classList.add('foto'); som.camera(); this._clique = true; clearTimeout(this._tFoto); this._tFoto = setTimeout(() => h.classList.remove('foto'), 2600); }
+  _revela() {
+    this._clique = false; const c = (this._cFoto ??= Object.assign(document.createElement('canvas'), { width: 400, height: 225 })), g = c.getContext('2d'), W = this.tela.width, H = this.tela.height, r = min(W / 16, H / 9), w = r * 16, h = r * 9; try { g.drawImage(this.tela, (W - w) / 2, (H - h) / 2, w, h, 0, 0, 400, 225); const f = estado.celular.fotos; f.unshift(c.toDataURL('image/jpeg', 0.8)); f.length = min(f.length, 6); if (estado.celular.papel) estado.celular.papel = min(6, estado.celular.papel + 1); salva(); } catch { /* sem memória para guardar: a foto só não fica no celular */ }
+    const b = $('lente'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); eventos.emite('foto', { x: this.jogador.x, z: this.jogador.z, yaw: this.camera.yaw });
+  }
 
   // ---------------------------------------------------------------- tela
   /** q: 0 leve, 1 médio, 2 bonito. nitidez = pontos desenhados por ponto da tela. */
@@ -208,7 +226,7 @@ export class Jogo {
     this.transito.desenha(F, E, cam, noite); this.estacionados.desenha(F, E, cam); this.pedestres.desenha(E, cam, this.t, this.dialogo.falante); for (const s of this.sistemas) s.desenha?.(q); E.termina(); F.termina(); this._farois(q);
     // dentro de casa a lâmpada manda
     const casa = !capa && naCasa(cam.position.x, cam.position.z); if (casa) { LUZ.dentro.value.set(CASA.x0, CASA.z0, CASA.x1, CASA.z1); const k = noite ? (estado.marcas.luzCortada ? 0.1 : 0.62) : 0.44; LUZ.luzDentro.value.set(k * 1.05, k * 0.93, k * 0.76); } else LUZ.dentro.value.set(1e6, 1e6, 1e6, 1e6);
-    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.Q); if (!capa) this._tela(dt, v, cam); this.rastro.manda(cam.c, this.h * this.dpr); this.r.render(this.cena, cam.c); entrada.fimDoQuadro();
+    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.Q); if (!capa) this._tela(dt, v, cam); this.rastro.manda(cam.c, this.h * this.dpr); this.r.render(this.cena, cam.c); if (this._clique) this._revela(); entrada.fimDoQuadro();
   }
   _cabine(v) { const m = (this._mCab ??= new THREE.Matrix4()); m.copy(v.raiz).multiply((this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)); this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null); }
   _tela(dt, v, cam) {

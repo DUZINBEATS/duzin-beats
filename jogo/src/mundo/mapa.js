@@ -255,10 +255,18 @@ export const LOCAIS = {
   pier: { nome: 'Píer', x: 300, z: 100, cor: '#7fd1ff' },
 };
 export const ZONAS = [
-  ['Praia do Maracujá', (x, z) => z > 97], ['Morro do Sabiá', (x, z) => z < -58 && Math.abs(x) < 148], ['Mata do Sabiá', (x, z) => z < -58 && x < 0], ['Parque da Lagoa', (x, z) => z < -58],
-  ['Jardim das Garças', (x) => x > 145], ['Baixada', (x) => x < -145], ['Centro da Vila', () => true],
+  // nome, quem é de lá, e o meio dela para escrever no mapa
+  ['Praia do Maracujá', (x, z) => z > 97, 0, 118], ['Morro do Sabiá', (x, z) => z < -58 && Math.abs(x) < 148, 0, -122], ['Mata do Sabiá', (x, z) => z < -58 && x < 0, -255, -140], ['Parque da Lagoa', (x, z) => z < -58, 262, -150],
+  ['Jardim das Garças', (x) => x > 145, 248, 36], ['Baixada', (x) => x < -145, -248, 28], ['Centro da Vila', () => true, 0, 36],
 ];
 export const zonaEm = (x, z) => ZONAS.find(([, f]) => f(x, z))[0];
+/** Nome de rua, para o mapa e para o GPS falarem língua de gente. */
+export const RUAS = [
+  ...['Rua do Cais', 'Rua do Galpão', 'Rua da Olaria', 'Rua do Sossego', 'Rua da Quermesse', 'Rua da Feira', 'Rua do Campinho', 'Rua do Coreto', 'Rua das Garças', 'Rua do Ipê', 'Rua do Farol'].map((nome, i) => ({ nome, x: XS[i] })),
+  ...['Avenida do Sabiá', 'Rua Maracujá', 'Avenida da Praia'].map((nome, i) => ({ nome, z: ZS[i].c })),
+];
+/** Rua onde o ponto está, ou nada se estiver longe de todas. */
+export const ruaEm = (x, z) => { let n = null, d = 13; if (z > 97 || z < -58) return null; for (const r of RUAS) { const q = r.x !== undefined ? Math.abs(x - r.x) : Math.abs(z - r.z); if (q < d) { d = q; n = r.nome; } } return n; };
 
 // Portas que podem receber entrega nos bicos.
 export const ENTREGAS = [

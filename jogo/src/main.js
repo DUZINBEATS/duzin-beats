@@ -9,8 +9,8 @@ import { $, troca, mostra, cria } from './ui/hud.js';
 import { CFG } from './config.js';
 import * as poses from './atores/poses.js';
 
-const TECLADO = [['Andar ou dirigir', 'W A S D ou setas'], ['Olhar', 'arrastar o mouse'], ['Correr / grau na moto', 'segurar Shift'], ['Pular, escalar muro', 'Espaço'], ['Freio de mão', 'Espaço (no carro)'], ['Falar, subir, usar', 'E'], ['Celular', 'T'], ['Trocar câmera (4 vistas)', 'C'], ['Buzina', 'H'], ['Capacete', 'K'], ['Foto sem tela', 'O'], ['Pausa', 'P']];
-const TOQUE = [['Andar ou virar', 'polegar esquerdo ou as setas'], ['Olhar', 'arrastar do lado direito'], ['Correr', 'segurar o boneco correndo'], ['Escalar muro', 'pular de frente para ele'], ['Nadar', 'entrar no mar ou na lagoa'], ['Trocar câmera', 'botão da máquina: perto, média, longe e primeira pessoa'], ['Grau (na moto)', 'segurar o botão da moto empinada, soltar para equilibrar'], ['Descer', 'parar e tocar em DESCER']];
+const TECLADO = [['Andar ou dirigir', 'W A S D ou setas'], ['Olhar', 'arrastar o mouse'], ['Correr / grau na moto', 'segurar Shift'], ['Pular, escalar muro', 'Espaço'], ['Freio de mão', 'Espaço (no carro)'], ['Falar, subir, usar', 'E'], ['Celular', 'T'], ['Mapa', 'M'], ['Trocar câmera (4 vistas)', 'C'], ['Buzina', 'H'], ['Capacete', 'K'], ['Foto sem tela', 'O'], ['Pausa', 'P']];
+const TOQUE = [['Andar ou virar', 'polegar esquerdo ou as setas'], ['Mapa grande', 'tocar no mapinha'], ['Olhar', 'arrastar do lado direito'], ['Correr', 'segurar o boneco correndo'], ['Escalar muro', 'pular de frente para ele'], ['Nadar', 'entrar no mar ou na lagoa'], ['Trocar câmera', 'botão da máquina: perto, média, longe e primeira pessoa'], ['Grau (na moto)', 'segurar o botão da moto empinada, soltar para equilibrar'], ['Descer', 'parar e tocar em DESCER']];
 const CREDITOS = [
   ['Moto Ligeira 160', 'a partir de “CG 160”, de rafaazx1000 (sketchfab.com/rafaazx1000), licença CC BY 4.0. Marca e nome tirados, malha refeita em três níveis, cores novas.'], ['Base dos corpos', 'MakeHuman, dados CC0. Rostos, roupas, cabelos e texturas feitos para o jogo.'], ['Motor 3D', 'Three.js, licença MIT.'], ['Letras', 'Permanent Marker (Apache 2.0), Barlow Condensed e Rubik (OFL).'], ['Marcas, lugares e pessoas', 'são todos inventados. Empinar moto na rua é infração e derruba gente de verdade: grau só em pista.'],
 ];
@@ -26,7 +26,7 @@ async function monta() {
   try { jogo = await Jogo.cria($('palco'), (f) => { barra.style.width = Math.round(f * 100) + '%'; troca(rot, f < 0.55 ? 'Montando o bairro…' : f < 0.83 ? 'Chamando o pessoal…' : f < 1 ? 'Lavando os carros…' : 'Quase lá…'); }); } catch (e) { console.error(e); troca(rot, 'Este navegador não abriu o 3D (precisa de WebGL 2)'); return; }
   window.jogo = jogo; window.entrada = entrada; window.estado = estado; window.eventos = eventos; window.mundo = { ...mapa, ...colisao }; window.CFG = CFG; window.poses = poses; // console e testes
   entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches; controles(); arcosDoGrau(); ligaEntrada({ palco: $('palco'), alavanca: $('alavanca'), pino: $('pino'), botoes: document.querySelectorAll('#hud [data-acao]'), aoTocar: controles });
-  troca($('teclas'), 'WASD anda · mouse olha · Shift corre / grau\nEspaço pula · E usa · T celular · C câmera · P pausa'); setTimeout(() => mostra($('teclas'), false), 90000);
+  troca($('teclas'), 'WASD anda · mouse olha · Shift corre / grau\nEspaço pula · E usa · T celular · M mapa · C câmera · P pausa'); setTimeout(() => mostra($('teclas'), false), 90000);
 
   barra.style.width = '0'; b.disabled = false; troca(rot, estado.marcas.acordou ? 'Continuar' : 'Jogar'); b.addEventListener('click', () => { som.liga(); som.clique(); if (entrada.toque) telaCheia(); jogo.comeca(); }); b.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { entrada.toque = true; controles(); } });
   const rotSom = () => troca($('p-som'), 'Som: ' + (estado.opcoes.som ? 'ligado' : 'desligado')), NOMES = { auto: 'automático', bonito: 'bonito', leve: 'leve' }, rotGraf = () => troca($('p-grafico'), 'Gráfico: ' + NOMES[estado.opcoes.grafico]); rotSom(); rotGraf();
@@ -40,7 +40,7 @@ async function monta() {
 
   const R = jogo.ritmo, sinal = $('qps'); jogo.r.setAnimationLoop((agora) => {
     if (jogo.manual) { R.ult = 0; return; } // os testes assumem o relógio
-    if (entrada.pulso('pausa')) jogo.pausa(); if (jogo.estadoJogo === 'pausa') { R.escuta(agora); entrada.fimDoQuadro(); return; }
+    if (jogo.mapao.aberto) { jogo.passo(0); R.escuta(agora); entrada.fimDoQuadro(); return; } if (entrada.pulso('pausa')) jogo.pausa(); if (jogo.estadoJogo === 'pausa') { R.escuta(agora); entrada.fimDoQuadro(); return; }
     const dt = R.bate(agora); if (!dt) return; if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); if (estado.opcoes.qps && R.quadros % 20 === 0) troca(sinal, R.rotulo);
   });
 }

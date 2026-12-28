@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Vila Maracujá</title>
-<meta name="claude:search" content="Jogo 3D de mundo aberto num bairro brasileiro original, em português, para celular e computador. O jogador é Ícaro, 22 anos: acorda na casa da mãe, começa de bicicleta, compra pão, leva bolo ao mirante, paga a conta de luz e faz entrega para a padaria. Favela com becos, feira, praia, lojas onde dá para entrar, bairro rico, trânsito com semáforo e multa, gente na rua. Versão de teste em construção.">
+<meta name="claude:search" content="Jogo 3D de mundo aberto num bairro brasileiro original, em português, para celular e computador. O jogador é Ícaro, 22 anos: acorda na casa da mãe, começa de bicicleta, compra pão, leva bolo ao mirante, paga a conta de luz e faz entrega para a padaria. Favela com becos, feira, praia, lojas onde dá para entrar, bairro rico, trânsito com semáforo e multa, mapa grande com GPS e um celular que funciona: conversas, agenda, banco e fotos. Versão de teste em construção.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0e1013">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +39,7 @@
   <div id="qps" hidden></div>
   <div id="baloes"></div>
   <div id="canto">
-    <canvas id="mapa" width="336" height="216" aria-label="Mapa"></canvas>
+    <canvas id="mapa" data-acao="mapa" width="336" height="216" aria-label="Abrir o mapa"></canvas><span id="rua"></span>
     <div id="bolso"><b id="dinheiro">R$ 0,00</b><span id="relogio">08:00</span></div>
     <div id="corpo">
       <span class="anel" id="v-fome" title="Fome"><svg><use href="#i-fome"/></svg></span>
@@ -67,9 +67,9 @@
   <div id="menuzinho">
     <button data-acao="celular" id="b-celular" aria-label="Celular"><svg><use href="#i-celular"/></svg><em id="recados" hidden>1</em></button>
     <button data-acao="camera" aria-label="Trocar câmera"><svg><use href="#i-camera"/></svg></button>
-    <button data-acao="capacete" id="b-capacete" aria-label="Capacete" hidden><svg><use href="#i-capacete"/></svg></button>
-    <button data-acao="foto" id="b-foto" aria-label="Modo foto"><svg><use href="#i-foto"/></svg></button>
+    <button data-acao="foto" id="b-foto" aria-label="Tirar foto"><svg><use href="#i-foto"/></svg></button>
     <button data-acao="pausa" aria-label="Pausar"><svg><use href="#i-pausa"/></svg></button>
+    <button data-acao="capacete" id="b-capacete" aria-label="Capacete" hidden><svg><use href="#i-capacete"/></svg></button>
   </div>
   <div id="radio" hidden><b id="radio-quem"></b><span id="radio-texto"></span></div>
   <div id="grau" hidden>
@@ -101,6 +101,21 @@
   <p id="dialogo-texto"></p>
   <div id="opcoes"></div>
   <i id="dialogo-seta"></i>
+</div>
+
+<div id="celular" role="dialog" aria-label="Celular" hidden>
+  <div id="cel-topo"><span id="cel-hora">08:00</span><svg viewBox="0 0 40 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3.5H9zm4 0h2V1h-2zM22 2h13v8H22zm14 2.5h2v3h-2z"/></svg></div>
+  <div id="cel-tela"></div>
+  <div id="cel-baixo"><button id="cel-volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="cel-casa" aria-label="Tela de início"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></svg></button></div>
+</div>
+<button id="toque" hidden><b id="toque-quem"></b><span id="toque-texto"></span></button>
+
+<div id="mapao" role="dialog" aria-label="Mapa da vila" hidden>
+  <canvas id="mapao-tela"></canvas>
+  <div id="mapao-filtros"></div>
+  <button id="mapao-fecha">Fechar</button>
+  <div id="mapao-lado"><button id="mapao-mais" aria-label="Aproximar">+</button><button id="mapao-menos" aria-label="Afastar">−</button><button id="mapao-eu" aria-label="Onde estou"><svg viewBox="0 0 24 24"><path d="M12 3 18 20l-6-3.5L6 20z"/></svg></button></div>
+  <div id="mapao-cartao" class="rola"></div>
 </div>
 
 <div id="tela" class="veu" hidden></div>

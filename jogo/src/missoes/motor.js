@@ -4,6 +4,7 @@ import { eventos } from '../nucleo/eventos.js';
 import { estado, salva, movimenta } from '../nucleo/estado.js';
 import { dist2d, limita, valor } from '../nucleo/util.js';
 import { CFG } from '../config.js';
+import { TIPOS, tipoDe } from './tipos.js';
 
 const chegou = (m, p, vel = 4) => { const j = m.jogo.jogador; return dist2d(j.x, j.z, p.x, p.z) < (p.r ?? 5) && j.rapidez < vel; };
 /** Tempo, avisos no rádio e prazo: serve para qualquer etapa com `tempo`. */
@@ -55,7 +56,13 @@ export class Missoes {
   abertas() { return this.lista.filter((m) => (m.repete || !estado.missoes[m.id]) && (!m.requer || m.requer(estado, this.jogo))); }
   ofertaDe(id) { return this.atual ? null : this.abertas().find((m) => m.quem === id); }
   /** O que sugerir a quem está solto no bairro: primeiro história, depois bico. */
-  sugestao() { if (this.atual) return null; const a = this.abertas().filter((m) => !m.quieta); return a.find((m) => !m.repete) ?? a[0]; }
+  sugestao() { if (this.atual || this.parada) return null; const a = this.abertas().filter((m) => !m.quieta && tipoDe(m) !== 'rapida'); return a.find((m) => !m.repete) ?? a[0]; }
+  /** Onde estão as missões abertas agora, juntando as da mesma pessoa: [{ x, z, y, tipo, quem, lista }]. */
+  pontos() {
+    if (this.atual) return []; const l = new Map(); for (const m of this.abertas()) {
+      if (m.quieta) continue; const p = valor(m.onde, this.jogo) ?? this.jogo.pessoa(m.quem); if (!p) continue; const k = m.quem ?? `${Math.round(p.x)},${Math.round(p.z)}`, t = tipoDe(m), q = l.get(k); if (!q) l.set(k, { x: p.x, z: p.z, y: p.y ?? 0, tipo: t, quem: m.quem, lista: [m] }); else { if (TIPOS[t].peso > TIPOS[q.tipo].peso) { q.tipo = t; q.lista.unshift(m); } else q.lista.push(m); }
+    } return [...l.values()];
+  }
 
   inicia(m) {
     if (this.atual?.m === m) return;
@@ -72,7 +79,7 @@ export class Missoes {
 
   atualiza(dt) { const e = this.etapa; if (e && !this.jogo.dialogo.aberto && !this.parada && !this.ocupada) ETAPAS[e.tipo].atualiza?.(e, this, dt); }
   acao() { const e = this.etapa; return e && !this.parada ? ETAPAS[e.tipo].acao?.(e, this) ?? null : null; }
-  alvo() { const e = this.etapa; if (e) return ETAPAS[e.tipo].alvo(e, this); const s = this.sugestao(); return s ? valor(s.onde, this.jogo) ?? this.jogo.pessoa(s.quem) : null; }
+  alvo() { const e = this.etapa; return e ? ETAPAS[e.tipo].alvo(e, this) : null; }
 
   falha(motivo, { sozinha = false } = {}) {
     if (!this.atual || this.parada) return; const { m, i, etapas } = this.atual; this.parada = true; eventos.emite('missao', { tipo: 'falha', id: m.id }); m.aoFalhar?.(this.jogo);

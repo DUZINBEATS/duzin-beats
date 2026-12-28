@@ -52,6 +52,8 @@ export const som = {
   get ctx() { return ctx; }, get saida() { return mestre; },
   alterna() { estado.opcoes.som = !estado.opcoes.som; if (mestre) mestre.gain.value = estado.opcoes.som ? MES : 0; return estado.opcoes.som; },
   suspende(sim) { if (ctx) sim ? ctx.suspend() : ctx.resume(); },
+  /** Rua ao longe enquanto o mapa está aberto: o motor cala, o resto fica baixinho. */
+  abafa(sim) { if (!ctx) return; const t = ctx.currentTime; if (sim) for (const n of [motor.g, motor.ar, canta, vento]) n.gain.setTargetAtTime(0, t, 0.08); for (const n of [mar, vozes, sirene]) if (sim) n.gain.setTargetAtTime(n.gain.value * 0.3, t, 0.1); },
 
   /** Contínuos: motor pelo giro de verdade, pneu cantando, vento, mar, sirene, burburinho e grilo. */
   ambiente(dt, { veiculo: v, distMar, distSirene, gente = 0, noite = 0, dentro = false }) {

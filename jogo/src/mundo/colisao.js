@@ -65,6 +65,22 @@ export function solido(x, y, z) {
   return false;
 }
 
+/** Folga da lente: empurra o ponto p para no mínimo r longe de parede larga, senão a borda da tela atravessa. Poste e corpo não contam. */
+export function afasta(p, r) {
+  for (let v = 0; v < 2; v++) {
+    const i0 = Math.floor((p.x - r) / LADO), i1 = Math.floor((p.x + r) / LADO), j0 = Math.floor((p.z - r) / LADO), j1 = Math.floor((p.z + r) / LADO);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const l = grade.get(chave(i, j)); if (!l) continue;
+      for (let k = 0; k < l.length; k++) { const c = l[k]; if (c.fina || p.y > c.topo + 0.08 || p.y < c.base) continue; const dx = p.x - Math.max(c.x0, Math.min(p.x, c.x1)), dz = p.z - Math.max(c.z0, Math.min(p.z, c.z1)), d = Math.hypot(dx, dz); if (d >= r) continue;
+        if (d > 1e-5) { p.x += (dx / d) * (r - d); p.z += (dz / d) * (r - d); continue; }
+        // já entrou um pouco: sai pela face mais perto (bem dentro ela não mexe, quem resolve é a distância)
+        const e = p.x - c.x0, f = c.x1 - p.x, g = p.z - c.z0, h = c.z1 - p.z, m = Math.min(e, f, g, h), q = (m + r) * Math.min(1, Math.max(0, (0.7 - m) / 0.3)); if (m === e) p.x -= q; else if (m === f) p.x += q; else if (m === g) p.z -= q; else p.z += q;
+      }
+    }
+  }
+  return p;
+}
+
 /** Topo de caixa que serve de piso em (x,z) para quem está na altura y: laje, muro baixo, banco. -99 se não há. */
 export function pisoSolido(x, z, y, folga = 0.4) {
   const l = grade.get(chave(Math.floor(x / LADO), Math.floor(z / LADO))); let m = -99;

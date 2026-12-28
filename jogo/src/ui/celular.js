@@ -3,8 +3,7 @@
 import { estado, salva } from '../nucleo/estado.js';
 import { eventos } from '../nucleo/eventos.js';
 import { som } from '../nucleo/som.js';
-import { reais, limita, diaDaSemana, dist2d } from '../nucleo/util.js';
-import { LOCAIS, zonaEm } from '../mundo/mapa.js';
+import { reais, limita, diaDaSemana } from '../nucleo/util.js';
 import { PERSONAGENS } from '../atores/personagens.js';
 import { estilo } from '../vida/visual.js';
 import { $, cria, hora, mostra, troca } from './hud.js';
@@ -21,14 +20,14 @@ const I = {
   banco: '<path d="M12 3 21 8v2H3V8zM5 11.5h2.6V17H5zm5.7 0h2.6V17h-2.6zm5.7 0H19V17h-2.6zM3 18.5h18V21H3z"/>',
   lugares: '<path d="M12 2.5a7 7 0 0 1 7 7c0 4.6-7 12-7 12s-7-7.4-7-12a7 7 0 0 1 7-7z"/><circle cx="12" cy="9.5" r="2.7" fill="var(--fundo)"/>',
   fotos: '<path d="M3.5 7h4L9 4.8h6L16.5 7h4v12.2h-17z"/><circle cx="12" cy="13" r="3.7" fill="var(--fundo)"/><circle cx="12" cy="13" r="1.9"/>',
-  ajustes: '<path d="m10.4 2.8-.5 2.4-1.9 1-2.3-.8-1.6 2.8 1.8 1.6v2.3L4.1 13.800l1.600 2.800 2.300-.8 1.900 1 .5 2.400h3.200l.5-2.400 1.900-1 2.300.8 1.600-2.800-1.800-1.600V9.800l1.800-1.600-1.600-2.800-2.300.8-1.900-1-.5-2.400z"/><circle cx="12" cy="11" r="2.700" fill="var(--fundo)"/>',
-  entrega: '<path d="M2.500 5h11v10h-11zM14.500 8.500H18l3.500 3.600V15h-7z"/><circle cx="7" cy="17" r="2.300"/><circle cx="17.500" cy="17" r="2.300"/>',
-  evento: '<path d="M9 3.500 20 2v12.700a3 3 0 1 1-2-2.800V6.600l-7 1V17a3 3 0 1 1-2-2.800z"/>',
-  garagem: '<path d="m5.500 11 1.900-5h9.200l1.900 5 1.500 1.200V18h-3v-2H7v2H4v-5.800zM8.900 7.700 7.800 11h8.400l-1.100-3.300z"/>',
-  carreira: '<path d="M9 4.500h6V7h5.500v12h-17V7H9zM10.800 6.200V7h2.400v-.8zM3.500 12h7v1.500h3V12h7v1.400h-7V15h-3v-1.600h-7z" fill-rule="evenodd"/>',
-  negocios: '<path d="M4 4h16l1.500 5a2.500 2.500 0 0 1-3.500 2.300V20h-5v-5.500h-3V20H6v-8.700A2.500 2.500 0 0 1 2.500 9z"/>',
-  casa: '<path d="M12 3.200 21.500 11H19v9.500h-5V14h-4v6.500H5V11H2.500z"/>',
-  gente: '<circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.500-6.500 6.500-6.500S15 16 15 20z"/><circle cx="16.800" cy="9" r="2.700"/><path d="M16 13.300c3.700-.3 6 2 6 5.700h-5.300c-.1-2.200-.7-4.200-1.900-5.500z"/>',
+  ajustes: '<path d="m10.4 2.8-.5 2.4-1.9 1-2.3-.8-1.6 2.8 1.8 1.6v2.3L4.1 13.8l1.6 2.8 2.3-.8 1.9 1 .5 2.4h3.2l.5-2.4 1.9-1 2.3.8 1.6-2.8-1.8-1.6V9.8l1.8-1.6-1.6-2.8-2.3.8-1.9-1-.5-2.4z"/><circle cx="12" cy="11" r="2.7" fill="var(--fundo)"/>',
+  entrega: '<path d="M2.5 5h11v10h-11zM14.5 8.5H18l3.5 3.6V15h-7z"/><circle cx="7" cy="17" r="2.3"/><circle cx="17.5" cy="17" r="2.3"/>',
+  evento: '<path d="M9 3.5 20 2v12.7a3 3 0 1 1-2-2.8V6.6l-7 1V17a3 3 0 1 1-2-2.8z"/>',
+  garagem: '<path d="m5.5 11 1.9-5h9.2l1.9 5 1.5 1.2V18h-3v-2H7v2H4v-5.8zM8.9 7.7 7.8 11h8.4l-1.1-3.3z"/>',
+  carreira: '<path d="M9 4.5h6V7h5.5v12h-17V7H9zM10.8 6.2V7h2.4v-.8zM3.5 12h7v1.5h3V12h7v1.4h-7V15h-3v-1.6h-7z" fill-rule="evenodd"/>',
+  negocios: '<path d="M4 4h16l1.5 5a2.5 2.5 0 0 1-3.5 2.3V20h-5v-5.5h-3V20H6v-8.7A2.5 2.5 0 0 1 2.5 9z"/>',
+  casa: '<path d="M12 3.2 21.5 11H19v9.5h-5V14h-4v6.5H5V11H2.5z"/>',
+  gente: '<circle cx="8.5" cy="8" r="3.5"/><path d="M2 20c0-4 2.5-6.5 6.5-6.5S15 16 15 20z"/><circle cx="16.8" cy="9" r="2.7"/><path d="M16 13.3c3.7-.3 6 2 6 5.7h-5.3c-.1-2.2-.7-4.2-1.9-5.5z"/>',
 };
 export const icone = (n) => { const s = document.createElement('span'); s.className = 'ico'; s.innerHTML = `<svg viewBox="0 0 24 24">${I[n] ?? n}</svg>`; return s; };
 
@@ -123,16 +122,6 @@ registra({
   ] }),
 });
 
-// ---------------------------------------------------------------- LUGARES
-registra({
-  id: 'lugares', nome: 'Lugares', cor: '#2c6e8f', icone: 'lugares', ordem: 5,
-  abre: (cel) => {
-    const j = cel.jogo.jogador, l = Object.entries(LOCAIS).map(([id, p]) => ({ id, ...p, d: dist2d(j.x, j.z, p.x, p.z), zona: zonaEm(p.x, p.z) })).sort((a, b) => a.d - b.d), z = [...new Set(l.map((p) => p.zona))], D = estado.celular.destino;
-    const vai = (p) => { estado.celular.destino = D && D.x === p.x && D.z === p.z ? null : { x: p.x, z: p.z, nome: p.nome, r: 6 }; cel.jogo.tRota = 0; salva(); cel.jogo.hud.aviso(estado.celular.destino ? `GPS: ${p.nome}` : 'GPS desligado', 2); cel.refaz(); };
-    return { corpo: [D && botao('Desligar o GPS', () => vai(D), { fraco: 1 }), ...z.map((n) => secao(n, l.filter((p) => p.zona === n).map((p) => linha({ titulo: p.nome, sub: D && D.x === p.x && D.z === p.z ? 'indo para lá' : null, lado: p.d > 950 ? (p.d / 1000).toFixed(1).replace('.', ',') + ' km' : round(p.d / 10) * 10 + ' m', faz: () => vai(p) }))))] };
-  },
-});
-
 // ---------------------------------------------------------------- FOTOS
 registra({
   id: 'fotos', nome: 'Fotos', cor: '#6b5b95', icone: 'fotos', ordem: 12,
@@ -144,5 +133,5 @@ registra({
 // ---------------------------------------------------------------- AJUSTES
 registra({
   id: 'ajustes', nome: 'Ajustes', cor: '#5a5f66', icone: 'ajustes', ordem: 90,
-  abre: (cel) => { const o = estado.opcoes, N = { auto: 'automático', bonito: 'bonito', leve: 'leve' }; return { corpo: [secao('Aparelho', linha({ titulo: 'Som', lado: o.som ? 'ligado' : 'desligado', faz: () => { som.alterna(); salva(); cel.refaz(); } }), linha({ titulo: 'Gráfico', lado: N[o.grafico], faz: () => { const l = Object.keys(N); o.grafico = l[(l.indexOf(o.grafico) + 1) % 3]; salva(); cel.jogo.ajustaGrafico(); cel.refaz(); } }), linha({ titulo: 'Trazer minha condução', sub: 'Bicicleta é de graça. Moto e carro o Neco cobra.', faz: () => { cel.fecha(); cel.jogo.hud.aviso(cel.jogo.chama(), 3); } }), linha({ titulo: 'Pausar o jogo', faz: () => { cel.fecha(); cel.jogo.pausa(true); } }))] }; },
+  abre: (cel) => { const o = estado.opcoes, N = { auto: 'automático', bonito: 'bonito', leve: 'leve' }; return { corpo: [secao('Aparelho', linha({ titulo: 'Som', lado: o.som ? 'ligado' : 'desligado', faz: () => { som.alterna(); salva(); cel.refaz(); } }), linha({ titulo: 'Gráfico', lado: N[o.grafico], faz: () => { const l = Object.keys(N); o.grafico = l[(l.indexOf(o.grafico) + 1) % 3]; salva(); cel.jogo.ritmo.prende(o.grafico); cel.refaz(); } }), linha({ titulo: 'Trazer minha condução', sub: 'Bicicleta é de graça. Moto e carro o Neco cobra.', faz: () => { cel.fecha(); cel.jogo.hud.aviso(cel.jogo.chama(), 3); } }), linha({ titulo: 'Pausar o jogo', faz: () => { cel.fecha(); cel.jogo.pausa(true); } }))] }; },
 });
