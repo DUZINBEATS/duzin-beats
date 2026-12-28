@@ -6,19 +6,21 @@ import { limita, amortece, amorteceAng, difAng, suave, mistura } from '../nucleo
 import { altura, agua, LIMITE } from '../mundo/mapa.js';
 import { resolve, livre, solido, pisoSolido, apoioNaFrente } from '../mundo/colisao.js';
 import { eventos } from '../nucleo/eventos.js';
-import { andando, passada, montado, montando, entrando, pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando, noCelular, falandoAndando, sentado, pisa, pes, copia, puxa, gira, RAIZ, NEUTRA } from './poses.js';
+import { andando, passada, montado, montando, entrando, pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando, noCelular, falandoAndando, falando, ouvindo, aToa, sentado, pisa, pes, copia, puxa, gira, RAIZ, NEUTRA } from './poses.js';
 import { montaVisual } from '../vida/visual.js';
 
 const T = new THREE.Matrix4(), rel = new THREE.Matrix4(), V = new THREE.Vector3(), { sin, cos, hypot, atan2, max, min, abs, sign, PI } = Math;
 /** Chão de verdade embaixo de alguém: terreno ou laje. */
 export const chaoDe = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));
+/** Para onde o braço aponta em primeira pessoa, do punho para trás: para fora, para baixo e para trás. */
+const RETO = [0.38, -0.42, -0.82];
 const OP = { manco: 0, agacha: 0, cansado: 0, ar: 0, lado: 0 };
 
 export class Jogador {
   constructor(x, z, yaw) {
     Object.assign(this, { x, z, yaw, vy: 0, vel: 0, fase: 0, noAr: false, veiculo: null, caidoPor: 0, vx: 0, vz: 0, t: 0, folego: 1, gas: 1, acao: null, manco: 0, celular: false, capacete: false, extras: [], velVis: 0 });
     // mx, mz: velocidade no mundo · giroV: quão depressa o corpo vira · ac: aceleração de agora · ag: joelho dobrado · pivo: meia-volta
-    Object.assign(this, { mx: 0, mz: 0, giroV: 0, ac: 0, curva: 0, cai_: 0, ag: 0, agV: 0, pivo: false, prepara: 0, olha: 0, olhaV: 0, ar: 0, nadando: false, ladeira: 0, lado: 1, tAr: 0, corrido: 0, queda: 2.3, voo: 0, dtv: 0, mist: 0, jeito: '', offE: 0, offD: 0, yv: null, cansado: 0 });
+    Object.assign(this, { mx: 0, mz: 0, giroV: 0, ac: 0, curva: 0, cai_: 0, ag: 0, agV: 0, pivo: false, prepara: 0, olha: 0, olhaV: 0, ar: 0, nadando: false, ladeira: 0, lado: 1, tAr: 0, corrido: 0, queda: 2.3, voo: 0, dtv: 0, mist: 0, jeito: '', offE: 0, offD: 0, yv: null, cansado: 0, toa: 0, nToa: 0, fala: null }); // toa: há quanto tempo está parado sem nada para fazer · fala: numa conversa, true = é ele falando
     this.y = altura(x, z); this.pose = { ...NEUTRA }; this.ultima = copia(NEUTRA, {}); this.velha = copia(NEUTRA, {}); this.veste();
   }
   /** Refaz o boneco com o que está salvo. prova = { camisa: 'id', corte: 'id', ... } só para experimentar. */
@@ -171,18 +173,21 @@ export class Jogador {
     const olha = difAng(this.yaw, cam.yaw), quer = cam.modo === 'primeira' || cam.cena || abs(olha) > 2.1 ? 0 : limita(olha, -1.15, 1.15) * (this.vel > 5 ? 0.45 : 0.8); this.olha = amortece(this.olha, quer, 4.5, dt); this.olhaV = amortece(this.olhaV, limita((cam.pitch - 0.16) * 0.5, -0.35, 0.35) * (quer ? 1 : 0), 4.5, dt);
     if (this.nadando) { const k = this.nk = amortece(this.nk ?? 0, limita((this.vel - 0.25) / 0.7, 0, 1), 5, dt), p = k > 0.5 ? nadando(this.fase, k) : boiando(this.t), a = mistura(0.12, 1.34, suave(k)); gira(a, 1.12, 0, mistura(1.12, 1.33, suave(k)) + sin(this.t * 1.9) * 0.025); return this._emenda(p, k > 0.5 ? 'nada' : 'boia', 0.3); }
     if (this.noAr && this.y - chao > 0.12) { const p = pulando(this.vy, this.corrido, this.lado, this.tAr); p.cabY += this.olha * 0.5; return this._emenda(p, 'ar', 0.11); }
-    OP.manco = this.manco; OP.agacha = this.ag; OP.cansado = this.cansado; OP.ar = this.ar; const p = andando(this.fase, this.velVis, this.t, OP); if (this.celular) falandoAndando(this.t, this.velVis);
-    else { const k = this.velVis > 0.2 ? 1 : 0.75; p.cabY = p.cabY * (1 - k * min(1, abs(this.olha) * 2)) + this.olha; p.giro += this.olha * 0.16; p.cabX += this.olhaV; }
+    OP.manco = this.manco; OP.agacha = this.ag; OP.cansado = this.cansado; OP.ar = this.ar; const quieto = this.vel < 0.1 && this.velVis < 0.05 && !this.celular, papo = quieto && this.fala !== null; let p = papo && this.fala ? falando(this.t) : papo ? ouvindo(this.t) : andando(this.fase, this.velVis, this.t, OP), fez = false;
+    // parado faz um tempo, o corpo arruma o que fazer sozinho: olha para os lados, coça a cabeça, puxa a camisa
+    if (quieto && !papo && this.cansado < 0.3 && this.ag < 0.05) { if (!this.toa) this.nToa = (this.nToa + 17) % 911; this.toa += dt; } else this.toa = 0;
+    if (this.celular) falandoAndando(this.t, this.velVis); else if (papo) p.cabX += this.olhaV * 0.5;
+    else { const k = this.velVis > 0.2 ? 1 : 0.75; p.cabY = p.cabY * (1 - k * min(1, abs(this.olha) * 2)) + this.olha; p.giro += this.olha * 0.16; p.cabX += this.olhaV; if ((fez = this.toa > 1.4)) aToa(this.toa - 1.4, this.nToa); }
     // cada pé no seu degrau
     const q = pes(), base = (l, z) => { const g = chaoDe(this.x + c * l + s * z, this.z - s * l + c * z, this.y + 0.42) - this.yv; return abs(g) > 0.5 ? 0 : g; }; const e = base(0.095, q[1]), d = base(-0.095, q[3]); this.offE = amortece(this.offE, e, 17, dt); this.offD = amortece(this.offD, d, 17, dt); const b = sin(this.curva) * 0.095;
-    pisa(this.offE + b, this.offD - b, this.cai_, Math.atan(this.ladeira) * 0.6); return this._emenda(p, 'chao', this.jeito === 'ar' ? 0.1 : 0.17);
+    pisa(this.offE + b, this.offD - b, this.cai_, Math.atan(this.ladeira) * 0.6); const jeito = papo ? (this.fala ? 'fala' : 'ouve') : fez ? 'toa' : 'chao'; return this._emenda(p, jeito, this.jeito === 'ar' ? 0.1 : jeito === 'chao' && this.jeito !== 'chao' ? 0.24 : papo ? 0.3 : 0.17);
   }
   desenha(elenco, cam) {
     const eu = cam.modo === 'primeira' && !cam.cena, v = this.veiculo;
     if (v) {
       this.dtv = 0; this.jeito = ''; if (v.tipo === 'carro') return; elenco.dono(this, v.x, v.z, eu ? 1 : cam.dJogador ?? 5);
       const p = montado(v.M, { esterco: v.esterco, grau: v.grau - v.rl, roll: v.roll, dir: v.dir, forca: v.bike ? v.acelera : 0, giroP: v.bike ? v.giroPedal : null }); copia(p, this.ultima);
-      elenco.pessoa(this._naMoto(v), this.capacete && !v.bike ? this.vMoto : this.v, p, eu ? 'bracos' : undefined); return;
+      elenco.reto = eu ? RETO : null; elenco.pessoa(this._naMoto(v), this.capacete && !v.bike ? this.vMoto : this.v, p, eu ? 'bracos' : undefined); elenco.reto = null; return;
     }
     if (eu && this.caidoPor <= 0 && !this.acao) { this.dtv = 0; return; } const h = chaoDe(this.x, this.z, this.y + 0.2); elenco.dono(this, this.x, this.z, cam.dJogador ?? 5); this.chao[0] = h; if (h > altura(this.x, this.z) + 0.1) this.chao[1] = 0; if (this.y - h < 1.5 && !this.nadando) elenco.mancha(this.x, h, this.z, 0.62, 0.62);
     const s = sin(this.yaw), c = cos(this.yaw), a = this.acao; let x = this.x, y = this.y, z = this.z, p; RAIZ.inclina = RAIZ.rola = RAIZ.y = RAIZ.z = 0;

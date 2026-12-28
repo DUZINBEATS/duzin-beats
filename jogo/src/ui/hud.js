@@ -16,7 +16,7 @@ export const hora = (h) => { const m = Math.floor((((h % 24) + 24) % 24) * 60 + 
 
 export class Hud {
   constructor() {
-    this.nomeCliente = 'Cliente'; this.t = 0; this.saldo = estado.dinheiro; this.fila = []; this.radioAte = 0; this.objResta = 0; this.objT = null; this.avisoAte = 0; this.apAte = 0;
+    this.nomeCliente = 'Cliente'; this.t = 0; this.saldo = estado.dinheiro; this.fila = []; this.radioResta = 0; this.objResta = 0; this.objT = null; this.avisoAte = 0; this.apAte = 0;
     this.baloes = Array.from({ length: 4 }, () => { const e = cria('div.balao'); e.hidden = true; $('baloes').append(e); return { e, ate: 0, quem: null }; });
     this.raiz = $('hud'); this.aneis = { fome: $('v-fome'), aperto: $('v-aperto'), cabeca: $('v-cabeca') }; troca($('dinheiro'), reais(estado.dinheiro)); this.alfinetes = Array.from({ length: 4 }, () => { const e = cria('div.pino', [cria('i'), cria('small')]); e.hidden = true; $('baloes').append(e); return { e, p: null }; });
   }
@@ -53,15 +53,17 @@ export class Hud {
   recados(n) { mostra($('recados'), n); if (n) troca($('recados'), n > 9 ? '9+' : String(n)); }
 
   aviso(texto, seg = 3) { if (this.fila.length < 4 && this.fila[this.fila.length - 1]?.[0] !== texto) this.fila.push([texto, seg]); }
-  radio(quem, texto) { troca($('radio-quem'), this.nome(quem)); troca($('radio-texto'), texto); mostra($('radio'), true); this.radioAte = this.t + 3 + texto.length * 0.045; som.fala(PERSONAGENS[quem]?.tom ?? 220); }
+  radio(quem, texto) { troca($('radio-quem'), this.nome(quem)); troca($('radio-texto'), texto); this.radioResta = 3 + texto.length * 0.045; som.fala(PERSONAGENS[quem]?.tom ?? 220); }
   balao(quem, texto, alt = 2.05, dur = 3) { if (this.baloes.some((b) => b.quem === quem && b.ate > this.t)) return; const b = this.baloes.reduce((m, o) => (o.ate < m.ate ? o : m)); b.quem = quem; b.alt = alt; b.ate = this.t + dur; b.e.textContent = texto; }
   /** Letreiro de quem acabou de entrar na sua história. */
   apresenta(id) { const p = PERSONAGENS[id]; if (!p || estado.celular.vistos['gente-' + id]) return; estado.celular.vistos['gente-' + id] = 1; salva(); this.letreiro(p.nome, p.quem); }
-  letreiro(a, b, seg = 4.5) { troca($('ap-nome'), a); troca($('ap-quem'), b); const e = $('apresenta'); e.hidden = true; void e.offsetWidth; mostra(e, true); this.apAte = this.t + seg; }
+  letreiro(a, b, seg = 3.6) { troca($('ap-nome'), a); troca($('ap-quem'), b); const e = $('apresenta'); e.hidden = true; void e.offsetWidth; mostra(e, true); this.apAte = this.t + seg; }
 
   atualiza(dt, cam, w, h) {
     this.t += dt; if (this.saldo !== estado.dinheiro) { const d = estado.dinheiro - this.saldo; this.saldo = Math.abs(d) < 60 ? estado.dinheiro : Math.round(this.saldo + d * Math.min(1, dt * 5)); troca($('dinheiro'), reais(this.saldo)); }
-    if (this.t > this.avisoAte) { const n = this.fila.shift(); mostra($('aviso'), n); if (n) { troca($('aviso'), n[0]); this.avisoAte = this.t + n[1]; } } if (this.t > this.radioAte) mostra($('radio'), false); if (this.objResta > 0 && !this.raiz.classList.contains('conversa')) this.objResta -= dt; mostra($('obj-texto'), this.objResta > 0); if (this.t > this.apAte) mostra($('apresenta'), false);
+    if (this.t > this.avisoAte) { const n = this.fila.shift(); mostra($('aviso'), n); if (n) { troca($('aviso'), n[0]); this.avisoAte = this.t + n[1]; } } // uma coisa de cada vez no meio da tela: o letreiro da pessoa, depois o recado, depois o que a missão pede
+    const conversa = this.raiz.classList.contains('conversa'), ap = this.t < this.apAte; if (!ap) mostra($('apresenta'), false); if (this.radioResta > 0 && !conversa && !ap) this.radioResta -= dt; const rad = this.radioResta > 0 && !ap; mostra($('radio'), rad);
+    if (this.objResta > 0 && !conversa && !ap && !rad) this.objResta -= dt; mostra($('obj-texto'), this.objResta > 0 && !ap && !rad);
     for (const a of this.alfinetes) { const p = a.p; if (!p) continue; v3.set(p.x, p.y, p.z).project(cam); const some = v3.z > 1 || Math.abs(v3.x) > 1 || Math.abs(v3.y) > 0.96 || this.baloes.some((b) => b.ate > this.t && b.quem && Math.hypot(b.quem.x - p.x, b.quem.z - p.z) < 1); mostra(a.e, !some); if (!some) a.e.style.transform = `translate(${(((v3.x + 1) * w) / 2).toFixed(1)}px,${(((1 - v3.y) * h) / 2).toFixed(1)}px) translate(-50%,-100%)`; }
     for (const b of this.baloes) {
       if (b.ate <= this.t || !b.quem) { mostra(b.e, false); continue; } v3.set(b.quem.x, (b.quem.y ?? 0) + b.alt, b.quem.z).project(cam);

@@ -6,6 +6,7 @@ import { ilumina, pisa, SOL, FORCA_SOMBRA } from '../mundo/luz.js';
 import { pacote, pixels } from '../nucleo/acervo.js';
 import { Panos } from './panos.js';
 import { NEUTRA } from './poses.js';
+import { ALTURA } from './passo.js';
 import { H, BARBA, HEROI, carregaHeroi, HEROI_V, HEROI_OSSOS, HEROI_F, HEROI_COR, HEROI_NORMAL } from './heroi.js';
 export * from './poses.js';
 
@@ -13,6 +14,11 @@ const { sin, cos, min, max } = Math, LARG = 60;
 /** Esqueleto de repouso, em metros (o mesmo de ferramentas/gente/molde.py). */
 export const SK = { quadril: 0.95, cintura: 1.06, peito: 1.19, cabeca: 1.585, ombroY: 1.42, ombroX: [0.187, 0.17], coxaX: 0.095, coxa: 0.432, canela: 0.443, torn: 0.075, braco: 0.262, ante: 0.262, z: -0.01 };
 const ABRE = 0.62, CS = cos(ABRE), SN = sin(ABRE);
+/** Gente de jogo é mais larga que gente de verdade: quanto cada parte engrossa, para os lados e para a frente. A altura fica em passo.js (ALTURA). */
+const LARGO = [ //  quadril       cintura       peito         cabeça          braço         antebraço     mão           coxa          canela        pé
+  [[1.10, 1.08], [1.12, 1.09], [1.08, 1.08], [1.035, 1.035], [1.11, 1.11], [1.10, 1.10], [1.07, 1.07], [1.12, 1.10], [1.10, 1.10], [1.06, 1.03]], // homem
+  [[1.10, 1.08], [1.05, 1.05], [1.05, 1.05], [1.030, 1.030], [1.07, 1.07], [1.06, 1.06], [1.03, 1.03], [1.11, 1.09], [1.07, 1.07], [1.04, 1.02]], // mulher
+];
 const F = { PELE: 48, CARA: 49, CABELO: 50, TINTA: 51, CIMA: 52, BAIXO: 53, PE: 54, CHAO: 55, IRIS: 56 };
 /** Quem é cada rosto: ordem do pacote. Os 12 primeiros são homens. */
 const IRIS = ['#2a180e', '#5a3d1e', '#20130c', '#33200f', '#3a3a34', '#2a190f', '#1f120b', '#1d110b', '#3d2814', '#24150c', '#2d1b10', '#4a3418', '#2a190f', '#4a3318', '#3c2917', '#4a2c12', '#1d110b', '#5d4522', '#26160d', '#5a4a24'];
@@ -29,7 +35,7 @@ function junta(o, p, x, y, z, rx, ry, rz) {
 }
 let gD = null, gBase = 0;
 /** Escreve um osso na ficha da pessoa, já descontando onde a junta fica no molde. */
-function grava(o, m, x, y, z, c = 1, s = 0) { const i = gBase + o * 12; for (let r = 0; r < 12; r += 4) { const a = m[r] * c - m[r + 1] * s, b = m[r] * s + m[r + 1] * c, g = m[r + 2]; gD[i + r] = a; gD[i + r + 1] = b; gD[i + r + 2] = g; gD[i + r + 3] = m[r + 3] - a * x - b * y - g * z; } }
+function grava(o, m, x, y, z, l, c = 1, s = 0, sy = 1) { const i = gBase + o * 12, sx = l[0], sz = l[1]; for (let r = 0; r < 12; r += 4) { const u = m[r] * sx, w = m[r + 1] * sy, a = u * c - w * s, b = u * s + w * c, g = m[r + 2] * sz; gD[i + r] = a; gD[i + r + 1] = b; gD[i + r + 2] = g; gD[i + r + 3] = m[r + 3] - a * x - b * y - g * z; } }
 const k0 = new THREE.Color(), cores = new Map(), lin = (h) => { let c = cores.get(h); if (!c) { k0.set(h); cores.set(h, (c = [k0.r, k0.g, k0.b])); } return c; };
 /** O tom que a gente escolhe é o que se vê; a luz quente do jogo puxa para o laranja, então a tinta entra um pouco mais fria. */
 const tomDePele = (h) => { const c = lin(h), m = (c[0] + c[1] + c[2]) / 3; return [m + (c[0] - m) * 0.80, m + (c[1] - m) * 0.80 + 0.002, m + (c[2] - m) * 0.80]; };
@@ -56,11 +62,11 @@ const VERTICE = (v) => v
   .replace('#include <beginnormal_vertex>', `${OSSOS} vec3 objectNormal = normalize(vec3(dot(gA.xyz, gN), dot(gB.xyz, gN), dot(gC.xyz, gN)));`)
   .replace('#include <begin_vertex>', `vec3 transformed = vec3(dot(gA, vec4(gP, 1.)), dot(gB, vec4(gP, 1.)), dot(gC, vec4(gP, 1.)));
     if (int(osso.w + .5) == ${T.PANO} && extra.w > .001) { // calça: o que estiver acima da barra da camisa, nesta pose, encolhe para dentro dela
-      vec4 a = LER(0), b = LER(1), c = LER(2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/dot(R[0], R[0]); float h = LER(58).w;
+      vec4 a = LER(0), b = LER(1), c = LER(2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/vec3(dot(R[0], R[0]), dot(R[1], R[1]), dot(R[2], R[2])); float h = LER(58).w;
       L.xz = mix(L.xz, vec2(0., .002) + L.xz*vec2(.80, .85), smoothstep(h - .025, h + .02, L.y)*smoothstep(.21, .13, L.z)); transformed = R*L + t; }
     else if (int(osso.w + .5) == ${T.PANO} && osso.x + osso.y + osso.z < .5) { // barra da camisa: olha as duas coxas e sai de dentro delas, para fora do corpo, escorregando um pouco para o joelho
       vec4 cx = LER(58); float g = .04*max(LER(${F.PELE}).w, 0.); vec2 d = normalize(vec2(position.x, position.z + .01));
-      for (int q = 0; q < 2; q++) { float s = q == 0 ? 1. : -1.; int o = q == 0 ? 30 : 39; vec4 a = LER(o), b = LER(o + 1), c = LER(o + 2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/dot(R[0], R[0]);
+      for (int q = 0; q < 2; q++) { float s = q == 0 ? 1. : -1.; int o = q == 0 ? 30 : 39; vec4 a = LER(o), b = LER(o + 1), c = LER(o + 2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/vec3(dot(R[0], R[0]), dot(R[1], R[1]), dot(R[2], R[2]));
         vec2 r = vec2(L.x*s > ${SK.coxaX} ? cx.y : .12, d.y > 0. ? cx.x : cx.z) + g, p = vec2(L.x*s - ${SK.coxaX}, L.z)/r, v = vec2(d.x*s, d.y)/r, p2 = p*p; if (dot(p2, p2) >= 1.) continue;
         float A = dot(v, v), h = dot(p, v), e = (sqrt(max(h*h - A*(dot(p, p) - 1.4142), 0.)) - h)/A; for (int i = 0; i < 2; i++) { vec2 k = p + v*e, k3 = k*k*k; e -= (dot(k3, k) - 1.)/(4.*dot(k3, v)); }
         e = max(e, 0.)*smoothstep(1.03, .93, L.y); L.x += d.x*e; L.z += d.y*e; L.y -= e*.4; transformed = R*L + t; } }
@@ -235,8 +241,9 @@ export class Elenco {
     await this.panos.prepara(async () => { await folga(); }); const h = (this.heroi = await carregaHeroi()); if (h) for (const nome in h.meta.pecas) for (let l = 0; l < h.meta.pecas[nome].lods; l++) this._monta(nome, l, h.meta.pecas[nome], h.v); this.pronto = true; return this;
   }
   _monta(nome, lod, i, v) {
-    const k = `${nome}.${lod}.`, p = v[k + 'p'], n = p.length / 3, g = new THREE.InstancedBufferGeometry(), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), osso = new Uint8Array(n * 4), ex = new Uint8Array(n * 4), o = v[k + 'o'], e = v[k + 'e'], nn = v[k + 'n'], perna = PERNAS.has(nome.slice(0, -1)) ? 1 : 0, cam = i.camada < 0 ? 255 : i.camada; let tipos = 0;
-    for (let j = 0; j < n; j++) { for (let c = 0; c < 3; c++) { pos[j * 3 + c] = p[j * 3 + c] * i.e + i.c[c]; nor[j * 4 + c] = nn[j * 3 + c]; osso[j * 4 + c] = o[j * 3 + c]; } osso[j * 4 + 3] = e[j * 3 + 2]; ex[j * 4] = e[j * 3]; ex[j * 4 + 1] = e[j * 3 + 1]; ex[j * 4 + 2] = cam; ex[j * 4 + 3] = perna; tipos |= 1 << e[j * 3 + 2]; }
+    const k = `${nome}.${lod}.`, p = v[k + 'p'], n = p.length / 3, g = new THREE.InstancedBufferGeometry(), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), osso = new Uint8Array(n * 4), ex = new Uint8Array(n * 4), o = v[k + 'o'], e = v[k + 'e'], nn = v[k + 'n'], perna = PERNAS.has(nome.slice(0, -1)) ? 1 : 0, cam = i.camada < 0 ? 255 : i.camada, avental = nome.startsWith('avental'); let tipos = 0;
+    for (let j = 0; j < n; j++) { for (let c = 0; c < 3; c++) { pos[j * 3 + c] = p[j * 3 + c] * i.e + i.c[c]; nor[j * 4 + c] = nn[j * 3 + c]; osso[j * 4 + c] = o[j * 3 + c]; } osso[j * 4 + 3] = e[j * 3 + 2]; ex[j * 4] = e[j * 3]; ex[j * 4 + 1] = e[j * 3 + 1]; ex[j * 4 + 2] = cam; ex[j * 4 + 3] = perna; tipos |= 1 << e[j * 3 + 2];
+      if (avental) { const q = max(0, min(1, (1.02 - pos[j * 3 + 1]) / 0.14)); pos[j * 3] *= 1 + 0.12 * q; if (pos[j * 3 + 2] > -0.03) pos[j * 3 + 2] += 0.034 * q; } } // a saia do avental cai por fora da coxa
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('uvm', new THREE.BufferAttribute(v[k + 'u'], 2, true)); g.setAttribute('osso', new THREE.BufferAttribute(osso, 4)); g.setAttribute('extra', new THREE.BufferAttribute(ex, 4, true));
     if (v[k + 'd']) { const d = v[k + 'd'], f = new Float32Array(n * 3); for (let j = 0; j < n * 3; j++) f[j] = d[j] * i.d; g.setAttribute('dF', new THREE.BufferAttribute(f, 3)); } if (v[k + 'k']) g.setAttribute('idc', new THREE.BufferAttribute(Float32Array.from(v[k + 'k']), 1)); if (v[k + 'P']) g.setAttribute('uvP', new THREE.BufferAttribute(v[k + 'P'], 2, true)); for (const [q, a] of [['mp', 'mPisca'], ['mb', 'mBoca'], ['mr', 'mRiso']]) if (v[k + q]) { const f = new Float32Array(n * 3), w = v[k + q]; for (let j = 0; j < n * 3; j++) f[j] = w[j] * i[q]; g.setAttribute(a, new THREE.BufferAttribute(f, 3)); } g.setIndex(new THREE.BufferAttribute(v[k + 'i'], 1));
     if (!lod) this._mede(nome, pos, osso, perna); const longe = nome.startsWith('longe'), cabeca = tipos & (1 << T.ROSTO), fios = tipos & ((1 << T.CASCA) | (1 << T.FIO)), q = longe ? this.max : /^heroi/.test(nome) ? 4 : lod ? 72 : 40;
@@ -287,26 +294,33 @@ export class Elenco {
     poe(he ? 'heroi' : 'cabeca', { c1: lin(v.mascara ?? '#0c0c0e'), pano: null, c2: pele, asp: 0.9, c3: pele, met: 0 }); if (he) { poe('heroiCilio', { c1: pele, pano: null, c2: pele, asp: 0.5, c3: pele, met: 0 }); if (volume > 0.002 && !tapa) for (const p of volume > 0.012 ? ['heroiCasca', 'heroiMecha'] : ['heroiCasca']) poe(p, { c1: pele, pano: null, c2: pele, asp: 0.6, c3: pele, met: 0 }); } else if (carta && !(v.mais ?? []).some((x) => x.peca === 'capacete')) poe(carta, { c1: pele, pano: null, c2: pele, asp: 0.5, c3: pele, met: 0 }); else if (volume && !tapa) poe('casca', { c1: pele, pano: null, c2: pele, asp: 0.6, c3: pele, met: 0 });
     for (const x of v.mais ?? []) poe(tem(x.peca), { ...roupa(x, x.pano, 0.7), met: x.met ?? 1 });
     const cab = lin(v.cabelo ?? '#14100f'), tin = lin(v.tinta ?? v.cabelo ?? '#14100f'), d = new Float32Array(44), bota = (t, q, w) => { const i = (t - 48) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = w; };
-    bota(F.PELE, pele, v.corpo ?? 0); bota(F.CARA, [0, 0, id], v.mascara ? 1 : 0); bota(F.CABELO, cab, couro + (v.estampa ? 64 : 0)); bota(F.TINTA, tin, carta ? (v.tinta ? 0.01 : 0) : volume); bota(F.CIMA, c ? lin(c.cor ?? '#888888') : f ? lin(v.top ?? '#17171a') : pele, longa ? 9 : aberta ? 0.02 : 0.17); bota(F.BAIXO, b ? lin(b.cor ?? '#444444') : pele, SK.ombroX[f]); bota(F.PE, s ? lin(s.cor ?? '#3a3a42') : pele, -1); bota(F.IRIS, lin(v.olho ?? IRIS[id]), 0); d[(F.IRIS + 1 - 48) * 4] = !b ? 9 : curta ? (b.peca === 'short' ? 0.78 : b.peca === 'saia' ? 0.6 : 0.47) : 0.05;
+    bota(F.PELE, pele, v.corpo ?? 0); bota(F.CARA, [0, 0, id], v.mascara ? 1 : 0); bota(F.CABELO, cab, couro + (v.estampa ? 64 : 0)); bota(F.TINTA, tin, carta ? (v.tinta ? 0.01 : 0) : volume); bota(F.CIMA, c ? lin(c.cor ?? '#888888') : f ? lin(v.top ?? '#17171a') : pele, longa ? 9 : aberta && c?.peca !== 'cropped' ? 0.02 : 0.17); bota(F.BAIXO, b ? lin(b.cor ?? '#444444') : pele, SK.ombroX[f]); bota(F.PE, s ? lin(s.cor ?? '#3a3a42') : pele, -1); bota(F.IRIS, lin(v.olho ?? IRIS[id]), 0); d[(F.IRIS + 1 - 48) * 4] = !b ? 9 : curta ? (b.peca === 'short' ? 0.78 : b.peca === 'saia' ? 0.6 : 0.47) : 0.05;
     d.set((b && this.medida[tem(b.peca)]) || [0.118, 0.085, 0.1], 40); d[43] = c ? this.medida[tem(c.peca)] || 9 : 9;
     return { d, itens, f, S, longa, k: v.esc ?? (f ? 0.92 : 1), pisca: (this.fio = (this.fio + 2.39) % 6.28), maos: { c1: palma, pano: null, liso: 0, c2: pele, asp: 0.6, c3: pele, met: 0 }, tat: v.tat };
   }
 
   _ossos(l, raiz, p, k, f) {
-    const J = this.J, e = raiz.elements, B = J[0], D = this.d, base = l * LARG * 4, poe = grava; gD = D; gBase = base; const OX = SK.ombroX[f], Q0 = SK.quadril; // raiz vem por colunas
+    const J = this.J, e = raiz.elements, B = J[0], D = this.d, base = l * LARG * 4, poe = grava; gD = D; gBase = base; const OX = SK.ombroX[f], Q0 = SK.quadril, G = LARGO[f], XO = OX * G[2][0], XC = SK.coxaX * G[0][0]; // raiz vem por colunas
     for (let r = 0; r < 3; r++) { B[r * 4] = e[r] * k; B[r * 4 + 1] = e[4 + r] * k; B[r * 4 + 2] = e[8 + r] * k; B[r * 4 + 3] = e[12 + r]; }
-    const H = junta(J[1], B, p.lado, Q0 - p.desce, 0, 0, p.quadY, p.quadZ), Q = junta(J[2], H, 0, 0, 0, p.quadX, 0, 0); poe(0, Q, 0, Q0, 0);
-    const W = junta(J[3], Q, 0, SK.cintura - Q0, SK.z, p.tronco * 0.45, p.giro * 0.4 - p.quadY * 0.5, -p.quadZ * 0.65); poe(1, W, 0, SK.cintura, SK.z);
-    const P = junta(J[4], W, 0, SK.peito - SK.cintura, 0, p.tronco * 0.55, p.giro * 0.6 - p.quadY * 0.5, -p.quadZ * 0.35); poe(2, P, 0, SK.peito, SK.z);
-    poe(3, junta(J[5], P, 0, SK.cabeca - SK.peito, 0.014, p.cabX - (p.tronco + p.quadX) * 0.72, p.cabY, p.cabZ), 0, SK.cabeca, 0.004);
+    const H = junta(J[1], B, p.lado, Q0 - p.desce, 0, 0, p.quadY, p.quadZ), Q = junta(J[2], H, 0, 0, 0, p.quadX, 0, 0); poe(0, Q, 0, Q0, 0, G[0]);
+    const W = junta(J[3], Q, 0, SK.cintura - Q0, SK.z, p.tronco * 0.45, p.giro * 0.4 - p.quadY * 0.5, -p.quadZ * 0.65); poe(1, W, 0, SK.cintura, SK.z, G[1]);
+    const P = junta(J[4], W, 0, SK.peito - SK.cintura, 0, p.tronco * 0.55, p.giro * 0.6 - p.quadY * 0.5, -p.quadZ * 0.35); poe(2, P, 0, SK.peito, SK.z, G[2]);
+    poe(3, junta(J[5], P, 0, SK.cabeca - SK.peito, 0.014, p.cabX - (p.tronco + p.quadX) * 0.72, p.cabY, p.cabZ), 0, SK.cabeca, 0.004, G[3], 1, 0, G[3][0]);
     for (let q = 0; q < 2; q++) {
-      const s = q ? -1 : 1, d = q * 3, om = q ? p.omD : p.omE, ab = (q ? p.abD : p.abE) + (f ? p.folga : 0), g = q ? p.gD : p.gE, ct = q ? p.cotD : p.cotE, ma = q ? p.maoD : p.maoE, bx = s * (OX + SN * SK.braco), by = SK.ombroY - CS * SK.braco;
-      const A = junta(J[6], P, s * OX, SK.ombroY - SK.peito, 0, om, 0, s * ab); poe(4 + d, A, s * OX, SK.ombroY, SK.z, CS, s * SN);
-      const U = g ? junta(J[7], A, 0, 0, 0, 0, -s * g, 0) : A, N = junta(J[8], U, 0, -SK.braco, 0, ct, 0, 0); poe(5 + d, N, bx, by, SK.z, CS, s * SN);
-      poe(6 + d, junta(J[9], N, 0, -SK.ante, 0, ma, 0, 0), s * (OX + SN * (SK.braco + SK.ante)), SK.ombroY - CS * (SK.braco + SK.ante), SK.z, CS, s * SN);
-      const cx = q ? p.cxD : p.cxE, jl = q ? p.jlD : p.jlE, pe = (q ? p.peD : p.peE) ?? max(-0.7, min(0.6, -(cx + jl))), X = junta(J[10], H, s * SK.coxaX, 0, 0, cx, 0, s * (p.abre + (q ? p.lD : p.lE))); poe(10 + d, X, s * SK.coxaX, Q0, 0);
-      const N2 = junta(J[11], X, 0, -SK.coxa, 0, jl, 0, 0); poe(11 + d, N2, s * SK.coxaX, Q0 - SK.coxa, 0); poe(12 + d, junta(J[9], N2, 0, -SK.canela, 0, pe, 0, 0), s * SK.coxaX, SK.torn, 0);
+      const s = q ? -1 : 1, d = q * 3, om = q ? p.omD : p.omE, ab = (q ? p.abD : p.abE) + (q ? p.folgaD : p.folgaE) * (f ? 1 : 0.3), g = q ? p.gD : p.gE, ct = q ? p.cotD : p.cotE, ma = q ? p.maoD : p.maoE, tw = -s * (q ? p.tD : p.tE), bx = s * (OX + SN * SK.braco), by = SK.ombroY - CS * SK.braco;
+      const A = junta(J[6], P, s * XO, SK.ombroY - SK.peito, 0, om, 0, s * ab);
+      const U = g ? junta(J[7], A, 0, 0, 0, 0, -s * g, 0) : A, N = junta(J[8], U, 0, -SK.braco, 0, ct, tw * 0.45, 0), Z = junta(J[9], N, 0, -SK.ante, 0, ma, tw * 0.55, -s * (q ? p.dD : p.dE));
+      if (this.reto) this._reto(A, N, Z, B, s);
+      poe(4 + d, A, s * OX, SK.ombroY, SK.z, G[4], CS, s * SN); poe(5 + d, N, bx, by, SK.z, G[5], CS, s * SN); poe(6 + d, Z, s * (OX + SN * (SK.braco + SK.ante)), SK.ombroY - CS * (SK.braco + SK.ante), SK.z, G[6], CS, s * SN);
+      const cx = q ? p.cxD : p.cxE, jl = q ? p.jlD : p.jlE, pe = (q ? p.peD : p.peE) ?? max(-0.7, min(0.6, -(cx + jl))), X = junta(J[10], H, s * XC, 0, 0, cx, 0, s * (p.abre + (q ? p.lD : p.lE))); poe(10 + d, X, s * SK.coxaX, Q0, 0, G[7]);
+      const N2 = junta(J[11], X, 0, -SK.coxa, 0, jl, 0, 0); poe(11 + d, N2, s * SK.coxaX, Q0 - SK.coxa, 0, G[8]); poe(12 + d, junta(J[9], N2, 0, -SK.canela, 0, pe, 0, 0), s * SK.coxaX, SK.torn, 0, G[9]);
     }
+  }
+  /** Primeira pessoa: a mão fica onde está e o braço sai reto do punho para o canto de baixo da tela, como a gente vê de verdade. Cotovelo e ombro ficam fora do quadro. */
+  _reto(A, N, Z, B, s) {
+    const [dx, dy, dz] = this.reto, y0 = B[0] * s * dx + B[1] * dy + B[2] * dz, y1 = B[4] * s * dx + B[5] * dy + B[6] * dz, y2 = B[8] * s * dx + B[9] * dy + B[10] * dz, k = Math.hypot(y0, y1, y2);
+    let x0 = N[0], x1 = N[4], x2 = N[8]; const j = (x0 * y0 + x1 * y1 + x2 * y2) / (k * k); x0 -= y0 * j; x1 -= y1 * j; x2 -= y2 * j; const h = k / Math.hypot(x0, x1, x2); x0 *= h; x1 *= h; x2 *= h;
+    const z0 = (x1 * y2 - x2 * y1) / k, z1 = (x2 * y0 - x0 * y2) / k, z2 = (x0 * y1 - x1 * y0) / k; for (const [m, l] of [[N, SK.ante], [A, SK.ante + SK.braco]]) { m[0] = x0; m[4] = x1; m[8] = x2; m[1] = y0; m[5] = y1; m[9] = y2; m[2] = z0; m[6] = z1; m[10] = z2; m[3] = Z[3] + y0 * l; m[7] = Z[7] + y1 * l; m[11] = Z[11] + y2 * l; }
   }
   _bota(nome, l, o) {
     const p = this.pecas.get(nome); if (!p || p.n >= p.max) return; const a = p.b.array, i = p.n++ * p.passo; a[i] = l; if (p.passo === 1) return;
@@ -316,7 +330,7 @@ export class Elenco {
   /** p (pose): ver poses.js. `so` = 'bracos' desenha só braços e mãos (primeira pessoa). */
   pessoa(raiz, v, p, so) {
     if (this.n >= this.max || !this.pronto) return; let r = v._r; if (!r) Object.defineProperty(v, '_r', { value: (r = this._receita(v)), enumerable: false, configurable: true, writable: true });
-    const l = this.n++, D = this.d, base = l * LARG * 4; this._ossos(l, raiz, p, r.k, r.f); D.set(r.d, base + 192);
+    const l = this.n++, D = this.d, base = l * LARG * 4; this._ossos(l, raiz, p, r.k * (ALTURA + (1 - ALTURA) * (p.inteiro ?? 0)), r.f); D.set(r.d, base + 192);
     const t = performance.now() * 0.001, i = base + F.CARA * 4; D[i] = p.olhos === 0 ? 1 : max(0, 1 - Math.abs(((t * 0.31 + r.pisca) % 1) - 0.5) * 60) ; D[i + 1] = min(1, p.boca ?? 0); D[base + F.IRIS * 4 + 3] = sin(t * 0.7 + r.pisca * 5) * 0.12 * (sin(t * 0.23 + r.pisca) > 0 ? 1 : 0.2);
     D[base + 57 * 4 + 2] = so ? 1 : 0; const q = base + F.CHAO * 4; for (let k = 0; k < 4; k++) D[q + k] = this.chao[k]; if (!this.longe && this.sombraLigada && (!so || so === 'sombra')) this._bota('sombra' + r.S, l); if (so === 'sombra') return;
     if (r.tat) D[base + F.PE * 4 + 3] = this.panos.pano(r.tat, true); const d = this.dist; if (d > this.raio[1] && !so) { this._bota('longe' + r.S, l); return; }

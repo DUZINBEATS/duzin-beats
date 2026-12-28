@@ -1,6 +1,8 @@
 // O passo: caminhada, trote e pique. No apoio o pé fica preso no chão e a perna é resolvida a partir dele, por isso não
 // patina; no ar a perna segue ângulos de gente correndo de verdade. O resto do corpo vem em poses.js.
 const { sin, cos, max, min, hypot, atan2, acos, PI } = Math, G = PI / 180, COXA = 0.432, CANELA = 0.443, N = 40;
+/** Todo mundo é um tico mais baixo que o molde: a cidade fica grande em volta. O passo encolhe junto, então o pé não patina. */
+export const ALTURA = 0.955;
 const lim = (v, a, b) => max(a, min(b, v)), suave = (x) => { x = lim(x, 0, 1); return x * x * (3 - 2 * x); };
 export const SOLA = [[-0.075, -0.055], [-0.075, 0.125], [-0.06, 0.195]]; // calcanhar, bola e ponta do pé, medidos do tornozelo (y, z)
 
@@ -38,12 +40,12 @@ const PIQUE = jeito({ v: 5.7, T: 0.605, s: 0.268, z0: 0.22, H: 0.897, sobe: 0.02
 
 /** Quanto de cada jeito nesta velocidade. k = tamanho do passo de quem anda devagar. */
 export const M = { a: 1, b: 0, c: 0, k: 1, s: 0.62, L: 1, r: 0, v: -1 };
-export function mede(v) {
-  if (v === M.v) return M; const b = suave((v - 1.9) / 1.2), c = suave((v - 3.45) / 2.05); M.v = v; M.c = c; M.b = b * (1 - c); M.a = 1 - b; M.k = lim(0.3 + 0.7 * (v / 1.5), 0.3, 1.16); M.r = b;
+export function mede(vel) {
+  const v = vel / ALTURA; if (v === M.v) return M; const b = suave((v - 1.9) / 1.2), c = suave((v - 3.45) / 2.05); M.v = v; M.c = c; M.b = b * (1 - c); M.a = 1 - b; M.k = lim(0.3 + 0.7 * (v / 1.5), 0.3, 1.16); M.r = b;
   M.s = M.a * CAMINHA.s + M.b * TROTA.s + c * PIQUE.s; M.L = M.a * CAMINHA.L * M.k + M.b * TROTA.L + c * PIQUE.L; return M;
 }
 /** Quanto a fase anda por segundo (radianos) nesta velocidade: passo do tamanho certo, pé sem patinar. */
-export const passada = (v) => { if (v < 0.02) return 0; const m = mede(v); return (2 * PI * v * m.s) / m.L; };
+export const passada = (v) => { if (v < 0.02) return 0; const m = mede(v); return (2 * PI * v * m.s) / (m.L * ALTURA); };
 
 /** Uma perna. u = posição no ciclo, 0 quando o pé encosta. Escreve coxa, joelho e inclinação do pé em O; devolve se está no chão. */
 export const O = new Float64Array(3);

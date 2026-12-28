@@ -1,17 +1,17 @@
 // Poses: ângulos de cada junta, em radianos. Quem transforma isso em ossos é atores/elenco.js.
 // om = ombro (− é para a frente), ab = braço abrindo, cot = cotovelo (− dobra), cx = coxa (− é para a frente),
-// jl = joelho (+ dobra), lE e lD = uma perna só abrindo para o lado, pe = tornozelo (sem valor: pé plano), g = braço torcendo para dentro.
+// jl = joelho (+ dobra), lE e lD = uma perna só abrindo para o lado, pe = tornozelo (sem valor: pé plano), g = braço torcendo para dentro, t = punho girando (+ palma para baixo), d = punho dobrando para a palma.
 import { alcanca, mede, perna, sola, O, P } from './passo.js';
 export { passada } from './passo.js';
 const { sin, cos, max, min, abs, PI, hypot, atan2, acos, sqrt } = Math, VOLTA = PI * 2;
 
 export const NEUTRA = {
   tronco: 0, giro: 0, quadX: 0, quadY: 0, quadZ: 0, lado: 0, desce: 0, cabX: 0, cabY: 0, cabZ: 0,
-  omE: 0, omD: 0, abE: 0.09, abD: 0.09, gE: 0, gD: 0, cotE: -0.16, cotD: -0.16, maoE: 0, maoD: 0,
-  cxE: 0, cxD: 0, abre: 0.03, lE: 0, lD: 0, jlE: 0, jlD: 0, peE: undefined, peD: undefined, boca: 0, punho: false, celular: false, copo: false, olhos: 1, folga: 0, // folga: quanto quem é mais largo abre o braço para não encostar no corpo
+  omE: 0, omD: 0, abE: 0.09, abD: 0.09, gE: 0, gD: 0, cotE: -0.16, cotD: -0.16, maoE: 0, maoD: 0, tE: 0, tD: 0, dE: 0, dD: 0,
+  cxE: 0, cxD: 0, abre: 0.03, lE: 0, lD: 0, jlE: 0, jlD: 0, peE: undefined, peD: undefined, boca: 0, punho: false, celular: false, copo: false, olhos: 1, folgaE: 0, folgaD: 0, inteiro: 0, // inteiro: 1 = altura do molde (banco, cama, muro e parede foram medidos nela); folga: quanto quem é mais largo abre o braço para não encostar no corpo
 };
 const pose = { ...NEUTRA };
-const limpa = () => Object.assign(pose, NEUTRA);
+const limpa = () => Object.assign(pose, NEUTRA), medido = () => { limpa(); pose.inteiro = 1; };
 const mist = (a, b, t) => a + (b - a) * t, lim = (v, a, b) => max(a, min(b, v));
 
 const assenta = (extra = 0) => { const wE = pose.peE === undefined ? 0 : pose.cxE + pose.jlE + pose.peE, wD = pose.peD === undefined ? 0 : pose.cxD + pose.jlD + pose.peD; pose.desce = 0.95 + min(sola(pose.cxE, pose.jlE, wE), sola(pose.cxD, pose.jlD, wD)) - extra; };
@@ -21,7 +21,7 @@ function parado(t, cansado = 0, ar = t * 1.7) {
   limpa(); const s = sin(ar), k = sin(t * 0.23) > 0 ? 1 : -1, q = min(1, abs(sin(t * 0.23)) * 3.5) * k;
   pose.tronco = 0.015 + 0.012 * s + cansado * (0.14 + 0.035 * s); pose.quadZ = 0.035 * q; pose.lado = 0.018 * q; pose.quadY = 0.05 * q; pose.giro = -0.05 * q;
   pose.jlD = 0.05 + 0.16 * max(0, q); pose.cxD = -0.03 - 0.09 * max(0, q); pose.jlE = 0.05 + 0.16 * max(0, -q); pose.cxE = -0.03 - 0.09 * max(0, -q); pose.abre = 0.04;
-  pose.omE = 0.05 + 0.025 * s; pose.omD = 0.03 - 0.02 * s; pose.abE = pose.abD = 0.11 + 0.008 * s; pose.cotE = -0.22; pose.cotD = -0.26; pose.gE = pose.gD = 0.25;
+  pose.omE = 0.05 + 0.025 * s; pose.omD = 0.03 - 0.02 * s; pose.abE = pose.abD = 0.11 + 0.008 * s; pose.folgaE = pose.folgaD = 0.08; pose.cotE = -0.22; pose.cotD = -0.26; pose.gE = pose.gD = 0.25;
   pose.cabY = sin(t * 0.47) * 0.28 + sin(t * 0.19) * 0.16; pose.cabX = 0.02 * s - cansado * 0.06; pose.peE = -(pose.cxE + pose.jlE); pose.peD = -(pose.cxD + pose.jlD);
   if (cansado) { pose.omE -= 0.05 * cansado * (1 + s); pose.omD -= 0.05 * cansado * (1 + s); pose.abE += 0.05 * cansado * (1 + s); pose.abD += 0.05 * cansado * (1 + s); }
 }
@@ -44,7 +44,7 @@ export function andando(fase, vel, t = 0, op = PADRAO) {
   pose.quadY = -(0.1 * k + 0.12 * b + 0.17 * q) * c; pose.giro = (0.2 * k + 0.3 * b + 0.42 * q) * cos(f - 0.12) * ginga; pose.quadZ = (0.05 * k + 0.055 * b + 0.05 * q) * s * ginga; pose.lado = (0.022 * k + 0.012 * r) * s; pose.tronco = 0.03 * a + 0.11 * b + 0.2 * q; pose.quadX = 0.03 * b + 0.05 * q; pose.abre = 0.02 * a - 0.012 * r;
   const x = cos(f - 0.18), A = 0.36 * k + 0.5 * b + 0.84 * q, base = 0.05 * a + 0.17 * b + 0.1 * q, cot = 0.27 * a + 1.55 * b + 1.56 * q, mola = 0.09 * k + 0.14 * b + 0.3 * q;
   const ab = 0.155 * a + 0.27 * b + 0.24 * q, ab1 = 0.03 * k + 0.05 * b + 0.05 * q, g = 0.2 * a + 0.2 * b + 0.2 * q, g1 = 0.06 * k + 0.15 * b + 0.15 * q; // braço para trás abre e destorce: a mão passa por fora da camisa
-  pose.omE = base + A * x; pose.omD = base - A * x; pose.cotE = -cot + mola * x; pose.cotD = -cot - mola * x; pose.abE = ab + ab1 * x; pose.abD = ab - ab1 * x; pose.gE = g - g1 * x; pose.gD = g + g1 * x; pose.folga = 0.1 * a + 0.09 * r; pose.maoE = pose.maoD = -0.06 * a; pose.punho = r > 0.4;
+  pose.omE = base + A * x; pose.omD = base - A * x; pose.cotE = -cot + mola * x; pose.cotD = -cot - mola * x; pose.abE = ab + ab1 * x; pose.abD = ab - ab1 * x; pose.gE = g - g1 * x; pose.gD = g + g1 * x; pose.folgaE = pose.folgaD = 0.1 * a + 0.09 * r; pose.maoE = pose.maoD = -0.06 * a; pose.punho = r > 0.4;
   pose.cabY = -pose.giro * 0.55 - pose.quadY * 0.4; pose.cabX = 0.012 * cos(2 * f); pose.cabZ = -pose.quadZ * 0.4; if (manco) { pose.quadZ -= 0.09 * manco * max(0, -s); pose.tronco += 0.1 * manco * max(0, -s); }
   if (passo < 1) for (const n of MISTURA) pose[n] = mist(quieto[n], pose[n], passo); return pose;
 }
@@ -78,7 +78,7 @@ function pega(dy, dz, tronco) {
 }
 
 export function pilotando(dir, grau = 0) {
-  limpa(); pose.punho = true;
+  medido(); pose.punho = true;
   const tr = 0.3 - grau * 0.32; pose.quadX = tr * 0.35; pose.tronco = tr * 0.65;
   const [c, j] = alcanca(-0.5, 0.3); pose.cxE = pose.cxD = c; pose.jlE = pose.jlD = j; pose.abre = 0.2; pose.peE = pose.peD = -0.18;
   const [o, k] = pega(-0.27, 0.47, 0); pose.omE = o - tr + dir * 0.16 - grau * 0.1; pose.omD = o - tr - dir * 0.16 - grau * 0.1; pose.cotE = k + dir * 0.18 + grau * 0.2; pose.cotD = k - dir * 0.18 + grau * 0.2;
@@ -87,7 +87,7 @@ export function pilotando(dir, grau = 0) {
 }
 /** giro = ângulo do pedivela. Os pés acompanham o pedal de verdade. */
 export function pedalando(dir, grau = 0, giro = 0, forca = 0) {
-  limpa(); pose.punho = true; const L = 0.17, cy = 0.3 + 0.045 - 0.95 + 0.075 - 0.045, cz = 0.18;
+  medido(); pose.punho = true; const L = 0.17, cy = 0.3 + 0.045 - 0.95 + 0.075 - 0.045, cz = 0.18;
   for (const s of [1, -1]) { const [c, j] = alcanca(cy + cos(giro) * L * s, cz + sin(giro) * L * s - 0.05); if (s > 0) { pose.cxE = c; pose.jlE = j; pose.peE = lim(0.12 - (c + j), -0.5, 0.6); } else { pose.cxD = c; pose.jlD = j; pose.peD = lim(0.12 - (c + j), -0.5, 0.6); } }
   const tr = 0.42 + forca * 0.08 - grau * 0.4; pose.abre = 0.07; pose.quadX = tr * 0.4; pose.tronco = tr * 0.6; pose.quadZ = cos(giro) * 0.04 * (0.4 + forca); pose.lado = cos(giro) * 0.012;
   const [o, k] = pega(-0.3, 0.42, 0); pose.omE = o - tr + dir * 0.16 - grau * 0.1; pose.omD = o - tr - dir * 0.16 - grau * 0.1; pose.abE = pose.abD = 0.2; pose.cotE = k + dir * 0.12 + grau * 0.2; pose.cotD = k - dir * 0.12 + grau * 0.2;
@@ -96,16 +96,16 @@ export function pedalando(dir, grau = 0, giro = 0, forca = 0) {
 }
 /** Ao volante, visto pela janela. */
 export function dirigindo(dir = 0) {
-  limpa(); pose.punho = true; pose.quadX = -0.22; pose.tronco = 0.04; pose.cxE = pose.cxD = -1.36; pose.jlE = pose.jlD = 1.0; pose.abre = 0.1; pose.desce = 0;
+  medido(); pose.punho = true; pose.quadX = -0.22; pose.tronco = 0.04; pose.cxE = pose.cxD = -1.36; pose.jlE = pose.jlD = 1.0; pose.abre = 0.1; pose.desce = 0;
   const [o, k] = pega(-0.16, 0.42, 0); pose.omE = o + 0.2 + dir * 0.25; pose.omD = o + 0.2 - dir * 0.25; pose.cotE = k; pose.cotD = k; pose.abE = pose.abD = 0.1; pose.gE = pose.gD = 0.2; pose.cabY = -dir * 0.35; pose.cabX = 0.05;
   return pose;
 }
-export function garupa() { limpa(); const [c, j] = alcanca(-0.46, 0.3); pose.cxE = pose.cxD = c; pose.jlE = pose.jlD = j; pose.abre = 0.26; pose.tronco = 0.1; pose.omE = pose.omD = -0.75; pose.cotE = pose.cotD = -0.75; pose.gE = pose.gD = 0.7; pose.abE = pose.abD = 0.12; return pose; }
+export function garupa() { medido(); const [c, j] = alcanca(-0.46, 0.3); pose.cxE = pose.cxD = c; pose.jlE = pose.jlD = j; pose.abre = 0.26; pose.tronco = 0.1; pose.omE = pose.omD = -0.75; pose.cotE = pose.cotD = -0.75; pose.gE = pose.gD = 0.7; pose.abE = pose.abD = 0.12; return pose; }
 
 /** Deitado de lado no papelão ou na rede. */
-export function deitado(t = 0) { limpa(); pose.cxE = -0.75; pose.jlE = 1.05; pose.cxD = -0.35; pose.jlD = 0.7; pose.peE = pose.peD = 0.4; pose.omE = -0.9; pose.cotE = -1.6; pose.omD = -1.2; pose.cotD = -1.9; pose.tronco = 0.1 + sin(t * 1.4) * 0.015; pose.cabX = 0.12; return pose; }
+export function deitado(t = 0) { medido(); pose.cxE = -0.75; pose.jlE = 1.05; pose.cxD = -0.35; pose.jlD = 0.7; pose.peE = pose.peD = 0.4; pose.omE = -0.9; pose.cotE = -1.6; pose.omD = -1.2; pose.cotD = -1.9; pose.tronco = 0.1 + sin(t * 1.4) * 0.015; pose.cabX = 0.12; return pose; }
 /** Barriga para cima, na cama. Sai deitando a raiz inteira para trás. */
-export function dormindo(t = 0) { limpa(); pose.tronco = sin(t * 1.1) * 0.012; pose.omE = -0.35; pose.cotE = -1.35; pose.gE = 1.1; pose.abE = 0.35; pose.omD = 0.05; pose.abD = 0.32; pose.cotD = -0.2; pose.cxE = -0.12; pose.jlE = 0.25; pose.peE = pose.peD = 0.35; pose.abre = 0.1; pose.cabY = 0.3; pose.cabX = 0.12; return pose; }
+export function dormindo(t = 0) { medido(); pose.tronco = sin(t * 1.1) * 0.012; pose.omE = -0.35; pose.cotE = -1.35; pose.gE = 1.1; pose.abE = 0.35; pose.omD = 0.05; pose.abD = 0.32; pose.cotD = -0.2; pose.cxE = -0.12; pose.jlE = 0.25; pose.peE = pose.peD = 0.35; pose.abre = 0.1; pose.cabY = 0.3; pose.cabX = 0.12; return pose; }
 export function dancando(t, jeito = 0) {
   limpa(); const w = t * (jeito % 2 ? 5.6 : 4.8), s = sin(w), c = cos(w), k = abs(s);
   pose.cxE = -0.18 - max(0, s) * 0.42; pose.jlE = 0.32 + max(0, s) * 0.62; pose.cxD = -0.18 - max(0, -s) * 0.42; pose.jlD = 0.32 + max(0, -s) * 0.62; pose.quadZ = -s * 0.13; pose.lado = -s * 0.05; pose.quadY = c * 0.16; pose.giro = -c * 0.24;
@@ -115,11 +115,11 @@ export function dancando(t, jeito = 0) {
 }
 export function maosAoAlto(t = 0) { limpa(); pose.omE = pose.omD = -2.75 + sin(t * 9) * 0.02; pose.cotE = pose.cotD = -0.55; pose.abE = pose.abD = 0.42; pose.abre = 0.1; pose.cabX = 0.05; return pose; }
 export function sentado(t = 0) {
-  limpa(); const s = sin(t * 1.6); pose.cxE = -1.46; pose.cxD = -1.52; pose.jlE = 1.42; pose.jlD = 1.5; pose.abre = 0.16; pose.quadX = -0.06; pose.tronco = 0.18 + s * 0.012; pose.omE = -0.62; pose.omD = -0.66; pose.cotE = pose.cotD = -0.78; pose.gE = pose.gD = 0.3; pose.abE = pose.abD = 0.16; pose.cabY = sin(t * 0.7) * 0.42; pose.cabX = 0.04; pose.desce = 0.45; return pose;
+  medido(); const s = sin(t * 1.6); pose.cxE = -1.46; pose.cxD = -1.52; pose.jlE = 1.42; pose.jlD = 1.5; pose.abre = 0.16; pose.quadX = -0.06; pose.tronco = 0.18 + s * 0.012; pose.omE = -0.62; pose.omD = -0.66; pose.cotE = pose.cotD = -0.78; pose.gE = pose.gD = 0.3; pose.abE = pose.abD = 0.16; pose.cabY = sin(t * 0.7) * 0.42; pose.cabX = 0.04; pose.desce = 0.45; return pose;
 }
 export function falando(t) {
   limpa(); const s = sin(t * 1.9), g = sin(t * 2.7), k = max(0, sin(t * 1.1)); pose.tronco = 0.03 + 0.02 * s; pose.quadZ = 0.03; pose.lado = 0.015; pose.jlD = 0.16; pose.cxD = -0.09; pose.jlE = 0.05; pose.cxE = -0.03; pose.abre = 0.07; pose.giro = 0.05 * s;
-  pose.omD = -0.42 - 0.3 * k + g * 0.12; pose.cotD = -1.25 - g * 0.3; pose.gD = 0.55 - 0.7 * k; pose.abD = 0.16 + 0.1 * k; pose.maoD = g * 0.25; pose.omE = -0.12 + 0.2 * max(0, -s); pose.cotE = -0.5 - 0.5 * max(0, -s); pose.gE = 0.5;
+  const e = max(0, -s); pose.omD = -0.24 - 0.34 * k + g * 0.1; pose.cotD = -1.3 - g * 0.25; pose.gD = 0.4 - 0.5 * k; pose.abD = 0.3 + 0.08 * k; pose.tD = -0.75 + 0.45 * g; pose.dD = 0.15 + g * 0.2; pose.omE = 0.02 - 0.12 * e; pose.cotE = -0.42 - 0.75 * e; pose.gE = 0.3; pose.abE = 0.24 + 0.05 * e; pose.tE = -0.7 * e; pose.folgaE = pose.folgaD = 0.06;
   pose.cabX = sin(t * 3.4) * 0.05; pose.cabY = sin(t * 0.8) * 0.12; pose.cabZ = sin(t * 1.3) * 0.05; pose.boca = max(0, sin(t * 11) * 0.3 + sin(t * 17.3) * 0.22); assenta(); return pose;
 }
 export function ouvindo(t) { andando(0, 0, t); pose.cabY = 0; pose.cabX = 0.03 + max(0, sin(t * 0.9) - 0.7) * 0.5 * sin(t * 7); return pose; }
@@ -174,7 +174,7 @@ export function tombado(u, falta, t, voo = 0) {
 /** ... e já cai correndo. */
 export const passandoMuro = (k, alto, v = 4) => mescla(() => saltando(min(k, 0.86), alto), () => andando(0.9 + (k - 0.74) * 3, max(2.4, v)), sv((k - 0.7) / 0.28));
 export function saltando(k, alto = 1) {
-  limpa(); const s = sin(lim(k, 0, 1) * PI), e = sv(k / 0.3), f = sv((k - 0.72) / 0.28), m = e * (1 - f), h = lim(alto, 0.5, 1.4);
+  limpa(); const s = sin(lim(k, 0, 1) * PI), e = sv(k / 0.3), f = sv((k - 0.72) / 0.28), m = e * (1 - f), h = lim(alto, 0.5, 1.4); pose.inteiro = m;
   pose.quadZ = -0.75 * m; pose.cxE = -1.55 * m - 0.25 * (1 - m); pose.jlE = 0.95 * m + 0.35; pose.cxD = -1.15 * m + 0.3 * (1 - e) - 0.3 * f; pose.jlD = 1.25 * m + 0.35; pose.peE = pose.peD = 0.35; pose.abre = 0.1 * m; pose.tronco = 0.28 * m + 0.12; pose.quadX = 0.12 * m; pose.giro = -0.2 * m;
   pose.omD = mist(-0.9, 0.1 - 0.25 * h, sv((k - 0.15) / 0.6)); pose.abD = 0.35 * m + 0.1; pose.cotD = -0.35 * (1 - s) - 0.12; pose.omE = -0.9 * m - 0.2; pose.abE = 0.75 * m + 0.12; pose.cotE = -0.7; pose.cabX = -0.05; pose.cabZ = 0.45 * m; return pose;
 }
@@ -190,7 +190,7 @@ export function entrando(k, lado = 1) {
 }
 /** Sobe num muro: alto > 1.5 pendura e puxa; menor apoia a mão e põe o joelho. */
 export function subindo(k, alto = 1.2) {
-  limpa(); const q = lim((alto - 1.1) / 0.9, 0, 1), e = sv(k / 0.28), p = sv((k - 0.3) / 0.38), f = sv((k - 0.7) / 0.3);
+  limpa(); const q = lim((alto - 1.1) / 0.9, 0, 1), e = sv(k / 0.28), p = sv((k - 0.3) / 0.38), f = sv((k - 0.7) / 0.3); pose.inteiro = e * (1 - f);
   pose.omE = mist(mist(-0.6, -2.75 * q - 1.5 * (1 - q), e), mist(-0.1, 0.25, p), p); pose.omD = pose.omE - 0.12 * (1 - p); pose.cotE = pose.cotD = mist(mist(-0.8, -0.2, e), -0.75, p) * (1 - f) - 0.2 * f; pose.abE = pose.abD = 0.2 + 0.35 * p * (1 - f); pose.gE = pose.gD = 0.5 * p * (1 - f); pose.punho = p < 0.5;
   pose.tronco = 0.1 + 0.55 * p * (1 - f); pose.quadX = 0.25 * p * (1 - f); pose.cabX = -0.35 * (1 - p) * q; pose.cxE = -1.9 * p * (1 - f) - 0.5 * e * (1 - p); pose.jlE = 1.95 * p * (1 - f) + 0.7 * e * (1 - p); pose.cxD = -0.25 * e * (1 - f) - 0.55 * sv((k - 0.55) / 0.2) * (1 - f); pose.jlD = 0.9 * e * (1 - f); pose.peE = pose.peD = 0.25 * (1 - f); pose.abre = 0.12; return pose;
 }
@@ -204,16 +204,16 @@ export function nadando(fase, forte = 0) {
 }
 export function vendendo(t) { andando(0, 0, t); const s = sin(t * 1.3); pose.omE = -0.55 + s * 0.2; pose.cotE = -1.1; pose.gE = 0.5; if (s > 0.35) { pose.omD = -2.2; pose.abD = 0.32 + sin(t * 9) * 0.08; pose.cotD = -0.5; pose.gD = 0; } else { pose.omD = -0.5; pose.cotD = -1.15; pose.gD = 0.55; } pose.cabY = s * 0.5; pose.boca = s > 0.35 ? max(0, sin(t * 12)) * 0.8 : 0; return pose; }
 /** De braços cruzados: segurança, porteiro, patrão. */
-export function bracosCruzados(t) { andando(0, 0, t); pose.omE = -0.5; pose.cotE = -1.72; pose.gE = 1.12; pose.abE = 0.2; pose.omD = -0.42; pose.cotD = -1.66; pose.gD = 1.1; pose.abD = 0.22; pose.maoE = pose.maoD = 0.15; pose.punho = true; return pose; }
+export function bracosCruzados(t) { andando(0, 0, t); braco(0, MAO.cruzaC, 1); braco(1, MAO.cruzaB, 1); return pose; }
 /** Agachado mexendo em alguma coisa (motor, caixa, ração do cachorro). */
 export function agachado(t) { limpa(); pose.cxE = -1.75; pose.jlE = 2.05; pose.cxD = -1.1; pose.jlD = 2.2; pose.peD = 0.75; pose.abre = 0.12; pose.tronco = 0.45; pose.omE = -0.8 + sin(t * 5) * 0.08; pose.omD = -0.95 + sin(t * 6.1) * 0.1; pose.cotE = pose.cotD = -0.7; pose.gE = pose.gD = 0.3; pose.cabX = 0.3; assenta(); return pose; }
 /** Soco e agarrão, para quem for preso ou reagir. k vai de 0 a 1. */
 export function soco(k, lado = 1) { andando(0, 0, 0); const s = sin(min(1, k) * PI); pose.punho = true; pose.giro = -0.45 * s * lado; pose.tronco = 0.12 + 0.1 * s; pose.abre = 0.14; pose.omE = pose.omD = -0.75; pose.cotE = pose.cotD = -1.9; pose.gE = pose.gD = 0.45; if (lado > 0) { pose.omE = -0.75 - 0.72 * s; pose.cotE = -1.9 + 1.7 * s; } else { pose.omD = -0.75 - 0.72 * s; pose.cotD = -1.9 + 1.7 * s; } return pose; }
-export const algemado = (t) => { andando(0, 0, t); pose.omE = pose.omD = 0.62; pose.cotE = pose.cotD = -0.75; pose.gE = pose.gD = 0.95; pose.abE = pose.abD = 0.02; pose.cabX = 0.32; return pose; };
+export const algemado = (t) => { andando(0, 0, t); braco(0, MAO.atras, 1); braco(1, MAO.atras, 1); pose.punho = true; pose.cabX = 0.32; return pose; };
 
 /** Em cima de moto ou bicicleta, mão na manopla e pé no lugar. m = modelo (garagem.js); e = { esterco, grau, roll, forca, giroP }. */
 export function montado(m, { esterco = 0, grau = 0, roll = 0, forca = 0, giroP = null, dir = 0 } = {}) {
-  limpa(); pose.punho = true; const Y = m.piloto.y, Z = m.piloto.z, g = m.guidao, tr = (m.tronco ?? 0.3) + forca * 0.05 + (grau > 0 ? grau * 0.13 : grau * 0.34), q = tr * 0.38, t = tr - q; pose.quadX = q; pose.tronco = t;
+  medido(); pose.punho = true; const Y = m.piloto.y, Z = m.piloto.z, g = m.guidao, tr = (m.tronco ?? 0.3) + forca * 0.05 + (grau > 0 ? grau * 0.13 : grau * 0.34), q = tr * 0.38, t = tr - q; pose.quadX = q; pose.tronco = t;
   pose.quadZ = -roll * 0.12; pose.cabZ = -roll * 0.42; pose.cabY = lim(-dir * 0.42, -0.5, 0.5); pose.cabX = -0.03 - tr * 0.12 + (grau > 0 ? grau * 0.38 : grau * 0.5);
   // ombro no plano do lado: quadril, cintura e peito giram um depois do outro
   const a1 = q, a2 = q + t * 0.45, a3 = tr, sy = 0.95 + cos(a1) * 0.11 + cos(a2) * 0.13 + cos(a3) * 0.23, sz = sin(a1) * 0.11 + sin(a2) * 0.13 + sin(a3) * 0.23 - 0.01;
@@ -237,7 +237,7 @@ export function mescla(a, b, k) {
 }
 /** Sentado na beira da cama, cotovelo no joelho, mão esfregando a cara. */
 export function sonolento(t = 0) {
-  limpa(); const s = sin(t * 1.3), e = sin(t * 7) * 0.05; pose.cxE = -1.22; pose.cxD = -1.3; pose.jlE = 1.02; pose.jlD = 1.12; pose.abre = 0.17; pose.quadX = 0.12; pose.tronco = 0.42 + s * 0.02; pose.cabX = 0.3 + e * 0.4; pose.cabY = e;
+  medido(); const s = sin(t * 1.3), e = sin(t * 7) * 0.05; pose.cxE = -1.22; pose.cxD = -1.3; pose.jlE = 1.02; pose.jlD = 1.12; pose.abre = 0.17; pose.quadX = 0.12; pose.tronco = 0.42 + s * 0.02; pose.cabX = 0.3 + e * 0.4; pose.cabY = e;
   pose.omD = -1.28 + e; pose.cotD = -2.28; pose.gD = 0.78; pose.abD = 0.06; pose.omE = -0.58; pose.cotE = -0.92; pose.gE = 0.35; pose.abE = 0.14; pose.desce = 0.29; pose.olhos = 0.35; return pose;
 }
 /** Levanta o tronco e joga as pernas para fora da cama. */
@@ -248,3 +248,59 @@ export function acordando(k, t = 0) {
 /** Comendo ou bebendo em pé. */
 export function comendo(t) { andando(0, 0, t); const k = max(0, sin(t * 2.2)); pose.omD = -0.55 - 0.75 * k; pose.cotD = -1.45 - 0.75 * k; pose.gD = 0.75; pose.abD = 0.12; pose.omE = -0.35; pose.cotE = -1.2; pose.gE = 0.7; pose.boca = max(0, sin(t * 9)) * 0.35; pose.cabX = 0.1 * k; pose.cabY = 0; return pose; }
 export function perdido(t) { andando(0, 0, t); pose.omE = pose.omD = -1.15; pose.cotE = pose.cotD = -2.15; pose.gE = pose.gD = 0.7; pose.abE = pose.abD = 0.25; pose.cabX = 0.38; pose.tronco = 0.16; return pose; }
+
+// ---------------------------------------------------------------- à toa: o que o corpo faz sozinho quando a gente está parado
+const vai = (n, v, k) => { pose[n] += (v - pose[n]) * k; };
+/** Leva um braço (l: 0 = esquerdo, 1 = direito) até uma posição A = [ombro, abre, torce, cotovelo, gira o punho, dobra o punho, quanto abre no caminho]. A torção chega por último e o braço abre no meio, para a mão não passar por dentro do corpo. */
+const braco = (l, A, k) => {
+  const q = k * k, v = A[6] ? A[6] * sin(PI * k) : 0; if (l) { vai('omD', A[0], k); vai('abD', A[1], k); pose.abD += v; vai('gD', A[2], q); vai('cotD', A[3], k); vai('tD', A[4], q); vai('dD', A[5], k); vai('folgaD', 0, k); } else { vai('omE', A[0], k); vai('abE', A[1], k); pose.abE += v; vai('gE', A[2], q); vai('cotE', A[3], k); vai('tE', A[4], q); vai('dE', A[5], k); vai('folgaE', 0, k); }
+};
+/** Mexida da mão que já está no lugar: ombro, abertura, cotovelo e punho. */
+const mexe = (l, om, ab, cot, d) => { if (l) { pose.omD += om; pose.abD += ab; pose.cotD += cot; pose.dD += d; } else { pose.omE += om; pose.abE += ab; pose.cotE += cot; pose.dE += d; } };
+// posições em que a mão encosta de verdade no alvo, achadas por conta (erro de 1 a 3 mm) com a mão fora do corpo
+const MAO = {
+  cabeca: [-2.43, 0.60, 0.78, -1.57, -0.98, 0.47, 0], nuca: [-2.70, 0.59, 0.61, -2.20, -0.21, 0.53, 0], queixo: [-0.69, 0.22, 0.64, -2.37, -1.02, -0.24, 0.1], nariz: [-1.06, 0.22, 0.59, -2.21, -0.82, -0.39, 0], boca: [-1.23, 0.03, 0.73, -1.94, -1.32, -0.14, 0.1],
+  calor: [-0.19, 0.63, 0.66, -2.02, -0.71, 0.39, 0], relogio: [-0.58, 0.18, 0.95, -1.47, 0.80, 0.18, 0], palma: [-0.13, 0.22, 0.61, -1.19, -1.42, 0.53, 0.1], cruzaB: [-0.73, 0.13, 1.46, -1.41, -0.74, 0.09, 0.1], cruzaC: [-0.82, 0.09, 1.39, -1.56, -0.72, -0.04, 0.1],
+  atras: [0.62, 0.35, 1.16, -1.32, 0.45, 0.10, 0.5], lombar: [0.95, 0.69, 1.00, -1.80, -1.50, -0.52, 0.8], cintura: [0.94, 0.55, 0.24, -1.89, 0.08, -0.56, 0.5], bolso: [0.21, 0.72, 1.07, -1.21, -0.94, -0.40, 0],
+};
+/** Cada gesto: [quanto dura, o que faz]. k = peso (entra e sai macio), u = segundos desde o começo, l = lado, m = +1 no braço direito, −1 no esquerdo. */
+const GESTOS = {
+  olha: [4.8, (k, u, l, m) => { const a = sv(u / 0.55) - sv((u - 1.8) / 0.7), b = sv((u - 2.1) / 0.7) - sv((u - 4) / 0.6), v = (a * 0.95 - b * 0.8) * m; vai('cabY', v, k); vai('giro', v * 0.28, k); vai('cabX', -0.03 + 0.05 * b, k); pose.quadY += v * 0.07 * k; }],
+  cabeca: [3.4, (k, u, l, m) => { const r = sin(u * 19) * sv((u - 0.5) / 0.2) * k; braco(l, MAO.cabeca, k); mexe(l, 0, 0, r * 0.05, r * 0.2); vai('cabX', 0.14, k); vai('cabY', 0.14 * m, k); vai('cabZ', 0.10 * m, k); }],
+  nuca: [3.6, (k, u, l, m) => { const r = sin(u * 7.5) * sv((u - 0.6) / 0.3) * k; braco(l, MAO.nuca, k); mexe(l, r * 0.03, 0, r * 0.05, r * 0.1); vai('cabX', 0.24, k); vai('cabY', 0.2 * m, k); vai('cabZ', 0, k); }],
+  queixo: [5.0, (k, u, l, m) => { const r = sin(u * 5.5) * 0.02 * k; braco(l, MAO.queixo, k); mexe(l, 0, 0, r, r * 3); braco(1 - l, MAO.cruzaB, k); vai('cabX', 0.06, k); vai('cabY', sin(u * 0.9) * 0.12, k); vai('cabZ', 0.06 * m, k); }],
+  nariz: [2.0, (k, u, l, m) => { const r = sin(u * 17) * sv((u - 0.35) / 0.15) * k; braco(l, MAO.nariz, k); mexe(l, 0, r * 0.03, 0, 0); vai('cabX', 0.08, k); vai('cabY', -0.08 * m, k); vai('cabZ', 0, k); }],
+  boceja: [3.6, (k, u, l) => { const q = sv((u - 0.4) / 0.6) * (1 - sv((u - 2.6) / 0.6)); braco(l, MAO.boca, k); vai('cabX', -0.16 * q, k); vai('cabY', 0, k); vai('cabZ', 0, k); vai('tronco', -0.07 * q, k); vai('boca', 0.85 * q, k); if (q > 0.5) pose.olhos = 0; }],
+  calor: [4.0, (k, u, l, m) => { const r = sin(u * 15) * sv((u - 0.5) / 0.2) * (1 - sv((u - 3.2) / 0.3)) * k; braco(l, MAO.calor, k); mexe(l, r * 0.035, 0, r * 0.05, 0); vai('cabX', -0.05, k); vai('cabY', -0.5 * m * sv((u - 0.8) / 0.6), k); vai('boca', 0.28, k); }],
+  relogio: [3.2, (k, u) => { braco(0, MAO.relogio, k); vai('cabX', 0.4, k); vai('cabZ', 0, k); vai('cabY', 0.1, k); pose.cabY += sin(u * 9) * 0.1 * sv((u - 2) / 0.4) * k; }],
+  cintura: [5.6, (k, u) => { braco(0, MAO.cintura, k); braco(1, MAO.cintura, k); vai('tronco', -0.02, k); vai('cabY', sin(u * 1.1) * 0.55, k); pose.quadZ += sin(u * 0.8) * 0.03 * k; }],
+  mao: [5.0, (k, u, l, m) => { braco(l, MAO.cintura, k); vai('cabY', -0.35 * m + sin(u * 0.9) * 0.3, k); vai('quadZ', 0.05 * m, k); vai('lado', 0.02 * m, k); }],
+  bracos: [4.4, (k, u) => { const s = sin((u - 0.2) * 3.2), f = max(0, s), a = max(0, -s); braco(0, [0.05 - 0.85 * f + 0.6 * a, 0.12 + 0.1 * a, 0.2 + 0.25 * f, -0.2 - 0.5 * f - 0.1 * a, 0, 0.1], k); braco(1, [0.05 - 0.8 * f + 0.62 * a, 0.12 + 0.1 * a, 0.2 + 0.2 * f, -0.2 - 0.45 * f - 0.1 * a, 0, 0.1], k); pose.tronco += (0.05 * f - 0.05 * a) * k; vai('cabY', sin(u * 0.8) * 0.4, k); }],
+  lombar: [4.6, (k, u) => { const q = sv((u - 0.6) / 0.7) * (1 - sv((u - 3.3) / 0.6)); braco(0, MAO.lombar, k); braco(1, MAO.lombar, k); vai('tronco', -0.2 * q, k); vai('cabX', -0.22 * q, k); vai('cabY', 0, k); vai('giro', sin((u - 1) * 2.2) * 0.12 * q, k); }],
+  pescoco: [3.8, (k, u) => { vai('cabZ', sin(u * 1.65) * 0.42, k); vai('cabY', 0, k); vai('cabX', 0.05, k); mexe(0, 0.08 * k, 0.05 * k, 0, 0); mexe(1, 0.08 * k, 0.05 * k, 0, 0); }],
+  cruza: [6.0, (k, u, l) => { braco(l, MAO.cruzaC, k); braco(1 - l, MAO.cruzaB, k); vai('cabY', sin(u * 0.9) * 0.5, k); }],
+  atras: [6.0, (k, u) => { braco(0, MAO.atras, k); braco(1, MAO.atras, k); vai('cabY', sin(u * 0.8) * 0.45, k); vai('tronco', -0.03, k); }],
+  bolso: [5.4, (k, u, l) => { braco(l, MAO.bolso, k); vai('cabY', sin(u + 1) * 0.6, k); }],
+  palma: [3.4, (k, u, l, m) => { braco(l, MAO.palma, k); mexe(l, 0, 0, 0, sin(u * 3) * 0.12 * k); vai('cabX', 0.42, k); vai('cabY', -0.14 * m, k); vai('cabZ', 0, k); }],
+  chuta: [2.6, (k, u, l, m) => { const s = sin((u - 0.5) * 7) * sv((u - 0.5) / 0.2) * (1 - sv((u - 1.8) / 0.3)), c = (0.16 + 0.2 * s) * k, j = (0.34 - 0.24 * s) * k; if (l) { pose.cxD -= c; pose.jlD += j; pose.peD = -(pose.cxD + pose.jlD) + 0.3 * k; } else { pose.cxE -= c; pose.jlE += j; pose.peE = -(pose.cxE + pose.jlE) + 0.3 * k; } vai('cabX', 0.4, k); vai('cabY', -0.15 * m, k); }],
+};
+const LISTAS = {
+  solto: ['olha', 'cabeca', 'bracos', 'olha', 'cintura', 'nuca', 'calor', 'cruza', 'olha', 'nariz', 'pescoco', 'bolso', 'boceja', 'chuta', 'olha', 'queixo', 'lombar', 'palma', 'mao', 'atras'],
+  perto: ['nariz', 'mao', 'queixo', 'cruza', 'nuca', 'bolso', 'atras', 'cabeca'],
+  espera: ['olha', 'relogio', 'bracos', 'olha', 'cintura', 'pescoco', 'chuta', 'cruza', 'calor', 'boceja'],
+  senta: ['olha', 'nariz', 'cabeca', 'olha', 'nuca', 'boceja', 'palma'],
+};
+const TEMPO = 6.8, dado = (n, s) => { const v = sin(n * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }, qual = (n, s, t) => Math.floor(dado(n, s) * t);
+/** Soma um gesto na pose que já está pronta. t: há quanto tempo está parado; sem: número da pessoa (cada uma tem o seu ritmo); peso: 0 desliga. */
+export function aToa(t, sem = 0, peso = 1, lista = 'solto') {
+  if (peso < 0.01 || t < 0) return pose; const L = LISTAS[lista], n = Math.floor(t / TEMPO), v = t - n * TEMPO - 0.3 - dado(n, sem + 3) * 0.5; let i = qual(n, sem, L.length); if (n && L[i] === L[qual(n - 1, sem, L.length)]) i = (i + 1) % L.length;
+  const G = GESTOS[L[i]], dur = G[0]; if (v <= 0 || v >= dur) return pose; const l = dado(n, sem + 9) > 0.35 ? 1 : 0; G[1](sv(v / 0.6) * (1 - sv((v - dur + 0.6) / 0.6)) * peso, v, l, l ? 1 : -1); return pose;
+}
+/** Troca de pose sem estalo para quem não é o jogador: guarda a última pose de cada um (o) e mistura com a nova quando a chave muda. */
+export function emenda(o, p, chave, dt, tempo = 0.3) {
+  o.ultima ??= copia(NEUTRA, {}); if (chave !== o.chave) { if (o.chave !== undefined && dt > 0) { o.velha = Object.assign(o.velha ?? {}, o.ultima); o.mist = 1; } o.chave = chave; }
+  if (o.mist > 0) { puxa(o.velha, sv(o.mist)); o.mist -= dt / tempo; } copia(p, o.ultima); return p;
+}
+/** Um gesto só, pelo nome (bancada, testes e cenas). */
+export function gesto(nome, u, l = 1, k = 1) { const G = GESTOS[nome]; G[1](sv(u / 0.6) * (1 - sv((u - G[0] + 0.6) / 0.6)) * k, u, l, l ? 1 : -1); return pose; }
+export const NOMES_GESTO = Object.keys(GESTOS), duraGesto = (n) => GESTOS[n][0];

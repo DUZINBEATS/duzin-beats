@@ -2,7 +2,7 @@
 // em cada fase da passada, andando, trotando e correndo, em homem e em mulher.
 const E = jogo.elenco, geo = (n) => E.pecas.get(n).g.attributes, D = E.d, NY = 40, NA = 36;
 const vai = (o, x, y, z) => { const i = o * 12; return [D[i] * x + D[i + 1] * y + D[i + 2] * z + D[i + 3], D[i + 4] * x + D[i + 5] * y + D[i + 6] * z + D[i + 7], D[i + 8] * x + D[i + 9] * y + D[i + 10] * z + D[i + 11]]; };
-const volta = (o, p) => { const i = o * 12, a = p[0] - D[i + 3], b = p[1] - D[i + 7], c = p[2] - D[i + 11], k = D[i] ** 2 + D[i + 4] ** 2 + D[i + 8] ** 2; return [0, 1, 2].map((q) => (D[i + q] * a + D[i + 4 + q] * b + D[i + 8 + q] * c) / k); };
+const volta = (o, p) => { const i = o * 12, a = p[0] - D[i + 3], b = p[1] - D[i + 7], c = p[2] - D[i + 11]; return [0, 1, 2].map((q) => (D[i + q] * a + D[i + 4 + q] * b + D[i + 8 + q] * c) / (D[i + q] ** 2 + D[i + 4 + q] ** 2 + D[i + 8 + q] ** 2)); };
 const linha = (y) => Math.floor((y - 0.8) / 0.02), gomo = (x, z) => Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * NA) % NA;
 const casca = (peca) => { // até onde a camisa vai, por altura e direção
   const g = geo(peca), p = g.position.array, o = g.osso.array, R = new Float32Array(NY * NA); for (let j = 0; j < p.length / 3; j++) { const w = o[j * 4 + 2] / 255, y = p[j * 3 + 1], k = linha(y); if ((o[j * 4] > 2 && w > 0.5) || (o[j * 4 + 1] > 2 && w < 0.5) || y > 1.36 || k < 0) continue; const q = k * NA + gomo(p[j * 3], p[j * 3 + 2]); R[q] = Math.max(R[q], Math.hypot(p[j * 3], p[j * 3 + 2])); }

@@ -153,7 +153,7 @@ export function banco(x, z, y = relevo(x, z), eixo = 'x', hex = '#c98d52') {
   b(1, 0.24, 1, 0.42, 0.5, hex); for (const s of [-0.8, 0.66]) (X ? m.caixa(x + s, y, z - 0.2, x + s + 0.14, y + 0.42, z + 0.2, CONCRETO) : m.caixa(x - 0.2, y, z + s, x + 0.2, y + 0.42, z + s + 0.14, CONCRETO));
   X ? poeCaixa(x - 1, x + 1, z - 0.24, z + 0.24, y + 0.6) : poeCaixa(x - 0.24, x + 0.24, z - 1, z + 1, y + 0.6);
 }
-export function lixeira(x, z, y = relevo(x, z), hex = '#2f7a4a') { const m = em(x, z).det; m.cil(x, y, z, 0.22, 0.27, 0.75, 9, hex); m.cil(x, y + 0.75, z, 0.29, 0.2, 0.1, 9, escurece(hex, 0.7)); }
+export function lixeira(x, z, y = relevo(x, z), hex = '#2f7a4a') { const m = em(x, z).det; poeCaixa(x - 0.2, x + 0.2, z - 0.2, z + 0.2, y + 0.85); m.cil(x, y, z, 0.22, 0.27, 0.75, 9, hex); m.cil(x, y + 0.75, z, 0.29, 0.2, 0.1, 9, escurece(hex, 0.7)); }
 export function sacos(x, z, y = relevo(x, z), n = 4) { const m = em(x, z).det; for (let k = 0; k < n; k++) m.bolota(x + r.entre(-0.5, 0.5), y + 0.2 + (k > 2 ? 0.28 : 0), z + r.entre(-0.4, 0.4), 0.3, 0.26, 0.3, r.item(['#26252b', '#2f4a73', '#2b2a30']), { det: 1, irreg: 0.2, semente: k + x }); }
 export function mesa(x, z, y, hex, sombra) {
   const m = em(x, z), k = escurece(hex, 0.85); m.bloco(x, y + 0.72, z, 0.75, 0.05, 0.75, hex); m.bloco(x, y + 0.36, z, 0.08, 0.72, 0.08, k); poeCaixa(x - 0.38, x + 0.38, z - 0.38, z + 0.38, y + 0.8);
