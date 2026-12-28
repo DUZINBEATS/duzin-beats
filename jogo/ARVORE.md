@@ -5,17 +5,11 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Teste 5: corrida, mapa grande, celular com conversas, semáforo e multa
+JÁ NO SEU CELULAR ........ Teste 6: bike e moto no jeito do Projeto Grau 2, carro no jeito do GTA 5, câmera que sente
+│                          a velocidade, nada atravessa parede, missão no canto da tela, FPS na bike, corpo mais
+│                          largo, gente que se mexe parada
 │
-AGORA ─ TESTE 6 .......... 🔨 bike e moto sem deitar demais, no jeito do Projeto Grau 2; carro no jeito do GTA 5
-│                          🔨 câmera que afasta e chega perto com a velocidade
-│                          🔨 caixa da missão fora do meio da tela
-│                          🔨 câmera e gente não atravessam parede
-│                          🔨 FPS na bike
-│                          🔨 corpo mais largo e um pouco mais baixo
-│                          🔨 parado: olha para os lados, mexe o braço, coça a cabeça (você e os NPCs)
-│
-DEPOIS ─ TESTE 7 ......... ⬜ rua larga e distância maior, no nível do GTA 5
+AGORA ─ TESTE 7 .......... 🔨 rua larga e distância maior, no nível do GTA 5; o carro fica do tamanho que está
 │
 DEPOIS ─ TESTE 8 ......... 🔨 Represa do Tucano (terreno em números já pronto e guardado) e a paquera
 │
@@ -33,14 +27,14 @@ VILA MARACUJÁ
 │   ├─ ✅ Defeitos das fotos: frase na frente da porta, porta piscando, manchas pretas na rua
 │   ├─ ✅ Fome e banheiro bem mais devagar; câmera mais perto
 │   ├─ ✅ Movimento no padrão GTA 5: a pé, pulo, queda, subir muro, nadar, montar e desmontar
-│   ├─ ✅ Câmera: perto no ombro, média, longe e primeira pessoa; correr sem a tela pular; não atravessa parede no beco
+│   ├─ ✅ Câmera: perto no ombro, média, longe e primeira pessoa; correr sem a tela pular; a câmera e as pessoas não atravessam parede
 │   ├─ ✅ Corrida mais calma; braço e coxa não entram mais na camisa
 │   ├─ ✅ Marca de pneu, fumaça, poeira e respingo
-│   ├─ 🔨 Moto e bike no jeito do Projeto Grau 2: deita pouco devagar, grau no botão e no acelerador, RL no freio da
+│   ├─ ✅ Moto e bike no jeito do Projeto Grau 2: deita pouco devagar, grau no botão e no acelerador, RL no freio da
 │   │     frente, borrachão; carro no jeito do GTA 5. Igual em 1ª e em 3ª pessoa
-│   ├─ 🔨 Câmera com efeito de velocidade: afasta quando acelera, chega perto quando freia
-│   ├─ 🔨 Parado, ele olha para os lados, mexe o braço, coça a cabeça; os NPCs também
-│   ├─ 🔨 FPS na bike: o jogo cai menos e volta mais rápido
+│   ├─ ✅ Câmera com efeito de velocidade: afasta quando acelera, chega perto quando freia (1ª e 3ª pessoa)
+│   ├─ ✅ Parado, ele olha para os lados, mexe o braço, coça a cabeça (18 gestos); os NPCs também
+│   ├─ 🔨 FPS na bike: conserto feito e testado aqui; falta você confirmar no celular
 │   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;
 │         agachar e rolar só com arma na mão; mira primeiro, atira depois
 │
@@ -141,7 +135,7 @@ VILA MARACUJÁ
 │   └─ ⬜ Festa em casa; barra do evento; levar para comer e para casa
 │
 ├─ 10. LUGARES
-│   ├─ ⬜ Cidade no tamanho do GTA 5: avenida larga com canteiro e duas faixas por lado, rua e calçada mais largas,
+│   ├─ 🔨 Cidade no tamanho do GTA 5: avenida larga com canteiro e duas faixas por lado, rua e calçada mais largas,
 │   │     distância maior; gente e carro ficam na proporção certa
 │   ├─ ⬜ Condomínio fechado: portaria, autorização, visita com R$ 100 mil, mansões
 │   └─ 🔨 Represa do Tucano, inspirada em Capitólio: água verde, cânion, cachoeira com ingresso (foto lá rende
@@ -150,7 +144,7 @@ VILA MARACUJÁ
 │
 └─ 11. VISUAL
     ├─ 🔨 Protagonista detalhado; ⬜ tela "quem é você?" com dois protagonistas
-    ├─ 🔨 Corpo mais largo para os lados e um pouco mais baixo, em todo mundo
+    ├─ ✅ Corpo mais largo para os lados e um pouco mais baixo, em todo mundo
     ├─ ⬜ Todo personagem com quem se fala no mesmo capricho; barbearia, tatuagem, roupa
     ├─ ⬜ Motos e carros que faltam
     └─ ⬜ Rua, prédio, céu e mar mais realistas (sem perder o jogo liso)

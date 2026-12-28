@@ -117,7 +117,7 @@ const bico = {
     return [
       { tipo: 'falar', com: 'cida', objetivo: 'Pegue o pedido', falas: [{ quem: 'cida', texto: `Pedido de ${d.nome}, ${d.lugar}. Quentinho, então não demora!` }] },
       { tipo: 'montar', objetivo: 'Pegue a sua condução' },
-      { tipo: 'levar', volta: 1, objetivo: `Entregue para ${d.nome}, ${d.lugar}`, destino: { x: d.x, z: d.z, r: 5.5 }, tempo: Math.round(metros / (jogo.jogador.veiculo?.motorizado || estado.usando !== 'magrela' ? 7 : 5) + 20), carga: { nome: 'Pedido' }, falhaCarga: 'O pedido chegou em pedaços.', falhaTempo: `${d.nome} cansou de esperar e fez um miojo.` },
+      { tipo: 'levar', volta: 1, objetivo: `Entregue para ${d.nome}, ${d.lugar}`, destino: { x: d.x, z: d.z, r: 5.5 }, tempo: Math.round(metros / (jogo.jogador.veiculo?.motorizado || estado.usando !== 'magrela' ? 6.5 : 4.2) + 25), carga: { nome: 'Pedido' }, falhaCarga: 'O pedido chegou em pedaços.', falhaTempo: `${d.nome} cansou de esperar e fritou um ovo.` },
       { tipo: 'falar', com: 'cliente', auto: true, objetivo: 'Entregue o pedido', falas: (x) => [{ quem: 'cliente', texto: x.carga > 75 ? `Opa, chegou quentinho! Valeu, ${EU.nome}.` : 'Chegou meio sacudido, hein? Mas tá valendo.' }] },
     ];
   },

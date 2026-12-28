@@ -9,13 +9,16 @@ npm install
 npm run build        # gera ../public/jogo.html
 npm run teste        # monta e joga sozinho no Chromium (precisa do Playwright)
 node testes/jogar.mjs bolo   # uma parte só
+node testes/ritmo.mjs        # só o controle de quadros por segundo, em telas simuladas de 60 e 120 Hz (menos de 1 s)
 ```
+
+`JOGO=/caminho/jogo.html node testes/jogar.mjs direcao paredes` joga outro arquivo montado. Cada sistema tem o seu roteiro em `testes/roteiros`.
 
 ## Onde fica cada coisa
 
 | Pasta | O que tem |
 | --- | --- |
-| `src/nucleo` | estado salvo, entrada (toque/teclado), som, eventos |
+| `src/nucleo` | estado salvo, entrada (toque/teclado), som, eventos, ritmo dos quadros |
 | `src/mundo` | mapa, ruas, morro, lojas (`comercio.js`), casa, luz, céu, água |
 | `src/atores` | jogador, veículos, trânsito, gente, corpo e poses |
 | `src/missoes` | motor de missões e os arquivos de história (só dados) |
