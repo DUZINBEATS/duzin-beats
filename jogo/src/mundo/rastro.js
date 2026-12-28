@@ -14,7 +14,7 @@ export class Rastro {
     // ------------------------------------------------------------- riscos
     this.p = new Float32Array(RISCOS * 12); this.c = new Uint8Array(RISCOS * 16); const idx = new Uint16Array(RISCOS * 6); for (let i = 0; i < RISCOS; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
     const g = new THREE.BufferGeometry(); this.aP = new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage); this.aC = new THREE.BufferAttribute(this.c, 4, true).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', this.aP); g.setAttribute('color', this.aC); g.setIndex(new THREE.BufferAttribute(idx, 1));
-    this.riscos = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 })); this.riscos.frustumCulled = false; this.riscos.renderOrder = 1; this.n = 0; this.houve = false;
+    this.riscos = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 })); this.riscos.frustumCulled = false; this.riscos.renderOrder = 1; this.riscos.visible = false; this.n = 0; this.houve = false;
     // ------------------------------------------------------------- grãos
     this.g = new Float32Array(GRAOS * D); this.gp = new Float32Array(GRAOS * 3); this.gd = new Float32Array(GRAOS * 4); this.gc = new Float32Array(GRAOS * 3); this.k = 0; this.vivos = 0;
     const h = new THREE.BufferGeometry(), dyn = (a, n) => new THREE.BufferAttribute(a, n).setUsage(THREE.DynamicDrawUsage); this.bP = dyn(this.gp, 3); this.bD = dyn(this.gd, 4); this.bC = dyn(this.gc, 3); h.setAttribute('position', this.bP); h.setAttribute('d', this.bD); h.setAttribute('cor', this.bC); this.escala = { value: 400 };
@@ -52,7 +52,7 @@ export class Rastro {
     if (f < 0.04) { q.vivo = false; return; } if (q.vivo && hypot(x - q.x, z - q.z) < 0.22) return; const ax = x + nx * meia, az = z + nz * meia, bx = x - nx * meia, bz = z - nz * meia, ay = altura(ax, az) + 0.012, by = altura(bx, bz) + 0.012, a = min(1, f) * 165;
     if (q.vivo && hypot(x - q.x, z - q.z) < 2.5) {
       const i = this.n, o = i * 12, p = this.p; this.n = (i + 1) % RISCOS; p[o] = q.ax; p[o + 1] = q.ay; p[o + 2] = q.az; p[o + 3] = q.bx; p[o + 4] = q.by; p[o + 5] = q.bz; p[o + 6] = ax; p[o + 7] = ay; p[o + 8] = az; p[o + 9] = bx; p[o + 10] = by; p[o + 11] = bz;
-      for (let k = 0; k < 4; k++) { this.c[i * 16 + k * 4] = this.c[i * 16 + k * 4 + 1] = this.c[i * 16 + k * 4 + 2] = 9; this.c[i * 16 + k * 4 + 3] = k < 2 ? q.a : a; } this.aP.addUpdateRange(o, 12); this.aP.needsUpdate = true; this.aC.addUpdateRange(i * 16, 16); this.aC.needsUpdate = true;
+      for (let k = 0; k < 4; k++) { this.c[i * 16 + k * 4] = this.c[i * 16 + k * 4 + 1] = this.c[i * 16 + k * 4 + 2] = 9; this.c[i * 16 + k * 4 + 3] = k < 2 ? q.a : a; } this.riscos.visible = true; this.aP.addUpdateRange(o, 12); this.aP.needsUpdate = true; this.aC.addUpdateRange(i * 16, 16); this.aC.needsUpdate = true;
     }
     q.a = q.vivo ? a : 0; q.x = x; q.z = z; q.ax = ax; q.ay = ay; q.az = az; q.bx = bx; q.by = by; q.bz = bz; q.vivo = true;
   }

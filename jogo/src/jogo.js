@@ -61,7 +61,7 @@ export class Jogo {
     this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]); this.mapao = new Mapao(this); this.celular = new Celular(this);
     this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; this.lombadas = LOMBADAS; this.contexto = null; this.rota = null; this.tRota = 0; this.corpos = []; this.meus();
     this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)), (this.fiscal = new Fiscal(this)));
-    this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); this.ambiente.sombra.refaz(); await this._esquenta((f) => anda(0.92 + f * 0.07)); await this._calibra(); anda(1);
+    this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); this.ambiente.sombra.refaz(); await this._esquenta((f) => anda(0.92 + f * 0.07)); cena.updateMatrixWorld(true); cena.matrixWorldAutoUpdate = false; await this._calibra(); anda(1); // daqui em diante só o céu, o sol e o marco da missão mudam de lugar, e cada um avisa quando anda
   }
   /** Desenha tudo uma vez, pequenininho, atrás da capa: shader, textura e malha sobem agora e não no meio da rua. */
   async _esquenta(anda) {

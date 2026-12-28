@@ -26,6 +26,17 @@ export class Ritmo {
   get rotulo() { const [q, d, h] = ESCADA[this.degrau]; return `${round(this.fps)} qps · jogo ${this.js.toFixed(0)} ms${this.placa ? ` · placa ${this.placa.toFixed(0)} ms` : ''} · ${QUALIDADE[q].nome} ${min(d, this.nitidezMax).toFixed(2)}x · tela ${round(1000 / this.T)}${this.travada ? ' (celular travado em 30)' : h < 60 ? ' · 30 firmes' : ''}`; }
   /** Quanto tempo o jogo gastou pensando neste quadro (fora a placa de vídeo). */
   custou(ms) { this.js += (ms - this.js) * 0.05; }
+  /**
+   * Só com o marcador de FPS ligado: quanto a placa de vídeo leva para acabar este quadro. Põe uma bandeira no fim dos
+   * comandos e pergunta, entre uma tarefa e outra, se ela já passou. Conta também o tempo do navegador entregar os comandos.
+   */
+  mira(gl) {
+    if (this.mirando) return; const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; gl.flush(); this.mirando = true;
+    const t0 = performance.now(), canal = (this.canal ??= new MessageChannel()); canal.port1.onmessage = () => {
+      const ms = performance.now() - t0; if (ms < 90 && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED) return canal.port2.postMessage(0);
+      gl.deleteSync(s); this.mirando = false; this.placa = this.placa ? this.placa + (ms - this.placa) * 0.3 : ms;
+    }; canal.port2.postMessage(0);
+  }
 
   /** Guarda a batida da tela. Trava: o aparelho entrega 30 mesmo sem nada para desenhar (economia de bateria, celular quente). */
   _tela(T) { this.T = T; const t = T > 28; if (t !== this.travada) { this.travada = t; this.aoTravar?.(t); } this._passo(); this.zera(); }

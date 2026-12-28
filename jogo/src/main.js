@@ -38,10 +38,10 @@ async function monta() {
   addEventListener('resize', () => jogo.redimensiona()); document.addEventListener('visibilitychange', () => { if (document.hidden && jogo.estadoJogo === 'jogo') jogo.pausa(true); }); addEventListener('pagehide', () => jogo.estadoJogo !== 'capa' && jogo.lembra());
   $('palco').addEventListener('webglcontextlost', (e) => { e.preventDefault(); jogo.pausa(true); }); $('palco').addEventListener('webglcontextrestored', () => { jogo.ambiente.sombra.refaz(); });
 
-  const R = jogo.ritmo, sinal = $('qps'); R.aoTravar = (sim) => { if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return; R.avisou = true; jogo.hud.aviso('Seu celular está segurando o jogo em 30 quadros. No iPhone é o Modo Pouca Energia: desligue em Ajustes > Bateria.', 8); }; jogo.r.setAnimationLoop((agora) => {
+  const R = jogo.ritmo, sinal = $('qps'); R.aoTravar = (sim) => { if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return; R.avisou = true; jogo.hud.aviso('Seu celular está segurando o jogo em 30 quadros. Costuma ser economia de bateria: no iPhone, desligue o Modo Pouca Energia em Ajustes > Bateria.', 8); }; jogo.r.setAnimationLoop((agora) => {
     if (jogo.manual) { R.ult = 0; return; } // os testes assumem o relógio
     if (jogo.mapao.aberto) { jogo.passo(0); R.escuta(agora); entrada.fimDoQuadro(); return; } if (entrada.pulso('pausa')) jogo.pausa(); if (jogo.estadoJogo === 'pausa') { R.escuta(agora); entrada.fimDoQuadro(); return; }
-    R.situa(jogo.jogador.veiculo ? 'roda' : 'pe'); if (jogo.travas) R.sossego(agora); const dt = R.bate(agora); if (!dt) return; const t0 = performance.now(); if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); R.custou(performance.now() - t0); if (estado.opcoes.qps && R.quadros % 20 === 0) troca(sinal, R.rotulo);
+    R.situa(jogo.jogador.veiculo ? 'roda' : 'pe'); if (jogo.travas) R.sossego(agora); const dt = R.bate(agora); if (!dt) return; const t0 = performance.now(); if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); R.custou(performance.now() - t0); if (estado.opcoes.qps) { if (R.quadros % 20 === 0) troca(sinal, R.rotulo); if (R.quadros === 9) R.mira(jogo.r.getContext()); }
   });
 }
 monta();

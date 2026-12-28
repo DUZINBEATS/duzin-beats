@@ -182,18 +182,64 @@ export class Malha {
 }
 
 // ---------------------------------------------------------------- blocos do cenário, com distância de desenho
-export const pedacos = []; // { o: malha, x, z, r, d: até onde se vê, vila, leste: de que lado da serra ele aparece }
 export const NIVEL = { det: 92, base: 470 };
 /** A serra do túnel esconde a vila da represa e a represa da vila: só no meio dela as duas existem ao mesmo tempo. */
 export const SERRA = { x0: 412, x1: 480 };
-/** Mostra só o que está perto o bastante para valer a pena. */
-export function nivelDeDetalhe(x, z, miudo = NIVEL.det, vista = NIVEL.base) {
-  const vila = x < SERRA.x1, leste = x > SERRA.x0;
-  for (let i = 0; i < pedacos.length; i++) { const p = pedacos[i]; if (!((vila && p.vila) || (leste && p.leste))) { p.o.visible = false; continue; } const dx = p.x - x, dz = p.z - z, d = p.r + Math.min(p.d, p.d > 300 ? vista : (p.d * miudo) / NIVEL.det); p.o.visible = dx * dx + dz * dz < d * d; }
+export const lotes = [];
+/** Escolhe o que está perto o bastante para valer a pena. Roda de vez em quando; o que está fora da tela é cortado a cada quadro, no desenho. */
+export function nivelDeDetalhe(x, z, miudo = NIVEL.det, vista = NIVEL.base) { for (const l of lotes) l.escolhe(x, z, miudo, vista); }
+
+const PM = new THREE.Matrix4(), F = new Float64Array(24);
+/** Seis planos do que a câmera vê, com a frente para dentro. */
+export function planos(cam) {
+  const e = PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+  for (let p = 0; p < 6; p++) { const k = p >> 1, s = p & 1 ? -1 : 1, o = p * 4; F[o] = e[3] + s * e[k]; F[o + 1] = e[7] + s * e[4 + k]; F[o + 2] = e[11] + s * e[8 + k]; F[o + 3] = e[15] + s * e[12 + k]; }
 }
-export function registraPedaco(o, d) {
-  const e = o.geometry.boundingSphere, P = o.geometry.attributes.position.array; let a = 1e9, b = -1e9; for (let i = 0; i < P.length; i += 3) { if (P[i] < a) a = P[i]; if (P[i] > b) b = P[i]; }
-  pedacos.push({ o, x: e.center.x, z: e.center.z, r: e.radius, d, vila: d > 1e6 || a < SERRA.x1 - 12, leste: d > 1e6 || b > SERRA.x0 + 8 });
+/** A caixa (x0 y0 z0 x1 y1 z1, a partir de o) aparece nos planos calculados por último? */
+export function aparece(C, o) {
+  for (let p = 0; p < 24; p += 4) if (F[p] * C[F[p] > 0 ? o + 3 : o] + F[p + 1] * C[F[p + 1] > 0 ? o + 4 : o + 1] + F[p + 2] * C[F[p + 2] > 0 ? o + 5 : o + 2] + F[p + 3] < 0) return false;
+  return true;
+}
+
+/**
+ * Tudo que é parado e do mesmo material mora numa malha só; cada bloco do mapa é uma fatia dela, com a miudeza logo depois do grosso.
+ * A cada quadro vão para a placa só as fatias que a câmera vê, da mais perto para a mais longe: é um objeto para o Three.js e um comando por fatia.
+ */
+export class Lote {
+  /**
+   * B: um por bloco do mapa { caixa: [x0 y0 z0 x1 y1 z1], de: primeiro índice, nb, nd: índices do grosso e da miudeza, b, t: [x, z, raio] de cada um }.
+   * d, dd = até que distância aparecem o grosso e a miudeza.
+   */
+  constructor(cena, o, B, { sombra = false, d = NIVEL.base, dd = NIVEL.det } = {}) {
+    const n = B.length; Object.assign(this, { o, n, sombra, d, dd, vistos: 0, C: new Float32Array(n * 6), R: new Float32Array(n * 6), de: new Uint32Array(n), nb: new Uint32Array(n), nd: new Uint32Array(n), lado: new Uint8Array(n), ver: new Uint8Array(n).fill(3), quais: new Uint16Array(n), dist: new Float32Array(n) });
+    B.forEach((b, i) => { this.C.set(b.caixa, i * 6); this.R.set([...b.b, ...b.t], i * 6); this.de[i] = b.de; this.nb[i] = b.nb; this.nd[i] = b.nd; this.lado[i] = (d > 1e6 || b.caixa[0] < SERRA.x1 - 12 ? 1 : 0) | (d > 1e6 || b.caixa[3] > SERRA.x0 + 8 ? 2 : 0); });
+    o.matrixAutoUpdate = false; o.frustumCulled = false; o.userData.lote = this; o.onBeforeRender = (r, c, cam) => this._antes(cam); o.onAfterRender = (r) => this._depois(r); cena.add(o); lotes.push(this);
+  }
+  /** ver: 1 = grosso, 2 = miudeza, 3 = os dois, 0 = nada. */
+  escolhe(x, z, miudo, vista) {
+    const { R, ver, nb, nd } = this, q = miudo / NIVEL.det, D = this.d > 300 ? Math.min(this.d, vista) : this.d * q, E = this.dd * q, lado = (x < SERRA.x1 ? 1 : 0) | (x > SERRA.x0 ? 2 : 0);
+    for (let i = 0, k = 0; i < this.n; i++, k += 6) {
+      if (!(this.lado[i] & lado)) { ver[i] = 0; continue; } const a = R[k] - x, b = R[k + 1] - z, c = R[k + 2] + D, e = R[k + 3] - x, f = R[k + 4] - z, g = R[k + 5] + E;
+      ver[i] = (nb[i] && a * a + b * b < c * c ? 1 : 0) | (nd[i] && e * e + f * f < g * g ? 2 : 0);
+    }
+  }
+  /** Quais fatias esta câmera vê, em ordem de distância. */
+  _antes(cam) {
+    planos(cam); const { C, ver, quais, dist } = this, e = cam.matrixWorld.elements, x = e[12], z = e[14]; let n = 0;
+    for (let i = 0, o = 0; i < this.n; i++, o += 6) {
+      if (!ver[i] || !aparece(C, o)) continue; const dx = x < C[o] ? C[o] - x : x > C[o + 3] ? x - C[o + 3] : 0, dz = z < C[o + 2] ? C[o + 2] - z : z > C[o + 5] ? z - C[o + 5] : 0, d = dx * dx + dz * dz;
+      let k = n++; while (k > 0 && dist[k - 1] > d) { dist[k] = dist[k - 1]; quais[k] = quais[k - 1]; k--; } dist[k] = d; quais[k] = i;
+    }
+    this.vistos = n; if (n) this.o.geometry.setDrawRange(this._ini(quais[0]), this._qtd(quais[0])); else this.o.geometry.setDrawRange(0, 0);
+  }
+  _ini(i) { return this.ver[i] === 2 ? this.de[i] + this.nb[i] : this.de[i]; }
+  _qtd(i) { const v = this.ver[i]; return (v & 1 ? this.nb[i] : 0) + (v & 2 ? this.nd[i] : 0); }
+  /** O Three.js já deixou programa, luz e malha prontos e desenhou a primeira fatia: as outras são um comando cada. */
+  _depois(r) { const gl = r.getContext(), g = this.o.geometry, linha = this.o.isLine; for (let k = 1; k < this.vistos; k++) fatia(r, gl, g, this._ini(this.quais[k]), this._qtd(this.quais[k]), linha); }
+}
+/** Desenha um trecho da malha que já está ligada. */
+export function fatia(r, gl, g, de, n, linha = false) {
+  const modo = linha ? gl.LINES : gl.TRIANGLES, i = g.index; if (i) gl.drawElements(modo, n, i.array.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, de * i.array.BYTES_PER_ELEMENT); else gl.drawArrays(modo, de, n); r.info.update(n, modo, 1);
 }
 
 /** Cenário parado, dividido em blocos: o que está fora da tela não é desenhado, e miudeza só aparece de perto. */
@@ -205,14 +251,17 @@ export class Obra {
     return m;
   }
   entrega(cena, material, { sombra = true, base = NIVEL.base, det = NIVEL.det } = {}) {
-    const poe = (m, d, faz) => {
-      if (!m.v) return;
-      const o = new THREE.Mesh(m.geo(true), material);
-      o.castShadow = faz; o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.parado = true;
-      cena.add(o); registraPedaco(o, d);
-    };
-    for (const m of this.blocos.values()) { poe(m, base, sombra); poe(m.det, det, false); }
-    this.blocos.clear();
+    const L = [...this.blocos.values()].filter((m) => m.v || m.det.v); this.blocos.clear(); if (!L.length) return null;
+    let V = 0, K = 0; for (const m of L) { V += m.v + m.det.v; K += m.k + m.det.k; }
+    const P = new Float32Array(V * 3), N = new Int8Array(V * 4), C = new Uint8Array(V * 4), I = new (V > 65535 ? Uint32Array : Uint16Array)(K), B = []; let v = 0, k = 0;
+    const junta = (m) => { // copia para a malha grande e devolve [x, z, raio] do que copiou
+      const p = m.P, a = v * 3, n = m.v * 3; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i += 3) { const x = p[i], z = p[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; const y = p[i + 1]; if (y < b.caixa[1]) b.caixa[1] = y; if (y > b.caixa[4]) b.caixa[4] = y; }
+      if (!m.v) return [0, 0, 0]; b.caixa[0] = Math.min(b.caixa[0], x0); b.caixa[3] = Math.max(b.caixa[3], x1); b.caixa[2] = Math.min(b.caixa[2], z0); b.caixa[5] = Math.max(b.caixa[5], z1);
+      P.set(p.subarray(0, n), a); C.set(m.C.subarray(0, m.v * 4), v * 4); for (let i = 0, o = v * 4; i < m.v * 4; i++) N[o + i] = Math.round(m.N[i] / 258); for (let i = 0; i < m.k; i++) I[k + i] = m.I[i] + v; v += m.v; k += m.k; m.P = m.N = m.C = m.I = null; return [(x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2];
+    }; let b;
+    for (const m of L) { b = { caixa: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], de: k, nb: m.k, nd: m.det.k }; const d = m.det; b.b = junta(m); b.t = junta(d); B.push(b); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2000);
+    const o = new THREE.Mesh(g, material); o.receiveShadow = true; return new Lote(cena, o, B, { sombra, d: base, dd: det });
   }
 }
 

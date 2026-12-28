@@ -5,7 +5,7 @@ import { pacote } from '../nucleo/acervo.js';
 import { ilumina, SOL, FORCA_SOMBRA } from '../mundo/luz.js';
 import { KITS, pintaKits, CAMADA_LETRAS } from './adesivos.js';
 
-const LARG = 48, F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42 }, { sin, cos, min, max } = Math;
+const LARG = 48, F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42, LADO: 43 }, { sin, cos, min, max } = Math;
 /** Cor (como se vê), aspereza e metal de cada material, na ordem de ferramentas/motos/ligeira.py. */
 export const MATERIAIS = {
   PINTURA: ['#ffffff', 0.2, 0], PINTURA2: ['#ffffff', 0.24, 0], PLASTICO: ['#1b1c1e', 0.6, 0], BRILHO: ['#101113', 0.2, 0.1], BANCO: ['#17171a', 0.72, 0], ALUMINIO: ['#9b9ea2', 0.42, 0.85], CROMADO: ['#d2d6da', 0.12, 1], ACO: ['#8d9195', 0.3, 1], MOTOR: ['#54575b', 0.5, 0.75], BORRACHA: ['#1a1a1b', 0.88, 0], ARO: ['#ffffff', 0.3, 0.35], FAROL: ['#c9d0d6', 0.07, 0.35], PISCA: ['#d98a35', 0.12, 0.1], LANTERNA: ['#b0141a', 0.16, 0], ESPELHO: ['#dfe6ea', 0.03, 1], CABO: ['#141416', 0.66, 0], ESCAPE: ['#212225', 0.46, 0.55], LAMPADA: ['#ffe9c4', 0.2, 0], QUADRO: ['#141517', 0.38, 0.2], CORRENTE: ['#6d6355', 0.45, 0.85], PAINEL: ['#0b0f16', 0.1, 0], ADESIVO: ['#ffffff', 0.3, 0], VIDRO: ['#15191c', 0.05, 0.1], PLACA: ['#e8e9e6', 0.5, 0], TECIDO: ['#3b3d42', 0.95, 0], TUBO: ['#c5c9cd', 0.16, 1], SIRENE: ['#ffffff', 0.12, 0], LONA: ['#ffffff', 0.86, 0], ESTOFADO: ['#ffffff', 0.55, 0], ACRILICO: ['#4d6f7d', 0.06, 0.45],
@@ -32,16 +32,16 @@ const DECL = `uniform highp sampler2D fichas; attribute vec4 q; attribute float 
 const OSSO = `fL = int(linha + .5); { int g = int(q.z + .5)*3; fA = FICHA(g); fB = FICHA(g+1); fC = FICHA(g+2); }`;
 const VERTICE = (v) => v
   .replace('#include <common>', `#include <common>\n${DECL}\n uniform vec4 pal[${ORDEM.length}]; uniform float met[${ORDEM.length}];
-    flat varying vec4 vPal, vLz, vK1, vK2; flat varying vec3 vMt; varying vec3 vO, vNo; varying vec2 vUv2; varying float vOc;`)
+    flat varying vec4 vPal, vLz, vK1, vK2; flat varying vec3 vMt; varying vec3 vO, vNo; varying vec2 vUv2, vAd; varying float vOc;`)
   .replace('#include <beginnormal_vertex>', `${OSSO} vec3 objectNormal = vec3(dot(fA.xyz, normal), dot(fB.xyz, normal), dot(fC.xyz, normal));`)
   .replace('#include <begin_vertex>', `vec3 transformed = vec3(dot(fA, vec4(position, 1.)), dot(fB, vec4(position, 1.)), dot(fC, vec4(position, 1.)));
     { int m = int(q.y + .5); vPal = pal[m]; vMt = vec3(met[m], float(m), q.z); vec4 c1 = FICHA(${F.COR1}), c2 = FICHA(${F.COR2}), c3 = FICHA(${F.COR3});
       if (m == ${ID.PINTURA} || m == ${ID.LONA}) vPal.rgb = c1.rgb; else if (m == ${ID.PINTURA2} || m == ${ID.ESTOFADO}) vPal.rgb = c2.rgb; else if (m == ${ID.ARO}) vPal.rgb = c3.rgb;
-      vLz = FICHA(${F.LUZ}); vK1 = FICHA(${F.KITA}); vK2 = FICHA(${F.KITB}); vK2.w = c1.w; vO = position; vNo = normal; vUv2 = uvm; vOc = q.x/255.; }`);
+      vLz = FICHA(${F.LUZ}); vK1 = FICHA(${F.KITA}); vK2 = FICHA(${F.KITB}); vK2.w = c1.w; vO = position; vNo = normal; vUv2 = uvm; vOc = q.x/255.; vec4 lado = FICHA(${F.LADO}); vAd = vec2((position.z - lado.x)/(lado.y - lado.x), (position.y - lado.z)/(lado.w - lado.z)); }`);
 const FRAGMENTO = (f) => f
   .replace('#include <common>', `#include <common>
-    precision highp sampler2DArray; uniform sampler2DArray kits; uniform vec4 lado;
-    flat varying vec4 vPal, vLz, vK1, vK2; flat varying vec3 vMt; varying vec3 vO, vNo; varying vec2 vUv2; varying float vOc;
+    precision highp sampler2DArray; uniform sampler2DArray kits;
+    flat varying vec4 vPal, vLz, vK1, vK2; flat varying vec3 vMt; varying vec3 vO, vNo; varying vec2 vUv2, vAd; varying float vOc;
     #ifdef COM_PAINEL
       uniform sampler2D painel;
     #endif
@@ -50,7 +50,7 @@ const FRAGMENTO = (f) => f
   .replace('#include <color_fragment>', `
     int mt = int(vMt.y + .5); diffuseColor.rgb = vPal.rgb; float asp = vPal.w, mtl = vMt.x;
     if (mt <= ${ID.PLASTICO} && vK1.w > -.5 && abs(vNo.x) > .22) { // adesivo: desenho de lado inteiro, cada lado com a sua metade da folha
-      float e = vO.x > 0. ? 1. : 0.; vec2 u = vec2(e > .5 ? (lado.y - vO.z)/(lado.y - lado.x) : (vO.z - lado.x)/(lado.y - lado.x), (vO.y - lado.z)/(lado.w - lado.z)); u.y = clamp(u.y, .004, .996)*.5 + .5*e;
+      float e = vO.x > 0. ? 1. : 0.; vec2 u = vec2(e > .5 ? 1. - vAd.x : vAd.x, vAd.y); u.y = clamp(u.y, .004, .996)*.5 + .5*e;
       vec2 k = texture(kits, vec3(u, vK1.w)).rg*smoothstep(.22, .4, abs(vNo.x)); diffuseColor.rgb = mix(mix(diffuseColor.rgb, vK1.rgb, k.r), vK2.rgb, k.g); if (mt == ${ID.PLASTICO}) asp = mix(asp, .3, max(k.r, k.g));
     }
     #ifndef LONGE
@@ -95,7 +95,7 @@ let gD = null, gR = null, gB = 0; // ficha, raiz e começo da linha do veículo 
 /** Grupo g da malha (guidão, roda, porta…) = raiz · M. */
 function grupo(g, M) { const o = gB + g * 12, D = gD, R = gR; for (let r = 0; r < 12; r += 4) { const x = R[r], y = R[r + 1], z = R[r + 2]; D[o + r] = x * M[0] + y * M[4] + z * M[8]; D[o + r + 1] = x * M[1] + y * M[5] + z * M[9]; D[o + r + 2] = x * M[2] + y * M[6] + z * M[10]; D[o + r + 3] = x * M[3] + y * M[7] + z * M[11] + R[r + 3]; } }
 function tinta(t, c, w) { const o = gB + t * 4; gD[o] = c[0]; gD[o + 1] = c[1]; gD[o + 2] = c[2]; gD[o + 3] = w; }
-const PARADAS = [0, 0, 0, 0];
+const PARADAS = [0, 0, 0, 0], LADO = [-1.05, 1.05, 0.02, 1.2]; // LADO: que retângulo do lado do veículo a folha de adesivo cobre (z de trás, z da frente, y de baixo, y de cima)
 
 export class Frota {
   constructor(cena, envMap, { max: n = 96 } = {}) {
@@ -104,10 +104,11 @@ export class Frota {
     this.envMap = envMap; this.modelos = new Map(); this.pecas = []; this.raio = [7, 26]; this.tmp = Array.from({ length: 4 }, M34); this.R = M34(); this.frustum = new THREE.Frustum(); this.esf = new THREE.Sphere(); this.corta = false;
     this.mSombra = new THREE.ShaderMaterial({ uniforms: { sol: { value: SOL }, fichas: this.u.fichas, forca: FORCA_SOMBRA }, vertexShader: SOMBRA_V, fragmentShader: 'uniform float forca; varying float vF; void main(){ if (vF*forca < .02) discard; gl_FragColor = vec4(.035,.03,.05, .55*vF*forca); }', transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
   }
-  _material(info, nivel, comPainel) {
-    const longe = nivel >= 2, m = longe ? new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ envMap: this.envMap, envMapIntensity: 1, side: THREE.DoubleSide });
+  /** Um material por distância, o mesmo para todos os modelos: trocar de material custa mais que trocar de malha. */
+  _material(nivel, comPainel) {
+    const longe = nivel >= 2, nome = 'frota' + (longe ? 'L' : '') + (comPainel ? 'P' : ''), feito = (this._mats ??= {})[nome]; if (feito) return feito; const m = longe ? new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ envMap: this.envMap, envMapIntensity: 1, side: THREE.DoubleSide });
     m.defines = { ...(m.defines ?? {}), ...(longe ? { LONGE: 1 } : {}), ...(comPainel ? { COM_PAINEL: 1 } : {}) };
-    return ilumina(m, { vertice: (v) => VERTICE(v).replace(DECL, DECL + ' attribute vec2 uvm;'), fragmento: FRAGMENTO, uniforms: { ...this.u, lado: { value: new THREE.Vector4(...(info.lado ?? [-1.05, 1.05, 0.02, 1.2])) } }, chave: 'frota' + (longe ? 'L' : '') + (comPainel ? 'P' : '') });
+    return (this._mats[nome] = ilumina(m, { vertice: (v) => VERTICE(v).replace(DECL, DECL + ' attribute vec2 uvm;'), fragmento: FRAGMENTO, uniforms: this.u, chave: nome }));
   }
   /** Abre um pacote de veículos embutido na página. */
   carrega(id) {
@@ -118,7 +119,7 @@ export class Frota {
         const k = `${nome}.${q}.`, p = v[k + 'p'], n = p.length / 3, pos = new Float32Array(p.length), qv = v[k + 'q'], g = new THREE.InstancedBufferGeometry(), g4 = new Uint8Array(n * 4); for (let i = 0; i < p.length; i++) pos[i] = p[i] * info.passo + info.centro[i % 3]; for (let i = 0; i < n; i++) { g4[i * 4] = qv[i * 3]; g4[i * 4 + 1] = qv[i * 3 + 1]; g4[i * 4 + 2] = qv[i * 3 + 2]; }
         const nor = v[k + 'n'], n4 = new Int8Array(n * 4); for (let i = 0; i < n; i++) { n4[i * 4] = nor[i * 3]; n4[i * 4 + 1] = nor[i * 3 + 1]; n4[i * 4 + 2] = nor[i * 3 + 2]; }
         g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n4, 4, true)); g.setAttribute('q', new THREE.BufferAttribute(g4, 4)); g.setAttribute('uvm', new THREE.BufferAttribute(v[k + 'u'], 2, true)); g.setIndex(new THREE.BufferAttribute(v[k + 'i'], 1));
-        niveis.push(this._peca(g, this._material(info, q, q === 0)));
+        niveis.push(this._peca(g, this._material(q, q === 0)));
       }
       const s = new THREE.InstancedBufferGeometry(), u = niveis.at(-1).g; for (const a of ['position', 'q']) s.setAttribute(a, u.attributes[a]); s.setIndex(u.index); const somb = this._peca(s, this.mSombra); somb.o.renderOrder = 1; somb.o.receiveShadow = false;
       this.modelos.set(nome, { nome, info, niveis, sombra: somb });
@@ -141,7 +142,7 @@ export class Frota {
     if (this.corta) { this.esf.center.set(w[12], w[13] + 0.6, w[14]); this.esf.radius = m.info.raio ?? 1.6; if (!this.frustum.intersectsSphere(this.esf)) return -1; }
     const l = this.n++, D = this.d, b = l * LARG * 4, i = m.info; gD = D; gR = R; gB = b; if (i.carro) this._carro(i, e, grupo); else this._moto(i, e, grupo);
     const K = KITS[e.kit]; tinta(F.COR1, this._cor(e.cor ?? '#a50d0c'), e.sujo ?? 0.25); tinta(F.COR2, this._cor(e.cor2 ?? '#111214'), 0); tinta(F.COR3, this._cor(e.aro ?? '#141416'), 0); tinta(F.KITA, this._cor(e.kitA ?? K?.a ?? '#ffffff'), K ? K.camada : -1); tinta(F.KITB, this._cor(e.kitB ?? K?.b ?? '#111111'), 0);
-    const o = b + F.LUZ * 4; D[o] = e.farol ?? 0; D[o + 1] = e.freio ?? 0; D[o + 2] = e.seta ?? 0; D[o + 3] = e.sirene ?? 0; const c = b + F.CHAO * 4; if (chao) for (let k = 0; k < 4; k++) D[c + k] = chao[k]; else D[c + 3] = 0;
+    D.set(i.lado ?? LADO, b + F.LADO * 4); const o = b + F.LUZ * 4; D[o] = e.farol ?? 0; D[o + 1] = e.freio ?? 0; D[o + 2] = e.seta ?? 0; D[o + 3] = e.sirene ?? 0; const c = b + F.CHAO * 4; if (chao) for (let k = 0; k < 4; k++) D[c + k] = chao[k]; else D[c + 3] = 0;
     const nv = min(m.niveis.length - 1, dist < this.raio[0] ? 0 : dist < this.raio[1] ? 1 : 2), p = m.niveis[nv]; p.a.array[p.n++] = l; if (chao && chao[3] > 0.02) m.sombra.a.array[m.sombra.n++] = l; return nv;
   }
   _cor(hex) { return ((this._cores ??= new Map()).get(hex)) ?? (this._cores.set(hex, lin(hex)), this._cores.get(hex)); }

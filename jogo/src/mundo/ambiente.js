@@ -173,7 +173,7 @@ export function criaAmbiente(cena, r) {
       this.hora = h; this.dia = poeSol(h); luzDaHora(h, E);
       u.zen.value = E.zen; u.meio.value = E.meio; u.hor.value = E.hor; u.halo.value = E.halo; u.nuv.value = E.nuv; u.somb.value = E.somb;
       cena.fog.color.copy(E.nev); LUZ.brilho.value.set(E.halo.r, E.halo.g, E.halo.b).multiplyScalar(this.dia ? 0.5 : 0.12); LUZ.noite.value = E.noite;
-      perto.position.copy(SOL).multiplyScalar(100); perto.color.copy(E.sol); perto.intensity = E.fs; longe.color.copy(E.sol); hemi.color.copy(E.alto); hemi.groundColor.copy(E.baixo); hemi.intensity = E.fh; r.toneMappingExposure = E.exp;
+      perto.position.copy(SOL).multiplyScalar(100); perto.updateMatrixWorld(); perto.color.copy(E.sol); perto.intensity = E.fs; longe.color.copy(E.sol); hemi.color.copy(E.alto); hemi.groundColor.copy(E.baixo); hemi.intensity = E.fh; r.toneMappingExposure = E.exp;
       // na troca do sol pela lua ninguém tem sombra: assim ela não pula de lado
       const troca = limita(Math.min(Math.abs(h - 5.4), Math.abs(h - 18.35)) / 0.45, 0, 1); perto.shadow.intensity = 0.94 * troca; perto.intensity *= 0.25 + 0.75 * troca; forcaDaSombra(troca * (this.dia ? 1 : 0.75));
       reflexoDoCeu.ceuAlto.value.copy(E.meio).lerp(E.zen, 0.25); reflexoDoCeu.ceuBaixo.value.copy(E.hor);

@@ -95,7 +95,7 @@ export const PERSONAGENS = {
     solta: ['“A água bate no deque / igual saudade no peito. / Sem pulseira, meu amigo, / não tem jeito.”', '“Grande é o mar, disse a gota. / Grande sou eu, disse o porteiro.” Ainda tô mexendo nessa.', 'Eu nunca bati em ninguém. Nunca precisou.'],
   },
   tati: {
-    nome: 'Tati da Pulseira', curto: 'Tati', quem: 'Vende a pulseira do Boia Bar. Já viu de tudo e não achou graça em nada.', tom: 255, x: 693.9, z: 17.5, yaw: 0, gosta: ['silêncio', 'chiclete'],
+    nome: 'Tati da Pulseira', curto: 'Tati', quem: 'Vende a pulseira do Boia Bar. Já viu de tudo e não achou graça em nada.', tom: 255, x: 693.9, z: 17.55, yaw: 0, gosta: ['silêncio', 'chiclete'],
     v: { rosto: 'moca2', pele: '#c9a287', cabelo: '#2a1a12', corte: 'coque', corpo: 0.15, cima: cima('camiseta', '#12333a'), baixo: jeans('#2c3542'), pe: { peca: 'tenis', cor: '#2a2b2f', cor2: '#8a867c' } },
     solta: ['Pulseira.', 'Não, não tem meia. Nem pra estudante, nem pra coitado.', 'Se perder a pulseira, paga outra. Se perder a dignidade, aí é de graça.'],
   },

@@ -53,12 +53,12 @@ export class Setas {
   constructor(cena) {
     const f = new THREE.Shape([[-0.75, -0.55], [0, 0.25], [0.75, -0.55], [0.75, 0.1], [0, 0.9], [-0.75, 0.1]].map((p) => new THREE.Vector2(...p)));
     const g = new THREE.ShapeGeometry(f).rotateX(-Math.PI / 2).rotateY(Math.PI);
-    this.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }), MAX);
+    this.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), MAX);
     this.m.frustumCulled = false; this.m.count = 0; this.m.renderOrder = 3; cena.add(this.m);
     this.o = new THREE.Object3D(); this.o.rotation.order = 'YXZ';
   }
   atualiza(pontos, t) {
-    this.m.count = 0; if (!pontos) return;
+    this.m.count = 0; this.m.visible = false; if (!pontos) return;
     let falta = 6 + ((t * 5) % PASSO), n = 0;
     for (let i = 1; i < pontos.length && n < MAX; i++) {
       const a = pontos[i - 1], b = pontos[i], l = comp(a, b); if (l < 0.01) continue;
@@ -71,7 +71,7 @@ export class Setas {
       }
       falta -= l;
     }
-    this.m.count = n; this.m.instanceMatrix.needsUpdate = true;
+    this.m.count = n; this.m.visible = n > 0; this.m.instanceMatrix.needsUpdate = true;
   }
 }
 
@@ -79,7 +79,7 @@ export class Setas {
 export class Marco {
   constructor(cena) {
     this.g = new THREE.Group(); this.g.visible = false; cena.add(this.g);
-    const mat = new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const mat = new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false });
     this.anel = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.1, 24, 1, true), mat); this.anel.position.y = 0.55;
     this.feixe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 60, 8, 1, true), mat.clone()); this.feixe.position.y = 30; this.feixe.material.opacity = 0.2;
     this.joia = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), new THREE.MeshLambertMaterial({ color: '#ffd23f', emissive: '#7a5200' }));
@@ -90,6 +90,6 @@ export class Marco {
     if (!this.g.visible) return;
     this.joia.position.y = this.alt + Math.sin(t * 2.6) * 0.14; this.joia.rotation.y = t * 1.8;
     const d = Math.hypot(cam.position.x - this.g.position.x, cam.position.z - this.g.position.z);
-    this.feixe.visible = d > 14; this.feixe.scale.x = this.feixe.scale.z = 1 + d * 0.02;
+    this.feixe.visible = d > 14; this.feixe.scale.x = this.feixe.scale.z = 1 + d * 0.02; this.g.updateMatrixWorld();
   }
 }

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { K, r } from './pecas.js';
 import { materialCenario } from './texturas.js';
 import { pintaMapasDeLuz } from './luz.js';
-import { registraPedaco } from './malha.js';
+import { Lote } from './malha.js';
 import { chao } from './chao.js';
 import { marcas, encostados } from './rua.js';
 import { naPlanta, noMundo } from './medida.js';
@@ -30,10 +30,12 @@ const PASSOS = [
 
 /** Fios em pedaços: de longe somem, para não virarem chuvisco na tela. */
 function entregaFios(cena) {
-  const lotes = new Map(); for (const f of K.fios) { const k = Math.floor(f[0] / 90) * 4096 + Math.floor(f[2] / 90); let l = lotes.get(k); if (!l) lotes.set(k, (l = [])); l.push(...f); }
+  const partes = new Map(); let n = 0; for (const f of K.fios) { const k = Math.floor(f[0] / 90) * 4096 + Math.floor(f[2] / 90); let l = partes.get(k); if (!l) partes.set(k, (l = [])); l.push(...f); n += f.length; }
   const mat = new THREE.LineBasicMaterial({ color: '#2f2c33', transparent: true, opacity: 0.75 });
   mat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.a *= smoothstep(150., 25., vFogDepth);'); };
-  for (const l of lotes.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); g.computeBoundingSphere(); const o = new THREE.LineSegments(g, mat); o.matrixAutoUpdate = false; cena.add(o); registraPedaco(o, 150); }
+  const P = new Float32Array(n), B = []; let k = 0;
+  for (const l of partes.values()) { const c = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < l.length; i++) { const e = i % 3; if (l[i] < c[e]) c[e] = l[i]; if (l[i] > c[e + 3]) c[e + 3] = l[i]; } P.set(l, k); B.push({ caixa: c, de: k / 3, nb: l.length / 3, nd: 0, b: [(c[0] + c[3]) / 2, (c[2] + c[5]) / 2, Math.hypot(c[3] - c[0], c[5] - c[2]) / 2], t: [0, 0, 0] }); k += l.length; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2000); new Lote(cena, new THREE.LineSegments(g, mat), B, { d: 150 });
 }
 
 /** Constrói a vila inteira. aoAndar(fração) é chamado entre um passo e outro. */

@@ -3,7 +3,7 @@
 // e entra no lugar do outro quando fica pronto. `perto` é nítido e segue o jogador; `longe` cobre a vila toda.
 import * as THREE from 'three';
 import { SOL } from './luz.js';
-import { pedacos } from './malha.js';
+import { lotes, planos, aparece, fatia } from './malha.js';
 import { VILA_X1 } from './mapa.js';
 import { limita } from '../nucleo/util.js';
 
@@ -17,7 +17,7 @@ function alvo(n) {
   d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return { t, m: new THREE.Matrix4(), sol: new THREE.Vector3(), x: 1e9, z: 1e9 };
 }
 
-/** Um mapa na tela e outro no forno. */
+/** Um mapa na tela e outro no forno. fila: fatias do cenário que faltam desenhar no do forno. */
 class Mapa {
   constructor(r, luz, n) { this.r = r; this.luz = luz; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000); this.cam.matrixAutoUpdate = false; this.fila = []; this.i = -1; this.n = 0; this.tamanho(n); }
   tamanho(n) { if (this.n === n) return; this.n = n; for (const a of [this.a, this.b]) a?.t.dispose(); this.a = alvo(n); this.b = alvo(n); this.i = -1; this.luz.shadow.mapSize.set(n, n); this.luz.shadow.map = this.a.t; for (const q of [this.a, this.b]) { this.r.setRenderTarget(q.t); this.r.clear(true, true, false); } this.r.setRenderTarget(null); }
@@ -31,13 +31,13 @@ class Mapa {
       const V = x > DIVISA ? LESTE : VILA; q.lado = V; O.set((V.x0 + V.x1) / 2, 0, (V.z0 + V.z1) / 2).addScaledVector(Z, 650); let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (const px of [V.x0, V.x1]) for (const pz of [V.z0, V.z1]) for (const py of [0, 40]) { const u = (px - O.x) * X.x + (py - O.y) * X.y + (pz - O.z) * X.z, v = (px - O.x) * Y.x + (py - O.y) * Y.y + (pz - O.z) * Y.z; a = Math.min(a, u); b = Math.max(b, u); d = Math.min(d, v); e = Math.max(e, v); }
       c.left = a; c.right = b; c.bottom = d; c.top = e; c.near = 100; c.far = 1300;
     }
-    c.matrix.makeBasis(X, Y, Z).setPosition(O); c.matrixWorld.copy(c.matrix); c.matrixWorldInverse.copy(c.matrix).invert(); c.updateProjectionMatrix(); M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); q.m.multiplyMatrices(MEIO, M); S.fr.setFromProjectionMatrix(M);
-    this.fila.length = 0; for (const o of S.quem) if (S.fr.intersectsSphere(o.geometry.boundingSphere)) this.fila.push(o); this.i = 0;
+    c.matrix.makeBasis(X, Y, Z).setPosition(O); c.matrixWorld.copy(c.matrix); c.matrixWorldInverse.copy(c.matrix).invert(); c.updateProjectionMatrix(); M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); q.m.multiplyMatrices(MEIO, M); planos(c);
+    this.fila.length = 0; for (let i = 0; i < S.L.n; i++) if (S.L.nb[i] && aparece(S.L.C, i * 6)) this.fila.push(i); this.i = 0;
   }
   /** Desenha até `tri` triângulos do próximo mapa. Devolve true quando ele ficou pronto e entrou em cena. */
   anda(r, S, tri) {
-    const F = this.fila, de = this.i; let k = de, soma = 0; while (k < F.length && (k === de || soma + F[k].geometry.index.count / 3 <= tri)) { F[k].visible = true; soma += F[k].geometry.index.count / 3; k++; }
-    r.setRenderTarget(this.b.t); r.autoClear = false; if (de === 0) r.clear(true, true, false); r.render(S.cena, this.cam); r.setRenderTarget(null); r.autoClear = true; for (let i = de; i < k; i++) F[i].visible = false; this.i = k;
+    const F = this.fila, nb = S.L.nb, de = this.i; let k = de, soma = 0; while (k < F.length && (k === de || soma + nb[F[k]] / 3 <= tri)) soma += nb[F[k++]] / 3; S.F = F; S.de = de; S.ate = k;
+    r.setRenderTarget(this.b.t); r.autoClear = false; if (de === 0) r.clear(true, true, false); r.render(S.cena, this.cam); r.setRenderTarget(null); r.autoClear = true; this.i = k;
     if (k < F.length) return false; const q = this.b; this.b = this.a; this.a = q; this.i = -1; this.luz.shadow.map = q.t; this.luz.shadow.matrix.copy(q.m); return true;
   }
 }
@@ -47,9 +47,10 @@ const JEITO = [{ perto: 16, larg: 0, longe: 1024, tri: 9e3 }, { perto: 1024, lar
 
 export class Sombras {
   constructor(r, perto, longe) {
-    this.r = r; this.cena = new THREE.Scene(); this.cena.matrixWorldAutoUpdate = false; this.quem = []; this.fr = new THREE.Frustum(); this.J = JEITO[2];
+    this.r = r; this.cena = new THREE.Scene(); this.cena.matrixWorldAutoUpdate = false; this.L = lotes.find((l) => l.sombra); this.J = JEITO[2];
     const m = new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.BackSide, colorWrite: false });
-    for (const p of pedacos) if (p.o.castShadow) { const o = new THREE.Mesh(p.o.geometry, m); o.matrixAutoUpdate = false; o.matrixWorldAutoUpdate = false; o.visible = false; o.frustumCulled = false; this.cena.add(o); this.quem.push(o); }
+    const L = this.L, g = new THREE.BufferGeometry(), o = new THREE.Mesh(g, m); g.setAttribute('position', L.o.geometry.attributes.position); g.setIndex(L.o.geometry.index); // a mesma malha do cenário, só com a posição
+    o.matrixAutoUpdate = false; o.frustumCulled = false; this.cena.add(o); o.onBeforeRender = () => { const i = this.F[this.de]; g.setDrawRange(i === undefined ? 0 : L.de[i], i === undefined ? 0 : L.nb[i]); }; o.onAfterRender = (r) => { const gl = r.getContext(); for (let k = this.de + 1; k < this.ate; k++) fatia(r, gl, g, L.de[this.F[k]], L.nb[this.F[k]]); };
     this.perto = new Mapa(r, perto, this.J.perto); this.longe = new Mapa(r, longe, this.J.longe);
   }
   qualidade(q) { this.J = JEITO[q]; this.perto.tamanho(this.J.perto); this.longe.tamanho(this.J.longe); this.refaz(); }
