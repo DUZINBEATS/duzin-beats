@@ -1,0 +1,48 @@
+# O que eu pesquisei para o jogo, e onde li
+
+Serve para o jogo falar do Brasil sem inventar regra. Onde está escrito "resumo da busca", eu li só o resumo do buscador, não a página inteira: vale conferir antes de usar fora do jogo. O jogo simplifica tudo isto e não é orientação médica nem jurídica.
+
+## Rosto de gente conhecida e marca de verdade
+
+- **O personagem é inspirado no estilo do TrapLaudo, não é ele.** Usar a imagem de alguém para ganhar dinheiro sem autorização dá indenização mesmo sem provar prejuízo: [Súmula 403 do STJ](https://arquivocidadao.stj.jus.br/index.php/sumula-403), [Conjur](https://www.conjur.com.br/2009-out-29/imagem-publicada-autorizacao-indenizacao-sumula-stj//?print=1). O GTA contrata: a voz do CJ é do rapper [Young Maylay](https://en.wikipedia.org/wiki/Young_Maylay). Para ter o rosto dele de verdade, precisa de autorização dele.
+- **Refrigerante, celular, moto, roupa: tudo com nome inventado.** Não achei outra "Sabiá Cola", "Guaraná Guará" nem "uaiFone", mas não achar na busca não é prova; o INPI não foi consultado. Paródia que lembra a marca pelo som é tranquila num protótipo seu e arriscada se o jogo for vendido.
+- **Moto Ligeira 160:** o modelo que você mandou é de rafaazx1000, licença CC BY 4.0 segundo o próprio arquivo; por isso o crédito aparece no jogo e não pode sair.
+
+## Trânsito
+
+- **Furar o vermelho:** gravíssima, R$ 293,47 e 7 pontos. [AutoPapo](https://autopapo.com.br/noticia/multa-sinal-vermelho-valor-pontos-cnh/), [CTB, art. 208](https://www.ctbdigital.com.br/artigo/art208).
+- **Semáforo piscando de madrugada** existe em várias cidades: [Gazeta do Povo](https://www.gazetadopovo.com.br/curitiba/255-semaforos-de-curitiba-ficam-em-alerta-na-madrugada-saiba-quais-e-confira-dicas-de-seguranca-9t24xseofu3m6cav80uiuw5w9).
+- **Lei seca:** R$ 2.934,70 e 12 meses sem dirigir, e recusar o bafômetro dá no mesmo. [Correio Braziliense](https://www.correiobraziliense.com.br/aqui/2026/04/24/fui-pego-na-lei-seca-qual-o-valor-da-multa-e-como-posso-recorrer/), [Garagem 360](https://garagem360.com.br/lei-seca-adota-novos-codigos-em-outubro/).
+- **Carteira mudou em dezembro de 2025:** autoescola deixou de ser obrigatória, as provas continuam e o mínimo de aula prática caiu de 20 para 2 horas. [Olhar Digital](https://olhardigital.com.br/2025/12/09/carros-e-tecnologia/cnh-novas-regras-comecam-a-valer-nesta-terca-feira-9/), [Band](https://www.band.com.br/noticias/contran-aprova-novas-regras-e-acaba-com-aulas-obrigatorias-em-autoescolas-para-a-cnh-202512011259). Não confirmei se mudou de novo em 2026. No jogo você vai poder escolher: autoescola ou direto na prova.
+
+## Polícia
+
+- **Enquadro:** o STJ decidiu que revista só por "atitude suspeita", sem motivo concreto, é ilegal (RHC 158580/BA). [Migalhas, decisão em PDF](https://www.migalhas.com.br/arquivos/2022/4/5C7C592486F9E5_rhc-158580.pdf), [Jus.com.br](https://jus.com.br/artigos/106195/novos-contornos-da-busca-pessoal-a-partir-da-recente-jurisprudencia-do-stj). Resumo da busca. No jogo, perguntar o motivo vai ser uma opção de verdade, e cor de pele não entra na conta.
+- **Porte de arma:** idade mínima de 25 anos. [gov.br](https://www.gov.br/pt-br/servicos/obter-porte-de-arma-de-fogo). O Ícaro tem 22: a parte legal só abre depois de passar um tempo na história.
+
+## Saúde, cabeça e bebida
+
+- **SUS e UPA 24h são de graça:** [Ministério da Saúde, SUS](https://www.gov.br/saude/pt-br/sus), [UPA](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/u/upa). No jogo o público é de graça e custa o dia; o particular é rápido e cobra.
+- **Tristeza não é depressão:** tristeza tem motivo e passa; depressão dura semanas e tira a vontade. [Ministério da Saúde](https://gov.br/saude/depressao), [Tua Saúde](https://www.tuasaude.com/news/2026/07/13/saber-a-diferenca-entre-tristeza-e-depressao-muda-a-forma-de-buscar-ajuda/).
+- **Antidepressivo demora semanas para fazer efeito**, precisa de receita, não combina com álcool e não se larga de repente. [Araujo, citando o NIMH](https://araujo.com.br/blog/antidepressivos-como-funcionam/), [MSD Manuals](https://www.msdmanuals.com/pt/profissional/multimedia/table/antidepressivos), [RCPsych em português](https://www.rcpsych.ac.uk/mental-health/translations/portuguese/antidepressants). Por isso no jogo o remédio não vai ser cura na hora.
+- **Crise de ansiedade:** respirar devagar ajuda; dor no peito ou desmaio é SAMU 192. [Tua Saúde](https://www.tuasaude.com/news/2026/09/02/crise-de-ansiedade-com-coracao-acelerado-como-respirar-sem-ignorar-sintomas-diferentes/).
+- **CVV 188:** de graça, 24 horas, para quem está mal. [CONASS](https://www.conass.org.br/prevencao-ao-suicidio-conta-com-ligacao-gratuita-em-todo-pais/).
+- **CAPS AD** atende vício de graça: [Ministério da Saúde, CAPS](https://www.gov.br/saude/pt-br/caps).
+- **"Dar PT"** vem de "perda total": [Auditório Ibirapuera](https://www.auditorioibirapuera.com.br/qual-e-o-significado-de-dar-pt/). Apagão de memória por bebida: [NIAAA, em português](https://pubs.niaaa.nih.gov/sites/default/files/publications/Blackouts_Portuguese.pdf). Pessoa desacordada: SAMU 192, deitar de lado, não deixar sozinha.
+- **Energético com álcool esconde a bebedeira:** a pessoa se sente sóbria e bebe mais. [UAI](https://www.uai.com.br/app/noticia/saude/2017/03/29/noticias-saude,204198/amp.html), [Rede D'Or](https://www.rededorsaoluiz.com.br/noticias/artigo/energetico-e-alcool-podem-causar-fibrilacao-atrial-coma-alcoolico-e-outras-consequencias-graves). No jogo o copão vai esconder a barra de bêbado.
+
+## Capitólio-MG, inspiração da Represa do Tucano
+
+Resumo da busca, não li as páginas inteiras.
+
+- Paredão de quartzito com mais de 20 metros, água verde: [Correio Braziliense](https://www.correiobraziliense.com.br/cbradar/criado-por-uma-hidreletrica-em-1963-esse-paraiso-com-nome-romano-atrai-viajantes-com-paredoes-de-20-metros-e-aguas-cristalinas-em-minas-gerais/).
+- Passeio de lancha com parada em cachoeira, cânion e bar flutuante; tem cachoeira com ingresso à parte: [Melhores Destinos](https://guia.melhoresdestinos.com.br/passeios-em-capitolio-243-3207-p.html), [Viagens e Caminhos](https://www.viagensecaminhos.com/2023/02/o-que-fazer-em-capitolio.html).
+- Bar flutuante com lancha parada em volta: [UAI](https://www.uai.com.br/cidades/2026/04/25/a-cidade-que-vira-praia-em-minas-gerais-1-440-km2-de-espelho-dagua-e-canions-de-20-metros/).
+- Som alto é proibido nos cânions: [Acessa](https://www.acessa.com/noticias/2023/01/amp/121125-capitolio-troca-balada-por-contemplacao-em-canions-de-furnas.html).
+
+## Referência de sensação de jogo
+
+- **Projeto Grau 2:** as páginas não abriram daqui; li só o resumo da busca: grau controlado no acelerador, RL no freio da frente, borrachão, tombo se segurar o botão demais. [App Store](https://apps.apple.com/br/app/projeto-grau-2/id6816267506), [Game Over Drive](https://gameoverdrive.com.br/projeto-grau-2-como-baixar-jogar-desbloquear-motos/).
+- **GTA 5:** guias de quem mexe na direção dos carros falam de aderência, divisão de tração e trava do volante; nenhum mede a "sensação". [Handling-Tools](https://eddlm.github.io/Handling-Tools/guide), [Grand Theft Wiki](https://www.grandtheftwiki.com/Handling).
+
+Nada foi copiado de nenhum jogo: código, modelos, textos e animações são feitos aqui.
