@@ -192,7 +192,7 @@ export function registraPedaco(o, d) { const e = o.geometry.boundingSphere; peda
 
 /** Cenário parado, dividido em blocos: o que está fora da tela não é desenhado, e miudeza só aparece de perto. */
 export class Obra {
-  constructor(lado = 72) { this.lado = lado; this.blocos = new Map(); }
+  constructor(lado = 80) { this.lado = lado; this.blocos = new Map(); }
   em(x, z) {
     if (M.modo) [x, z] = aqui(x, z); const k = Math.floor(x / this.lado) * 4096 + Math.floor(z / this.lado); let m = this.blocos.get(k);
     if (!m) { m = new Malha(4096); m.det = new Malha(1024); m.det.det = m.det; this.blocos.set(k, m); }

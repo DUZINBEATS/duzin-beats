@@ -19,13 +19,17 @@ node testes/ritmo.mjs        # só o controle de quadros por segundo, em telas s
 | Pasta | O que tem |
 | --- | --- |
 | `src/nucleo` | estado salvo, entrada (toque/teclado), som, eventos, ritmo dos quadros |
-| `src/mundo` | mapa, ruas, morro, lojas (`comercio.js`), casa, luz, céu, água |
+| `src/mundo` | mapa, ruas (`rua.js`), morro, lojas (`comercio.js`), casa, luz, céu, água |
 | `src/atores` | jogador, veículos, trânsito, gente, corpo e poses |
 | `src/missoes` | motor de missões e os arquivos de história (só dados) |
 | `src/vida` | corpo (fome, banheiro, cabeça), casa, aparência |
 | `src/ui` | tela, minimapa, painel, diálogos |
 | `ferramentas` | geram os arquivos de `assets/` (carros, moto, gente); só são usadas quando a arte muda |
 | `testes` | robô que joga e os roteiros |
+
+### Planta e mundo
+
+Os prédios são escritos na **planta** (`planta.js`: rua de 10 m, coordenada redonda, fácil de desenhar). A régua de `medida.js` leva a planta para o **mundo**, onde a rua tem 15 m e a avenida, 22 ou 23 m. Quarteirão não estica: só desliza. Quem joga (física, trânsito, gente, GPS, missões, progresso salvo) usa só as medidas do mundo, em `mapa.js`; `W(x, z)` converte um ponto da planta. Progresso salvo no mapa antigo é convertido ao abrir.
 
 Um sistema novo entra em `jogo.sistemas` com `passo(dt)`, `ofertas(tenta, jogador)` e `desenha(quadro)`. Uma missão nova é um objeto com `etapas`, sem código de motor.
 

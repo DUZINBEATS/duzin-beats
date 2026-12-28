@@ -5,13 +5,11 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Teste 6: bike e moto no jeito do Projeto Grau 2, carro no jeito do GTA 5, câmera que sente
-│                          a velocidade, nada atravessa parede, missão no canto da tela, FPS na bike, corpo mais
-│                          largo, gente que se mexe parada
+JÁ NO SEU CELULAR ........ Teste 7: rua de 15 m, avenida de 22 e 23 m com canteiro e duas faixas por lado, calçada
+│                          mais larga, mapa maior; o carro ficou do tamanho que estava. Antes dele, o Teste 6: bike
+│                          e moto no jeito do Projeto Grau 2, carro no jeito do GTA 5, câmera que sente a velocidade
 │
-AGORA ─ TESTE 7 .......... 🔨 rua larga e distância maior, no nível do GTA 5; o carro fica do tamanho que está
-│
-DEPOIS ─ TESTE 8 ......... 🔨 Represa do Tucano (terreno em números já pronto e guardado) e a paquera
+AGORA ─ TESTE 8 .......... 🔨 Represa do Tucano (terreno em números já pronto e guardado) e a paquera
 │
 DEPOIS ................... Asa narrando + xingamento + quatro celulares → dinheiro, mochila e comida → emoções,
                            bebida e vício → missões e história → trabalho, carteira e carro → polícia e crime
@@ -135,8 +133,8 @@ VILA MARACUJÁ
 │   └─ ⬜ Festa em casa; barra do evento; levar para comer e para casa
 │
 ├─ 10. LUGARES
-│   ├─ 🔨 Cidade no tamanho do GTA 5: avenida larga com canteiro e duas faixas por lado, rua e calçada mais largas,
-│   │     distância maior; gente e carro ficam na proporção certa
+│   ├─ ✅ Cidade no tamanho do GTA 5: avenida larga com canteiro e duas faixas por lado, rua e calçada mais largas,
+│   │     distância maior, carro parado na guia; gente e carro ficam na proporção certa
 │   ├─ ⬜ Condomínio fechado: portaria, autorização, visita com R$ 100 mil, mansões
 │   └─ 🔨 Represa do Tucano, inspirada em Capitólio: água verde, cânion, cachoeira com ingresso (foto lá rende
 │         seguidor), bar flutuante só com gente de dinheiro, passeio de lancha, jet ski alugado, marina, condomínio

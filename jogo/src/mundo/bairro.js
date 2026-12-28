@@ -6,7 +6,7 @@ import { materialCenario } from './texturas.js';
 import { pintaMapasDeLuz } from './luz.js';
 import { registraPedaco } from './malha.js';
 import { chao } from './chao.js';
-import { marcas } from './rua.js';
+import { marcas, encostados } from './rua.js';
 import { naPlanta, noMundo } from './medida.js';
 import { favela, mirante } from './favela.js';
 import { quarteiroes, patioDaOficina, feira, campo, praca, orla, postes, miudezas } from './centro.js';
@@ -22,7 +22,7 @@ const PASSOS = [
   [-2050361820, morro(0)], [-2115545750, morro(1)], [395401597, morro(2)], [-997394870, morro(3)], [1498399877, morro(4)], [1023509068, morro(5)], [-906876672, mirante],
   [-433228596, quarteiroes], [195862956, casaDaMae], [-2147232433, () => { patioDaOficina(); noMundo(feira); campo(); praca(); }], [-2042078939, orla],
   [987387605, baixada], [1129507893, () => { viaduto(); servicos(); }], [1779826960, chique], [-443877041, condominio], [-15686765, () => { parque(); pier(); }], [-926930829, mata],
-  [777339269, () => { horizonte(); postes(); miudezas(); }], [31, poeSinais, 'mundo'],
+  [777339269, () => { horizonte(); postes(); miudezas(); }], [31, poeSinais, 'mundo'], [32, encostados, 'mundo'],
 ];
 
 /** Fios em pedaços: de longe somem, para não virarem chuvisco na tela. */

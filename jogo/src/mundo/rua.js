@@ -1,9 +1,9 @@
 // Rua pronta: pintura, faixa de pedestre, remendo, bueiro, buraco, lombada, rampa e o canteiro do meio das avenidas.
 // Aqui tudo já está na medida do MUNDO (mapa.js): faixa tem largura de faixa e buraco continua redondo.
 import { sorteador } from '../nucleo/util.js';
-import { K, em, sobre, faixa, limita, luz, poeCaixa, arvore, arbusto, palmeira, coqueiro } from './pecas.js';
+import { K, em, sobre, faixa, limita, luz, poeCaixa, arvore, arbusto, palmeira, coqueiro, vaga } from './pecas.js';
 import { MEIO_FIO } from './chao.js';
-import { T, XS, ZS, FAIXAS, LOMBADAS, LOMB_H, LOMB_L, BURACOS, RAMPAS, CONDOMINIO, CANTEIROS, ESQUINA, relevo, tipoEm } from './mapa.js';
+import { T, XS, ZS, FAIXAS, LOMBADAS, LOMB_H, LOMB_L, BURACOS, RAMPAS, CONDOMINIO, CANTEIROS, ESQUINA, LOCAIS, relevo, tipoEm } from './mapa.js';
 import { MEIA } from './medida.js';
 
 const AM = '#e8b73b', BR = '#e9e6de', d = sorteador(733); // sorteio só daqui: mexer na pintura não muda a cor das casas
@@ -66,7 +66,7 @@ function rampas() {
 }
 
 // ---------------------------------------------------------------- canteiro central
-const GRAMA = '#7db04c', IPES = ['#e0a33a', '#d0567f', '#e0a33a', '#7a5fb0'];
+const GRAMA = '#7db04c', IPES = ['#f3c22b', '#d0567f', '#f3c22b', '#7a5fb0'];
 /** Poste de avenida: um mastro no meio e um braço para cada pista. */
 function posteDuplo(x, z, y) {
   const m = em(x, z), D = m.det; m.cil(x, y - 0.1, z, 0.15, 0.085, 8.4, 8, '#8d9398'); m.cil(x, y, z, 0.24, 0.2, 0.34, 8, '#6c7177');
@@ -93,6 +93,18 @@ export function canteiros() {
     }
     for (let x = c.x0 + 5; x < c.x1 - 4; x += d.entre(4, 8)) if (relevo(x, c.z, T.GRAMA) > 0) arbusto(x, c.z + d.entre(-0.4, 0.4), undefined, d.entre(0.45, 0.7), d.item(['#4f9440', '#5ca148', '#d0567f']));
   }
+}
+
+// ---------------------------------------------------------------- carro parado na guia
+const PINTURA = ['#d8d6d0', '#b9b7b1', '#8c8f93', '#26272b', '#17181b', '#8a1c20', '#1f3f6b', '#5d6a72', '#a8937a', '#3c4a3f', '#c0392b', '#7f8a3a'], POVO = ['hatch', 'hatch', 'seda', 'picape', 'hatch', 'suv'], RICO = ['suv', 'seda', 'suv', 'seda', 'esportivo'];
+/** Rua larga sem carro parado fica com cara de pista de pouso. Para onde é permitido: longe da esquina, da lombada, do buraco e da porta dos lugares. No sentido da mão, como manda a lei. */
+export function encostados() {
+  const s = sorteador(4127), H = Math.PI / 2, perto = (l, x, z, m) => l.some((o) => Math.hypot(o.x - x, o.z - z) < m), lugares = Object.values(LOCAIS), caixas = K.pontos.caixas ?? [];
+  const cabe = (x, z, emX) => [-2.6, 0, 2.6].every((u) => [-1, 0.85].every((v) => tipoEm(emX ? x + u : x + v, emX ? z + v : z + u) === T.ASFALTO)) && !perto(K.vagas, x, z, 5.6) && !perto(lugares, x, z, 9) && !perto(caixas, x, z, 5) && !perto(BURACOS, x, z, 3.6) && !perto(RAMPAS, x, z, 9) && !LOMBADAS.some((l) => Math.abs(l.eixo === 'x' ? l.x - x : l.z - z) < 4.6 && Math.abs(l.eixo === 'x' ? l.z - z : l.x - x) < l.meia);
+  /** Um lado de um quarteirão: um grupinho, às vezes dois. v = centro do carro de lado, a..b = onde pode parar. */
+  const lado = (emX, v, a, b, yaw, rico, chance) => { for (let g = 0; g < 2; g++) { if (!s.chance(g ? chance * 0.45 : chance)) continue; let u = s.entre(a, b); for (let k = 1 + Math.floor(s() * 2.6); k > 0 && u < b; k--, u += s.entre(5.3, 6.2)) { const x = emX ? u : v, z = emX ? v : u; if (cabe(x, z, emX)) vaga(x, z, yaw + s.entre(-0.025, 0.025), s.item(rico ? RICO : POVO), s.item(PINTURA)); } } };
+  for (const q of ZS) { const v = q.m - (q.canteiro ? 1.25 : 1.15), e = ESQUINA(MEIA.rua).bico + 3.6; for (let i = 1; i < XS.length; i++) for (const l of [-1, 1]) lado(true, q.c + l * v, XS[i - 1] + e, XS[i] - e, l * H, i > 7, q === ZS[1] ? 0.85 : 0.6); }
+  XS.forEach((x, i) => { for (let j = 1; j < ZS.length; j++) { if (x === 0 && j === 1) continue; const A = ESQUINA(ZS[j - 1].m).bico + 3.6, B = ESQUINA(ZS[j].m).bico + 3.6; for (const l of [-1, 1]) lado(false, x + l * (MEIA.rua - 1.15), ZS[j - 1].c + A, ZS[j].c - B, l > 0 ? Math.PI : 0, i > 6, 0.5); } });
 }
 
 export function marcas() { pintura(); gasto(); lombadas(); rampas(); canteiros(); }

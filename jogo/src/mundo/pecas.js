@@ -30,7 +30,7 @@ material(TX.CONCRETO, CONCRETO, '#a99b86', '#8f877d', '#d9d2c4', '#d8d0c0', '#c9
 material(TX.GRAMA, '#6f9f45', '#7db04c', '#69a83f'); material(TX.TERRA, '#9a7b58', '#c08a55', '#a9835a', '#857460'); material(TX.AREIA, '#f1d99b');
 material(TX.PEDRINHA, '#e6dcc6', '#5f9f8f', '#e0953a', '#8d8478', '#7d766c', '#9b9184');
 material(TX.PARALELO, '#8d857c', '#978e82'); material(TX.MURO, '#c9b897', '#a99c88');
-material(TX.FOLHA, VERDES, '#d0567f', '#e0a33a', '#7a5fb0', '#357a3a'); material(TX.MATA, '#5f9150', '#6d9c5a', '#7ba86b', '#6f9f7c', '#4f8246');
+material(TX.FOLHA, VERDES, '#d0567f', '#e0a33a', '#f3c22b', '#7a5fb0', '#357a3a'); material(TX.MATA, '#5f9150', '#6d9c5a', '#7ba86b', '#6f9f7c', '#4f8246');
 material(TX.MADEIRA, '#7a573a', '#c98d52', '#8a6440', '#7a6a55', '#b67a40', '#c58b4e', '#94652f', '#7d5430', '#a9763f', '#7b4a2e', '#7c5a3c', '#c9a25c', '#a0713f', '#6b4a30', '#d8b27a');
 material(TX.ZINCO, '#b9bcc0', '#8f9399', '#7f8a92', '#a65a3a', '#5f7f8f'); material(TX.VIDRO, VIDRO, '#35505f', '#2f4a58');
 material(TX.PINTURA, '#e8b73b', '#e9e6de', '#efc02f', '#38363d', '#efe6d3');
@@ -185,8 +185,8 @@ export function bandeirinhas(a, b) {
 export const poste = dura(function poste(x, z, y, ex, ez, { trafo = r.chance(0.3), acesa = true } = {}) {
   const m = em(x, z), D = m.det; m.cil(x, y - 0.3, z, 0.15, 0.1, 8.3, 6, '#a9a499'); m.bloco(x, y + 7.4, z, ez ? 0.12 : 1.9, 0.12, ez ? 1.9 : 0.12, '#7a6a55');
   if (trafo) m.cil(x + 0.3, y + 5.7, z, 0.25, 0.25, 0.7, 8, '#8f959b'); for (const o of [-0.8, 0, 0.8]) D.bloco(x + (ez ? 0 : o), y + 7.55, z + (ez ? o : 0), 0.08, 0.18, 0.08, '#e9e6df');
-  const bx = x + ex * 1.7, bz = z + ez * 1.7; m.bloco(x + ex * 0.85, y + 6.72, z + ez * 0.85, ex ? 1.7 : 0.07, 0.07, ez ? 1.7 : 0.07, '#8b8b90'); m.bloco(bx, y + 6.64, bz, 0.36, 0.13, 0.36, '#8b8b90'); m.bloco(bx, y + 6.55, bz, 0.28, 0.06, 0.28, '#fff3c4');
-  poeCaixa(x - 0.16, x + 0.16, z - 0.16, z + 0.16, y + 7).fina = true; if (acesa) luz(bx, y + 6.5, bz, '#ffc37a', 13, 1, 0.75);
+  const L = y < 1 ? 2.7 : 1.7, bx = x + ex * L, bz = z + ez * L; m.bloco(x + (ex * L) / 2, y + 6.72, z + (ez * L) / 2, ex ? L : 0.07, 0.07, ez ? L : 0.07, '#8b8b90'); // na rua larga o braço chega mais longe que na do morro m.bloco(bx, y + 6.64, bz, 0.36, 0.13, 0.36, '#8b8b90'); m.bloco(bx, y + 6.55, bz, 0.28, 0.06, 0.28, '#fff3c4');
+  poeCaixa(x - 0.16, x + 0.16, z - 0.16, z + 0.16, y + 7).fina = true; if (acesa) luz(bx, y + 6.5, bz, '#ffc37a', y < 1 ? 17 : 13, y < 1 ? 1.25 : 1, 0.75);
 });
 /** Poste baixo e elegante, com fiação enterrada. */
 export const lampiao = dura((x, z, y = relevo(x, z), cor = '#ffe0b0', h = 3.6) => { const m = em(x, z); m.cil(x, y, z, 0.09, 0.06, h, 6, '#2f3a40'); m.bloco(x, y + h + 0.16, z, 0.3, 0.32, 0.3, '#fff3c4'); m.bloco(x, y + h + 0.36, z, 0.4, 0.06, 0.4, '#2f3a40'); poeCaixa(x - 0.1, x + 0.1, z - 0.1, z + 0.1, y + h).fina = true; luz(x, y + h, z, cor, 9, 0.85, 0.5); });

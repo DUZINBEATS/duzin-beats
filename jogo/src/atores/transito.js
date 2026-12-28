@@ -175,6 +175,6 @@ export class Estacionados {
   /** Alguém levou: some daqui e a caixa de batida some junto. Devolve o que o Veiculo precisa. */
   leva(v) { v.foi = true; if (v.caixa) { v.caixa.topo = -99; v.caixa.base = -99; } return { modelo: v.modelo, x: v.x, z: v.z, yaw: v.yaw, visual: { ...v.e } }; }
   desenha(fr, elenco, cam) {
-    for (const v of this.lista) { if (v.foi) continue; const d = hypot(v.x - cam.position.x, v.z - cam.position.z); if (d > 150) continue; if (d < 45) elenco.mancha(v.x, altura(v.x, v.z), v.z, v.M.tipo === 'carro' ? 2.3 : 0.8, v.M.tipo === 'carro' ? 4.4 : 2, v.yaw); fr.poe(v.M.malha, v.raiz, v.e, d, d < 55 ? pisa(v, v.x, v.z) : null); for (const x of v.M.extras ?? []) fr.poe(x, v.raiz, v.e, d, null); }
+    for (const v of this.lista) { if (v.foi) continue; const d = hypot(v.x - cam.position.x, v.z - cam.position.z), q = d * 1.35; if (d > 140) continue; if (d < 45) elenco.mancha(v.x, altura(v.x, v.z), v.z, v.M.tipo === 'carro' ? 2.3 : 0.8, v.M.tipo === 'carro' ? 4.4 : 2, v.yaw); fr.poe(v.M.malha, v.raiz, v.e, q, d < 55 ? pisa(v, v.x, v.z) : null); for (const x of v.M.extras ?? []) fr.poe(x, v.raiz, v.e, q, null); } // q: parado, ele troca mais cedo para o modelo leve
   }
 }
