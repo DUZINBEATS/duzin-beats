@@ -1,9 +1,9 @@
 // Missão, pessoa, roupa e veículo são só dados: aqui se confere que nenhum dado aponta para o nada.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { HONESTA } from '../../src/missoes/honesta.js';
-import { REPRESA } from '../../src/missoes/represa.js';
+import { REPRESA } from '../../src/missoes/represa/index.js';
 import { TIPOS, tipoDe } from '../../src/missoes/tipos.js';
 import { PERSONAGENS } from '../../src/gente/personagens.js';
 import { MODELOS } from '../../src/veiculos/modelos.js';
@@ -88,16 +88,10 @@ test('roupa: toda peça entra em uma parte do corpo e veste sem erro', () => {
 });
 
 test('nome que não pode aparecer no jogo não aparece', () => {
-  const texto = [
-    'gente/personagens.js',
-    'missoes/honesta.js',
-    'missoes/represa.js',
-    'gente/falas.js',
-    'lojas/vendedores.js',
-    'celular/resenha.js',
-    'veiculos/modelos.js',
-  ]
-    .map((f) => readFileSync(new URL('../../src/' + f, import.meta.url), 'utf8'))
+  const SRC = new URL('../../src/', import.meta.url);
+  const texto = readdirSync(SRC, { recursive: true })
+    .filter((f) => /\.(js|html)$/.test(f))
+    .map((f) => readFileSync(new URL(f, SRC), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')) // comentário pode citar
     .join('\n');
   for (const nome of [
     'Nando',

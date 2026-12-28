@@ -261,7 +261,7 @@ async function monta() {
     if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return;
     R.avisou = true;
     jogo.hud.aviso(
-      'Seu celular está segurando o jogo em 30 quadros. Costuma ser economia de bateria: no iPhone, desligue o Modo Pouca Energia em Ajustes > Bateria.',
+      'Seu celular está segurando o jogo em 30 quadros. Costuma ser economia de bateria: desligue o Modo Pouca Energia em Ajustes > Bateria.',
       8,
     );
   };

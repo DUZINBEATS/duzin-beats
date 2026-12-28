@@ -27,6 +27,8 @@ const RETO = [0.38, -0.42, -0.82];
 const RETO_CARRO = [0.3, -0.62, -0.72];
 const MAOS = [new Float64Array(12), new Float64Array(12)];
 const VOLANTE = { y: -0.375, z: 0.43, r: 0.185, s: Math.sin(0.42), c: Math.cos(0.42) }; // o volante da cabine (ferramentas/carros/extras.py), medido do olho
+/** O que a mão do jogador manda enquanto ele está preso no lugar: nada. */
+const QUIETO = { x: 0, y: 0, turbo: false, pulso: () => false };
 const OP = { manco: 0, agacha: 0, cansado: 0, ar: 0, lado: 0 };
 
 export class Jogador {
@@ -160,6 +162,7 @@ export class Jogador {
   }
 
   _anda(dt, ent, cam) {
+    if (this.segura?.parado) ent = QUIETO; // pescando, por exemplo: as mãos estão ocupadas e o pé fica
     const P = CFG.pe;
     const m = min(1, hypot(ent.x, ent.y));
     const primeira = cam.modo === 'primeira' && !cam.cena;

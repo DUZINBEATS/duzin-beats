@@ -698,6 +698,9 @@ kbd {
 body:not(.toque) #rodape {
   bottom: calc(var(--b) + 44px);
 }
+#hud.mostrador #rodape {
+  bottom: calc(var(--b) + 108px);
+}
 #teclas {
   position: absolute;
   left: var(--e);

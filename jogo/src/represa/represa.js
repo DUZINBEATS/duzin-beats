@@ -11,6 +11,7 @@ import { Passeio } from './passeio.js';
 import { BoiaBar } from './boiabar.js';
 import { Entradas } from './entradas.js';
 import { Regata } from './regata.js';
+import { Bandeja } from './bandeja.js';
 
 export class Represa {
   constructor(jogo) {
@@ -22,7 +23,8 @@ export class Represa {
     this.bar = new BoiaBar(jogo, P);
     this.entradas = new Entradas(jogo, P);
     this.regata = new Regata(jogo);
-    this.partes = [this.marina, this.passeio, this.bar, this.entradas, this.regata];
+    this.bandeja = new Bandeja(jogo);
+    this.partes = [this.marina, this.passeio, this.bar, this.entradas, this.regata, this.bandeja];
     this.mirantes = mirantes(P);
   }
   /** Tem gente que só aparece depois que a história dela passou por ali. */

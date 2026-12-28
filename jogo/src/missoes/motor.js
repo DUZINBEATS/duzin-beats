@@ -183,10 +183,10 @@ export class Missoes {
     this.lista = lista;
     this.atual = null;
     const meu = (v) => !v || v === jogo.jogador.veiculo;
-    eventos.em('solavanco', (e) => meu(e.veiculo) && this._machuca(e.forca * CFG.carga.danoTranco));
-    eventos.em('batida', (e) => meu(e.veiculo) && this._machuca(e.forca * CFG.carga.danoBatida));
-    eventos.em('grau', (e) => meu(e.veiculo) && this._machuca(CFG.carga.danoGrau * e.dt));
-    eventos.em('tombo', (e) => meu(e.veiculo) && this._machuca(CFG.carga.danoTombo));
+    eventos.em('solavanco', (e) => meu(e.veiculo) && this.machuca(e.forca * CFG.carga.danoTranco));
+    eventos.em('batida', (e) => meu(e.veiculo) && this.machuca(e.forca * CFG.carga.danoBatida));
+    eventos.em('grau', (e) => meu(e.veiculo) && this.machuca(CFG.carga.danoGrau * e.dt));
+    eventos.em('tombo', (e) => meu(e.veiculo) && this.machuca(CFG.carga.danoTombo));
   }
   get etapa() {
     return this.atual?.etapas[this.atual.i];
@@ -194,7 +194,8 @@ export class Missoes {
   get dados() {
     return this.atual?.dados;
   }
-  _machuca(v) {
+  /** Tira v por cento do que ele está levando, se a etapa tiver carga. */
+  machuca(v) {
     const e = this.etapa;
     if (!e?.carga || !e.tempo) return;
     this.dados.carga = limita(this.dados.carga - v, 0, 100);
@@ -304,16 +305,16 @@ export class Missoes {
     this.atual = null;
     this.parada = this.ocupada = false;
     if (a) {
-      a.m.aoFalhar?.(this.jogo);
+      a.m.aoFalhar?.(this.jogo, a.dados);
       this.jogo.hud.objetivo(null);
     }
   }
   falha(motivo, { sozinha = false } = {}) {
     if (!this.atual || this.parada) return;
-    const { m, i, etapas } = this.atual;
+    const { m, i, etapas, dados } = this.atual;
     this.parada = true;
     eventos.emite('missao', { tipo: 'falha', id: m.id });
-    m.aoFalhar?.(this.jogo);
+    m.aoFalhar?.(this.jogo, dados);
     const larga = () => {
       this.parada = false;
       this.atual = null;

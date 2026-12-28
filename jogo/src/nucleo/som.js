@@ -314,6 +314,10 @@ export const som = {
   tranco(f) {
     if (ctx) nota('sine', 110, 0, 0.1, limita(f * 0.12, 0.03, 0.25), 60);
   },
+  /** Linha de pesca esticando: quanto mais tensa (0 a 1), mais fina. */
+  linha(k) {
+    if (ctx) nota('triangle', 190 + 620 * k * k, 0, 0.05, 0.035 + 0.05 * k);
+  },
   respinga(f = 0.5) {
     if (ctx) {
       estouro(0.16 + f * 0.25, 0.05 + f * 0.13, 1300 + f * 900, { tipo: 'bandpass', q: 0.6 });

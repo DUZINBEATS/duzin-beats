@@ -164,6 +164,7 @@ export class Hud {
   /** O mostrador redondo: k de 0 a 1, com a faixa boa entre 0,46 e 0,84. Serve ao grau e à linha de pesca. */
   ponteiro(o) {
     mostra($('grau'), o);
+    this.raiz.classList.toggle('mostrador', !!o); // a legenda sobe para não ficar embaixo dele
     if (!o) return;
     $('grau-agulha').setAttribute('transform', `rotate(${limita(o.k, 0, 1) * 180} 60 60)`);
     troca($('grau-tempo'), o.texto);

@@ -7,6 +7,7 @@ import { BAR } from '../mundo/mapa/represa.js';
 import { bebe, cabeca, come } from '../vida/corpo.js';
 import { estilo } from '../vida/visual.js';
 import { dancando } from '../gente/poses/cena.js';
+import { PERSONAGENS } from '../gente/personagens.js';
 import { atendente, fichas, rodape } from '../lojas/provador.js';
 import { cria } from '../tela/hud.js';
 
@@ -69,11 +70,12 @@ export class BoiaBar {
     this.porta = this._cancela(BAR.passarela.x - m, BAR.passarela.x + m, 15.15, 15.45);
     this.corda = this._cancela(P.vipPorta.x - 0.8, P.vipPorta.x + 0.8, BAR.vip.z1 - 0.12, BAR.vip.z1 + 0.12);
     this.tempo = 0; // segundos lá dentro sem pulseira
+    this.trabalha = false; // de bandeja na mão ninguém barra: a corda do camarote abre
     this.ultima = -99;
     jogo.assuntos.tati = () => this.tati();
     jogo.assuntos.montanha = () => this.montanha();
-    jogo.assuntos.juca = () => this.cardapio('juca');
-    jogo.assuntos.cassia = () => this.cardapio('cassia');
+    jogo.assuntos.juca = () => this.balcao('juca');
+    jogo.assuntos.cassia = () => this.balcao('cassia');
   }
   _cancela(x0, x1, z0, z1) {
     const c = poeCaixa(x0, x1, z0, z1, 2.4, -1.5);
@@ -193,18 +195,21 @@ export class BoiaBar {
   }
   montanha() {
     const J = this.jogo;
-    if (!this.pago)
-      return J.conversa('montanha', [
-        {
-          quem: 'montanha',
-          texto: sorteia([
-            '“Sem pulseira, meu amigo, a passarela é parede.” A Tati vende ali do lado.',
-            'Pulseira é na cabine. Eu só cuido da porta e da rima.',
-            '“Queria poder deixar. Queria. Mas quem quer não é quem abre.” Fala com a Tati.',
-          ]),
-        },
-      ]);
-    J.papo('montanha');
+    const oi = this.pago
+      ? PERSONAGENS.montanha.solta
+      : [
+          '“Sem pulseira, meu amigo, a passarela é parede.” A Tati vende ali do lado.',
+          'Pulseira é na cabine. Eu só cuido da porta e da rima.',
+          '“Queria poder deixar. Queria. Mas quem quer não é quem abre.” Fala com a Tati.',
+        ];
+    if (!J.missoes.ofertaDe('montanha')) return J.conversa('montanha', [{ quem: 'montanha', texto: sorteia(oi) }]);
+    J.atende('montanha', { oi, texto: 'Ele fechou o caderno para te ouvir.', nada: 'Nada não' });
+  }
+  /** No balcão: se a pessoa tem um caso para contar, ele vem antes do cardápio. */
+  balcao(quem) {
+    const J = this.jogo;
+    if (!J.missoes.ofertaDe(quem)) return this.cardapio(quem);
+    J.atende(quem, { oi: BALCAO[quem].oi, opcoes: [['Ver o cardápio', () => this.cardapio(quem)]] });
   }
 
   cardapio(quem) {
@@ -328,7 +333,7 @@ export class BoiaBar {
     }
     if (this.tocando) tenta(dist2d(j.x, j.z, 701.4, -51.4), 3.3, { rotulo: 'DANÇAR', faz: () => this.danca() });
     const p = this.P.vipPorta;
-    if (!this.vip) {
+    if (!this.vip && !this.trabalha) {
       const fama = estado.rede.seguidores >= FAMOSO;
       const pode = fama || estado.dinheiro >= CAMAROTE;
       tenta(dist2d(j.x, j.z, p.x, p.z), 1.7, {
@@ -346,7 +351,10 @@ export class BoiaBar {
     const dentro = this._dentro(j);
     // porta: abre para quem pagou e para quem está saindo
     this._tranca(this.porta, !pago && !(j.z < 15.2 && Math.abs(j.x - w.x) < 4));
-    this._tranca(this.corda, !this.vip && !(j.z < BAR.vip.z1 && j.x < BAR.vip.x1 && j.x > BAR.vip.x0));
+    this._tranca(
+      this.corda,
+      !this.vip && !this.trabalha && !(j.z < BAR.vip.z1 && j.x < BAR.vip.x1 && j.x > BAR.vip.x0),
+    );
     const M = J.pessoa('montanha');
     const canto = this.P.porteiro;
     const lugar = pago ? canto : { x: w.x, z: 16, yaw: 0 };

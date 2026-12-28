@@ -39,12 +39,13 @@ import { Corpo } from '../vida/corpo.js';
 import { Lar } from '../vida/lar.js';
 import { Lojas } from '../lojas/lojas.js';
 import { Carnes } from '../lojas/carne.js';
+import { Pesca } from '../vida/pesca.js';
 import { Rede } from '../celular/biscoito.js';
 import { Represa } from '../represa/represa.js';
 import { Teste, semeia } from '../vida/modo-teste.js';
 import { Missoes } from '../missoes/motor.js';
 import { HONESTA } from '../missoes/honesta.js';
-import { REPRESA } from '../missoes/represa.js';
+import { REPRESA } from '../missoes/represa/index.js';
 import { Minimapa } from '../tela/minimapa.js';
 import { Mapao } from '../tela/mapao.js';
 import { Celular } from '../celular/celular.js';
@@ -148,6 +149,7 @@ export class Jogo {
       (this.lojas = new Lojas(this)),
       (this.carnes = new Carnes(this)),
       (this.rede = new Rede(this)),
+      (this.pesca = new Pesca(this)),
       (this.represa = new Represa(this)),
     );
     this._ouve();
@@ -754,7 +756,7 @@ export class Jogo {
     const j = this.jogador;
     if (this.dialogo.aberto || this.cartaoAberto || cortina.fechada || j.caidoPor > 0 || j.acao) return null;
     const m = this.missoes.acao();
-    if (m) return m;
+    if (m || j.segura?.ocupa) return m ?? null; // de mão cheia, só o que a missão pede
     let melhor = null;
     /** d = distância até o jogador, r = alcance; o.forte ganha de quem está mais perto. */
     const tenta = (d, r, o) => {
@@ -876,7 +878,7 @@ export class Jogo {
     }
     if (this.contexto && usa) {
       const c = this.contexto;
-      this.contexto = null;
+      if (!c.firme) this.contexto = null; // firme: botão de segurar, não some debaixo do dedo
       som.clique();
       c.faz();
     }
@@ -1229,7 +1231,11 @@ export class Jogo {
     if (fora || this._grau) this.hud.grau(viv ? v : null);
     this._grau = fora;
     if (k === 0) {
-      this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao });
+      this.hud.modo({
+        veiculo: viv && !this.cartaoAberto ? v : null,
+        contexto: this.contexto,
+        livre: !j.acao && !j.segura?.parado,
+      });
       const T = this.missoes.etapa ? null : this.tarefa;
       this.hud.corrida(T ?? this.missoes.dados, T ?? this.missoes.etapa);
     }

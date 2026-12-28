@@ -78,6 +78,9 @@ export function povoa(pedestres, P) {
   // fila da pulseira: eles estão na fila desde ontem e continuam comentando
   for (const p of P.fila)
     poe({ tipo: 'danca', ...p, yaw: -2.4, das: 10, ate: 24, v: rico(), pose: (t) => comCopo(t, 2) });
+  // o Doutor Evaristo mora no mesmo banco do balcão, de copo na mão
+  const doutor = pedestres.nomeados.evaristo;
+  Object.assign(doutor, P.balcao[7], { yaw0: P.balcao[7].yaw, pose: (t) => comCopo(t, 0) });
   poe({ tipo: 'danca', ...P.mirante, das: 7, ate: 19, v: sorteia('granfina', 655), pose: fotografando });
   poe({
     tipo: 'fixo',

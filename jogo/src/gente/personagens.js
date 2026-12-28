@@ -704,6 +704,36 @@ export const PERSONAGENS = {
       'Teve um que entrou pulando o muro. Hoje ele é síndico.',
     ],
   },
+  evaristo: {
+    nome: 'Doutor Evaristo',
+    quem: 'Cliente do Boia Bar. Doutor de quê, ninguém teve coragem de perguntar.',
+    tom: 135,
+    x: 682.85,
+    z: -51,
+    yaw: Math.PI / 2,
+    das: 10,
+    ate: 26,
+    gosta: ['atenção', 'gelo na temperatura certa'],
+    v: {
+      rosto: 'senhor',
+      pele: '#d6a98a',
+      cabelo: '#b9b4ab',
+      corte: 'entradas',
+      corpo: 0.75,
+      cima: cima('camisa', '#f1ead9', { pano: 'social' }),
+      baixo: { peca: 'bermuda', cor: '#b8a27e' },
+      pe: { peca: 'sapato', cor: '#5a3b26' },
+      mais: [
+        it('relogio', '#d9a13a', { cor2: '#d9a13a', cor3: '#f4f1ea' }),
+        it('lupa', '#1a1a1c', { cor2: '#1a1a1c' }),
+      ],
+    },
+    solta: [
+      'Põe na conta. Eles sabem qual.',
+      'Eu não peço desconto. Eu informo o desconto.',
+      'Este gelo tem procedência?',
+    ],
+  },
   // quem só aparece quando a história chama (ver represa/represa.js, presenca)
   dulce: {
     nome: 'Dona Dulce',

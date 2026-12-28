@@ -57,6 +57,15 @@ const LUGAR = {
       ['Subi, cansei, postei', 1.05],
     ],
   },
+  pesca: {
+    nome: 'Pescaria',
+    base: 28,
+    legendas: [
+      ['Esse eu soltei. Juro', 1.1],
+      ['Uns oito quilos. Por aí', 1.15],
+      ['Paz, água e mosquito', 0.95],
+    ],
+  },
 };
 /** quem -> lugar -> o que essa pessoa escreveria */
 const GENTE = {
@@ -66,6 +75,7 @@ const GENTE = {
     boiabar: 'Esse copo na sua mão é de quê, Ícaro?',
     camarote: 'Quem é essa gente toda? Você comeu direito?',
     mirante: 'Sai da beirada, menino. Bom dia, grupo 🌹',
+    pesca: 'Lava a mão antes de pegar no celular. Bom dia 🌹',
   },
   lurdes: {
     poco: 'Fui aí em 1962. Era de graça.',
@@ -73,6 +83,7 @@ const GENTE = {
     boiabar: 'Oitenta reais pra entrar! Eu sei porque eu sei.',
     camarote: 'Trezentos reais! A Marlene tá sabendo?',
     mirante: 'Daí dá pra ver a casa da minha irmã. Ela não varre.',
+    pesca: 'Esse peixe eu conheço. A mãe dele era maior.',
   },
   ruan: {
     poco: 'Nota 4,5. Faltou eu.',
@@ -80,6 +91,7 @@ const GENTE = {
     boiabar: 'Me chama que eu levo a conta. Pra você pagar.',
     camarote: 'Esqueceu dos amigos. Uma estrela.',
     mirante: 'Subiu de bike? Então respeito. Cinco estrelas.',
+    pesca: 'Peixe três estrelas. A história, cinco.',
   },
   zeca: {
     poco: 'Tá rico e não avisou, Asa?',
@@ -87,6 +99,7 @@ const GENTE = {
     boiabar: 'Aí sim. Depois eu te apresento o dono. Confia.',
     camarote: 'É ISSO. Esse é o Asa que eu conheço.',
     mirante: 'De cima a gente manda em tudo. Tenho um esquema, rapidinho.',
+    pesca: 'Tenho um esquema de peixe, rapidinho. Confia.',
   },
   cida: {
     poco: 'Isso aí dá quantas fornadas?',
@@ -94,6 +107,7 @@ const GENTE = {
     boiabar: 'Com o preço dessa água eu faço três fornadas.',
     camarote: 'Amanhã às seis tem entrega. Sem choro.',
     mirante: 'Bonito. Agora desce, que a massa cresceu.',
+    pesca: 'Isso aí recheia uns doze pães. Pequenos.',
   },
   neco: {
     poco: 'Água limpa assim dá até pra ver o defeito no fundo.',
@@ -101,6 +115,7 @@ const GENTE = {
     boiabar: 'Bar que boia é igual carro batido: olha bem embaixo.',
     camarote: 'Sofá branco. Fica pronto quinta, se manchar.',
     mirante: 'Na descida, freia no motor.',
+    pesca: 'Olhando daqui: nadadeira traseira desalinhada.',
   },
   bira: {
     poco: 'Cachoeira é samba que Deus batucou.',
@@ -108,6 +123,7 @@ const GENTE = {
     boiabar: 'Aí toca samba ou só esse tum-tum?',
     camarote: 'Quem sobe de elevador desce de escada. Isso dá um refrão.',
     mirante: 'Do alto do morro eu vi o mundo pequenininho. Opa, grupo errado.',
+    pesca: 'Quem espera na beira do rio aprende a letra do rio.',
   },
   luana: {
     poco: 'aham. trabalhando, né.',
@@ -115,6 +131,7 @@ const GENTE = {
     boiabar: 'gente bonita aí, hein. aham.',
     camarote: 'sofá bonito. aham.',
     mirante: 'bonito mesmo. a vista, eu digo.',
+    pesca: 'o peixe tá com cara de quem já ouviu essa história.',
   },
   tiao: {
     poco: 'Bonito, Isaque.',
@@ -122,6 +139,7 @@ const GENTE = {
     boiabar: 'Traiu meu bar, Ismael?',
     camarote: 'Chique, Idalécio.',
     mirante: 'Que altura, Ivonildo.',
+    pesca: 'Belo peixe, Ismael. Frito fica melhor.',
   },
   pastora: {
     poco: 'Deus caprichou. Domingo te espero.',
@@ -129,6 +147,7 @@ const GENTE = {
     boiabar: 'Na praça o coral canta de graça, irmão. Deus tá vendo, e eu também.',
     camarote: 'O primeiro banco da capela também é camarote.',
     mirante: 'Elevo os meus olhos para os montes. E pra você, que sumiu.',
+    pesca: 'Pedro também pescava. Depois arrumou coisa melhor. Domingo, sete horas.',
   },
 };
 const CELULAR_VELHO = 0.6; // foto de tela trincada rende menos (os celulares novos vêm depois)
