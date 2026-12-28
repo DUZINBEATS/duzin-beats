@@ -1,0 +1,47 @@
+// Um pedacinho de couro cabeludo (3 × 3 cm) com cada fio desenhado, cortado em fatias de baixo para cima.
+// O cabelo do protagonista empilha essas fatias em volta da cabeça: de perto se vê o cacho, de longe vira volume.
+// É feito na hora de abrir o jogo, para não pesar no arquivo.
+const { sin, cos, min, max, floor, ceil, hypot, PI } = Math;
+
+export const TELHA = { n: 256, fatias: 12, lado: 0.03, alto: 0.014 }; // metros
+
+export function fazPelo({ n: N, fatias: K, lado, alto } = TELHA, semente = 4) {
+  let s = semente * 7919 + 1; const r = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const nor = () => Math.sqrt(-2 * Math.log(1 - r())) * cos(2 * PI * r()), un = (a, b) => a + (b - a) * r(), esc = N / (lado * 1000), tufo = 1.9, m = Math.round(lado * 1000 / tufo), passo = lado * 1000 / m, d = new Uint8Array(K * N * N * 4), px = new Float32Array(K + 1), py = new Float32Array(K + 1);
+  for (let ty = 0; ty < m; ty++) for (let tx = 0; tx < m; tx++) { // cada tufo é um cachinho: os fios nascem separados e se juntam na ponta
+    const cx = (tx + 0.5 + un(-0.42, 0.42)) * passo, cy = (ty + 0.5 + un(-0.42, 0.42)) * passo, gira = un(0, 6.283), rumo = nor() * 0.30, forca = un(0.6, 1.3), fase = un(0, 6.283), luz = un(0.80, 1.18), alt = un(0.76, 1);
+    for (let f = 0; f < 22; f++) {
+      const x0 = cx + nor() * tufo * 0.42, y0 = cy + nor() * tufo * 0.42, volta = 4.4 * (1 + 0.12 * nor()), claro = min(1.6, max(0.3, luz * un(0.78, 1.22))), fim = min(1, max(0.5, alt * un(0.86, 1.04))), raio = un(0.62, 0.95) * N / 256;
+      for (let k = 0; k <= K; k++) { const z = k / K, j = min(1, z * 1.25) ** 0.8 * 0.50, inc = z ** 1.55 * 2.0 * forca, a = z * volta + fase + gira, c = 0.55 * z ** 0.7; px[k] = (x0 * (1 - j) + cx * j + inc * sin(rumo) + c * cos(a) + nor() * 0.1) * esc; py[k] = (y0 * (1 - j) + cy * j + inc * cos(rumo) + c * sin(a) + nor() * 0.1) * esc; }
+      for (let k = 0; k < K; k++) {
+        const ax = px[k], ay = py[k], dx = px[k + 1] - ax, dy = py[k + 1] - ay, L2 = dx * dx + dy * dy + 1e-9, ra = raio * (1.15 - 0.55 * k / K), ya = floor(min(ay, ay + dy) - ra - 1), yb = ceil(max(ay, ay + dy) + ra + 1), xa = floor(min(ax, ax + dx) - ra - 1), xb = ceil(max(ax, ax + dx) + ra + 1);
+        for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
+          const t = min(1, max(0, ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / L2)), q = hypot(x + 0.5 - ax - dx * t, y + 0.5 - ay - dy * t), a = min(1, ra - q + 0.5); if (a <= 0) continue;
+          const i = ((k * N + (((y % N) + N) % N)) * N + (((x % N) + N) % N)) * 4, v = a * 255; if (v > d[i] * 0.85) { d[i + 1] = claro * (1 - 0.3 * (q / (ra + 0.5)) ** 2) / 1.6 * 255; d[i + 2] = fim * 255; } if (v > d[i]) d[i] = v;
+        }
+      }
+    }
+  }
+  // onde não passou fio, a cor é a do fio mais perto: assim a média de longe não escurece
+  for (let k = 0; k < K; k++) { let sb = 0, sc = 0, n = 0; const o = k * N * N * 4; for (let i = o; i < o + N * N * 4; i += 4) if (d[i]) { sb += d[i + 1]; sc += d[i + 2]; n++; } for (let i = o; i < o + N * N * 4; i += 4) { if (!d[i]) { d[i + 1] = sb / n; d[i + 2] = sc / n; } d[i + 3] = 255; } }
+  return d;
+}
+
+/** Quatro mechas em pé, lado a lado (raiz embaixo, ponta em cima): o topo penteado para cima. Vermelho = cobre, verde = brilho do fio. */
+export function fazMecha(L = 256, A = 256, semente = 9) {
+  let s = semente * 7919 + 1; const r = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const un = (a, b) => a + (b - a) * r(), d = new Uint8Array(L * A * 4), t = L / 4;
+  for (let q = 0; q < 4; q++) {
+    const pende = un(-0.10, 0.10), junta = un(0.45, 0.78);
+    for (let f = 0; f < 54; f++) {
+      const x0 = un(0.05, 0.95), fora = Math.abs(x0 - 0.5) * 2, x1 = 0.5 + (x0 - 0.5) * (1 - junta) + un(-0.07, 0.07) + pende, onda = un(-0.05, 0.05), fs = un(0, 6.283), fim = un(0.62, 1) * (1 - fora * 0.22), claro = un(0.5, 1.4), raio = un(0.7, 1.15); let px = 0, py = 0;
+      for (let i = 0; i <= 26; i++) {
+        const z = i / 26, x = q * t + (x0 + (x1 - x0) * z ** 1.25 + onda * sin(z * 5 + fs) * z) * t, y = z * fim * (A - 6) + 1, ra = raio * (1.15 - 0.80 * z);
+        if (i) { const dx = x - px, dy = y - py, L2 = dx * dx + dy * dy + 1e-9; for (let v = max(0, floor(min(y, py) - ra - 1)); v <= min(A - 1, ceil(max(y, py) + ra + 1)); v++) for (let u = max(q * t, floor(min(x, px) - ra - 1)); u <= min(q * t + t - 1, ceil(max(x, px) + ra + 1)); u++) {
+          const k = min(1, max(0, ((u + 0.5 - px) * dx + (v + 0.5 - py) * dy) / L2)), w = hypot(u + 0.5 - px - dx * k, v + 0.5 - py - dy * k), a = min(1, ra - w + 0.5); if (a <= 0) continue; const o = (v * L + u) * 4, c = a * 255; if (c > d[o] * 0.85) d[o + 1] = min(255, claro * (1 - 0.3 * (w / (ra + 0.5)) ** 2) / 1.6 * 255); if (c > d[o]) d[o] = c; } }
+        px = x; py = y;
+      }
+    }
+  }
+  let m = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i]) { m += d[i + 1]; n++; } for (let i = 0; i < d.length; i += 4) { if (!d[i]) d[i + 1] = m / n; d[i + 3] = 255; } return d;
+}

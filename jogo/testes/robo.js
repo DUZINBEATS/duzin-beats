@@ -8,11 +8,18 @@ window.robo = {
   solta() { entrada.solta(); entrada._toques.clear(); },
   segura(...a) { entrada._toques.clear(); a.forEach((n) => entrada._toques.add(n)); },
   aperta(n) { entrada.aperta(n); this.roda(1 / 60); },
-  conversa(escolha = 0) { // passa todas as falas
-    for (let i = 0; i < 60 && jogo.dialogo.aberto; i++) { const f = jogo.dialogo.fala; if (f.opcoes) jogo.dialogo.escolhe(f.opcoes[escolha]); else jogo.dialogo.avanca(); }
-    this.roda(0.1);
+  /** Passa todas as falas. escolha: número da opção, ou { marca: valor } para escolher pelo nome. */
+  conversa(escolha = 0) {
+    let n = 0; for (let i = 0; i < 160 && jogo.dialogo.aberto; i++) {
+      const f = jogo.dialogo.fala; if (f?.opcoes) { const q = f.opcoes.filter((o) => !o.se || o.se()), o = typeof escolha === 'object' ? q.find((o) => o.valor === escolha[f.marca]) ?? q[0] : q[Math.min(escolha, q.length - 1)]; jogo.dialogo.escolhe(o); } else jogo.dialogo.avanca(); n++;
+    }
+    this.roda(0.1); return n;
   },
-  cartao(i = 0) { document.querySelectorAll('#cartao-botoes button')[i].click(); this.roda(0.1); },
+  /** Botão amarelo: usa o que estiver oferecido. Devolve o rótulo. */
+  usa() { this.roda(1 / 30); const r = jogo.contexto?.rotulo ?? null; this.aperta('interagir'); this.roda(0.1); return r; },
+  /** A pé pelo caminho do GPS (contorna quarteirão), depois reto até o ponto. */
+  vai(x, z, r = 1.6, max = 200) { let t = 0; for (const p of jogo.rotaAPe(x, z)) t += this.anda(p.x, p.z, 2.2, max); return t + this.anda(x, z, r, 40); },
+  cartao(i = 0) { document.querySelectorAll('#cartao-botoes button')[i]?.click(); this.roda(0.1); },
   dif(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; },
   /** A pé: anda até o ponto, olhando para ele. */
   anda(x, z, r = 1.5, max = 60) {

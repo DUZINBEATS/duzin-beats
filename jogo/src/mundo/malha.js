@@ -23,6 +23,16 @@ const ICO = [0, 1, 2, 3].map((d) => {
   }
   return { p, i, n: p.length / 3, t: new Float32Array(p.length), m: new Float32Array(p.length) };
 });
+/** Cubo de grade fina (mais fina nos cantos), para as caixas de canto mole. */
+const CUBO = (() => {
+  const n = 9, p = [], i = [], visto = new Map(), w = (k) => { const t = (k / n) * 2 - 1; return Math.sign(t) * (1 - (1 - Math.abs(t)) ** 1.5); };
+  const id = (v) => { const c = v.map((x) => x.toFixed(4)).join(); if (!visto.has(c)) { visto.set(c, p.length / 3); p.push(...v); } return visto.get(c); };
+  for (let e = 0; e < 3; e++) for (const s of [-1, 1]) for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    const P = (u, v) => { const q = [0, 0, 0]; q[e] = s; q[(e + 1) % 3] = w(u); q[(e + 2) % 3] = w(v); return id(q); }, A = P(a, b), B = P(a + 1, b), C = P(a + 1, b + 1), D = P(a, b + 1);
+    s > 0 ? i.push(A, B, C, A, C, D) : i.push(A, C, B, A, D, C);
+  }
+  return { p, i, n: p.length / 3, t: new Float32Array(p.length), m: new Float32Array(p.length) };
+})();
 const BASES = { y: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], x: [[0, 1, 0], [0, 0, 1], [1, 0, 0]], z: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] };
 
 export class Malha {
@@ -116,11 +126,11 @@ export class Malha {
     if (r0 > 0.001) { const t = this.v; for (let j = 0; j < lados; j++) this.vert(...P(dirs[j], r0, 0), ...n, k, 0.8); for (let j = 1; j < lados - 1; j++) this.face(t, t + j + 1, t + j); }
   }
 
-  /** Bola irregular: copa de árvore, monte de fruta, pedra, morro. */
-  bolota(cx, cy, cz, rx, ry, rz, hex, { det = 1, irreg = 0.18, semente = 0, sombra = 0.35 } = {}) {
-    const g = ICO[det], k = cor(hex), a = g.p, q = g.t, m = g.m, base = this.v; m.fill(0);
+  /** Bola irregular: copa de árvore, monte de fruta, pedra, morro. Com p > 2 vira almofada: caixa de cantos moles (colchão, travesseiro, sofá). */
+  bolota(cx, cy, cz, rx, ry, rz, hex, { det = 1, irreg = 0.18, semente = 0, sombra = 0.35, p = 2 } = {}) {
+    const g = p === 2 ? ICO[det] : CUBO, k = cor(hex), a = g.p, q = g.t, m = g.m, base = this.v; m.fill(0);
     for (let i = 0; i < a.length; i += 3) {
-      const x = a[i], y = a[i + 1], z = a[i + 2], f = 1 + irreg * Math.sin(x * 5.1 + semente) * Math.cos(y * 4.3 + semente * 1.7 + z * 3.9);
+      const x = a[i], y = a[i + 1], z = a[i + 2], f = (p === 2 ? 1 : (Math.abs(x) ** p + Math.abs(y) ** p + Math.abs(z) ** p) ** (-1 / p)) + irreg * Math.sin(x * 5.1 + semente) * Math.cos(y * 4.3 + semente * 1.7 + z * 3.9);
       q[i] = cx + x * f * rx; q[i + 1] = cy + y * f * ry; q[i + 2] = cz + z * f * rz;
     }
     for (let t = 0; t < g.i.length; t += 3) { // normal lisa que acompanha as irregularidades

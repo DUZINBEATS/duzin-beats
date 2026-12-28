@@ -1,7 +1,7 @@
 // Coisinhas que voam quando alguém passa por cima: caixote, cone, laranja.
 import * as THREE from 'three';
 import { sorteador, limita } from '../nucleo/util.js';
-import { altura } from './mapa.js';
+import { altura, LIMITE } from './mapa.js';
 import { eventos } from '../nucleo/eventos.js';
 import { Malha } from './malha.js';
 
@@ -37,7 +37,7 @@ export class Soltos {
         i.vy -= 14 * dt; i.x += i.vx * dt; i.y += i.vy * dt; i.z += i.vz * dt; i.rx += i.gx * dt; i.ry += i.gx * 0.4 * dt;
         const h = altura(i.x, i.z);
         if (i.y <= h) { i.y = h; i.vy = i.vy < -2 ? -i.vy * 0.3 : 0; const f = Math.exp(-6 * dt); i.vx *= f; i.vz *= f; i.gx *= f; if (Math.hypot(i.vx, i.vz) < 0.15 && !i.vy) { i.acordado = false; i.vx = i.vz = i.gx = 0; } }
-        i.x = limita(i.x, -150, 150);
+        i.x = limita(i.x, LIMITE.x0, LIMITE.x1);
         this.ob.position.set(i.x, i.y, i.z); this.ob.rotation.set(i.rx, i.ry, 0); this.ob.updateMatrix(); o.setMatrixAt(k, this.ob.matrix);
       });
       if (mudou) o.instanceMatrix.needsUpdate = true;

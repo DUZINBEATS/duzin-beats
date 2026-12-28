@@ -117,6 +117,7 @@ def jeans_foto(arq, forca=1., borra=150): return lambda ve, ok: realce(foto(arq,
 
 def peca(nome):
     q = nome[-1]; b = nome[:-1]
+    if nome == 'camisetaH': return camiseta(nome)
     if b in ('camiseta', 'regata', 'moletom', 'cropped', 'justa', 'biquini'):
         p = carrega(nome); gl = lacos(p.F, p.V)[0]; tv = cKDTree(gl).query(p.V)[0] < 1e-5; return assa(p, {'camiseta': 1100, 'regata': 760, 'moletom': 1200, 'cropped': 700, 'justa': 620}[b], fora_de(q), enfeite=malha_de_camiseta(*{'camiseta': (.019, .0), 'regata': (.010, .009), 'moletom': (.024, .04, .05), 'cropped': (.012, .0), 'justa': (.016, .0)}[b])(p), trava=tv)
     if b in ('botao', 'camisa', 'blusa'):
@@ -232,6 +233,25 @@ def calcado(nome):
         h += tr * .00003; C = altura_para_normal(C, h, pos, okk);  A = np.where(m2 > .5, .75, A); return S_, A, C
     r = assa(p, {'tenis': 620, 'mola': 680, 'sapato': 560}[b], (), enfeite=enf, longe=.08); n = len(r['V']); f = np.array([-1, 1, 1]); r['D'] = np.zeros((n, 3))
     return dict(r, V=np.concatenate([r['V'], r['V'] * f]), N=np.concatenate([r['N'], r['N'] * f]), uv=np.concatenate([r['uv']] * 2), B=np.concatenate([r['B'], ESPELHO[r['B']]]), w=np.concatenate([r['w']] * 2), D=np.concatenate([r['D']] * 2), I=np.concatenate([r['I'], r['I'][:, ::-1] + n]))
+
+
+def gola_careca(p, alto=.0165, voltas=44):
+    """Gola de ribana costurada no decote: tira com espessura, que dobra para dentro. marca = 1 na gola."""
+    L = lacos(p.F, p.V)[0]; c = L.mean(0); th = np.linspace(0, 2 * np.pi, voltas, endpoint=False); ang = lambda P: np.arctan2(P[:, 0] - c[0], P[:, 2] - c[2]) % (2 * np.pi)
+    def volta(P, larg):  # média por ângulo, com janela
+        d = np.abs((ang(P)[None] - th[:, None] + np.pi) % (2 * np.pi) - np.pi); w = np.exp(-(d / larg) ** 2) + 1e-12; return (w[..., None] * P[None]).sum(1) / w.sum(1, keepdims=True)
+    P0 = volta(L, .16); dist = cKDTree(L).query(p.V)[0]; anel = (dist > alto * .75) & (dist < alto * 1.35); N_ = p.normais(); P1 = volta(p.V[anel], .16); n = volta(N_[anel], .2); n /= np.linalg.norm(n, axis=1, keepdims=True); f = P1 - P0; f /= np.linalg.norm(f, axis=1, keepdims=True); P1 = P0 + f * alto
+    R = np.stack([P0 - f * .0015 - n * .0085, P0 - f * .0022 - n * .0010, P0 - f * .0004 + n * .0026, P0 + f * alto * .45 + n * .0036, P1 + n * .0028, P1 + f * .0012 - n * .0010], 1); k, m = voltas, R.shape[1]; V = R.reshape(-1, 3)
+    i, j = np.arange(k), np.arange(m - 1); a = (i[:, None] * m + j[None]).ravel(); b = (((i + 1) % k)[:, None] * m + j[None]).ravel(); F = np.stack([a, b, b + 1, a + 1], 1); u = np.stack([np.repeat(np.arange(k + 1), m) / k * .46, np.tile(np.r_[0, np.cumsum(np.linalg.norm(np.diff(R.mean(0), axis=0), axis=1))], k + 1)], 1); u[:, 1] = np.tile(np.array([0, .008, .012, .019, .027, .031]), k + 1); a = (i[:, None] * m + j[None]).ravel(); b = ((i + 1)[:, None] * m + j[None]).ravel(); FT = np.stack([a, b, b + 1, a + 1], 1)
+    q = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]); meio = np.abs(j - 2) <= 1; s_ = np.sign((q.reshape(k, m - 1, 3)[:, 2] * n).sum(1).mean());
+    if s_ < 0: F, FT = F[:, ::-1], FT[:, ::-1]
+    W = p.W[cKDTree(p.V).query(V)[1]]; W = W * 0; W[:, 2] = np.clip((1.52 - V[:, 1]) / .10, .35, 1); W[:, 3] = 1 - W[:, 2]; r = Peca(np.concatenate([p.V, V]), np.concatenate([p.F, F + len(p.V)]), np.concatenate([p.FT, FT + len(p.uv)]), np.concatenate([p.uv, u + 7]), np.concatenate([p.W, W])); D = np.zeros_like(p.V) if p.D is None else p.D; r.D = np.concatenate([D, D[cKDTree(p.V).query(V)[1]]]); r.marca = np.concatenate([np.zeros(len(p.V)), np.ones(len(V))]); r.th = np.concatenate([np.zeros(len(p.V)), np.repeat(th, m)]); return r
+
+
+def camiseta(nome):
+    p = carrega(nome); base = malha_de_camiseta(0., 0.)(p); r = gola_careca(p); g = porVert(r, r.marca) > .5
+    def e(pos, n, S, A, C, ok): S, A, C = base(pos, n, S, A, C, ok); q = np.arctan2(pos[..., 0], pos[..., 2] - .005); return np.where(g, S * (.90 + .10 * np.sin(q * 170)), S), np.where(g, 1, A * 0), C
+    return assa(r, 1560, fora_de(nome[-1]), enfeite=e, trava=r.marca > .5)
 
 
 def porVert(p, a):

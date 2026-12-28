@@ -1,124 +1,136 @@
-// Trânsito: cada veículo segue uma volta fechada pela mão direita, respeita quem está
-// na frente, freia para lombada e enchente. A viatura circula e hoje só chama atenção;
-// as consequências entram ouvindo o evento 'infracao' (ver jogo/README.md).
+// Trânsito: cada motorista anda pela mão direita, escolhe a esquina, dá seta (às vezes) e freia para gente, lombada,
+// enchente e quem está na frente. Só existe trânsito perto do jogador: quem ficou longe renasce fora da vista.
 import * as THREE from 'three';
-import { amortece, amorteceAng } from '../nucleo/util.js';
+import { amortece, amorteceAng, limita, difAng, sorteador } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
-import { altura, agua, LOMBADAS } from '../mundo/mapa.js';
+import { altura, agua, LOMBADAS, GRAFO, noCondominio } from '../mundo/mapa.js';
 import { moveis } from '../mundo/colisao.js';
-import { daSombra, pisa, mostraSombra } from '../mundo/luz.js';
-import { malha, carroInteiro, onibus, motoInteira } from './modelos.js';
-import { pilotando, garupa } from './elenco.js';
+import { pisa } from '../mundo/luz.js';
+import { MODELOS, VAGA } from './garagem.js';
+import { montado, garupa } from './poses.js';
+import { sorteia } from './tipos.js';
 
-/** Retângulo de cantos redondos, sentido horário visto de cima (norte para cima). */
-function volta(x0, x1, z0, z1, r, inverte) {
-  const p = [], arco = (cx, cz, a0) => { for (let k = 0; k <= 6; k++) { const a = a0 + (k / 6) * (Math.PI / 2); p.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } };
-  arco(x0 + r, z0 + r, Math.PI); arco(x1 - r, z0 + r, Math.PI * 1.5); arco(x1 - r, z1 - r, 0); arco(x0 + r, z1 - r, Math.PI / 2);
-  if (inverte) p.reverse();
-  p.push(p[0]);
-  const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-  return { p, s, total: s[s.length - 1] };
-}
-const VOLTAS = [
-  volta(-137.5, 137.5, -47.5, 88.25, 5.5, false),
-  volta(-142.5, 142.5, -52.5, 91.75, 8, true),
-  volta(-67.5, 67.5, 22.5, 84.75, 5.5, false),
-];
-function ponto(v, s) {
-  s = ((s % v.total) + v.total) % v.total;
-  let i = 1; while (v.s[i] < s) i++;
-  const a = v.p[i - 1], b = v.p[i], l = v.s[i] - v.s[i - 1] || 1, t = (s - v.s[i - 1]) / l;
-  return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), reta: l > 6 };
-}
+const { sin, cos, abs, hypot, sqrt, min, max, atan2 } = Math, r = sorteador(515), N = GRAFO.nos, viz = N.map(() => []);
+for (const [a, b, peso] of GRAFO.arestas) if (peso < 3 && !noCondominio(N[a].x, N[a].z) && !noCondominio(N[b].x, N[b].z)) { viz[a].push(b); viz[b].push(a); }
+const NOS = N.map((_, i) => i).filter((i) => viz[i].length), subida = (a, b) => min(N[a].z, N[b].z) < -60;
+const meia = (a, b) => (subida(a, b) ? 4 : N[a].z === N[b].z && N[a].z === 90 ? 7 : 5), lado = (m) => (m === 7 ? 3.5 : m === 5 ? 2.5 : 1.9);
+/** Quanto a esquina ocupa para quem chega nela indo em pé (z) ou deitado (x). */
+const boca = (n, emX) => { const q = N[n]; return (q.z < -60 ? 4 : emX ? 5 : q.z === 90 ? 7 : 5) + 1.6; };
 
-const FROTA = [
-  // [volta, posição, tipo, cor, velocidade]
-  [0, 30, 'seda', '#e9e6df', 9.5], [0, 190, 'onibus', '#f4e7cf', 7.5], [0, 420, 'hatch', '#c0392b', 9], [0, 600, 'moto', '#2f9a63', 10],
-  [1, 60, 'policia', '#f4f4f2', 8], [1, 260, 'picape', '#3a3a42', 9], [1, 450, 'hatch', '#d9a441', 9], [1, 650, 'seda', '#2f5f8a', 9.5],
-  [2, 40, 'hatch', '#7f8a3a', 8], [2, 170, 'moto', '#d8433b', 9], [2, 270, 'seda', '#8a8f96', 8.5],
-];
-const TAM = { hatch: 1.9, seda: 2.1, picape: 2.2, policia: 2.1, onibus: 4.4, moto: 0.9 };
-const PILOTO = { pele: '#6b4129', cabelo: '#f4f0e6', corte: 'capacete', camisa: '#3a3a42', calca: '#2b3a55', extra: 'colete', corExtra: '#ffc629' };
-const PASSAGEIRA = { pele: '#c68a5e', cabelo: '#d8647a', corte: 'capacete', camisa: '#3fa79f', calca: '#3b5c8a' };
+const feitos = new Map(), fecha = (p, o) => { const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { p, s, total: s.at(-1), ...o }; };
+const eixo = (a, b) => { const dx = N[b].x - N[a].x, dz = N[b].z - N[a].z, l = hypot(dx, dz); return [dx / l, dz / l]; };
+/** Trecho reto da esquina a até a esquina b, na faixa da direita. */
+function faixa(a, b) {
+  const k = a * 256 + b; let f = feitos.get(k); if (f) return f; const [dx, dz] = eixo(a, b), o = lado(meia(a, b)), x = -dz * o, z = dx * o, ma = boca(a, dx !== 0), mb = boca(b, dx !== 0);
+  feitos.set(k, (f = fecha([[N[a].x + dx * ma + x, N[a].z + dz * ma + z], [N[b].x - dx * mb + x, N[b].z - dz * mb + z]], { a, b, reta: true, morro: subida(a, b), larga: meia(a, b) === 7 }))); return f;
+}
+/** Curva da esquina b, de quem vem de a e vai para c. */
+function curva(a, b, c) {
+  const k = 1e6 + (a * 256 + b) * 256 + c; let f = feitos.get(k); if (f) return f; const e = faixa(a, b).p[1], s = faixa(b, c).p[0], [ax, az] = eixo(a, b), [bx, bz] = eixo(b, c), d = hypot(s[0] - e[0], s[1] - e[1]), volta = a === c, q = d * (volta ? 1.1 : 0.42), p = [];
+  for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t; p.push([A * e[0] + B * (e[0] + ax * q) + C * (s[0] - bx * q) + D * s[0], A * e[1] + B * (e[1] + az * q) + C * (s[1] - bz * q) + D * s[1]]); }
+  const vira = ax * bz - az * bx; feitos.set(k, (f = fecha(p, { a: b, b: c, no: b, reta: false, vira: volta ? 1 : abs(vira) < 0.3 ? 0 : vira > 0 ? 2 : 1, v: volta ? 2.6 : abs(vira) < 0.3 ? 99 : vira > 0 ? 4.4 : 5.4 }))); return f; // x leste, z sul: positivo = direita
+}
+const P = { x: 0, z: 0, yaw: 0 };
+function ponto(f, s) { let i = 1; while (i < f.s.length - 1 && f.s[i] < s) i++; const a = f.p[i - 1], b = f.p[i], l = f.s[i] - f.s[i - 1] || 1, t = (s - f.s[i - 1]) / l; P.x = a[0] + (b[0] - a[0]) * t; P.z = a[1] + (b[1] - a[1]) * t; P.yaw = atan2(b[0] - a[0], b[1] - a[1]); return P; }
+
+const CORES = ['#d8d6d0', '#b9b7b1', '#8c8f93', '#26272b', '#17181b', '#8a1c20', '#1f3f6b', '#5d6a72', '#a8937a', '#d9d9d6', '#3c4a3f', '#7a7d80'];
+// quem passa em cada parte da cidade: [modelo, peso]
+const QUEM = {
+  rico: [['curio', 5], ['guara', 4], ['tie', 0.6], ['beijaflor', 0.4], ['taxi', 1.6], ['drible', 0.6], ['ligeira', 2]],
+  povo: [['tatu', 5], ['drible', 3.4], ['chalana', 2.6], ['curio', 3], ['onibus', 1.6], ['ligeira', 4], ['ligeira125', 2], ['taxi', 1], ['tatuFirma', 1]],
+};
+const sorteiaPeso = (l) => { let t = r() * l.reduce((s, x) => s + x[1], 0); for (const [k, p] of l) if ((t -= p) < 0) return k; return l[0][0]; };
+const TAM = (M) => (M.tipo === 'carro' ? (M.malha === 'onibus' ? 5.4 : 2.15) : 1), M4 = new THREE.Matrix4(), T4 = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ');
 
 export class Transito {
-  constructor(cena, mat) {
-    this.carros = FROTA.map(([v, s, tipo, pintura, vel]) => {
-      const o = new THREE.Mesh(malha((m) => {
-        if (tipo === 'onibus') onibus(m, pintura, '#2f86c4');
-        else if (tipo === 'moto') motoInteira(m, pintura, {}, new THREE.Matrix4());
-        else if (tipo === 'policia') carroInteiro(m, 'seda', pintura, { faixa: '#23405c', sirene: true });
-        else carroInteiro(m, tipo, pintura);
-      }), mat);
-      o.rotation.order = 'YXZ'; o.receiveShadow = true; cena.add(o);
-      const c = { o, volta: VOLTAS[v], v, s, tipo, max: vel, vel, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, preso: 0, susto: 0, tam: TAM[tipo] };
-      c.levouBatida = (f) => { c.susto = Math.max(c.susto, 1 + f * 0.25); c.vel *= 0.3; };
-      Object.assign(c, ponto(c.volta, s)); c.y = altura(c.x, c.z); pisa(c, c.x, c.z); daSombra(o, c);
-      return c;
-    });
-    this.viatura = this.carros.find((c) => c.tipo === 'policia');
-    this.viatura.alerta = 0;
-    this.luzes = [-0.24, 0.24].map((x, i) => { const l = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), new THREE.MeshBasicMaterial({ color: i ? '#4a8cff' : '#ff4a4a', transparent: true, opacity: 0.6, depthWrite: false })); l.position.set(x, 1.55, -0.45); l.visible = false; this.viatura.o.add(l); return l; });
-    eventos.em('infracao', (e) => {
-      const p = this.viatura; if (p.alerta > 0 || Math.hypot(p.x - e.x, p.z - e.z) > 45) return;
-      p.alerta = 5; eventos.emite('grito', { quem: p, alt: 2.4, texto: e.tipo === 'grau' ? 'Baixa essa moto aí, rapaz!' : 'Ô! Devagar aí!' });
-    });
+  constructor(quantos = 24) { this.carros = []; this.cruz = new Map(); this.quantos = quantos; this.pilotos = Array.from({ length: 8 }, (_, i) => { const v = sorteia(i % 3 ? 'trabalhador' : 'cria', 300 + i, i % 2 ? 'mototaxi' : undefined); if (!(i % 2)) v.mais = [...v.mais.filter((x) => !/bone|chapeu/.test(x.peca)), { peca: 'capacete', cor: ['#17181c', '#8c1a1f', '#d8d6d0', '#1f3f6b'][i >> 1], cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); this.garupas = [31, 32, 33].map((s) => { const v = sorteia('moca', s); v.mais = [{ peca: 'capacete', cor: '#b9527a', cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); }
+
+  _cria(modelo) {
+    const M = MODELOS[modelo], c = { modelo, M, tipo: M.tipo === 'carro' ? 'carro' : 'moto', cor: M.cor, tam: TAM(M), x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, vel: 0, s: 0, giro: 0, esterco: 0, dx: 0, dz: 0, ix: 0, iz: 0, dyaw: 0, susto: 0, preso: 0, parado: 0, raiz: new THREE.Matrix4(), e: {}, seta: 0, freio: 0 };
+    if (!/taxi|onibus|viatura|Firma/.test(modelo)) c.cor = r.item(CORES); c.max = M.malha === 'onibus' ? 8 : c.tipo === 'moto' ? r.entre(9.5, 13) : r.entre(8.4, 11.5); c.sujo = r.entre(0.12, 0.65); c.educado = r() < 0.55;
+    if (c.tipo === 'moto') { c.piloto = r.item(this.pilotos); c.carona = r() < 0.22 ? r.item(this.garupas) : null; }
+    c.levouBatida = (f, quem, nx = 0, nz = 0) => { const p = (c.tipo === 'moto' ? 1.1 : M.malha === 'onibus' ? 0.12 : 0.55) * min(f, 14); c.ix += nx * p; c.iz += nz * p; c.dyaw += limita((nx * cos(c.yaw) - nz * sin(c.yaw)) * f * 0.018, -0.35, 0.35); c.vel *= 0.35; c.susto = max(c.susto, 1.4 + f * 0.22); if (f > 2.4) eventos.emite('bateram', { quem: c, forca: f, x: c.x, z: c.z }); };
+    return c;
+  }
+  /** Põe o motorista numa rua perto do jogador, longe dos olhos dele. */
+  _nasce(c, j, cam, inicio = false) {
+    for (let k = 0; k < 26; k++) {
+      const a = r.item(NOS), b = r.item(viz[a]), f = faixa(a, b); if (f.morro && (c.tipo !== 'moto' || c.M.malha === 'onibus')) continue; if (c.M.malha === 'onibus' && !f.larga && k < 18) continue;
+      const s = r() * f.total, p = ponto(f, s), dx = p.x - j.x, dz = p.z - j.z, d = hypot(dx, dz); if (d < (inicio ? 24 : 85) || d > 215) continue; if (!inicio && d < 165 && (dx * sin(cam.yaw) + dz * cos(cam.yaw)) / d > 0.25) continue;
+      if (this.carros.some((o) => o !== c && o.f && hypot(o.x - p.x, o.z - p.z) < 15)) continue; this._larga(c); Object.assign(c, { f, s, x: p.x, z: p.z, yaw: p.yaw, vel: c.max * 0.7, prox: null, dx: 0, dz: 0, ix: 0, iz: 0, dyaw: 0, susto: 0, preso: 0, parado: 0 }); c.y = altura(p.x, p.z); this._escolhe(c); return true;
+    } return false;
+  }
+  _escolhe(c) {
+    const { a, b } = c.f, op = viz[b].filter((n) => n !== a && (c.tipo === 'moto' || !subida(b, n))); if (!op.length) { c.prox = a; return; } const reto = op.find((n) => curva(a, b, n).vira === 0); c.prox = reto !== undefined && r() < 0.6 ? reto : r.item(op);
+  }
+  _larga(c) { for (const [k, d] of this.cruz) if (d === c) this.cruz.delete(k); }
+  /** Tira um motorista da rua (virou carro roubado, viatura em perseguição…). Devolve como ele estava. */
+  tira(c) { const q = { modelo: c.modelo, cor: c.cor, x: c.x, z: c.z, yaw: c.yaw, v: c.vel, visual: { sujo: c.sujo } }; this._larga(c); this.carros.splice(this.carros.indexOf(c), 1); return q; }
+  perto(x, z, raio, filtro = () => true) { let m = null, md = raio; for (const c of this.carros) { const d = hypot(c.x - x, c.z - z); if (d < md && c.f && filtro(c)) { md = d; m = c; } } return m; }
+
+  /** corpos: outros móveis que os motoristas respeitam: { x, z, raio, v?, yaw? }. */
+  atualiza(dt, t, jogador, veiculos, cam, corpos = [], hora = 12) {
+    moveis.length = 0; const j = jogador.onde, quer = Math.round(this.quantos * (hora < 5 || hora > 22 ? 0.4 : hora < 7 ? 0.7 : 1));
+    if (this.carros.length < quer) { const rico = j.x > 145, c = this._cria(sorteiaPeso(rico ? QUEM.rico : QUEM.povo)); if (this._nasce(c, j, cam, !this.cheio)) this.carros.push(c); } else this.cheio = true;
+    for (let q = this.carros.length - 1; q >= 0; q--) {
+      const c = this.carros[q], dj = hypot(c.x - j.x, c.z - j.z); if (dj > 235) { this._larga(c); if (this.carros.length > quer || r() < 0.5) { this.carros.splice(q, 1); continue; } if (!this._nasce(c, j, cam)) { this.carros.splice(q, 1); continue; } }
+      this._dirige(c, dt, t, jogador, j, dj, veiculos, corpos);
+      // batida empurra de verdade; andando, o motorista volta para a faixa
+      c.dx += c.ix * dt; c.dz += c.iz * dt; const k = Math.exp(-4.2 * dt); c.ix *= k; c.iz *= k; const volta = 1 - Math.exp(-0.42 * c.vel * dt); c.dx -= c.dx * volta; c.dz -= c.dz * volta; c.dyaw -= c.dyaw * volta;
+      const p = ponto(c.f, c.s), ya = c.yaw; c.x = p.x + c.dx; c.z = p.z + c.dz; c.yaw = amorteceAng(c.yaw, p.yaw + c.dyaw - limita(((c.dx * cos(p.yaw) - c.dz * sin(p.yaw)) * 0.2 * c.vel) / 8, -0.3, 0.3), 9, dt);
+      const w = difAng(ya, c.yaw) / dt; c.esterco = amortece(c.esterco, c.vel > 0.4 ? limita((w * (c.M.fisica.entreEixos ?? 1.3)) / c.vel, -0.5, 0.5) : c.esterco, 8, dt); c.giro += (c.vel * dt) / (c.M.fisica.R ?? 0.3156);
+      const e = c.tam * 0.6, sn = sin(c.yaw), cs = cos(c.yaw), perto = dj < 130; if (perto) { const hf = altura(c.x + sn * e, c.z + cs * e, c.tipo === 'moto'), ht = altura(c.x - sn * e, c.z - cs * e, c.tipo === 'moto'); c.y = amortece(c.y, (hf + ht) / 2, 18, dt); c.pitch = amortece(c.pitch, -atan2(hf - ht, e * 2), 12, dt); } else c.y = altura(c.x, c.z);
+      c.roll = amortece(c.roll, c.tipo === 'moto' ? limita(-Math.atan((c.vel * w) / 9.8), -0.6, 0.6) : limita(-c.vel * w * 0.006, -0.05, 0.05) * -1, 7, dt); if (c.tipo === 'moto' && c.vel < 0.5) c.roll = amortece(c.roll, 0.07, 4, dt);
+      if (dj < 75) { const n = c.tam > 4 ? 5 : c.tam > 1.5 ? 3 : 1, raio = c.tam > 4 ? 1.28 : c.tam > 1.5 ? (c.M.fisica.raio ?? 0.84) + 0.06 : 0.42, vx = sn * c.vel + c.ix, vz = cs * c.vel + c.iz; for (let i = 0; i < n; i++) { const o = n === 1 ? 0 : -(c.tam - raio) + (2 * (c.tam - raio) * i) / (n - 1); moveis.push({ x: c.x + sn * o, z: c.z + cs * o, r: raio, vx, vz, dono: c }); } }
+    }
+    // veículos parados também são sólidos
+    for (const v of veiculos) if (v !== jogador.veiculo && !v.semCorpo && hypot(v.x - j.x, v.z - j.z) < 90) for (const o of v.tipo === 'moto' ? [0] : [-v.p.comprimento, 0, v.p.comprimento]) moveis.push({ x: v.x + sin(v.yaw) * o, z: v.z + cos(v.yaw) * o, r: v.tipo === 'moto' ? 0.36 : v.p.raio, vx: v.vx, vz: v.vz, dono: v });
   }
 
-  atualiza(dt, t, jogador, veiculos) {
-    moveis.length = 0;
-    const estorvos = [jogador.onde, ...veiculos];
-    for (const c of this.carros) {
-      // quem está na frente?
-      let folga = 99, largado = null; const sn = Math.sin(c.yaw), cs = Math.cos(c.yaw);
-      const olha = (x, z, r) => { const dx = x - c.x, dz = z - c.z, f = dx * sn + dz * cs, l = Math.abs(dx * cs - dz * sn); if (f > 0 && f < 26 && l < 1.15 + r) folga = Math.min(folga, f - c.tam - r); };
-      for (const o of this.carros) if (o !== c && o.v === c.v) { let d = o.s - c.s; d = ((d % c.volta.total) + c.volta.total) % c.volta.total; if (d < 26) folga = Math.min(folga, d - c.tam - o.tam); }
-      for (const e of estorvos) if (Math.abs(e.x - c.x) < 28 && Math.abs(e.z - c.z) < 28) { const f0 = folga; olha(e.x, e.z, e.tipo === 'carro' ? 1.6 : 0.6); if (folga < f0 && e !== jogador.onde) largado = e; }
-      // quem vai cruzar na frente daqui a pouco também conta: motorista atento freia antes
-      const eu = jogador.onde, ve = eu.v ?? eu.vel ?? 0; if (Math.abs(ve) > 1 && Math.abs(eu.x - c.x) < 30 && Math.abs(eu.z - c.z) < 30) for (const q of [0.45, 0.9]) olha(eu.x + Math.sin(eu.yaw) * ve * q, eu.z + Math.cos(eu.yaw) * ve * q, 0.5);
-      const adiante = ponto(c.volta, c.s + 5);
-      let alvo = c.max * (adiante.reta && c.reta !== false ? 1 : 0.52);
-      for (const l of LOMBADAS) { const d = l.eixo === 'x' ? Math.abs(l.x - c.x) + (Math.abs(l.z - c.z) > l.meia ? 99 : 0) : Math.abs(l.z - c.z) + (Math.abs(l.x - c.x) > l.meia ? 99 : 0); if (d < 7) alvo = Math.min(alvo, 3.6); }
-      if (agua(c.x, c.z) > 0.08) alvo = Math.min(alvo, 3.2);
-      if (c.susto > 0) { c.susto -= dt; alvo = 0; }
-      if (folga < 9) alvo = Math.min(alvo, Math.max(0, (folga - 1.6) * 1.1));
-      c.vel = amortece(c.vel, alvo, alvo < c.vel ? 4.5 : 1.1, dt);
-      if (folga < 1) c.vel = Math.min(c.vel, 0.05);
-      // veículo largado no meio da rua: depois de um tempo o guincho leva embora
-      c.travado = largado && c.vel < 0.4 ? (c.travado ?? 0) + dt : 0;
-      if (c.travado > 14 && Math.hypot(largado.x - jogador.x, largado.z - jogador.z) > 25) { c.travado = 0; largado.leva(); eventos.emite('guincho', { veiculo: largado }); }
-      c.preso = c.vel < 0.4 && c.susto <= 0 ? c.preso + dt : 0;
-      if (c.preso > 3.5) { c.preso = 0; if (Math.hypot(c.x - jogador.x, c.z - jogador.z) < 14) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); }
-
-      c.s = (c.s + c.vel * dt) % c.volta.total;
-      const p = ponto(c.volta, c.s);
-      c.x = p.x; c.z = p.z; c.reta = p.reta; c.yaw = amorteceAng(c.yaw, p.yaw, 9, dt);
-      const e = c.tam * 0.62, hf = altura(c.x + sn * e, c.z + cs * e), ht = altura(c.x - sn * e, c.z - cs * e);
-      c.y = amortece(c.y, (hf + ht) / 2, 14, dt); c.pitch = amortece(c.pitch, -Math.atan2(hf - ht, e * 2), 12, dt);
-      const n = c.tam > 4 ? 4 : c.tam > 1 ? 2 : 1, r = c.tipo === 'onibus' ? 1.3 : c.tipo === 'moto' ? 0.5 : 0.95, vx = Math.sin(c.yaw) * c.vel, vz = Math.cos(c.yaw) * c.vel;
-      for (let k = 0; k < n; k++) { const q = n === 1 ? 0 : -(c.tam - r) + ((2 * (c.tam - r)) * k) / (n - 1); moveis.push({ x: c.x + Math.sin(c.yaw) * q, z: c.z + Math.cos(c.yaw) * q, r, vx, vz, dono: c }); }
-    }
-    // veículos parados do jogador também são sólidos
-    for (const v of veiculos) if (v !== jogador.veiculo) for (const q of v.tipo === 'moto' ? [0] : [-1.1, 0, 1.1]) moveis.push({ x: v.x + Math.sin(v.yaw) * q, z: v.z + Math.cos(v.yaw) * q, r: v.tipo === 'moto' ? 0.45 : 0.85, vx: 0, vz: 0, dono: v });
-
-    const p = this.viatura; if (p.alerta > 0) p.alerta -= dt;
-    this.luzes.forEach((l, i) => (l.visible = p.alerta > 0 && Math.floor(t * 6) % 2 === i));
+  _dirige(c, dt, t, jogador, j, dj, veiculos, corpos) {
+    const sn = sin(c.yaw), cs = cos(c.yaw), f = c.f, resta = f.total - c.s, frente = c.tam; let folga = 99, largado = null;
+    const olha = (x, z, raio) => { const dx = x - c.x, dz = z - c.z, a = dx * sn + dz * cs; if (a > 0 && a < 28 && abs(dx * cs - dz * sn) < 0.85 + raio * (c.tipo === 'moto' ? 0.7 : 1)) folga = min(folga, a - frente - raio); };
+    for (const o of this.carros) if (o !== c && abs(o.x - c.x) < 30 && abs(o.z - c.z) < 30 && !(o.espera !== undefined && o.espera === f.no)) { olha(o.x, o.z, 0.8); if (o.tam > 4) { olha(o.x + sin(o.yaw) * 4, o.z + cos(o.yaw) * 4, 1); olha(o.x - sin(o.yaw) * 4, o.z - cos(o.yaw) * 4, 1); } else { olha(o.x - sin(o.yaw) * o.tam * 0.7, o.z - cos(o.yaw) * o.tam * 0.7, 0.7); } }
+    if (dj < 34) { olha(j.x, j.z, j.tipo === 'carro' ? 1.5 : 0.55); const ve = j.v ?? j.vel ?? 0; if (abs(ve) > 1) for (const q of [0.4, 0.85]) olha(j.x + sin(j.yaw) * ve * q, j.z + cos(j.yaw) * ve * q, 0.45); }
+    for (const v of veiculos) if (v !== j && abs(v.x - c.x) < 28 && abs(v.z - c.z) < 28) { const a = folga; olha(v.x, v.z, v.tipo === 'carro' ? 1.6 : 0.6); if (folga < a) largado = v; }
+    for (const o of corpos) if (abs(o.x - c.x) < 26 && abs(o.z - c.z) < 26) olha(o.x, o.z, o.raio ?? 0.4);
+    // velocidade da rua, esquina, lombada, água
+    let alvo = c.max * (f.morro ? 0.62 : f.larga ? 1.2 : 1) * (c.pressa ?? 1); if (!f.reta) alvo = min(alvo, f.v * (c.tipo === 'moto' ? 1.15 : c.tam > 4 ? 0.75 : 1));
+    c.espera = undefined; if (f.reta) {
+      const cv = curva(f.a, f.b, c.prox); c.seta = resta < 32 && cv.vira && c.educado ? cv.vira : 0; if (cv.v < 90) alvo = min(alvo, sqrt(cv.v * cv.v + 2 * 2.6 * max(0, resta - 1)));
+      if (resta < 13) { const d = this.cruz.get(f.b); if (d && d !== c) { c.espera = f.b; alvo = min(alvo, sqrt(2 * 3 * max(0, resta - 2.2))); if (resta < 2.6) alvo = 0; c.paciencia = (c.paciencia ?? 0) + dt; if (c.paciencia > 7) { this.cruz.set(f.b, c); c.paciencia = 0; } } else { this.cruz.set(f.b, c); c.paciencia = 0; } }
+    } else c.seta = c.educado ? f.vira : 0;
+    if (dj < 140) { for (const l of LOMBADAS) { const d = l.eixo === 'x' ? abs(l.x - c.x) + (abs(l.z - c.z) > l.meia ? 99 : 0) : abs(l.z - c.z) + (abs(l.x - c.x) > l.meia ? 99 : 0); if (d < 8) alvo = min(alvo, c.tipo === 'moto' ? 4.6 : 3.2 + d * 0.25); } if (agua(c.x, c.z) > 0.08) alvo = min(alvo, 3); }
+    if (c.susto > 0) { c.susto -= dt; alvo = 0; } if (folga < 10) alvo = min(alvo, max(0, (folga - 1.7) * 1.05)); const antes = c.vel; c.vel = amortece(c.vel, alvo, alvo < c.vel ? 3.6 : 0.85, dt); if (folga < 1.1) c.vel = min(c.vel, 0.04); if (alvo === 0 && c.vel < 0.1) c.vel = 0;
+    c.freio = (antes - c.vel) / dt > 1.2 || c.vel < 0.2 ? 1 : 0;
+    // veículo largado no meio da rua: depois de um tempo o guincho leva
+    c.travado = largado && c.vel < 0.4 ? (c.travado ?? 0) + dt : 0; if (c.travado > 14 && hypot(largado.x - jogador.x, largado.z - jogador.z) > 25) { c.travado = 0; eventos.emite('guincho', { veiculo: largado }); }
+    c.preso = c.vel < 0.4 && c.susto <= 0 && c.espera === undefined ? c.preso + dt : 0; if (c.preso > (c.pressa ? 1.5 : 3.5)) { c.preso = 0; if (dj < 16) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); }
+    c.s += c.vel * dt; while (c.s >= c.f.total) { c.s -= c.f.total; if (c.f.reta) c.f = curva(c.f.a, c.f.b, c.prox); else { const n = c.f.no; c.f = faixa(c.f.a, c.f.b); this._escolhe(c); if (this.cruz.get(n) === c) this.cruz.delete(n); } }
   }
 
-  desenha(elenco, cam) {
+  desenha(fr, elenco, cam, noite) {
     for (const c of this.carros) {
-      const d = Math.hypot(c.x - cam.position.x, c.z - cam.position.z);
-      c.o.visible = d < 190; if (!c.o.visible) continue;
-      c.o.position.set(c.x, c.y, c.z); c.o.rotation.set(c.pitch, c.yaw, 0);
-      if (d < 70) pisa(c, c.x, c.z); mostraSombra(c, d < 70);
-      if (d < 70) elenco.mancha(c.x, altura(c.x, c.z), c.z, c.tipo === 'moto' ? 0.9 : c.tipo === 'onibus' ? 3.2 : 2.5, c.tam * 2.4, c.yaw, c.pitch);
-      if (c.tipo === 'moto' && d < 80) {
-        c.o.updateMatrixWorld(); elenco.dono(c, c.x, c.z, d);
-        const m = elenco.raiz.copy(c.o.matrixWorld), e = m.elements;
-        const anda = (z, y) => { e[12] += e[8] * z + e[4] * y; e[13] += e[9] * z + e[5] * y; e[14] += e[10] * z + e[6] * y; };
-        anda(-0.2, 0.06); elenco.pessoa(m, PILOTO, pilotando(0));
-        if (c.v === 2) { anda(-0.44, 0.08); elenco.pessoa(m, PASSAGEIRA, garupa()); }
-      }
+      const d = hypot(c.x - cam.position.x, c.z - cam.position.z); if (d > 230) continue; const chao = d < 70 ? pisa(c, c.x, c.z) : null;
+      c.raiz.makeRotationFromEuler(E.set(c.pitch, c.yaw, c.roll)).setPosition(c.x, c.y, c.z); Object.assign(c.e, c.M.visual, { cor: c.cor, sujo: c.sujo, esterco: c.esterco, giroF: c.giro, giroT: c.giro, freio: c.freio, farol: noite ? 1 : 0, seta: c.seta, sirene: c.sirene ?? 0 });
+      if (d < 60) elenco.mancha(c.x, altura(c.x, c.z), c.z, c.tipo === 'moto' ? 0.75 : c.tam > 4 ? 3.2 : 2.3, c.tam * 2.1, c.yaw, c.pitch); fr.poe(c.M.malha, c.raiz, c.e, d, chao); for (const x of c.M.extras ?? []) fr.poe(x, c.raiz, c.e, d, null);
+      if (c.piloto && d < 80) { const m = c.M; elenco.dono(c, c.x, c.z, d); elenco.pessoa(M4.multiplyMatrices(c.raiz, T4.makeTranslation(0, m.piloto.y, m.piloto.z)), c.piloto, montado(m, { esterco: c.esterco, roll: c.roll })); if (c.carona && d < 45) elenco.pessoa(M4.multiplyMatrices(c.raiz, T4.makeTranslation(0, m.garupa.y, m.garupa.z)), c.carona, garupa()); }
     }
+  }
+}
+
+/** Os que estão parados na calçada, na garagem e no pátio. Só viram veículo de verdade quando alguém mexe neles. */
+export class Estacionados {
+  constructor(vagas) {
+    const s = sorteador(88); this.lista = vagas.map((v, i) => {
+      const op = VAGA[v.modelo] ?? VAGA.hatch, modelo = op[Math.floor(s() * op.length)], M = MODELOS[modelo], e = (M.fisica.entreEixos ?? 1.3) / 2, sn = sin(v.yaw), cs = cos(v.yaw), hf = altura(v.x + sn * e, v.z + cs * e), ht = altura(v.x - sn * e, v.z - cs * e), moto = M.tipo !== 'carro';
+      const raiz = new THREE.Matrix4().makeRotationFromEuler(E.set(-atan2(hf - ht, e * 2), v.yaw, moto ? 0.1 : 0)).setPosition(v.x, (hf + ht) / 2, v.z); return { i, modelo, M, x: v.x, z: v.z, yaw: v.yaw, caixa: v.caixa, raiz, foi: false, e: { ...M.visual, cor: modelo === 'viatura' ? M.cor : v.cor, sujo: s.entre(0.15, 0.8) } };
+    });
+  }
+  perto(x, z, raio) { let m = null, md = raio; for (const v of this.lista) { if (v.foi) continue; const d = hypot(v.x - x, v.z - z); if (d < md) { md = d; m = v; } } return m; }
+  /** Alguém levou: some daqui e a caixa de batida some junto. Devolve o que o Veiculo precisa. */
+  leva(v) { v.foi = true; if (v.caixa) { v.caixa.topo = -99; v.caixa.base = -99; } return { modelo: v.modelo, x: v.x, z: v.z, yaw: v.yaw, visual: { ...v.e } }; }
+  desenha(fr, elenco, cam) {
+    for (const v of this.lista) { if (v.foi) continue; const d = hypot(v.x - cam.position.x, v.z - cam.position.z); if (d > 150) continue; if (d < 45) elenco.mancha(v.x, altura(v.x, v.z), v.z, v.M.tipo === 'carro' ? 2.3 : 0.8, v.M.tipo === 'carro' ? 4.4 : 2, v.yaw); fr.poe(v.M.malha, v.raiz, v.e, d, d < 55 ? pisa(v, v.x, v.z) : null); for (const x of v.M.extras ?? []) fr.poe(x, v.raiz, v.e, d, null); }
   }
 }

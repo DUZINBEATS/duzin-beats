@@ -23,8 +23,14 @@ N = 512
 un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 
 
+BLUSAS = 'camisetaH poloH botaoH camisaH moletomH jaquetaH regataH ternoH'.split()
+def barra(n, z):
+    """Marca a barra da camisa (osso 0 duas vezes e peso 0): no shader ela sente a coxa e deita em cima da perna quando ele senta."""
+    m = np.isin(z['B'], (0, 1, 10, 13)).all(1) & (z['V'][:, 1] < .985); B, w = z['B'].copy(), z['w'].copy(); B[m] = 0; w[m] = 0; z['B'], z['w'] = B, w; return z
+
+
 def abre(n):
-    z = dict(np.load(os.path.join(P, n + '.npz'))); n_ = len(z['V']); z.setdefault('m', np.zeros(n_)); z.setdefault('ao', np.ones(n_)); return z
+    z = dict(np.load(os.path.join(P, n + '.npz'))); n_ = len(z['V']); z.setdefault('m', np.zeros(n_)); z.setdefault('ao', np.ones(n_)); return barra(n, z) if n in BLUSAS else z
 
 
 def limpa(z, ok):
@@ -52,7 +58,7 @@ def metade(im): return im.reshape(N // 2, 2, N // 2, 2, 4).astype(float).mean((1
 for n in INTEIRAS: folhas.append(relevo_cabeca() if n == 'cabeca' else clareia(abre(n)['img'])); lugar[n] = (len(folhas) - 1, 0, 0, 1.)
 quartos = [n for n in CORPO + PANOS + SAPATOS + ['boneH', 'chapeuH'] if n not in INTEIRAS]; lisa = np.zeros((N // 2, N // 2, 4), np.uint8); lisa[..., :3] = 128
 for i in range(0, len(quartos), 4):
-    q = [metade(clareia(abre(n)['img']) if n in PANOS else abre(n)['img']) if 'img' in abre(n) else lisa for n in quartos[i:i + 4]]; q += [lisa] * (4 - len(q)); folhas.append(np.concatenate([np.concatenate(q[:2], 1), np.concatenate(q[2:], 1)], 0))
+    q = [metade(clareia(abre(n)['img']) if n in PANOS or n[:-1] == 'pes' else abre(n)['img']) if 'img' in abre(n) else lisa for n in quartos[i:i + 4]]; q += [lisa] * (4 - len(q)); folhas.append(np.concatenate([np.concatenate(q[:2], 1), np.concatenate(q[2:], 1)], 0))
     for k, n in enumerate(quartos[i:i + 4]): lugar[n] = (len(folhas) - 1, (k % 2) * .5, (k // 2) * .5, .5)
 lugar['boneTrasH'] = lugar['boneH']
 

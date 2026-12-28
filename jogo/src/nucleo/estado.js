@@ -13,14 +13,18 @@ const inicial = () => ({
   opcoes: { som: true, vozes: true, sensibilidade: 1, grafico: 'auto' }, // grafico: auto | bonito | leve
 
   tempo: { dia: 1, hora: 8 }, // hora com fração: 8.5 = 8h30
-  corpo: { fome: 72, aperto: 15 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo
+  corpo: { fome: 46, aperto: 34, cabeca: 58 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo
   lacos: { mae: 70, amigos: 30, chefe: 0, amor: 0 },
   rumo: 0, // -100 vida errada ... 100 vida honesta
   policia: { procurado: 0, prisoes: 0 },
   garagem: { magrela: {} }, // id -> {} pago, ou { restam, parcela, atraso } no carnê
   usando: 'magrela', // último veículo meu que usei
+  tanque: {}, dano: {}, // id do veículo -> combustível (0..1) e lataria amassada
+  gente: {}, // id -> { xp, numero, status, hoje } (ver vida/lacos.js)
+  carreira: { entregador: 0, bico: 0, empresario: 0, crime: 0 }, // experiência em cada caminho
+  arma: null, porte: false, // arma: { legal } | porte: documento
   armario: ['camiseta-velha', 'bermuda-velha', 'chinelo'],
-  visual: { corte: 'americano', tinta: 'natural', camisa: 'camiseta-velha', calca: 'bermuda-velha', pe: 'chinelo', cabeca: null, olhos: null, pescoco: null, pulso: null, ombro: null, tatuagens: [] },
+  visual: { corte: 'risquinho', tinta: 'natural', camisa: 'camiseta-velha', calca: 'bermuda-velha', pe: 'chinelo', cabeca: null, olhos: null, pescoco: null, pulso: null, ombro: null, tatuagens: [] },
   moradia: { onde: 'mae', minhas: [], atraso: 0 }, // onde: mae | rua | id de CASAS
   negocios: {}, // id -> { caixa, estoque, preco, gente, seguranca, vermelho }
   celular: { conversas: {}, vistos: {}, destino: null },

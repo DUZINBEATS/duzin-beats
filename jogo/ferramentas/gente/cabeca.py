@@ -40,9 +40,9 @@ def uvCabeca(uv):
     return np.stack([M + a * (1 - 2 * M), FAIXA + M + b * (1 - FAIXA - 2 * M)], 1)
 
 
-def malhaCheia():
-    """Triângulos da peça com uv já na folha nova. Devolve V (índice na malha do MakeHuman), uv, T, parte."""
-    r = faces(); V = corpoRef('H').V[:13380]; ks, us, ts, ps = [], [], [], []; o = 0
+def quadsCheios():
+    """Quads da peça: índice na malha do MakeHuman (n,4), uv na folha nova (n,4,2) e parte."""
+    r = faces(); V = corpoRef('H').V[:13380]; Fs, us, ps = [], [], []
     for p in (0, 1, 2):
         F, FT = F0[r == p], FT0[r == p]
         if p == 1:  # pescoço: ângulo × altura, costura atrás
@@ -50,7 +50,15 @@ def malhaCheia():
             a = np.where((atras & esq)[:, None] & (a < .3), a + 1, a); a = np.where((atras & ~esq)[:, None] & (a > .7), a - 1, a); b = (X[:, :, 1] - 1.35) / (1.60 - 1.35); uvc = np.stack([M + np.clip(a, 0, 1) * (1 - 2 * M), M + np.clip(b, 0, 1) * (FAIXA - 2 * M)], 2)
         elif p == 0: uvc = uvCabeca(UV0)[FT]
         else: c = UV0[FT]; c = (c - c.reshape(-1, 2).min(0)) / np.ptp(c.reshape(-1, 2), 0); uvc = np.stack([.012 + c[..., 0] * .06, .90 + c[..., 1] * .06], 2)  # canto livre da folha
-        k = np.round(np.concatenate([F.reshape(-1, 1), uvc.reshape(-1, 2) * 1e5], 1)).astype(np.int64); q, i = np.unique(k, axis=0, return_inverse=True); i = i.reshape(-1, 4) + o; ks.append(q[:, 0]); us.append(q[:, 1:] / 1e5); ts.append(np.concatenate([i[:, [0, 1, 2]], i[:, [0, 2, 3]]])); ps.append(np.full(len(ts[-1]), p)); o += len(q)
+        Fs.append(F); us.append(uvc); ps.append(np.full(len(F), p))
+    return Fs, us, ps
+
+
+def malhaCheia():
+    """Triângulos da peça com uv já na folha nova. Devolve V (índice na malha do MakeHuman), uv, T, parte."""
+    ks, us, ts, ps = [], [], [], []; o = 0
+    for F, uvc, q_ in zip(*quadsCheios()):
+        k = np.round(np.concatenate([F.reshape(-1, 1), uvc.reshape(-1, 2) * 1e5], 1)).astype(np.int64); q, i = np.unique(k, axis=0, return_inverse=True); i = i.reshape(-1, 4) + o; ks.append(q[:, 0]); us.append(q[:, 1:] / 1e5); ts.append(np.concatenate([i[:, [0, 1, 2]], i[:, [0, 2, 3]]])); ps.append(np.full(len(ts[-1]), q_[0])); o += len(q)
     return np.concatenate(ks), np.concatenate(us), np.concatenate(ts), np.concatenate(ps)
 
 

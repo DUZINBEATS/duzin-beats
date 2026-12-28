@@ -1,26 +1,22 @@
 // Ajustes finos do jogo num lugar só. Mexa aqui antes de mexer na lógica.
 export const CFG = {
-  pe: { andar: 2.6, correr: 6.2, pulo: 5.0, raio: 0.34, gravidade: 15 },
+  pe: { andar: 1.75, trotar: 3.7, correr: 6.3, pulo: 4.9, raio: 0.3, gravidade: 15, sobe: 1.45, escala: 2.35 },
 
+  // Unidades: metros, segundos, radianos. acel e freio em m/s². aderencia = quantos g o pneu segura de lado.
+  // duro = quão depressa o pneu pega; ajuda = quanto o jogo contra-esterça por você; mola = velocidade da suspensão.
   moto: {
-    acel: 9.5, freio: 17, vmax: 20, re: 4, vre: 2.2, arrasto: 0.05, rolagem: 1.6,
-    entreEixos: 1.28, esterco: 0.62, aLat: 12.5, respDir: 7, raio: 0.42, comprimento: 0.55,
+    acel: 9.2, freio: 15.5, vmax: 25, re: 3.2, vre: 1.9, arrasto: 0.02, rolagem: 1.5, entreEixos: 1.322, R: 0.3156,
+    esterco: 0.62, aderencia: 1.36, deita: 0.93, agil: 9, respDir: 8, respVolta: 11, mola: 13, amort: 0.5, mergulho: 0.0042, raio: 0.38, comprimento: 0.62,
   },
   carro: {
-    acel: 7.2, freio: 15, vmax: 23, re: 5, vre: 5, arrasto: 0.05, rolagem: 1.4,
-    entreEixos: 2.5, esterco: 0.6, aLat: 10.5, respDir: 5.5, raio: 0.86, comprimento: 1.25,
+    acel: 7, freio: 17, vmax: 30, re: 5.5, vre: 7, arrasto: 0.018, motorFreia: 1.7, entreEixos: 2.5, bitola: 0.68, R: 0.3, peso: 0.45, cg: 0.5, inercia: 1.5,
+    aderencia: 1.72, duro: 8.5, traseira: 1.05, tracao: 'd', esterco: 0.6, estercoV: 0.17, respDir: 6.5, respVolta: 9.5, ajuda: 0.6,
+    mola: 10, amort: 0.4, mergulho: 0.0056, rola: 0.0046, raio: 0.82, comprimento: 1.25,
   },
-
-  // bicicleta: sai da base da moto, mas é a perna que empurra
+  // bicicleta: é a perna que empurra
   bike: {
-    acel: 4.4, freio: 11, vmax: 9.8, re: 2, vre: 1.4, arrasto: 0.035, rolagem: 0.6,
-    entreEixos: 1.06, esterco: 0.7, aLat: 10, respDir: 8, raio: 0.38, comprimento: 0.5,
-  },
-
-  // o que muda de um veículo para outro, por cima da base do tipo dele
-  motores: {
-    marimbondo: { acel: 11.5, vmax: 24.5 }, caramujo: { acel: 5.4, vmax: 18.5 }, jatoba: { acel: 6.4, vmax: 21, entreEixos: 2.8 }, curio: { acel: 8.2, vmax: 25 },
-    capivara: { acel: 8.6, vmax: 26, raio: 0.93, comprimento: 1.35, entreEixos: 2.8 }, tie: { acel: 13, vmax: 33, aLat: 14.5, freio: 20 },
+    acel: 4.6, freio: 10, vmax: 9.6, re: 1.8, vre: 1.3, arrasto: 0.03, rolagem: 0.55, entreEixos: 1.06, R: 0.33,
+    esterco: 0.72, aderencia: 1.12, deita: 0.72, agil: 10.5, respDir: 9, respVolta: 12, mola: 15, amort: 0.6, mergulho: 0.002, raio: 0.34, comprimento: 0.52,
   },
 
   // Grau: pêndulo invertido. Segurar empina, soltar baixa; passou do limite, cai.
@@ -32,7 +28,7 @@ export const CFG = {
   // Carga frágil: quanto cada tranco machuca o que está no baú (em % por unidade).
   carga: { tolerancia: 15, danoTranco: 5.5, danoGrau: 5, danoTombo: 22, danoBatida: 1.6 },
 
-  camera: { fov3: 62, fov1: 78, distPe: 4.4, distMoto: 5.4, distCarro: 7.2 },
+  camera: { fov3: 58, fov1: 76, distPe: 3.7, distDentro: 2.3, distBike: 4.3, distMoto: 4.7, distCarro: 6.4 },
 
   // Resolução dinâmica: baixa a nitidez quando o aparelho não acompanha.
   video: { dprMax: 1.6, dprMin: 0.7, alvoMs: 20, sombra: 2048 },

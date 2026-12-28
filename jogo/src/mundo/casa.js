@@ -4,7 +4,7 @@ import { Fachada } from './malha.js';
 import { K, r, Y, em, placa, luz, vaso, arvore, varal, caixaDagua, antena, poeCaixa, escurece } from './pecas.js';
 
 const AZUL = '#7cb5d6', SALA = '#f3e3b8', QUARTO = '#a9d3c4', ROSA = '#f0cfc4', LADRILHO = '#e4efee', PISO = '#cdb08a', PISO2 = '#dfe5e2', TETO = '#f6f2e7';
-material(TX.REBOCO, SALA, QUARTO, ROSA); material(TX.CALCADA, LADRILHO, PISO, PISO2);
+material(TX.LISO, SALA, QUARTO, ROSA); material(TX.CALCADA, LADRILHO, PISO, PISO2);
 
 /** Pontos que o resto do jogo usa. */
 export const CASA = {
@@ -28,7 +28,7 @@ export function casaDaMae() {
   const { x0, x1, z0, z1, teto: H } = CASA, m = em(-21.5, 33.5), D = m.det, e = 0.16, P = z0 + 5.4; // P = parede que separa a sala dos quartos
   const bx = (a, b, c, d, y0, y1, hex, op) => D.caixa(a, Y + y0, c, b, Y + y1, d, hex, { fundo: y0 > 0, ...op });
   // piso e teto
-  const chao = (a, b, c, d, k) => D.quad([a, Y + 0.02, d], [b, Y + 0.02, d], [b, Y + 0.02, c], [a, Y + 0.02, c], k); chao(x0, x1, z0, P, PISO); chao(x0, -21.55, P, z1, PISO); chao(-21.55, -19.55, P, z1, PISO2); chao(-19.55, x1, P, z1, PISO);
+  const chao = (a, b, c, d, k) => D.quad([a, Y + 0.004, d], [b, Y + 0.004, d], [b, Y + 0.004, c], [a, Y + 0.004, c], k); chao(x0, x1, z0, P, PISO); chao(x0, -21.55, P, z1, PISO); chao(-21.55, -19.55, P, z1, PISO2); chao(-19.55, x1, P, z1, PISO);
   m.caixa(x0, Y + H, z0, x1, Y + H + 0.14, z1, TETO, { fundo: true }); poeCaixa(x0, x1, z0, z1, Y + H + 2, Y + H); K.tetos.push([x0, x1, z0, z1]);
   m.telhado(x0 - 0.35, x1 + 0.35, z0 - 0.4, z1 + 0.4, Y + H + 0.14, 1.5, '#c1603a', 'x', AZUL);
   // paredes de fora
@@ -50,7 +50,7 @@ export function casaDaMae() {
     f.caixa(-0.09, 0.09, 2.36, 2.54, 0.02, 0.2, '#fff3c4', {}, D); luz(-21.5, 2.5, z0 - 0.9, '#ffd09a', 6, 0.9, 0.3);
   }
   // ------------------------------------------------------------- sala
-  bx(-25.82, -25.0, 29.3, 31.5, 0, 0.42, '#8f5fb0'); bx(-25.82, -25.5, 29.3, 31.5, 0.42, 0.88, '#8f5fb0'); for (const z of [29.2, 31.42]) bx(-25.82, -25, z, z + 0.18, 0, 0.62, '#7a4f98'); for (const z of [29.5, 30.45]) bx(-25.48, -25.05, z, z + 0.85, 0.42, 0.52, '#a273c4'); bx(-25.46, -25.3, 29.6, 30, 0.5, 0.86, '#ffd23f'); solto(-25.82, -25, 29.2, 31.6, 0.6);
+  bx(-25.82, -25.03, 29.32, 31.48, 0.04, 0.3, '#6d4c7f'); D.bolota(-25.66, Y + 0.56, 30.4, 0.17, 0.36, 1.1, '#7f5a94', { det: 3, irreg: 0.02, p: 6 }); for (const z of [29.29, 31.51]) D.bolota(-25.4, Y + 0.34, z, 0.43, 0.3, 0.12, '#75518a', { det: 2, irreg: 0.02, p: 5 }); for (const z of [29.9, 30.9]) D.bolota(-25.28, Y + 0.38, z, 0.29, 0.1, 0.49, '#8d67a2', { det: 2, irreg: 0.03, p: 5, semente: z }); D.bolota(-25.36, Y + 0.64, 29.78, 0.09, 0.2, 0.2, '#d9b13c', { det: 2, irreg: 0.04, p: 3 }); solto(-25.82, -25, 29.2, 31.6, 0.6);
   D.quad([-24.8, Y + 0.035, 31.7], [-22.9, Y + 0.035, 31.7], [-22.9, Y + 0.035, 29.2], [-24.8, Y + 0.035, 29.2], '#b8433b'); D.quad([-24.6, Y + 0.04, 31.5], [-23.1, Y + 0.04, 31.5], [-23.1, Y + 0.04, 29.4], [-24.6, Y + 0.04, 29.4], '#d8a24a');
   bx(-22.95, -22.55, 29.7, 31.3, 0, 0.5, '#7b4a2e'); D.caixa(-22.8, Y + 0.56, 29.95, -22.72, Y + 1.12, 31.05, '#1d1c22', { fundo: true }); D.quad([-22.81, Y + 0.6, 30], [-22.81, Y + 0.6, 31], [-22.81, Y + 1.08, 31], [-22.81, Y + 1.08, 30], '#dff0ff', 0.5); D.bloco(-22.75, Y + 0.53, 30.5, 0.2, 0.06, 0.4, '#1d1c22'); solto(-22.95, -22.55, 29.7, 31.3, 1);
   D.quad([-25.83, Y + 1.35, 30.9], [-25.83, Y + 1.35, 29.9], [-25.83, Y + 2.05, 29.9], [-25.83, Y + 2.05, 30.9], '#6b4a30'); D.quad([-25.82, Y + 1.41, 30.84], [-25.82, Y + 1.41, 29.96], [-25.82, Y + 1.99, 29.96], [-25.82, Y + 1.99, 30.84], '#e9a878'); // quadro
@@ -66,12 +66,13 @@ export function casaDaMae() {
   for (const [x, z, s] of [[-19.5, 29.75, 1], [-19.5, 31.65, -1]]) { bx(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0.42, 0.46, '#c98d52'); bx(x - 0.2, x + 0.2, z - s * 0.2 - 0.02, z - s * 0.2 + 0.02, 0.46, 0.92, '#c98d52'); for (const i of [-0.17, 0.13]) for (const j of [-0.17, 0.13]) bx(x + i, x + i + 0.04, z + j, z + j + 0.04, 0, 0.42, '#a0713f'); solto(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0.5); }
   placa({ texto: 'A PRESSA PASSA,\nO BOLO FICA', fundo: '#fbf1dc', tinta: '#a0302b', borda: '#c98d52', acesa: 0 }, -20.2, Y + 1.5, P - 0.02, 0.8, 0.5, Math.PI);
   D.cil(-21.5, Y + 2.3, 31, 0.02, 0.02, 0.48, 5, '#2b2a30'); D.bolota(-21.5, Y + 2.24, 31, 0.08, 0.1, 0.08, '#ffe9b0', { irreg: 0 }); luz(-21.5, 2.4, 31, '#ffdca8', 5.5, 1.1, 0.35, true);
-  // ------------------------------------------------------------- quarto do Nando
-  bx(-25.8, -24.72, 36.55, 38.75, 0, 0.36, '#7b4a2e'); bx(-25.78, -24.74, 36.6, 38.7, 0.36, 0.5, '#f4f1ea'); bx(-25.79, -24.73, 36.58, 37.85, 0.42, 0.56, '#2f86c4'); bx(-25.62, -24.9, 38.2, 38.62, 0.5, 0.62, '#ffffff'); bx(-25.8, -24.72, 38.72, 38.8, 0, 0.9, '#6b4a30'); solto(-25.8, -24.72, 36.55, 38.8, 0.56);
+  // ------------------------------------------------------------- quarto dele
+  bx(-25.8, -24.72, 36.55, 38.75, 0, 0.36, '#7b4a2e'); D.bolota(-25.26, Y + 0.42, 37.65, 0.53, 0.12, 1.06, '#eeebe2', { det: 3, irreg: 0.006, p: 9, sombra: 0.25 }); D.bolota(-25.26, Y + 0.47, 37.2, 0.555, 0.088, 0.66, '#35699a', { det: 3, irreg: 0.035, p: 7, sombra: 0.5, semente: 2 }); D.bolota(-25.26, Y + 0.482, 37.84, 0.553, 0.084, 0.1, '#e4e8ec', { det: 2, irreg: 0.05, p: 5, semente: 1 }); D.bolota(-25.26, Y + 0.58, 38.42, 0.35, 0.075, 0.2, '#f1efe9', { det: 3, irreg: 0.04, p: 3.4, semente: 4 }); // colchão, colcha, dobra do lençol, travesseiro
+  bx(-25.8, -24.72, 38.72, 38.8, 0, 0.9, '#6b4a30'); solto(-25.8, -24.72, 36.55, 38.8, 0.56);
   bx(-25.8, -25.2, 33.62, 35.5, 0, 2.05, '#a0713f'); D.quad([-25.19, Y + 0.05, 34.57], [-25.19, Y + 0.05, 34.55], [-25.19, Y + 2, 34.55], [-25.19, Y + 2, 34.57], '#4a2f1c'); for (const z of [34.45, 34.68]) D.bloco(-25.17, Y + 1.05, z, 0.04, 0.14, 0.03, '#c9ccd1'); solto(-25.8, -25.2, 33.62, 35.5, 2.05);
   bx(-23.05, -21.72, 38.2, 38.8, 0.7, 0.75, '#c98d52'); for (const x of [-23.02, -21.8]) bx(x, x + 0.06, 38.24, 38.8, 0, 0.7, '#8a6440'); D.caixa(-22.8, Y + 0.76, 38.55, -22.1, Y + 1.18, 38.62, '#1d1c22', { fundo: true }); D.quad([-22.14, Y + 0.8, 38.545], [-22.76, Y + 0.8, 38.545], [-22.76, Y + 1.14, 38.545], [-22.14, Y + 1.14, 38.545], '#e9f4ff', 0.4); solto(-23.05, -21.72, 38.2, 38.8, 0.8);
   D.bolota(-22.3, Y + 0.14, 34.1, 0.13, 0.13, 0.13, '#f7f3ea', { det: 2, irreg: 0 }); D.bolota(-24.1, Y + 0.08, 38.2, 0.3, 0.1, 0.24, '#e0524d', { irreg: 0.3 }); // bola e camiseta no chão
-  D.quad([-24.5, Y + 0.036, 36.4], [-22.6, Y + 0.036, 36.4], [-22.6, Y + 0.036, 35.1], [-24.5, Y + 0.036, 35.1], '#3a6f8f');
+  D.quad([-24.5, Y + 0.01, 36.4], [-22.6, Y + 0.01, 36.4], [-22.6, Y + 0.01, 35.1], [-24.5, Y + 0.01, 35.1], '#3a6f8f');
   placa({ texto: 'UNIÃO\nDA VILA', sub: 'CAMPEÃO DA VÁRZEA', fundo: '#e67a58', tinta: '#fff6df', borda: '#fff6df', acesa: 0 }, -21.63, Y + 1.2, 36.4, 0.7, 0.95, -Math.PI / 2); placa({ texto: 'GRAU SÓ\nEM PISTA', fundo: '#ffd23f', tinta: '#26252c', acesa: 0 }, -21.63, Y + 1.35, 37.5, 0.6, 0.6, -Math.PI / 2);
   luz(-23.8, 2.4, 36.2, '#ffe2b8', 4.5, 0.8, 0.2, true); D.bolota(-23.8, Y + 2.7, 36.2, 0.09, 0.08, 0.09, '#ffe9b0', { irreg: 0 });
   // ------------------------------------------------------------- banheiro

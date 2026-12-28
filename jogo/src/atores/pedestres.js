@@ -1,145 +1,146 @@
-// Gente da vila: caminhantes, feirantes, pelada no campinho, convidados da festa e o caramelo.
+// Gente da vila. Quem anda na rua nasce perto do jogador, no lugar certo para o tipo (cria no morro, granfino no Jardim),
+// e some quando fica longe. Feirantes, pelada, bar e quem tem nome ficam no lugar deles.
 import { sorteador, amortece, amorteceAng, limita, dist2d } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
-import { altura, QUADRAS } from '../mundo/mapa.js';
+import { altura, QUADRAS, BECOS, CONDOMINIO } from '../mundo/mapa.js';
 import { CFG } from '../config.js';
-import { PERSONAGENS } from './personagens.js';
-import { andando, falando, caido, vendendo, acenando, sentado } from './elenco.js';
+import { PERSONAGENS, EU } from './personagens.js';
+import { sorteia } from './tipos.js';
+import { andando, passada, falando, caido, vendendo, acenando, sentado, noCelular, bracosCruzados, dancando, maosAoAlto, ouvindo } from './poses.js';
 
-const r = sorteador(404);
-const PELES = ['#f0c49c', '#d9a074', '#b97a50', '#8a5a3b', '#6b4129', '#4d2f20'], CAB = ['#1d1a1f', '#2a1d1a', '#5a3a2a', '#8a5a30', '#c9b08a'];
-const ROUPA = ['#d8433b', '#ffc629', '#2f86c4', '#2f9a63', '#fbf6ea', '#d8647a', '#7a3fa0', '#f08c4a', '#3fa79f', '#3a3a42'], CALCA = ['#3b5c8a', '#2b2a30', '#6b4f3a', '#8f959b', '#23405c'];
-const alguem = (op = {}) => ({
-  pele: r.item(PELES), cabelo: r.item(CAB), corte: r.item(['curto', 'curto', 'black', 'coque', 'longo', 'bone', 'careca']), corExtra: r.item(ROUPA), camisa: r.item(ROUPA), regata: r.chance(0.25),
-  calca: r.item(CALCA), bermuda: r.chance(0.5), saia: r.chance(0.15) ? r.item(ROUPA) : undefined, pe: r.item(['#f4f0e6', '#3a3a42', '#d8433b', '#e9b13b']), extra: r.chance(0.2) ? 'mochila' : undefined, esc: r.entre(0.9, 1.06), corpo: r.entre(0.92, 1.16), ...op,
-});
+const r = sorteador(404), { sin, cos, abs, hypot, atan2, max, min, sign } = Math;
+const QUEM = {
+  morro: ['cria', 'cria', 'trabalhador', 'moca', 'senhora', 'igreja', 'tiozinho', 'estudante', 'irmao', 'torcedor'], centro: ['trabalhador', 'senhora', 'estudante', 'moca', 'cria', 'tiozinho', 'igreja', 'irmao', 'trabalhador'],
+  baixada: ['trabalhador', 'cria', 'tiozinho', 'moca', 'senhora', 'torcedor'], rico: ['rico', 'rica', 'rica', 'rico', 'trabalhador', 'moca'], praia: ['praia', 'praia', 'praia', 'moca', 'cria'],
+};
 const FALAS = {
-  rua: ['Opa, bom dia!', 'Esse calor não é de Deus.', 'Diz que vai chover de novo.', 'Viu o buraco novo ali?', 'O ônibus tá atrasado, novidade.', 'Bora pra praia domingo?', 'Fala, Nando!', 'Tem troco pra cinquenta?', 'Meu primo conhece quem conserta.'],
-  feira: ['Olha a banana, freguesa!', 'É doce, é mel, pode provar!', 'Três por dez, leva quatro!', 'Pastel de vento, mas com muito vento!', 'Fim de feira, tudo barato!', 'Cuidado com o tomate, ô da moto!'],
-  bola: ['Toca, toca!', 'Era pênalti, juiz!', 'Tá sozinho!', 'Marca ele!'],
-  festa: ['Parabéns, Dona Lurdes!', 'Cadê o bolo?', 'Guarda um pedaço pra mim.'],
-  praia: ['Olha o mate, olha o biscoito!', 'Água tá uma delícia.', 'Passa protetor, menino.'],
-  susto: ['Ei! Olha por onde anda!', 'Tá maluco?!', 'Quase, hein!', 'Calçada é de gente!'],
+  centro: ['Opa, bom dia!', 'Esse calor não é de Deus.', 'Diz que vai chover de novo.', 'Viu o buraco novo ali?', 'O ônibus tá atrasado, novidade.', 'Bora pra praia domingo?', `Fala, ${EU.nome}!`, 'Tem troco pra cinquenta?', 'Meu primo conhece quem conserta.', 'Tá tudo caro, menino.'],
+  morro: [`Salve, ${EU.vulgo}!`, 'Fé, irmão.', 'Subiu água hoje?', 'Cuidado que a escada tá lisa.', 'Dona Marlene tá boa?', 'Hoje tem baile, hein.', 'Caiu a luz de novo lá em cima.', 'Tamo junto.'],
+  baixada: ['Cuidado com a rua alagada.', 'Aqui não passa ônibus depois das dez.', 'Tá procurando serviço? O galpão paga, mas cobra.', 'Fala, chefe.'],
+  rico: ['Você é da entrega?', 'O interfone fica ali.', 'Esse bairro já foi mais tranquilo.', 'Meu bem, liga pro segurança.', 'Bom dia. Posso ajudar?'],
+  praia: ['Olha o mate, olha o biscoito!', 'Água tá uma delícia.', 'Passa protetor, menino.', 'Vai dar onda à tarde.'],
+  feira: ['Olha a banana, freguesa!', 'É doce, é mel, pode provar!', 'Três por dez, leva quatro!', 'Pastel de vento, mas com muito vento!', 'Fim de feira, tudo barato!', 'Cuidado com o tomate, ô da bicicleta!'],
+  bola: ['Toca, toca!', 'Era pênalti, juiz!', 'Tá sozinho!', 'Marca ele!'], festa: ['Parabéns, Dona Lurdes!', 'Cadê o bolo?', 'Guarda um pedaço pra mim.'], bar: ['Bate esse dominó!', 'Mais uma e eu vou.', 'No meu tempo isso aqui era tudo mato.', 'Fiado, Tião? Não custa perguntar.'],
+  susto: ['Ei! Olha por onde anda!', 'Tá maluco?!', 'Quase, hein!', 'Calçada é de gente!', 'Ô, abençoado!'], esbarra: ['Ô, licença né.', 'Calma, corre não.', 'Opa! Desculpa.', 'Tá com pressa?'], panico: ['Corre!', 'Meu Deus do céu!', 'Chama a polícia!', 'Sai daí, menino!'],
 };
 
-export class Pedestres {
-  constructor() {
-    this.gente = [];
-    const poe = (o) => { const p = { tipo: 'anda', x: 0, z: 0, yaw: 0, vel: 0, fase: r.entre(0, 6), caido: 0, foge: 0, fx: 0, fz: 0, calado: r.entre(0, 6), alvo: 0, ritmo: r.entre(1.1, 1.7), grupo: 'rua', v: null, t0: r.entre(0, 9), ...o }; p.v ??= alguem(); if (p.rota) { p.alvo = Math.floor(r() * p.rota.length); const a = p.rota[p.alvo], b = p.rota[(p.alvo + 1) % p.rota.length], t = r(); p.x = a[0] + (b[0] - a[0]) * t; p.z = a[1] + (b[1] - a[1]) * t; p.alvo = (p.alvo + 1) % p.rota.length; } p.y = altura(p.x, p.z); this.gente.push(p); return p; };
-    // calçadas
-    for (const q of QUADRAS) { const a = [q.x0 - 1.3, q.z0 - 1.3], b = [q.x1 + 1.3, q.z0 - 1.3], c = [q.x1 + 1.3, q.z1 + 1.3], d = [q.x0 - 1.3, q.z1 + 1.3], v = [a, b, c, d]; for (let k = 0; k < 3; k++) poe({ rota: k % 2 ? v : [...v].reverse() }); }
-    for (let k = 0; k < 5; k++) poe({ rota: [[-140, 98.6 + k * 0.5], [140, 98.6 + k * 0.5]] });
-    // vielas do morro
-    for (const [x0, x1, z] of [[-108, -8, -98.2], [8, 108, -92], [-108, -8, -132], [8, 108, -138.2], [-108, -8, -92], [8, 108, -132]]) poe({ rota: [[x0, z], [x1, z]] });
-    for (const [x, z0, z1] of [[-2.9, -88, -60], [2.9, -164, -142], [-30, -88, -60]]) poe({ rota: [[x, z0], [x, z1]] });
-    // feira: quem vende e quem compra
-    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.72) && !(s > 0 && k === 4)) poe({ tipo: 'vende', x: s * 4.75, z: -37 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', v: alguem({ extra: r.chance(0.6) ? 'avental' : undefined }) });
-    for (let k = 0; k < 6; k++) { const x = (k % 2 ? 1 : -1) * r.entre(1.05, 1.35), z = -34 + k * 7; poe({ rota: [[x, z], [x, z + r.entre(5, 11)]], ritmo: 0.7, para: true, grupo: 'rua' }); }
-    // praia, bar e praça
-    for (const [x, z] of [[-52, 120], [12, 124], [66, 119], [101, 126]]) poe({ rota: [[x, z], [x + 18, z + 3]], grupo: 'praia', v: alguem({ bermuda: true, regata: true, pe: '#e9b13b' }) });
-    for (const [x, z, yaw] of [[-110.8, 81.4, 1.57], [-100.2, 81.4, -1.57]]) poe({ tipo: 'senta', x, z, yaw });
-    for (const [x, z, yaw] of [[-43, -4.9, 0], [-27, -14.9, 0.2]]) poe({ tipo: 'senta', x, z, yaw });
-    // festa no mirante
-    for (const [x, z, yaw] of [[-6, -177, 2.4], [-3.4, -179.4, 1], [5.5, -178.4, -1.2], [9, -177, 3], [-11, -178, 2.8]]) poe({ tipo: 'festa', x, z, yaw, grupo: 'festa' });
+// ---------------------------------------------------------------- por onde se anda
+const ROTAS = [], zona = (x, z) => (z > 97 ? 'praia' : z < -58 && abs(x) < 150 ? 'morro' : x > 145 ? 'rico' : x < -145 ? 'baixada' : 'centro');
+for (const q of QUADRAS) { if (q.id === 'F1') continue; const e = 1.35; ROTAS.push({ p: [[q.x0 - e, q.z0 - e], [q.x1 + e, q.z0 - e], [q.x1 + e, q.z1 + e], [q.x0 - e, q.z1 + e]], roda: true }); }
+ROTAS.push({ p: [[CONDOMINIO.x0 + 1, 14.4], [276, 14.4]] }, { p: [[295, 14.4], [CONDOMINIO.x1 - 1, 14.4]] });
+for (const z of [99, 100.6, 102.2]) for (let x = -340; x < 330; x += 85) ROTAS.push({ p: [[x, z], [x + 85, z]] });
+for (const [x0, x1, z] of [[-132, -8, -98.2], [8, 132, -92], [-132, -8, -132], [8, 132, -138.2], [-132, -8, -92], [8, 132, -132]]) ROTAS.push({ p: [[x0, z], [x1, z]] });
+for (const [x, z0, z1] of [[-2.9, -88, -60], [2.9, -164, -142], [-30, -88, -60], [20, -128, -101], [85.5, -88, -60], [-94.5, -128, -101], [-143, -126, -60], [143, -126, -60]]) ROTAS.push({ p: [[x, z0], [x, z1]] });
+for (const b of BECOS) { const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2, l = b.eixo === 'x' ? b.x1 - b.x0 : b.z1 - b.z0; if (l > 7) ROTAS.push({ p: b.eixo === 'x' ? [[b.x0 + 0.6, mz], [b.x1 - 0.6, mz]] : [[mx, b.z0 + 0.6], [mx, b.z1 - 0.6]], beco: true }); }
+const CELA = 40, grade = new Map(), chave = (x, z) => Math.floor(x / CELA) * 512 + Math.floor(z / CELA);
+ROTAS.forEach((o, i) => { const n = o.p.length; for (let k = 0; k < (o.roda ? n : n - 1); k++) { const a = o.p[k], b = o.p[(k + 1) % n], l = hypot(b[0] - a[0], b[1] - a[1]), q = max(1, Math.round(l / 9)); for (let j = 0; j < q; j++) { const t = (j + 0.5) / q, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, c = chave(x, z); if (!grade.has(c)) grade.set(c, []); grade.get(c).push([i, k, x, z]); } } });
 
-    // nomeados
-    this.nomeados = {};
-    for (const [id, p] of Object.entries(PERSONAGENS)) if (p.v) this.nomeados[id] = poe({ tipo: 'fixo', id, nome: p.nome, x: p.x, z: p.z, yaw: p.yaw, yaw0: p.yaw, v: p.v });
+const elencoDe = new Map();
+/** Alguém do tipo certo. Os bonecos são poucos por tipo e se repetem longe um do outro. */
+function figurante(tipo) { let l = elencoDe.get(tipo); if (!l) elencoDe.set(tipo, (l = [])); if (l.length < 7) { const v = sorteia(tipo, 40 + l.length * 13 + tipo.length * 101); l.push(v); return v; } return r.item(l); }
+
+export class Pedestres {
+  constructor(quantos = 38) {
+    this.gente = []; this.quantos = quantos; this.soltos = [];
+    const poe = (this.poe = (o) => { const p = { tipo: 'anda', x: 0, z: 0, yaw: 0, vel: 0, fase: r.entre(0, 6), caido: 0, foge: 0, medo: 0, fx: 0, fz: 0, calado: r.entre(0, 6), ritmo: r.entre(1.05, 1.6), grupo: 'centro', v: null, t0: r.entre(0, 9), tom: 200, ...o }; p.v ??= figurante('trabalhador'); p.y = altura(p.x, p.z); this.gente.push(p); return p; });
+    // feira: quem vende e quem compra
+    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.75) && !(s > 0 && k === 4)) poe({ tipo: 'vende', x: s * 4.75, z: -37 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', das: 6, ate: 17, v: sorteia('feirante', 60 + k * 2 + s) });
+    for (let k = 0; k < 7; k++) { const x = (k % 2 ? 1 : -1) * r.entre(1.05, 1.35), z = -36 + k * 6; poe({ tipo: 'anda', rota: { p: [[x, z], [x, z + r.entre(5, 11)]] }, alvo: 1, x, z, ritmo: 0.7, para: true, das: 6, ate: 17, grupo: 'centro', v: sorteia(r.item(['senhora', 'trabalhador', 'moca', 'igreja']), 90 + k) }); }
+    // bar do Tião, praça e trailer
+    for (const [i, [x, z, yaw, tipo]] of [[-110.8, 81.4, 1.57, 'tiozinho'], [-100.2, 81.4, -1.57, 'tiozinho'], [-109, 82.6, 3.1, 'torcedor']].entries()) poe({ tipo: 'senta', x, z, yaw, grupo: 'bar', das: 10, ate: 25, v: sorteia(tipo, 140 + i) });
+    for (const [i, [x, z, yaw, tipo]] of [[-43, -4.9, 0, 'senhora'], [-27, -14.9, 0.2, 'tiozinho']].entries()) poe({ tipo: 'senta', x, z, yaw, das: 6, ate: 21, v: sorteia(tipo, 150 + i) });
+    // festa no mirante
+    for (const [i, [x, z, yaw, tipo]] of [[-6, -177, 2.4, 'senhora'], [-3.4, -179.4, 1, 'moca'], [5.5, -178.4, -1.2, 'cria'], [9, -177, 3, 'tiozinho'], [-11, -178, 2.8, 'igreja']].entries()) poe({ tipo: 'festa', x, z, yaw, grupo: 'festa', v: sorteia(tipo, 160 + i) });
+
+    this.nomeados = {}; for (const [id, p] of Object.entries(PERSONAGENS)) if (p.v) this.nomeados[id] = poe({ tipo: 'fixo', id, nome: p.nome, x: p.x, z: p.z, yaw: p.yaw, yaw0: p.yaw, v: p.v, tom: p.tom });
 
     // pelada: 4 contra 4
-    this.bola = { x: 35, z: -13, y: 0.36, vx: 0, vz: 0, vy: 0 };
-    this.jogo = [];
-    for (let k = 0; k < 8; k++) { const t = k % 2, casa = [20 + (k >> 1) * 5 + (t ? 13 : 0), -25 + ((k >> 1) * 8 + t * 4) % 28]; this.jogo.push(poe({ tipo: 'bola', x: casa[0], z: casa[1], casa, time: t, grupo: 'bola', v: alguem({ camisa: t ? '#ffc629' : '#2f86c4', calca: t ? '#23405c' : '#fbf6ea', bermuda: true, extra: undefined, saia: undefined, regata: false, corte: r.item(['curto', 'black', 'careca']) }) })); }
+    this.bola = { x: 35, z: -13, y: 0.25, vx: 0, vz: 0, vy: 0, rx: 0, ry: 0 }; this.jogo = [];
+    for (let k = 0; k < 8; k++) { const t = k % 2, casa = [20 + (k >> 1) * 5 + (t ? 13 : 0), -25 + ((k >> 1) * 8 + t * 4) % 28]; this.jogo.push(poe({ tipo: 'bola', x: casa[0], z: casa[1], casa, time: t, grupo: 'bola', das: 8, ate: 21, v: sorteia('cria', 170 + k, t ? 'jogador2' : 'jogador1') })); }
+    this.caes = [['#a8713c', -8, 27, [-30, 20, 25.8, 27]], ['#23201f', -40, -97.6, [-60, -12, -98.4, -97.2]], ['#c9b592', -232, 26.6, [-262, -226, 25.8, 27]]].map(([pelo, x, z, area]) => ({ pelo, x, z, area, y: altura(x, z), yaw: 0, fase: 0, vel: 0, amigo: 0, alvo: null, espera: 2, deita: 0 }));
+    eventos.em('crime', (e) => this.panico(e.x, e.z, e.peso > 14 ? 34 : 16));
+  }
+  get cao() { return this.caes[0]; }
+  /** Quem está vendo o que acontece aqui (para o crime ter testemunha). */
+  testemunhas(x, z, raio) { return this.gente.filter((p) => !p.fora && p.caido <= 0 && p.tipo !== 'bola' && dist2d(p.x, p.z, x, z) < raio); }
+  panico(x, z, raio) { let n = 0; for (const p of this.gente) if (!p.fora && p.tipo !== 'fixo' && p.tipo !== 'vende' && dist2d(p.x, p.z, x, z) < raio) { p.medo = r.entre(3, 7); const d = dist2d(p.x, p.z, x, z) || 1; p.fx = (p.x - x) / d; p.fz = (p.z - z) / d; if (n++ < 2) this._fala(p, 'panico', true); } }
 
-    this.cao = { x: -8, z: 27, y: 0, yaw: 0, fase: 0, vel: 0, amigo: 0, alvo: null, espera: 2, v: null };
+  /** Acha uma calçada perto do jogador e fora da vista dele. */
+  _nasce(j, cam, hora, inicio) {
+    for (let k = 0; k < 14; k++) {
+      const l = grade.get(chave(j.x + r.entre(-80, 80), j.z + r.entre(-80, 80))); if (!l) continue; const [i, seg, x, z] = r.item(l), d = dist2d(x, z, j.x, j.z); if (d > 88 || d < (inicio ? 9 : 26)) continue; if (!inicio && d < 62 && ((x - cam.position.x) * sin(cam.yaw) + (z - cam.position.z) * cos(cam.yaw)) / d > 0.2) continue;
+      const rota = ROTAS[i], zn = zona(x, z), noite = hora < 5.5 || hora > 21.5; if (rota.beco && zn === 'morro' && r() < 0.35) continue; if (this.soltos.some((p) => dist2d(p.x, p.z, x, z) < 2.4)) continue;
+      const n = rota.p.length, vai = r() < 0.5, jeito = r() < (rota.beco ? 0.4 : 0.2) ? r.item(['celular', 'bracos', 'celular', 'escuta']) : 'anda', o = rota.beco ? 0.25 : r.entre(-0.45, 0.45), v = figurante(noite && zn !== 'rico' ? r.item(['cria', 'moca', 'torcedor', 'trabalhador']) : r.item(QUEM[zn]));
+      const p = this.poe({ tipo: 'anda', x: x + o, z: z + o, rota, alvo: vai ? (seg + 1) % n : seg, passo: vai ? 1 : -1, desvio: o, jeito, grupo: zn, v, yaw: r.entre(0, 6.28), solto: true, tom: /^(moca|mae|cida|luana|lurdes|irma|safira)/.test(v.rosto) ? 290 : 170 }); if (jeito !== 'anda') p.yaw = r.entre(0, 6.28); this.soltos.push(p); return;
+    }
   }
 
-  atualiza(dt, t, jogador, veiculos) {
-    const jv = jogador.veiculo, jx = jogador.x, jz = jogador.z, rapido = jv ? jv.rapidez : 0;
-    let caidos = 0;
+  atualiza(dt, t, jogador, cam, hora = 12) {
+    const jv = jogador.veiculo, jx = jogador.x, jz = jogador.z, rapido = jv ? jv.rapidez : 0, noite = hora < 5.5 || hora > 21.5, quer = Math.round(this.quantos * (noite ? 0.45 : 1));
+    if (this.soltos.length < quer) for (let k = this.cheio ? 1 : 4; k--; ) this._nasce(jogador, cam, hora, !this.cheio); else this.cheio = true;
+    for (let i = this.soltos.length - 1; i >= 0; i--) { const p = this.soltos[i]; if (dist2d(p.x, p.z, jx, jz) > 104) { this.soltos.splice(i, 1); this.gente.splice(this.gente.indexOf(p), 1); } }
     for (const p of this.gente) {
-      const d = dist2d(p.x, p.z, jx, jz);
-      if (d > 120 && p.tipo !== 'bola') continue;
-      p.calado -= dt;
-      if (p.caido > 0) { p.caido -= dt; p.vel = 0; if (p.caido <= 0) this._fala(p, 'susto', true); caidos++; continue; }
+      p.fora = p.some || (p.das !== undefined && !(hora >= p.das && hora < p.ate) && !(p.ate > 24 && hora < p.ate - 24)); if (p.fora) continue; const d = dist2d(p.x, p.z, jx, jz); if (d > 120 && p.tipo !== 'bola') continue; p.calado -= dt; p.d = d;
+      if (p.caido > 0) { p.caido -= dt; p.vel = 0; if (p.caido <= 0) this._fala(p, 'susto', true); continue; }
 
       // atropelamento e susto
-      if (jv && p.tipo !== 'fixo') {
-        const s = Math.sin(jv.yaw), c = Math.cos(jv.yaw), dx = p.x - jv.x, dz = p.z - jv.z, f = dx * s + dz * c, l = dx * c - dz * s, dir = Math.sign(jv.v) || 1;
-        const meio = jv.tipo === 'moto' ? 0.95 : 2.1, larg = jv.tipo === 'moto' ? 0.62 : 1.1;
-        if (Math.abs(f) < meio && Math.abs(l) < larg) {
-          if (rapido > 4.5) { p.caido = 2.6; jv.v *= 0.55; eventos.emite('atropelou', { pessoa: p }); eventos.emite('batida', { forca: 4, veiculo: jv, mole: true }); eventos.emite('infracao', { tipo: 'atropelamento', x: p.x, z: p.z }); continue; }
-          const e = larg - Math.abs(l); p.x += c * Math.sign(l || 1) * e; p.z -= s * Math.sign(l || 1) * e;
-        } else if (rapido > 3 && f * dir > 0 && f * dir < 2 + rapido * 0.55 && Math.abs(l) < 1.5 && p.foge <= 0) { p.foge = 0.55; const g = Math.sign(l || r() - 0.5); p.fx = c * g; p.fz = -s * g; if (r.chance(0.35)) this._fala(p, 'susto'); }
-      }
-      if (p.foge > 0) { p.foge -= dt; p.x += p.fx * 3.6 * dt; p.z += p.fz * 3.6 * dt; p.yaw = amorteceAng(p.yaw, Math.atan2(p.fx, p.fz), 14, dt); p.vel = 4; p.fase += dt * 11; p.y = altura(p.x, p.z); continue; }
+      if (jv && p.tipo !== 'fixo' && d < 26) {
+        const s = sin(jv.yaw), c = cos(jv.yaw), dx = p.x - jv.x, dz = p.z - jv.z, f = dx * s + dz * c, l = dx * c - dz * s, dir = sign(jv.v) || 1, moto = jv.tipo === 'moto', meio = moto ? 0.95 : 2.15, larg = moto ? 0.6 : 1.12;
+        if (abs(f) < meio && abs(l) < larg && abs(p.y - jv.y) < 1.4) {
+          if (rapido > 4.2) { this.derruba(p, s * sign(jv.v) * rapido, c * sign(jv.v) * rapido); jv.v *= moto ? 0.5 : 0.8; eventos.emite('atropelou', { pessoa: p, v: rapido }); eventos.emite('batida', { forca: 4, veiculo: jv, mole: true }); eventos.emite('infracao', { tipo: 'atropelamento', x: p.x, z: p.z }); continue; }
+          const e = larg - abs(l); p.x += c * sign(l || 1) * e; p.z -= s * sign(l || 1) * e;
+        } else if (rapido > 3 && f * dir > 0 && f * dir < 2 + rapido * 0.6 && abs(l) < 1.5 && p.foge <= 0) { p.foge = 0.55; const g = sign(l || r() - 0.5); p.fx = c * g; p.fz = -s * g; if (r.chance(0.35)) this._fala(p, 'susto'); }
+      } else if (!jv && d < 0.62 && p.tipo !== 'fixo' && p.tipo !== 'senta') { const k = (0.62 - d) / (d || 1); p.x += (p.x - jx) * k; p.z += (p.z - jz) * k; if (jogador.vel > 4 && p.calado < 6) this._fala(p, 'esbarra', true); }
+      if (p.foge > 0 || p.medo > 0) { const v = p.foge > 0 ? 3.6 : 4.8; p.foge -= dt; p.medo -= dt; this._passo(p, p.fx, p.fz, v, dt, 14); continue; }
 
-      if (p.tipo === 'anda') this._anda(p, dt, t, jogador, d);
-      else if (p.tipo === 'bola') this._pelada(p, dt);
-      else if (p.tipo === 'fixo') { const perto = d < 7; p.yaw = amorteceAng(p.yaw, perto ? Math.atan2(jx - p.x, jz - p.z) : p.yaw0, 5, dt); p.vel = 0; p.perto = perto; }
-      if (p.tipo !== 'fixo' && d < 6 && p.calado <= 0 && r.chance(dt * 0.9)) this._fala(p, p.grupo);
+      if (p.tipo === 'anda') this._anda(p, dt, jogador, d); else if (p.tipo === 'bola') this._pelada(p, dt);
+      else if (p.tipo === 'fixo') { const perto = d < 6; p.yaw = amorteceAng(p.yaw, perto && !p.preso ? atan2(jx - p.x, jz - p.z) : p.yaw0, 5, dt); p.vel = 0; p.perto = perto; }
+      if (p.tipo !== 'fixo' && d < 5.5 && p.calado <= 0 && r.chance(dt * 0.7)) this._fala(p, p.grupo);
     }
-    this._bola(dt, jogador);
-    this._cao(dt, t, jogador);
-    return caidos;
+    this._bola(dt, jogador); for (const c of this.caes) if (dist2d(c.x, c.z, jx, jz) < 90) this._cao(c, dt, jogador);
   }
+  derruba(p, vx = 0, vz = 0) { p.caido = 3.2; p.yaw = atan2(vx, vz) || p.yaw; p.x += limita(vx * 0.09, -1.2, 1.2); p.z += limita(vz * 0.09, -1.2, 1.2); p.y = altura(p.x, p.z); }
+  _fala(p, grupo, forca) { p.calado = 9 + r() * 11; p.falaAte = 2.2; eventos.emite('grito', { quem: p, alt: 1.95, texto: r.item(FALAS[grupo] ?? FALAS.centro), forca }); }
+  _passo(p, ux, uz, v, dt, gira = 7) { p.vel = amortece(p.vel, v, 6, dt); p.x += ux * p.vel * dt; p.z += uz * p.vel * dt; p.yaw = amorteceAng(p.yaw, atan2(ux, uz), gira, dt); p.fase += passada(p.vel) * dt; p.y = altura(p.x, p.z); }
 
-  _fala(p, grupo, forca) { p.calado = 9 + r() * 10; eventos.emite('grito', { quem: p, alt: 2.05, texto: r.item(FALAS[grupo] ?? FALAS.rua), forca }); }
-
-  _anda(p, dt, t, jogador, d) {
-    const a = p.rota[p.alvo], dx = a[0] - p.x, dz = a[1] - p.z, l = Math.hypot(dx, dz);
-    if (l < 0.5) { p.alvo = (p.alvo + 1) % p.rota.length; if (p.para) p.pausa = 2 + r() * 4; }
+  _anda(p, dt, jogador, d) {
+    if (p.jeito && p.jeito !== 'anda') { p.vel = 0; return; } const n = p.rota.p.length, a = p.rota.p[p.alvo], ax = a[0] + (p.desvio ?? 0), az = a[1] + (p.desvio ?? 0), dx = ax - p.x, dz = az - p.z, l = hypot(dx, dz);
+    if (l < 0.5) { const s = p.passo ?? 1; let k = p.alvo + s; if (p.rota.roda) k = (k + n) % n; else if (k < 0 || k >= n) { p.passo = -s; k = p.alvo - s; } p.alvo = k; if (p.para) p.pausa = 2 + r() * 4; }
     if (p.pausa > 0) { p.pausa -= dt; p.vel = amortece(p.vel, 0, 8, dt); p.yaw = amorteceAng(p.yaw, p.x > 0 ? 1.57 : -1.57, 5, dt); return; }
-    // desvia do jogador e dos outros a pé
-    let ox = 0, oz = 0; if (d < 1.3 && !jogador.veiculo) { ox = ((p.x - jogador.x) / (d || 1)) * 1.4; oz = ((p.z - jogador.z) / (d || 1)) * 1.4; }
-    const ux = dx / (l || 1) + ox, uz = dz / (l || 1) + oz, k = Math.hypot(ux, uz) || 1;
-    p.vel = amortece(p.vel, p.ritmo, 4, dt); p.x += (ux / k) * p.vel * dt; p.z += (uz / k) * p.vel * dt;
-    p.yaw = amorteceAng(p.yaw, Math.atan2(ux, uz), 7, dt); p.fase += p.vel * dt * 3.1; p.y = altura(p.x, p.z);
+    let ox = 0, oz = 0; if (d < 1.4 && !jogador.veiculo) { ox = ((p.x - jogador.x) / (d || 1)) * 1.3; oz = ((p.z - jogador.z) / (d || 1)) * 1.3; } const ux = dx / (l || 1) + ox, uz = dz / (l || 1) + oz, k = hypot(ux, uz) || 1; this._passo(p, ux / k, uz / k, p.ritmo, dt);
   }
 
   _pelada(p, dt) {
-    const b = this.bola, golX = p.time ? 14 : 56, perto = this.jogo.filter((o) => o.time === p.time).reduce((m, o) => (dist2d(o.x, o.z, b.x, b.z) < dist2d(m.x, m.z, b.x, b.z) ? o : m)) === p;
-    const ax = perto ? b.x : p.casa[0] + (b.x - 35) * 0.45, az = perto ? b.z : p.casa[1] + (b.z + 13) * 0.3, dx = ax - p.x, dz = az - p.z, l = Math.hypot(dx, dz);
-    const v = l < 0.6 && !perto ? 0 : perto ? 4.4 : 2.6;
-    p.vel = amortece(p.vel, v, 5, dt);
-    if (l > 0.05) { p.x += (dx / l) * p.vel * dt; p.z += (dz / l) * p.vel * dt; p.yaw = amorteceAng(p.yaw, Math.atan2(dx, dz), 9, dt); }
-    p.fase += p.vel * dt * 2.7; p.y = altura(p.x, p.z); p.chute = (p.chute ?? 0) - dt;
-    if (perto && l < 0.75 && b.y < 0.9 && p.chute <= 0) { p.chute = 0.7; const gx = golX - b.x, gz = -11 - b.z + r.entre(-7, 7), g = Math.hypot(gx, gz), f = r.chance(0.25) ? 13 : r.entre(5, 8); b.vx = (gx / g) * f; b.vz = (gz / g) * f; b.vy = r.entre(0.5, f * 0.35); eventos.emite('chute', { x: b.x, z: b.z }); }
+    const b = this.bola, golX = p.time ? 14 : 56, perto = this.jogo.filter((o) => o.time === p.time && o.caido <= 0).reduce((m, o) => (dist2d(o.x, o.z, b.x, b.z) < dist2d(m.x, m.z, b.x, b.z) ? o : m), p) === p;
+    const ax = perto ? b.x : p.casa[0] + (b.x - 35) * 0.45, az = perto ? b.z : p.casa[1] + (b.z + 13) * 0.3, dx = ax - p.x, dz = az - p.z, l = hypot(dx, dz), v = l < 0.6 && !perto ? 0 : perto ? 4.6 : 2.8; p.vel = amortece(p.vel, v, 5, dt);
+    if (l > 0.05) { p.x += (dx / l) * p.vel * dt; p.z += (dz / l) * p.vel * dt; p.yaw = amorteceAng(p.yaw, atan2(dx, dz), 9, dt); } p.fase += passada(p.vel) * dt; p.y = altura(p.x, p.z); p.chute = (p.chute ?? 0) - dt;
+    if (perto && l < 0.75 && b.y < 0.9 && p.chute <= 0) { p.chute = 0.7; const gx = golX - b.x, gz = -11 - b.z + r.entre(-7, 7), g = hypot(gx, gz), f = r.chance(0.25) ? 13 : r.entre(5, 8); b.vx = (gx / g) * f; b.vz = (gz / g) * f; b.vy = r.entre(0.5, f * 0.35); eventos.emite('chute', { x: b.x, z: b.z }); }
   }
   _bola(dt, j) {
-    const b = this.bola, d = dist2d(b.x, b.z, j.x, j.z);
-    if (d < 0.75 && b.y < 1.2) { const f = Math.max(4, j.rapidez * 1.5); b.vx = ((b.x - j.x) / (d || 1)) * f; b.vz = ((b.z - j.z) / (d || 1)) * f; b.vy = f * 0.3; eventos.emite('chute', { x: b.x, z: b.z }); }
-    b.x += b.vx * dt; b.z += b.vz * dt; b.vy -= 12 * dt; b.y += b.vy * dt;
-    if (b.y < 0.36) { b.y = 0.36; b.vy = Math.abs(b.vy) > 1 ? -b.vy * 0.55 : 0; const k = Math.exp(-1.1 * dt); b.vx *= k; b.vz *= k; }
-    // linha de fundo, lateral e gol
-    if (b.x < 13.5 || b.x > 56.5) { if (Math.abs(b.z + 13) < 2.4 && b.y < 2.2) { eventos.emite('gol', { x: b.x, z: b.z }); Object.assign(b, { x: 35, z: -13, vx: 0, vz: 0, vy: 3 }); this.jogo.forEach((p) => { p.x = p.casa[0]; p.z = p.casa[1]; p.vel = 0; }); return; } b.vx *= -0.6; b.x = limita(b.x, 13.5, 56.5); }
+    const b = this.bola, d = dist2d(b.x, b.z, j.x, j.z); if (d < 0.7 && b.y < 1.2 && abs(j.y) < 2) { const f = max(4, j.rapidez * 1.5); b.vx = ((b.x - j.x) / (d || 1)) * f; b.vz = ((b.z - j.z) / (d || 1)) * f; b.vy = f * 0.3; eventos.emite('chute', { x: b.x, z: b.z }); }
+    b.x += b.vx * dt; b.z += b.vz * dt; b.vy -= 12 * dt; b.y += b.vy * dt; const v = hypot(b.vx, b.vz); b.rx += (v / 0.11) * dt; if (v > 0.2) b.ry = atan2(b.vx, b.vz); if (b.y < 0.25) { b.y = 0.25; b.vy = abs(b.vy) > 1 ? -b.vy * 0.55 : 0; const k = Math.exp(-1.1 * dt); b.vx *= k; b.vz *= k; }
+    if (b.x < 13.5 || b.x > 56.5) { if (abs(b.z + 13) < 2.4 && b.y < 2.2) { eventos.emite('gol', { x: b.x, z: b.z, time: b.x > 35 ? 0 : 1 }); Object.assign(b, { x: 35, z: -13, vx: 0, vz: 0, vy: 3 }); this.jogo.forEach((p) => { p.x = p.casa[0]; p.z = p.casa[1]; p.vel = 0; }); return; } b.vx *= -0.6; b.x = limita(b.x, 13.5, 56.5); }
     if (b.z < -31 || b.z > 5) { b.vz *= -0.6; b.z = limita(b.z, -31, 5); }
   }
 
-  _cao(dt, t, j) {
-    const c = this.cao, d = dist2d(c.x, c.z, j.x, j.z); c.amigo -= dt; c.espera -= dt;
-    let ax, az, v = 0;
-    if (c.amigo > 0 && d < 40) { ax = j.x; az = j.z; v = d > 2 ? Math.min(6.5, 1.5 + d * 0.7) : 0; }
-    else { if (!c.alvo || dist2d(c.x, c.z, ...c.alvo) < 0.6) { if (c.espera > 0 && c.alvo) v = 0; else { c.alvo = [r.entre(-30, 20), r.entre(25.8, 27)]; c.espera = 5 + r() * 6; } } [ax, az] = c.alvo; if (dist2d(c.x, c.z, ax, az) >= 0.6) v = 1.3; }
-    c.vel = amortece(c.vel, v, 5, dt);
-    if (c.vel > 0.1) { const g = Math.atan2(ax - c.x, az - c.z); c.yaw = amorteceAng(c.yaw, g, 7, dt); c.x += Math.sin(c.yaw) * c.vel * dt; c.z += Math.cos(c.yaw) * c.vel * dt; }
-    c.fase += c.vel * dt * 6; c.y = altura(c.x, c.z);
+  _cao(c, dt, j) {
+    const d = dist2d(c.x, c.z, j.x, j.z); c.amigo -= dt; c.espera -= dt; let ax, az, v = 0; const [x0, x1, z0, z1] = c.area;
+    if (c.amigo > 0 && d < 40) { ax = j.x; az = j.z; v = d > 2 ? min(6.5, 1.5 + d * 0.7) : 0; } else { if (!c.alvo || dist2d(c.x, c.z, ...c.alvo) < 0.6) { if (c.espera > 0 && c.alvo) v = 0; else { c.alvo = [r.entre(x0, x1), r.entre(z0, z1)]; c.espera = 6 + r() * 12; } } [ax, az] = c.alvo; if (dist2d(c.x, c.z, ax, az) >= 0.6) v = 1.2; }
+    c.vel = amortece(c.vel, v, 5, dt); c.deita = amortece(c.deita, v === 0 && c.espera > 3 && c.amigo <= 0 ? 1 : 0, 3, dt); if (c.vel > 0.1) { const g = atan2(ax - c.x, az - c.z); c.yaw = amorteceAng(c.yaw, g, 7, dt); c.x += sin(c.yaw) * c.vel * dt; c.z += cos(c.yaw) * c.vel * dt; } c.fase += c.vel * dt * 6; c.y = altura(c.x, c.z);
   }
-  carinho() { this.cao.amigo = 60; }
+  carinho(c = this.cao) { c.amigo = 60; }
 
   desenha(elenco, cam, t, falandoId) {
-    const cx = cam.position.x, cz = cam.position.z, fx = Math.sin(cam.dirYaw), fz = Math.cos(cam.dirYaw);
-    const ve = (x, z) => { const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz; return d2 < (CFG.distPessoas * (elenco.sombraLigada ? 1 : 0.6)) ** 2 && (d2 < 36 || dx * fx + dz * fz > 0); };
-    const c = this.cao; if (ve(c.x, c.z)) { elenco.dono(c, c.x, c.z, Math.hypot(c.x - cx, c.z - cz)).mancha(c.x, c.y, c.z, 0.5, 0.9, c.yaw); elenco.cachorro(c.x, c.y, c.z, c.yaw, c.fase, c.vel, t); }
-    const b = this.bola; if (ve(b.x, b.z)) { elenco.dono(b, b.x, b.z).mancha(b.x, 0.14, b.z, 0.4, 0.4); elenco.parte(1, elenco.emPe(b.x, b.y, b.z, 0), 0, 0, 0, 0.42, 0.42, 0.42, '#fbf6ea'); }
-    // perto primeiro, com sombra; depois quem está longe, simplificado
-    for (const longe of [false, true]) { if (longe) elenco.daquiPraLonge(); for (const p of this.gente) {
-      if (!ve(p.x, p.z) || Math.hypot(p.x - cx, p.z - cz) > 34 !== longe) continue;
-      const h = altura(p.x, p.z), tt = t + p.t0; elenco.dono(p, p.x, p.z, Math.hypot(p.x - cx, p.z - cz)).mancha(p.x, h, p.z, 0.62, 0.62);
-      if (p.caido > 0) { const k = limita(p.caido / 0.5, 0, 1); elenco.pessoa(elenco.emPe(p.x, h + 0.16 * k, p.z, p.yaw, 1.5 * k), p.v, caido(tt)); continue; }
-      const m = elenco.emPe(p.x, p.tipo === 'senta' ? h + 0.0 : p.y, p.z, p.yaw);
-      const pose = p.id ? (p.id === falandoId ? falando(tt) : andando(0, 0, tt)) : p.tipo === 'vende' ? vendendo(tt) : p.tipo === 'senta' ? sentado(tt) : p.tipo === 'festa' ? (Math.sin(tt * 0.6) > 0.3 ? acenando(tt) : andando(0, 0, tt)) : andando(p.fase, p.vel, tt);
-      elenco.pessoa(m, p.v, pose);
-    } }
+    const cx = cam.position.x, cz = cam.position.z, fx = sin(cam.dirYaw), fz = cos(cam.dirYaw), ate = CFG.distPessoas * (elenco.sombraLigada ? 1 : 0.65), ve = (x, z) => { const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz; return d2 < ate * ate && (d2 < 25 || dx * fx + dz * fz > -1) ? Math.sqrt(d2) : -1; };
+    for (const c of this.caes) { const d = ve(c.x, c.z); if (d >= 0) { elenco.dono(c, c.x, c.z, d).mancha(c.x, c.y, c.z, 0.45, 0.85, c.yaw); elenco.cachorro(c.x, c.y, c.z, c.yaw, c.fase, c.vel, t, c.pelo, c.deita); } }
+    const b = this.bola, db = ve(b.x, b.z); if (db >= 0) { elenco.dono(b, b.x, b.z, db).mancha(b.x, 0.14, b.z, 0.3, 0.3); elenco.bola(b.x, b.y, b.z, b.rx, b.ry); }
+    const lista = (this._l ??= []); lista.length = 0; for (const p of this.gente) { if (p.fora) continue; const d = ve(p.x, p.z); if (d >= 0) { p.dc = d; lista.push(p); } } lista.sort((a, b) => a.dc - b.dc); let longe = false;
+    for (const p of lista) {
+      if (!longe && p.dc > 32) { longe = true; elenco.daquiPraLonge(); } const h = p.y, tt = t + p.t0; elenco.dono(p, p.x, p.z, p.dc); if (p.dc < 45) elenco.mancha(p.x, h, p.z, 0.6, 0.6);
+      if (p.caido > 0) { const k = limita((3.2 - p.caido) / 0.35, 0, 1) * limita(p.caido / 0.6, 0, 1); elenco.pessoa(elenco.emPe(p.x, h + 0.14 * k, p.z, p.yaw, 1.5 * k), p.v, caido(tt)); continue; }
+      const m = elenco.emPe(p.x, h + (p.alto ?? 0), p.z, p.yaw); let pose;
+      if (p.pose) pose = p.pose(tt); else if (p.id) pose = p.id === falandoId ? falando(tt) : p.perto ? ouvindo(tt) : andando(0, 0, tt); else if (p.tipo === 'vende') pose = vendendo(tt); else if (p.tipo === 'senta') pose = sentado(tt); else if (p.tipo === 'festa') pose = sin(tt * 0.6) > 0.3 ? acenando(tt) : dancando(tt, 1); else if (p.tipo === 'danca') pose = dancando(tt, p.jeitoDanca ?? 0); else if (p.rendido) pose = maosAoAlto(tt);
+      else if (p.jeito === 'celular' && p.vel < 0.2) pose = noCelular(tt); else if (p.jeito === 'bracos' && p.vel < 0.2) pose = bracosCruzados(tt); else if (p.jeito === 'escuta' && p.vel < 0.2) pose = ouvindo(tt); else pose = andando(p.fase, p.vel, tt); elenco.pessoa(m, p.v, pose);
+    }
   }
 }

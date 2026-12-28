@@ -1,107 +1,107 @@
 // Interface por cima do 3D. Só DOM; nenhuma regra de jogo mora aqui.
 import * as THREE from 'three';
-import { reais, relogio, limita } from '../nucleo/util.js';
+import { reais, relogio, limita, valor } from '../nucleo/util.js';
 import { som } from '../nucleo/som.js';
-import { PERSONAGENS } from '../atores/personagens.js';
+import { PERSONAGENS, EU } from '../atores/personagens.js';
 import { estado, salva } from '../nucleo/estado.js';
+import { eventos } from '../nucleo/eventos.js';
 import { CFG } from '../config.js';
 
-const $ = (id) => document.getElementById(id);
-const v3 = new THREE.Vector3();
+const $ = (id) => document.getElementById(id), v3 = new THREE.Vector3();
 const troca = (el, texto) => { if (el.textContent !== texto) el.textContent = texto; };
 const mostra = (el, sim) => { if (el.hidden === !!sim) el.hidden = !sim; };
+/** cria('b.classe', texto | filhos, { onclick }) */
+export const cria = (t, dentro, op) => { const [tag, ...c] = t.split('.'), e = document.createElement(tag || 'div'); if (c.length) e.className = c.join(' '); if (Array.isArray(dentro)) e.append(...dentro.filter((x) => x != null && x !== false)); else if (dentro != null) e.textContent = dentro; if (op) Object.assign(e, op); return e; };
+export const hora = (h) => { const m = Math.floor((((h % 24) + 24) % 24) * 60 + 1e-6); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor((m % 60) / 5) * 5).padStart(2, '0'); };
 
 export class Hud {
   constructor() {
-    this.nomeCliente = 'Cliente';
-    this.baloes = Array.from({ length: 3 }, () => { const e = document.createElement('div'); e.className = 'balao'; e.hidden = true; $('baloes').append(e); return { e, ate: 0, quem: null }; });
-    this.t = 0; this.saldo = estado.dinheiro; this.fila = []; this.radioAte = 0; this.avisoAte = 0;
-    troca($('dinheiro'), reais(estado.dinheiro));
+    this.nomeCliente = 'Cliente'; this.t = 0; this.saldo = estado.dinheiro; this.fila = []; this.radioAte = 0; this.avisoAte = 0; this.apAte = 0;
+    this.baloes = Array.from({ length: 4 }, () => { const e = cria('div.balao'); e.hidden = true; $('baloes').append(e); return { e, ate: 0, quem: null }; });
+    this.raiz = $('hud'); this.aneis = { fome: $('v-fome'), aperto: $('v-aperto'), cabeca: $('v-cabeca') }; troca($('dinheiro'), reais(estado.dinheiro));
   }
   nome(id) { return id === 'cliente' ? this.nomeCliente : PERSONAGENS[id]?.nome ?? id; }
 
-  objetivo(texto, titulo) {
-    mostra($('objetivo'), texto); if (!texto) return;
-    troca($('obj-titulo'), titulo ?? ''); mostra($('obj-titulo'), titulo); troca($('obj-texto'), texto);
-  }
+  objetivo(texto, titulo) { mostra($('objetivo'), texto); if (!texto) return; troca($('obj-titulo'), titulo ?? ''); mostra($('obj-titulo'), titulo); troca($('obj-texto'), texto); }
   corrida(d, etapa) {
-    const viva = etapa?.tipo === 'levar'; mostra($('obj-corrida'), viva); if (!viva) return;
-    troca($('tempo'), relogio(d.resta)); $('tempo').classList.toggle('pouco', d.resta < 20);
-    troca($('carga-nome'), etapa.carga.nome); $('carga-nivel').style.width = d.carga.toFixed(0) + '%';
-    $('carga-nivel').style.background = d.carga > 65 ? '#2f9a63' : d.carga > 35 ? '#e9a21f' : '#d8433b';
+    const viva = etapa && d?.resta !== undefined && etapa.tempo; mostra($('obj-corrida'), viva); if (!viva) return; troca($('tempo'), relogio(d.resta)); $('tempo').classList.toggle('pouco', d.resta < 20); mostra($('carga'), etapa.carga); if (!etapa.carga) return;
+    troca($('carga-nome'), etapa.carga.nome); $('carga-nivel').style.width = d.carga.toFixed(0) + '%'; $('carga-nivel').style.background = d.carga > 65 ? '#57b36a' : d.carga > 35 ? '#f2b632' : '#e0483f';
   }
   sacode() { const e = $('carga'); e.classList.remove('sacode'); void e.offsetWidth; e.classList.add('sacode'); }
 
-  modo({ veiculo, contexto }) {
-    mostra($('b-pular'), !veiculo); mostra($('b-acel'), veiculo); mostra($('b-freio'), veiculo); mostra($('b-buzina'), veiculo); mostra($('b-grau'), veiculo?.tipo === 'moto');
-    const vel = $('velocidade'); mostra(vel, veiculo); if (veiculo) troca(vel.firstElementChild, String(Math.round(veiculo.rapidez * 3.6)));
+  modo({ veiculo: v, contexto, livre = true }) {
+    const m = v?.tipo === 'moto', motor = v?.motorizado; this.raiz.classList.toggle('dirigindo', !!v); mostra($('b-pular'), !v && livre); mostra($('b-corre'), !v && livre); mostra($('b-acel'), v); mostra($('b-freio'), v); mostra($('b-buzina'), v); mostra($('b-grau'), m); mostra($('b-mao'), v && !m); mostra($('setas'), v); mostra($('b-capacete'), m && motor);
+    mostra($('painel'), v); if (v) { troca($('vel'), String(Math.round(v.rapidez * 3.6))); mostra($('marcha').parentElement, motor); mostra($('tanque'), motor); if (motor) { troca($('marcha'), v.marcha < 0 ? 'R' : v.marcha === 0 ? 'N' : String(v.marcha)); $('tanque-nivel').style.width = (v.combustivel * 100).toFixed(0) + '%'; $('tanque').classList.toggle('pouco', v.combustivel < 0.15); } }
     const c = $('contexto'); mostra(c, contexto); if (contexto) troca($('contexto-texto'), contexto.rotulo);
   }
   grau(v) {
-    const on = v && v.grau > 0.12; mostra($('grau'), on); if (!on) return;
-    const G = CFG.grau, g = (x) => limita(x / G.limite, 0, 1) * 180;
-    $('grau-agulha').setAttribute('transform', `rotate(${g(v.grau)} 60 60)`);
-    troca($('grau-tempo'), v.tempoGrau.toFixed(1).replace('.', ',') + ' s');
-    $('grau').classList.toggle('bom', v.grau > G.zona[0] && v.grau < G.zona[1]);
+    const on = v && v.grau > 0.12; mostra($('grau'), on); if (!on) return; const G = CFG.grau;
+    $('grau-agulha').setAttribute('transform', `rotate(${limita(v.grau / G.limite, 0, 1) * 180} 60 60)`); troca($('grau-tempo'), v.tempoGrau.toFixed(1).replace('.', ',') + ' s'); $('grau').classList.toggle('bom', v.grau > G.zona[0] && v.grau < G.zona[1]);
   }
+  /** Barras do corpo: fome (cheia = bem), aperto (cheia = mal), cabeça (cheia = bem). */
+  corpo({ fome, aperto, cabeca }) {
+    const p = (e, v, mal, k) => { e.style.setProperty('--p', Math.round(v)); e.style.setProperty('--k', k); e.classList.toggle('alerta', mal); };
+    p(this.aneis.fome, fome, fome < 18, fome < 30 ? '#ffb27a' : '#f3f1ec'); p(this.aneis.aperto, aperto, aperto > 86, aperto > 70 ? '#ffb27a' : '#9fc7e8'); p(this.aneis.cabeca, cabeca, cabeca < 16, cabeca < 32 ? '#ffb27a' : cabeca > 70 ? '#9be6a8' : '#e6d9a8');
+  }
+  procurado(nivel, visto) { mostra($('procurado'), nivel > 0.5); if (nivel <= 0.5) return; $('procurado-nivel').style.width = limita(nivel, 0, 100).toFixed(0) + '%'; $('procurado').classList.toggle('visto', !!visto); }
+  relogio(h) { troca($('relogio'), hora(h)); }
+  recados(n) { mostra($('recados'), n); if (n) troca($('recados'), n > 9 ? '9+' : String(n)); }
 
-  aviso(texto, seg = 3) { this.fila.push([texto, seg]); }
-  radio(quem, texto) { troca($('radio-quem'), this.nome(quem)); troca($('radio-texto'), texto); mostra($('radio'), true); this.radioAte = this.t + 5; som.fala(PERSONAGENS[quem]?.tom ?? 220); }
-  balao(quem, texto, alt = 2.05, dur = 3) {
-    if (this.baloes.some((b) => b.quem === quem && b.ate > this.t)) return;
-    const b = this.baloes.reduce((m, o) => (o.ate < m.ate ? o : m)); b.quem = quem; b.alt = alt; b.ate = this.t + dur; b.e.textContent = texto;
-  }
+  aviso(texto, seg = 3) { if (this.fila.length < 4 && this.fila[this.fila.length - 1]?.[0] !== texto) this.fila.push([texto, seg]); }
+  radio(quem, texto) { troca($('radio-quem'), this.nome(quem)); troca($('radio-texto'), texto); mostra($('radio'), true); this.radioAte = this.t + 3 + texto.length * 0.045; som.fala(PERSONAGENS[quem]?.tom ?? 220); }
+  balao(quem, texto, alt = 2.05, dur = 3) { if (this.baloes.some((b) => b.quem === quem && b.ate > this.t)) return; const b = this.baloes.reduce((m, o) => (o.ate < m.ate ? o : m)); b.quem = quem; b.alt = alt; b.ate = this.t + dur; b.e.textContent = texto; }
+  /** Letreiro de quem acabou de entrar na sua história. */
+  apresenta(id) { const p = PERSONAGENS[id]; if (!p || estado.celular.vistos['gente-' + id]) return; estado.celular.vistos['gente-' + id] = 1; salva(); this.letreiro(p.nome, p.quem); }
+  letreiro(a, b, seg = 4.5) { troca($('ap-nome'), a); troca($('ap-quem'), b); const e = $('apresenta'); e.hidden = true; void e.offsetWidth; mostra(e, true); this.apAte = this.t + seg; }
 
   atualiza(dt, cam, w, h) {
-    this.t += dt;
-    if (this.saldo !== estado.dinheiro) { const d = estado.dinheiro - this.saldo; this.saldo = Math.abs(d) < 60 ? estado.dinheiro : Math.round(this.saldo + d * Math.min(1, dt * 5)); troca($('dinheiro'), reais(this.saldo)); }
-    if (this.t > this.avisoAte) { const n = this.fila.shift(); mostra($('aviso'), n); if (n) { troca($('aviso'), n[0]); this.avisoAte = this.t + n[1]; } }
-    if (this.t > this.radioAte) mostra($('radio'), false);
+    this.t += dt; if (this.saldo !== estado.dinheiro) { const d = estado.dinheiro - this.saldo; this.saldo = Math.abs(d) < 60 ? estado.dinheiro : Math.round(this.saldo + d * Math.min(1, dt * 5)); troca($('dinheiro'), reais(this.saldo)); }
+    if (this.t > this.avisoAte) { const n = this.fila.shift(); mostra($('aviso'), n); if (n) { troca($('aviso'), n[0]); this.avisoAte = this.t + n[1]; } } if (this.t > this.radioAte) mostra($('radio'), false); if (this.t > this.apAte) mostra($('apresenta'), false);
     for (const b of this.baloes) {
-      if (b.ate <= this.t || !b.quem) { mostra(b.e, false); continue; }
-      v3.set(b.quem.x, (b.quem.y ?? 0) + b.alt, b.quem.z).project(cam);
-      const some = v3.z > 1 || Math.abs(v3.x) > 1.05 || Math.abs(v3.y) > 1; mostra(b.e, !some);
-      if (!some) b.e.style.transform = `translate(${((v3.x + 1) * w) / 2}px,${((1 - v3.y) * h) / 2}px) translate(-50%,-100%)`;
+      if (b.ate <= this.t || !b.quem) { mostra(b.e, false); continue; } v3.set(b.quem.x, (b.quem.y ?? 0) + b.alt, b.quem.z).project(cam);
+      const some = v3.z > 1 || Math.abs(v3.x) > 1.05 || Math.abs(v3.y) > 1; mostra(b.e, !some); if (!some) b.e.style.transform = `translate(${((v3.x + 1) * w) / 2}px,${((1 - v3.y) * h) / 2}px) translate(-50%,-100%)`;
     }
   }
 }
 
-/** Conversa com texto correndo e escolhas que viram marcas na história. */
+/** Escurece a tela, troca o que tiver que trocar no escuro e clareia. */
+export function cortina(texto, noEscuro, aoVoltar, seg = 1.1) {
+  const c = $('cortina'); troca($('cortina-texto'), texto ?? ''); c.classList.add('fecha'); cortina.fechada = true;
+  setTimeout(() => { try { noEscuro?.(); } finally { setTimeout(() => { c.classList.remove('fecha'); cortina.fechada = false; aoVoltar?.(); }, seg * 1000 + (texto ? Math.min(2600, texto.length * 34) : 0)); } }, 580);
+}
+
+/** Conversa com texto correndo e escolhas que viram marcas na história.
+ *  Fala: { quem, texto } ou { marca, opcoes: [{ valor, texto, nota, se, resposta: [falas], faz() }] } ou { faz() }. */
 export class Dialogo {
-  constructor(hud) {
-    this.hud = hud; this.aberto = false; this.falas = []; this.fala = null; this.falante = null;
-    $('dialogo').addEventListener('pointerup', (e) => { if (!e.target.closest('button')) this.avanca(); });
-  }
+  constructor(hud) { this.hud = hud; this.aberto = false; this.falas = []; this.fala = null; this.falante = null; $('dialogo').addEventListener('pointerup', (e) => { if (!e.target.closest('button')) this.avanca(); }); }
   abre(falas, aoFim) { this.falas = [...falas]; this.aoFim = aoFim; this.aberto = true; mostra($('dialogo'), true); this._proxima(); }
   _proxima() {
-    const f = this.falas.shift();
-    if (!f) { this.aberto = false; this.falante = null; this.fala = null; mostra($('dialogo'), false); this.aoFim?.(); return; }
-    this.fala = f; $('opcoes').replaceChildren();
+    const f = this.falas.shift(); if (!f) { this.aberto = false; this.falante = null; this.fala = null; mostra($('dialogo'), false); const fim = this.aoFim; this.aoFim = null; fim?.(); return; }
+    if (typeof f === 'function') { const n = f(); if (Array.isArray(n)) this.falas.unshift(...n); return this._proxima(); }
+    this.fala = f; $('opcoes').replaceChildren(); $('dialogo').classList.toggle('escolha', !!f.opcoes);
     if (f.opcoes) {
-      this.falante = null; troca($('dialogo-quem'), 'Nando'); troca($('dialogo-texto'), 'O que você responde?'); this.n = 1e9; mostra($('dialogo-seta'), false);
-      f.opcoes.forEach((o) => { const b = document.createElement('button'); b.textContent = o.texto; b.addEventListener('click', () => this.escolhe(o)); $('opcoes').append(b); });
-      return;
+      this.falante = null; troca($('dialogo-quem'), f.titulo ?? EU.nome); troca($('dialogo-texto'), f.texto ?? 'O que você faz?'); this.n = 1e9; mostra($('dialogo-seta'), false);
+      f.opcoes.filter((o) => !o.se || o.se()).forEach((o) => $('opcoes').append(cria('button', [o.texto, o.nota && cria('small', valor(o.nota))], { onclick: () => this.escolhe(o), disabled: !!o.trava?.() }))); return;
     }
-    mostra($('dialogo-seta'), true); this.falante = f.quem; this.n = 0; this.bip = 0;
-    troca($('dialogo-quem'), this.hud.nome(f.quem)); $('dialogo').dataset.lado = f.quem === 'nando' ? 'eu' : 'outro'; $('dialogo-texto').textContent = '';
+    mostra($('dialogo-seta'), true); this.falante = f.quem; this.n = 0; this.bip = 0; f.texto = valor(f.texto); troca($('dialogo-quem'), this.hud.nome(f.quem)); $('dialogo-texto').textContent = ''; if (f.quem !== 'caique') this.hud.apresenta(f.quem); eventos.emite('falou', { quem: f.quem, texto: f.texto });
   }
-  escolhe(o) { som.clique(); estado.marcas[this.fala.marca] = o.valor; salva(); this.falas.unshift(...(o.resposta ?? [])); this._proxima(); }
-  avanca() {
-    if (!this.aberto || this.fala.opcoes) return;
-    if (this.n < this.fala.texto.length) { this.n = 1e9; $('dialogo-texto').textContent = this.fala.texto; } else { som.clique(); this._proxima(); }
-  }
+  escolhe(o) { som.clique(); const m = this.fala.marca; if (m) { estado.marcas[m] = o.valor; salva(); eventos.emite('escolha', { marca: m, opcao: o.valor }); } const extra = o.faz?.(); this.falas.unshift(...(valor(o.resposta) ?? []), ...(Array.isArray(extra) ? extra : [])); if (o.acaba) this.falas = this.falas.slice(0, (valor(o.resposta) ?? []).length); this._proxima(); }
+  avanca() { if (!this.aberto || !this.fala || this.fala.opcoes) return; if (this.n < this.fala.texto.length) { this.n = 1e9; $('dialogo-texto').textContent = this.fala.texto; } else { som.clique(); this._proxima(); } }
   atualiza(dt) {
-    if (!this.aberto || !this.fala?.texto || this.n >= this.fala.texto.length) return;
-    this.n += dt * 48; const n = Math.min(this.fala.texto.length, Math.floor(this.n));
-    $('dialogo-texto').textContent = this.fala.texto.slice(0, n);
-    if (n - this.bip >= 3) { this.bip = n; som.fala(PERSONAGENS[this.fala.quem]?.tom ?? 240); }
+    if (!this.aberto || !this.fala?.texto || this.fala.opcoes || this.n >= this.fala.texto.length) return; this.n += dt * 46; const n = Math.min(this.fala.texto.length, Math.floor(this.n)); $('dialogo-texto').textContent = this.fala.texto.slice(0, n);
+    if (n - this.bip >= 3 && !eventos.vozAberta) { this.bip = n; som.fala(this.fala.quem === 'caique' ? 178 : PERSONAGENS[this.fala.quem]?.tom ?? 240); }
   }
 }
 
 export function cartao({ titulo, texto, linhas = [], total, tom, botoes }, aoFechar) {
   const c = $('cartao'); c.dataset.tom = tom; troca($('cartao-titulo'), titulo); troca($('cartao-texto'), texto ?? ''); mostra($('cartao-texto'), texto);
-  $('cartao-linhas').replaceChildren(...[...linhas, ...(linhas.length > 1 ? [['Total', total]] : [])].map(([n, v]) => { const l = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = n; b.textContent = reais(v); l.append(a, b); return l; }));
-  $('cartao-botoes').replaceChildren(...botoes.map(([t, fn], i) => { const b = document.createElement('button'); b.textContent = t; b.className = i ? 'fraco' : 'forte'; b.addEventListener('click', () => { som.clique(); mostra(c, false); aoFechar(); fn(); }); return b; }));
-  mostra(c, true); $('cartao-botoes').firstElementChild.focus({ preventScroll: true });
+  $('cartao-linhas').replaceChildren(...[...linhas, ...(linhas.length > 1 && total !== undefined ? [['Total', total]] : [])].map(([n, v]) => cria('div', [cria('span', n), cria('b', typeof v === 'number' ? reais(v) : v)])));
+  $('cartao-botoes').replaceChildren(...botoes.map(([t, fn], i) => cria(i ? 'button.fraco' : 'button.forte', t, { onclick: () => { som.clique(); mostra(c, false); aoFechar?.(); fn?.(); } }))); mostra(c, true); $('cartao-botoes').firstElementChild.focus({ preventScroll: true });
+}
+
+/** Folha grande por cima do jogo (loja, guarda-roupa, celular em telas pequenas). Devolve { corpo, fecha }. */
+export function folha(titulo, conteudo, { aoFechar, classe = '', fechar = 'Fechar' } = {}) {
+  const t = $('tela'), corpo = cria('div.corpo'), fecha = () => { mostra(t, false); t.replaceChildren(); folha.aberta = null; som.clique(); aoFechar?.(); };
+  t.replaceChildren(cria('div.folha.rola' + (classe ? '.' + classe : ''), [cria('header', [cria('h2', titulo), cria('button.fecha', fechar, { onclick: fecha })]), corpo])); corpo.append(...[conteudo].flat().filter(Boolean)); mostra(t, true); return (folha.aberta = { corpo, fecha, raiz: t });
 }
 export { $, mostra, troca };

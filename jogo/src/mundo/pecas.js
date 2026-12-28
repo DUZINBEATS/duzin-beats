@@ -9,12 +9,14 @@ import { T, relevo, tipoEm } from './mapa.js';
 
 export const r = sorteador(1987);
 export const Y = 0.14; // altura da calçada e dos lotes
-export const TINTAS = ['#e9b13b', '#3fa79f', '#e67a58', '#7cb5d6', '#f4e7cf', '#d8647a', '#8fbc5e', '#b28ac0', '#f1a259', '#5a9bd4', '#f0d06a', '#dfe3d6', '#c9785e'];
+export const TINTAS = ['#cfa85c', '#7da39a', '#c88a6c', '#9db4bd', '#e2d8c2', '#c08a88', '#a3b083', '#b8adb4', '#d2a878', '#7f9db4', '#d9c88e', '#d3d3c6', '#b57f66', '#e6dfd0', '#c4b89e'];
+/** Reboco sem pintura e cimento: o que mais tem em parede de morro depois do tijolo. */
+export const CRUS = ['#aaa499', '#b5ada0', '#9d978c', '#bcb4a4'];
 export const CHIQUES = ['#f4f1ea', '#e6dfd2', '#cfc8bb', '#f7efe0', '#d9d4ca', '#8b8f92'];
 export const TIJOLO = ['#c4774c', '#b86a42', '#cb8052'], TELHA = ['#c1603a', '#b45434', '#cc6f45'], CONCRETO = '#a8a196';
 export const VIDRO = '#3d5a6c', VERDES = ['#4f9440', '#5ca148', '#3f8440', '#6aa83f'], FERRO = '#3f4a55';
 
-material(TX.LISO, CHIQUES); material(TX.REBOCO, TINTAS, '#f6dfae', '#8a96a0', '#f3ead8', '#f6c9d6', '#cfe0e3', '#c9b99c', '#f1e6d2', '#e9d3b0', '#f0cdb4', '#d9e2c9', '#f2e8d5', '#d9cdb8', '#fbf6ea', '#2f6fa8', '#dfe6ea');
+material(TX.LISO, CHIQUES); material(TX.REBOCO, TINTAS, CRUS, '#f6dfae', '#8a96a0', '#f3ead8', '#f6c9d6', '#cfe0e3', '#c9b99c', '#f1e6d2', '#e9d3b0', '#f0cdb4', '#d9e2c9', '#f2e8d5', '#d9cdb8', '#fbf6ea', '#2f6fa8', '#dfe6ea');
 material(TX.TIJOLO, TIJOLO); material(TX.TELHA, TELHA, '#4b4a4f');
 material(TX.ASFALTO, '#5d5b63', '#504e56', '#6a676e');
 material(TX.CALCADA, '#bdb3a2', '#cbbfa9', '#d8ccb6', '#c4b698');

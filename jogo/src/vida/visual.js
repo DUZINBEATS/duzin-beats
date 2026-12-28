@@ -1,8 +1,8 @@
-// Cabelo, roupa e acessório do Caíque. Tudo que está à venda no visual mora nestas listas; as marcas são inventadas:
+// Cabelo, roupa e acessório do protagonista. Tudo que está à venda no visual mora nestas listas; as marcas são inventadas:
 // PATRÃO e CAPIVARA (roupa de cria), GARÇA FINA (grife do bairro rico), PÉ DE VENTO (tênis).
 import { estado } from '../nucleo/estado.js';
 
-export const PELE = '#a37556', CABELO = '#15100e';
+export const PELE = '#b4866a', CABELO = '#15100e';
 
 /** Barbearia. A chave é o desenho do couro (ferramentas/gente/cabeca.py) ou do cabelo comprido. */
 export const CORTES = {
@@ -82,7 +82,7 @@ export function montaVisual(prova = {}) {
   for (const q in PARTES) { const r = ROUPAS[e[q]]; if (!r) continue; const { mais, ...resto } = r.v; Object.assign(v, resto); if (mais) v.mais.push(mais); }
   if ((estado.visual.tatuagens ?? []).length || prova.tatuagens) v.tat = 'tatCaique'; if (e.extra) v.mais.push(...e.extra); if (e.uniforme) Object.assign(v, e.uniforme); return v;
 }
-/** De 0 a 50 e poucos: quanto o Caíque está no estilo. */
+/** De 0 a 50 e poucos: quanto ele está no estilo. */
 export const estilo = () => Object.keys(PARTES).reduce((s, q) => s + (ROUPAS[estado.visual[q]]?.estilo ?? 0), 0) + (CORTES[estado.visual.corte]?.estilo ?? 0) + (TINTAS_CABELO[estado.visual.tinta]?.estilo ?? 0) + (estado.visual.tatuagens ?? []).length * 2;
 /** O que a testemunha descreveu para a polícia: se mudou o bastante, não batem mais com você. */
 export const retrato = () => [estado.visual.camisa, estado.visual.calca, estado.visual.cabeca, estado.visual.olhos].join('|');

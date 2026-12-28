@@ -64,3 +64,20 @@ export function solido(x, y, z) {
   if (l) for (const c of l) if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && y < c.topo && y > c.base) return true;
   return false;
 }
+
+/** Topo de caixa que serve de piso em (x,z) para quem está na altura y: laje, muro baixo, banco. -99 se não há. */
+export function pisoSolido(x, z, y, folga = 0.4) {
+  const l = grade.get(chave(Math.floor(x / LADO), Math.floor(z / LADO))); let m = -99;
+  if (l) for (const c of l) if (c.topo > m && c.topo <= y + folga && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) m = c.topo;
+  return m;
+}
+/** Dá para subir no que está à frente? Devolve { x, z, y } de onde pisar, ou null. */
+export function apoioNaFrente(x, z, y, dx, dz, ate) {
+  for (const d of [0.5, 0.7, 0.95]) {
+    const px = x + dx * d, pz = z + dz * d, l = grade.get(chave(Math.floor(px / LADO), Math.floor(pz / LADO))); let m = -99; if (!l) continue;
+    for (const c of l) if (px > c.x0 && px < c.x1 && pz > c.z0 && pz < c.z1 && c.base < y + 1.2) m = Math.max(m, c.topo);
+    if (m <= y + 0.35) continue; if (m > y + ate) return null;
+    const qx = px + dx * 0.18, qz = pz + dz * 0.18; return solido(px, m + 0.3, pz) || solido(px, m + 1.4, pz) || solido(qx, m + 1, qz) ? null : { x: px + dx * 0.12, z: pz + dz * 0.12, y: m };
+  }
+  return null;
+}

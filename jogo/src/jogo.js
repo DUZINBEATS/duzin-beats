@@ -1,232 +1,185 @@
 // Amarra os sistemas. passo(dt) é só lógica (dá para testar sem desenhar); desenha() é só tela.
+// Um sistema novo entra em `sistemas` com o que precisar: passo(dt), ofertas(tenta, j), desenha(q) e alvo().
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import { eventos } from './nucleo/eventos.js';
 import { estado, salva, apagaProgresso } from './nucleo/estado.js';
 import { entrada } from './nucleo/entrada.js';
 import { som } from './nucleo/som.js';
-import { dist2d, limita, reais } from './nucleo/util.js';
+import { dist2d, limita, reais, sorteia } from './nucleo/util.js';
+import { REVELA } from './mundo/revela.js';
 import { constroiBairro } from './mundo/bairro.js';
-import { criaLataria, sombras } from './mundo/luz.js';
+import { mapaDeReflexo, sombras, LUZ, Clarao } from './mundo/luz.js';
 import { cenarioLeve } from './mundo/texturas.js';
 import { criaAmbiente } from './mundo/ambiente.js';
+import { CASA, naCasa } from './mundo/casa.js';
 import { Soltos } from './mundo/soltos.js';
 import { rota, Setas, Marco } from './mundo/gps.js';
 import { livre, caixas } from './mundo/colisao.js';
 import { altura, LOMBADAS, GRAFO } from './mundo/mapa.js';
 import { Elenco } from './atores/elenco.js';
+import { Frota } from './atores/frota.js';
 import { Veiculo } from './atores/veiculo.js';
+import { MODELOS } from './atores/garagem.js';
 import { Jogador } from './atores/jogador.js';
-import { Transito } from './atores/transito.js';
+import { Transito, Estacionados } from './atores/transito.js';
 import { Pedestres } from './atores/pedestres.js';
 import { PERSONAGENS } from './atores/personagens.js';
 import { Camera } from './camera.js';
+import { Corpo } from './vida/corpo.js';
+import { Lar } from './vida/lar.js';
 import { Missoes } from './missoes/motor.js';
-import { HONESTA, ABERTURA, CONTA_DE_LUZ } from './missoes/honesta.js';
+import { HONESTA } from './missoes/honesta.js';
 import { Minimapa } from './ui/minimapa.js';
-import { Hud, Dialogo, cartao, $, mostra } from './ui/hud.js';
+import { Painel } from './ui/painel.js';
+import { Hud, Dialogo, cartao, cortina, folha, $, mostra } from './ui/hud.js';
 
-const olhar = new THREE.Vector3();
+const olhar = new THREE.Vector3(), Z = new THREE.Vector3(), foco = { x: 0, z: 0 }, { sin, cos, hypot, max, min, abs } = Math;
 
 export class Jogo {
+  /** Monta tudo aos poucos, contando o andamento (0 a 1) para a barra da capa. */
+  static async cria(tela, aoAndar = () => {}) { const j = new Jogo(tela); await j._monta(aoAndar); return j; }
   constructor(tela) {
-    this.tela = tela; this.t = 0; this.estadoJogo = 'capa'; this.quadros = 0;
-    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, stencil: true, powerPreference: 'high-performance' });
-    this.r.shadowMap.enabled = true; this.r.shadowMap.autoUpdate = false; this.r.shadowMap.needsUpdate = true;
-    this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 0.92;
-    this.dpr = Math.min(devicePixelRatio || 1, CFG.video.dprMax); this.lentos = 0; this.rapidos = 0; this.media = 16;
-
-    this.cena = new THREE.Scene();
-    const lataria = criaLataria(this.r);
-    constroiBairro(this.cena, { lataria });
-    this.ambiente = criaAmbiente(this.cena, CFG.video);
-    this.elenco = new Elenco(this.cena);
-    this.veiculos = [
-      new Veiculo(this.cena, lataria, { id: 'baguete', nome: 'Baguete', tipo: 'moto', x: 29.5, z: 26.2, yaw: -Math.PI / 2, pintura: '#d8433b', bau: '#e9a21f' }),
-      new Veiculo(this.cena, lataria, { id: 'caramujo', nome: 'Caramujo', tipo: 'carro', x: -17, z: 17, yaw: -Math.PI / 2, pintura: '#4aa3a0', modelo: 'hatch' }),
-      new Veiculo(this.cena, lataria, { id: 'mare', nome: 'moto da praia', tipo: 'moto', x: 36, z: 101, yaw: -Math.PI / 2, pintura: '#2f86c4' }),
-      new Veiculo(this.cena, lataria, { id: 'jatoba', nome: 'picape do Neco', tipo: 'carro', x: 47, z: 17, yaw: -Math.PI / 2, pintura: '#c98d2f', modelo: 'picape' }),
-    ];
-    this.jogador = new Jogador(-23.6, 26.2, Math.PI / 2);
-    this.transito = new Transito(this.cena, lataria);
-    this.pedestres = new Pedestres();
-    this.soltos = new Soltos(this.cena);
-    this.setas = new Setas(this.cena); this.marco = new Marco(this.cena);
-    this.camera = new Camera(); this.camera.yaw = Math.PI / 2;
-    this.mapa = new Minimapa($('mapa'));
-    this.hud = new Hud(); this.dialogo = new Dialogo(this.hud);
-    this.missoes = new Missoes(this, HONESTA);
-    this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; // para os testes
-    this.contexto = null; this.rota = null; this.tRota = 0; this.lombadas = LOMBADAS;
-    this.leve = false; this.ajustaGrafico();
-    this._ouve();
-    this.redimensiona();
+    this.tela = tela; this.t = 0; this.estadoJogo = 'capa'; this.quadros = 0; this.sistemas = []; this.agenda = []; this.travas = 0; const r = (this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, stencil: true, powerPreference: 'high-performance' }));
+    r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true; r.toneMapping = REVELA; r.toneMappingExposure = 0.92; this.dpr = min(devicePixelRatio || 1, CFG.video.dprMax); this.media = 16; this.cena = new THREE.Scene();
+  }
+  async _monta(anda) {
+    const { cena, r } = this, respira = () => new Promise((f) => setTimeout(f, 0)); const mundo = (this.mundo = await constroiBairro(cena, (f) => anda(f * 0.55)));
+    this.ambiente = criaAmbiente(cena, r, CFG.video); const envMap = mapaDeReflexo(r); anda(0.58); await respira(); this.elenco = new Elenco(cena, { max: 128, envMap }); await this.elenco.prepara((f) => anda(0.58 + f * 0.24)); anda(0.83); await respira();
+    this.frota = new Frota(cena, envMap, { max: 96 }).carrega('motos').carrega('carros'); this.frota.prepara(); this.painel = new Painel(this.frota); anda(0.92); await respira();
+    this.postes = new Clarao(cena, 1500); for (const l of mundo.luzes) if (l.claro) this.postes.poe(l.x, l.y, l.z, l.claro, l.cor); this.postes.manda(); this.claroes = new Clarao(cena, 160);
+    this.veiculos = []; this.jogador = new Jogador(CASA.cama.pe.x, CASA.cama.pe.z, 0); this.transito = new Transito(24); this.estacionados = new Estacionados(mundo.vagas); this.pedestres = new Pedestres(38); this.soltos = new Soltos(cena); this.setas = new Setas(cena); this.marco = new Marco(cena); this.camera = new Camera();
+    this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]);
+    this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; this.lombadas = LOMBADAS; this.contexto = null; this.rota = null; this.tRota = 0; this.corpos = []; this.meus();
+    this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)));
+    this.leve = false; this.ajustaGrafico(); this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); anda(1);
   }
 
   // ---------------------------------------------------------------- consultas usadas pelas missões
   veiculo(id) { return this.veiculos.find((v) => v.id === id); }
   pessoa(id) { return this.pedestres.nomeados[id]; }
+  /** Cria no mundo o que está na garagem salva. */
+  meus() {
+    let k = 0; for (const id in estado.garagem) { if (this.veiculo(id) || estado.garagem[id].patio) continue; const g = estado.garagem[id], M = MODELOS[g.modelo ?? id], p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: 26.5, yaw: Math.PI / 2 }; k++; const v = new Veiculo({ id, modelo: g.modelo ?? id, x: p.x, z: p.z, yaw: p.yaw, cor: g.cor, visual: g.visual, dono: 'meu', combustivel: estado.tanque[id] ?? 1 }); v.dano = estado.dano[id] ?? 0; v.leva(p.x, p.z, p.yaw); this.veiculos.push(v); }
+  }
+  poeVeiculo(op) { const v = op instanceof Veiculo ? op : new Veiculo(op); v.leva(v.x, v.z, v.yaw); this.veiculos.push(v); return v; }
+  tiraVeiculo(v) { const i = this.veiculos.indexOf(v); if (i >= 0) this.veiculos.splice(i, 1); if (this.jogador.veiculo === v) this.jogador.desmonta(); }
+  /** Missão precisa do veículo: se ele ficou longe, alguém traz para perto. */
+  garanteVeiculo(id) { const j = this.jogador, v = id ? this.veiculo(id) : null; if (v && j.veiculo !== v && dist2d(v.x, v.z, j.x, j.z) > 25) this.traz(v); }
+  traz(v) {
+    const j = this.jogador; v.tombada = false; for (const d of [1.7, 2.4, 3.2, 4.4]) for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283 + 0.4, x = j.x + sin(a) * d, z = j.z + cos(a) * d; if (!naCasa(x, z) && livre(x, z, v.tipo === 'carro' ? 1.5 : 0.7, j.y) && abs(altura(x, z) - altura(j.x, j.z)) < 0.5) { v.leva(x, z, j.yaw); return true; } } return false;
+  }
   cliente(d) {
-    const n = this.pedestres.nomeados; let c = n.cliente;
-    if (!c) { const base = this.pedestres.gente.find((p) => p.tipo === 'anda'); c = n.cliente = { ...base, tipo: 'fixo', id: 'cliente', rota: null, v: { ...base.v } }; this.pedestres.gente.push(c); }
-    // o pedido chega na porta: a pessoa espera entre o ponto e a parede
-    Object.assign(c, { x: d.x, z: d.z, y: altura(d.x, d.z), nome: d.nome, yaw: 0, yaw0: 0, vel: 0 }); this.hud.nomeCliente = d.nome;
+    const n = this.pedestres.nomeados; let c = n.cliente; if (!c) c = n.cliente = this.pedestres.poe({ tipo: 'fixo', id: 'cliente', x: d.x, z: d.z, yaw: 0, yaw0: 0, tom: 220 });
+    const base = this.pedestres.soltos[Math.floor(Math.random() * max(1, this.pedestres.soltos.length))]; Object.assign(c, { x: d.x, z: d.z, y: altura(d.x, d.z), nome: d.nome, vel: 0, some: false }); if (d.v ?? base) c.v = d.v ?? base.v; this.hud.nomeCliente = d.nome;
   }
-  reposiciona(p) {
-    this.jogador.veiculo?.primeiraPessoa(false); this.jogador.poe(p.x, p.z, p.yaw); this.veiculo('baguete').leva();
-    this.camera.yaw = p.yaw; this.camera.desvio = 0;
-  }
+  rotaAPe(x, z) { const j = this.jogador; return dist2d(x, z, j.x, j.z) > 30 ? rota(j.x, j.z, x, z).pontos.slice(1) : []; }
+  reposiciona(p) { if (!p) return; this.jogador.poe(p.x, p.z, p.yaw); this.camera.corta(p.yaw); }
+  /** Marca algo para daqui a tantos segundos de jogo (não anda na pausa). */
+  daqui(seg, faz) { this.agenda.push({ t: this.t + seg, faz }); }
+  trava(sim) { this.travas = max(0, this.travas + (sim ? 1 : -1)); entrada.bloqueada = this.travas > 0; if (sim) entrada.solta(); }
 
   // ---------------------------------------------------------------- reações
   _ouve() {
-    const longe = (e) => dist2d(e.x, e.z, this.jogador.x, this.jogador.z), hud = this.hud;
-    eventos.em('solavanco', (e) => { if (e.veiculo !== this.jogador.veiculo) return; som.tranco(e.forca); if (e.forca > 0.3) this.camera.treme(limita(e.forca * 0.12, 0, 0.3)); });
-    eventos.em('batida', (e) => { if (e.veiculo !== this.jogador.veiculo) return; som.batida(e.forca); this.camera.treme(limita(e.forca * 0.035, 0, 0.4)); });
-    eventos.em('tombo', (e) => { if (e.veiculo === this.jogador.veiculo) { som.batida(6); this.camera.treme(0.35); this.jogador.cai(e.veiculo); hud.aviso(['Eita! Levanta e sacode a poeira.', 'Foi pro chão! Capacete salvou.', 'Ralou o joelho, mas a moto liga.'][this.quadros % 3], 2.2); } });
-    eventos.em('grito', (e) => { if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt); });
-    eventos.em('buzinaram', (e) => { som.buzina(false); hud.balao(e.quem, ['Anda, ô!', 'Vai morar aí?', 'Tem gente trabalhando!'][this.quadros % 3], 2.2); });
-    eventos.em('chute', (e) => { if (longe(e) < 28) som.chute(); });
-    eventos.em('gol', (e) => { if (longe(e) < 60) { const p = this.pedestres.jogo[this.quadros % 8]; hud.balao(p, 'GOOOL!', 2.2); } });
-    eventos.em('dinheiro', (e) => { if (e.valor > 0) som.moeda(); });
-    eventos.em('missao', (e) => { if (e.tipo === 'falha') som.falha(); });
-    eventos.em('guincho', (e) => hud.aviso(`O guincho levou: ${e.veiculo.nome}. Está no ponto de sempre.`, 3));
-    let tFiscal = 0;
-    eventos.em('grau', (e) => { if (e.segundos > 0.6 && this.t - tFiscal > 1) { tFiscal = this.t; eventos.emite('infracao', { tipo: 'grau', x: e.veiculo.x, z: e.veiculo.z }); } });
-    eventos.em('fimgrau', (e) => {
-      if (e.caiu || e.segundos < 1.5) return;
-      const s = e.segundos.toFixed(1).replace('.', ',');
-      if (e.segundos > estado.recordes.grau) { estado.recordes.grau = e.segundos; salva(); hud.aviso(`Novo recorde no grau: ${s} s`, 2.4); } else hud.aviso(`Grau de ${s} s`, 1.4);
-    });
+    const longe = (e) => dist2d(e.x, e.z, this.jogador.x, this.jogador.z), hud = this.hud, eu = (e) => e.veiculo === this.jogador.veiculo;
+    eventos.em('solavanco', (e) => { if (!eu(e)) return; som.tranco(e.forca); if (e.forca > 0.3) this.camera.treme(limita(e.forca * 0.1, 0, 0.26)); }); eventos.em('batida', (e) => { if (!eu(e)) return; som.batida(e.forca); this.camera.treme(limita(e.forca * 0.03, 0, 0.36)); });
+    eventos.em('tombo', (e) => { if (eu(e)) { som.batida(6); this.camera.treme(0.32); this.jogador.cai(e.veiculo); hud.aviso(sorteia(['Eita! Levanta e sacode a poeira.', 'Foi pro chão. Ralou o cotovelo.', 'Ainda bem que ninguém filmou. Ou filmou?']), 2.4); } });
+    eventos.em('queda', () => { som.batida(4); this.camera.treme(0.25); }); eventos.em('grito', (e) => { if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt); });
+    eventos.em('buzinaram', (e) => { som.buzina(e.quem); hud.balao(e.quem, sorteia(['Anda, ô!', 'Vai morar aí?', 'Tem gente trabalhando!', 'Tá dormindo, filho?']), 2.2); }); eventos.em('bateram', (e) => { if (longe(e) < 40) { som.batida(e.forca); hud.balao(e.quem, sorteia(['Olha o estrago!', 'Vai pagar meu para-choque!', 'Cê é cego?!']), 2.3); } });
+    eventos.em('chute', (e) => { if (longe(e) < 28) som.chute(); }); eventos.em('gol', (e) => { if (longe(e) < 60) hud.balao(this.pedestres.jogo[this.quadros % 8], 'GOOOL!', 2.2); }); eventos.em('dinheiro', (e) => (e.valor > 0 ? som.moeda() : som.gasta())); eventos.em('missao', (e) => { if (e.tipo === 'falha') som.falha(); });
+    eventos.em('laco', (e) => { if (e.nome && !e.calado && abs(e.valor) >= 2) hud.aviso(`${e.nome} ${e.valor > 0 ? 'confia mais em você' : 'perdeu um pouco da confiança'}`, 2.2); });
+    eventos.em('guincho', ({ veiculo: v }) => { v.leva(); hud.aviso(`Alguém tirou ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome} do meio da rua. Está no ponto de sempre.`, 3.5); });
+    eventos.em('fimgrau', (e) => { if (!eu(e) || e.caiu || e.segundos < 1.5) return; const s = e.segundos.toFixed(1).replace('.', ','); if (e.segundos > estado.recordes.grau) { estado.recordes.grau = e.segundos; salva(); hud.aviso(`Novo recorde no grau: ${s} s`, 2.4); } else hud.aviso(`Grau de ${s} s`, 1.4); });
+    eventos.em('montou', ({ veiculo: v }) => { if (v.dono === 'meu') estado.usando = v.id; }); eventos.em('desmontou', ({ veiculo: v }) => this.guarda(v)); eventos.em('visual', () => this.jogador.veste());
   }
+  /** Lembra onde o veículo ficou, quanto tem no tanque e o amassado. */
+  guarda(v) { if (v.dono !== 'meu') return; const g = estado.garagem[v.id]; if (g) Object.assign(g, { x: +v.x.toFixed(2), z: +v.z.toFixed(2), yaw: +v.yaw.toFixed(3) }); estado.tanque[v.id] = v.combustivel; estado.dano[v.id] = v.dano; salva(); }
 
   conversa(com, falas, aoFim) {
-    const n = this.pessoa(com), j = this.jogador;
-    if (!j.veiculo) j.yaw = Math.atan2(n.x - j.x, n.z - j.z);
-    j.vel = 0; if (j.veiculo) j.veiculo.v = 0;
-    this.camera.enquadra(j, n); entrada.bloqueada = true;
-    this.dialogo.abre(falas, () => { this.camera.solta(j); entrada.bloqueada = false; aoFim?.(); });
+    const n = typeof com === 'object' ? com : this.pessoa(com), j = this.jogador; if (!n || this.dialogo.aberto) return; if (!j.veiculo) j.yaw = Math.atan2(n.x - j.x, n.z - j.z); n.yaw = Math.atan2(j.x - n.x, j.z - n.z); j.vel = 0; j.celular = false; if (j.veiculo) j.veiculo.v = 0;
+    if (n.x !== undefined) this.camera.enquadra(j, { ...n, y: n.y + (n.alto ?? 0) }, n.tipo === 'senta' ? 0.45 : n.baixo ?? 0); this.trava(true); this.dialogo.abre(falas, () => { this.camera.solta(j); this.trava(false); aoFim?.(); });
   }
-  cartao(op) { entrada.bloqueada = true; this.cartaoAberto = true; cartao(op, () => { entrada.bloqueada = false; this.cartaoAberto = false; }); }
+  /** Conversa sem ninguém na frente: pensamento, telefone, escolha. */
+  pergunta(falas, aoFim) { this.trava(true); this.jogador.vel = 0; this.dialogo.abre(falas, () => { this.trava(false); aoFim?.(); }); }
+  cartao(op) { this.trava(true); this.cartaoAberto = true; cartao(op, () => { this.trava(false); this.cartaoAberto = false; }); }
+  folha(titulo, conteudo, op = {}) { this.trava(true); this.cartaoAberto = true; return folha(titulo, conteudo, { ...op, aoFechar: () => { this.trava(false); this.cartaoAberto = false; op.aoFechar?.(); } }); }
 
   // ---------------------------------------------------------------- começo, pausa
   comeca() {
-    this.estadoJogo = 'jogo'; mostra($('capa'), false); mostra($('hud'), true);
-    entrada.solta(); this.camera.yaw = this.jogador.yaw; this.camera.pitch = 0.2;
-    if (!estado.missoes['bolo-da-lurdes'] && !estado.marcas.abertura) { estado.marcas.abertura = true; this.conversa('mae', ABERTURA, () => { this.jogador.yaw = this.camera.yaw = Math.PI / 2; }); }
+    this.estadoJogo = 'jogo'; mostra($('capa'), false); mostra($('hud'), true); entrada.solta(); const j = this.jogador;
+    if (!estado.missoes['pao-da-mae'] && !estado.marcas.acordou) return this.lar.acorda(true); const p = estado.onde; if (p) j.poe(p.x, p.z, p.yaw); this.camera.corta(j.yaw);
   }
-  pausa(sim = this.estadoJogo === 'jogo') {
-    if (this.estadoJogo === 'capa' || this.cartaoAberto) return;
-    this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta();
-  }
-  trazMoto() {
-    const j = this.jogador; if (j.veiculo) return;
-    const m = this.veiculo('baguete');
-    for (const [a, b] of [[1.6, 0], [-1.6, 0], [0, 1.8], [0, -1.8], [2.6, 2], [-2.6, -2]]) if (livre(j.x + a, j.z + b, 0.8, j.y) && Math.abs(altura(j.x + a, j.z + b) - j.y) < 0.6) { m.leva(j.x + a, j.z + b, j.yaw); return true; }
-    m.leva(); return false;
+  pausa(sim = this.estadoJogo === 'jogo') { if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) this.lembra(); }
+  lembra() { const j = this.jogador, v = j.veiculo; estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) }; if (v) this.guarda(v); salva(); }
+  chama() {
+    const j = this.jogador, v = this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu'); if (!v) return 'Você não tem condução nenhuma.'; if (j.veiculo) return 'Você já está dirigindo.'; if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.'; const custo = v.bike ? 0 : 1000; if (custo > estado.dinheiro) return `O Neco cobra ${reais(custo)} para trazer ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}.`;
+    if (!this.traz(v)) return 'Sem espaço aqui. Vai para um lugar mais aberto.'; if (custo) estado.dinheiro -= custo; this.guarda(v); return `Trouxeram ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}${custo ? ' por ' + reais(custo) : ''}.`;
   }
   zera() { apagaProgresso(); location.reload(); }
 
   // ---------------------------------------------------------------- lógica
   _contexto() {
-    const j = this.jogador; if (this.dialogo.aberto || this.cartaoAberto || j.caidoPor > 0) return null;
-    const m = this.missoes.acao(); if (m) return m;
-    if (j.veiculo) return j.veiculo.rapidez < 3 ? { rotulo: 'DESCER', faz: () => j.desmonta() } : null;
-    let melhor = null; const tenta = (d, r, o) => { if (d < r && (!melhor || d < melhor.d)) melhor = { d, ...o }; };
-    for (const v of this.veiculos) tenta(dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.8 : 0), 2.5, { rotulo: (v.tipo === 'moto' ? 'SUBIR NA ' : v.id === 'jatoba' ? 'ENTRAR NA ' : 'ENTRAR NO ') + v.nome.toUpperCase(), faz: () => { j.monta(v); this.camera.desvio = 0; } });
-    for (const [id, p] of Object.entries(this.pedestres.nomeados)) {
-      if (id === 'cliente') continue;
-      const oferta = this.missoes.ofertaDe(id);
-      tenta(dist2d(j.x, j.z, p.x, p.z), 2.6, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), faz: () => (oferta ? this.missoes.inicia(oferta) : this.conversa(id, [{ quem: id, texto: this._papo(id) }])) });
-    }
-    const c = this.pedestres.cao; tenta(dist2d(j.x, j.z, c.x, c.z), 1.5, { rotulo: 'FAZER CARINHO', faz: () => { this.pedestres.carinho(); som.latido(); this.hud.balao(c, 'Au!', 1.1); } });
+    const j = this.jogador; if (this.dialogo.aberto || this.cartaoAberto || cortina.fechada || j.caidoPor > 0 || j.acao) return null; const m = this.missoes.acao(); if (m) return m; let melhor = null;
+    /** d = distância até o jogador, r = alcance; o.forte ganha de quem está mais perto. */
+    const tenta = (d, r, o) => { const n = d - (o.forte ?? 0) * 3; if (d < r && (!melhor || n < melhor.n)) melhor = { n, ...o }; }; for (const s of this.sistemas) s.ofertas?.(tenta, j);
+    if (j.veiculo) return melhor ?? (j.veiculo.rapidez < 3 ? { rotulo: 'DESCER', faz: () => j.desmonta() } : null);
+    for (const v of this.veiculos) if (v.dono !== 'venda') tenta(dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.9 : 0), 1.9, { rotulo: v.dono === 'alheio' ? 'PEGAR DE NOVO' : (v.tipo === 'carro' ? 'ENTRAR ' : 'SUBIR ') + v.no.toUpperCase(), forte: this.missoes.etapa?.tipo === 'montar' ? 0.9 : 0.12, faz: () => { j.monta(v); this.camera.desvio = 0; } });
+    for (const [id, p] of Object.entries(this.pedestres.nomeados)) { if (id === 'cliente' || p.fora) continue; const oferta = this.missoes.ofertaDe(id); tenta(dist2d(j.x, j.z, p.x, p.z), 2.6, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), forte: oferta ? 0.4 : 0, faz: () => (oferta ? this.missoes.inicia(oferta) : this.papo(id)) }); }
+    for (const c of this.pedestres.caes) tenta(dist2d(j.x, j.z, c.x, c.z), 1.5, { rotulo: 'FAZER CARINHO', faz: () => { this.pedestres.carinho(c); som.latido(); this.hud.balao(c, 'Au!', 1.1); eventos.emite('carinho', { cao: c }); } });
     return melhor;
   }
-  _papo(id) {
-    if (id === 'mae' && estado.missoes['bolo-da-lurdes'] && !estado.missoes['conta-de-luz']) return `Falta ${reais(Math.max(0, CONTA_DE_LUZ - estado.dinheiro))} pra conta de luz, filho. Mas vai com calma.`;
-    if (id === 'zeca' && estado.marcas.zeca === 'talvez') return 'Tô ajeitando aquele corre. Quando for a hora, eu te chamo.';
-    if (id === 'zeca' && estado.marcas.zeca === 'recusou') return 'Relaxa, não vou insistir. Cada um sabe da sua ladeira.';
-    const l = PERSONAGENS[id].solta; this._volta = (this._volta ?? -1) + 1; return l[this._volta % l.length];
-  }
+  /** Prosa solta com quem tem nome. O módulo de laços troca isto por conversa com nível. */
+  papo(id) { const l = PERSONAGENS[id].solta; this._volta = (this._volta ?? -1) + 1; this.conversa(id, [{ quem: id, texto: l[this._volta % l.length] }]); }
 
   passo(dt) {
-    this.t += dt; const j = this.jogador;
-    entrada.atualiza();
-    if (entrada.pulso('camera')) { j.veiculo?.primeiraPessoa(false); const m = this.camera.alterna(); this.hud.aviso(m === 'primeira' ? 'Primeira pessoa' : 'Terceira pessoa', 1); }
-    if (this.dialogo.aberto && (entrada.pulso('interagir') || entrada.pulso('espaco'))) this.dialogo.avanca();
-    this.dialogo.atualiza(dt);
-    if (entrada.pulso('buzina') && j.veiculo && !entrada.bloqueada) som.buzina(j.veiculo.tipo === 'moto');
-
+    this.t += dt; const j = this.jogador; for (let i = 0; i < this.agenda.length; i++) if (this.agenda[i].t <= this.t) this.agenda.splice(i--, 1)[0].faz(); entrada.atualiza(); if (entrada.pulso('camera') && !this.camera.cena) this.hud.aviso(this.camera.alterna() === 'primeira' ? 'Primeira pessoa' : 'Terceira pessoa', 1); if (this.dialogo.aberto && (entrada.pulso('interagir') || entrada.pulso('espaco'))) this.dialogo.avanca(); this.dialogo.atualiza(dt);
+    if (entrada.pulso('buzina') && j.veiculo && !entrada.bloqueada) { som.buzina(j.veiculo); eventos.emite('buzina', { x: j.x, z: j.z }); } if (entrada.pulso('capacete') && j.veiculo?.motorizado && j.veiculo.tipo === 'moto') { j.capacete = !j.capacete; this.hud.aviso(j.capacete ? 'Capacete na cabeça' : 'Sem capacete: a polícia multa', 1.6); }
+    if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto();
     // passos curtos: a física é a mesma a 30 ou a 120 quadros por segundo
-    const n = Math.max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n;
-    for (let k = 0; k < n; k++) {
-      j.atualiza(h, entrada, this.camera);
-      for (const v of this.veiculos) if (v !== j.veiculo && (v.rapidez > 0 || v.tombada || v.noAr || Math.abs(v.roll) > 0.01)) v.atualiza(h);
-    }
-    this.transito.atualiza(dt, this.t, j, this.veiculos);
-    this.pedestres.atualiza(dt, this.t, j, this.veiculos);
-    this.soltos.atualiza(dt, [j.onde]);
-    this.missoes.atualiza(dt);
-
-    this.contexto = entrada.bloqueada ? null : this._contexto();
-    if (this.contexto && entrada.pulso('interagir')) { const c = this.contexto; this.contexto = null; c.faz(); }
-
-    // GPS
-    this.alvo = this.dialogo.aberto ? this.alvo : this.missoes.alvo(); this.tRota -= dt;
-    if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo; this.rota = a && this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; }
-    if (!this.missoes.atual && !this.dialogo.aberto) { const s = this.missoes.sugestao(); this.hud.objetivo(s ? s.convite : null, s ? 'Vila Maracujá' : ''); }
+    const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n; for (let k = 0; k < n; k++) { j.atualiza(h, entrada, this.camera); for (const v of this.veiculos) if (v !== j.veiculo && !v.piloto && (v.rapidez > 0 || v.tombada || v.noAr || abs(v.roll) > 0.012)) v.atualiza(h); }
+    const hora = estado.tempo.hora; this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora); this.pedestres.atualiza(dt, this.t, j, this.camera, hora); this.soltos.atualiza(dt, [j.onde]); this.missoes.atualiza(dt); for (const s of this.sistemas) s.passo?.(dt);
+    if (!j.veiculo && j.vel > 0.5) { const p = Math.floor(j.fase / Math.PI); if (p !== this._pe) { this._pe = p; if (!j.noAr) som.passo(j.vel); } }
+    this.contexto = entrada.bloqueada ? null : this._contexto(); if (this.contexto && entrada.pulso('interagir')) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
+    // GPS: missão manda; sem missão, o lugar marcado no celular ou a próxima história
+    if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino ?? this.missoes.alvo(); this.tRota -= dt; if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo, vale = a && (this.missoes.etapa || estado.celular.destino); this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) { estado.celular.destino = null; this.hud.aviso('Você chegou.', 2); } }
+    if (!this.missoes.atual && !this.dialogo.aberto) { const s = this.missoes.sugestao(); this.hud.objetivo(s ? s.convite : null, s ? s.titulo : ''); }
+    if (abs(hora - this.horaLuz) > 0.02) { this.horaLuz = hora; this.ambiente.acerta(hora); } if ((this.tSalva = (this.tSalva ?? 25) - dt) < 0) { this.tSalva = 25; this.lembra(); }
   }
+  foto() { const h = this.hud.raiz; if (h.classList.toggle('foto')) { som.camera(); setTimeout(() => h.classList.remove('foto'), 6000); } }
 
   // ---------------------------------------------------------------- tela
   /** auto começa bonito e só cai para leve se o aparelho não aguentar nem com a nitidez no chão. */
-  ajustaGrafico(leve = estado.opcoes.grafico === 'leve') {
-    if (this.leve !== leve) cenarioLeve(leve);
-    this.leve = leve; sombras.ligadas = !leve; this.elenco.sombraLigada = !leve;
-  }
-  redimensiona() {
-    const w = innerWidth, h = innerHeight; this.w = w; this.h = h;
-    this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false);
-  }
+  ajustaGrafico(leve = estado.opcoes.grafico === 'leve') { if (this.leve !== leve) cenarioLeve(leve); this.leve = leve; sombras.ligadas = !leve; this.elenco.sombraLigada = !leve; }
+  redimensiona() { const w = innerWidth, h = innerHeight; this.w = w; this.h = h; this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false); }
   /** Baixa ou sobe a nitidez conforme o aparelho aguenta. */
   _ritmo(ms) {
-    if (ms > 250) return; // voltou de outra aba
-    this.media += (ms - this.media) * 0.05;
-    if (++this.quadros % 45) return;
-    const V = CFG.video;
-    if (this.media > V.alvoMs * 1.25 && this.dpr > V.dprMin) { this.dpr = Math.max(V.dprMin, this.dpr - 0.2); this.redimensiona(); this.folga = 0; }
-    else if (this.media > V.alvoMs * 1.6 && !this.leve && estado.opcoes.grafico === 'auto') { this.ajustaGrafico(true); this.media = V.alvoMs; }
-    else if (this.media < V.alvoMs * 0.88 && this.dpr < Math.min(devicePixelRatio || 1, V.dprMax)) { if ((this.folga = (this.folga ?? 0) + 1) > 8) { this.folga = 0; this.dpr = Math.min(V.dprMax, devicePixelRatio || 1, this.dpr + 0.1); this.redimensiona(); } }
+    if (ms > 250) return; this.media += (ms - this.media) * 0.05; if (++this.quadros % 45) return; const V = CFG.video;
+    if (this.media > V.alvoMs * 1.25 && this.dpr > V.dprMin) { this.dpr = max(V.dprMin, this.dpr - 0.2); this.redimensiona(); this.folga = 0; } else if (this.media > V.alvoMs * 1.6 && !this.leve && estado.opcoes.grafico === 'auto') { this.ajustaGrafico(true); this.media = V.alvoMs; }
+    else if (this.media < V.alvoMs * 0.88 && this.dpr < min(devicePixelRatio || 1, V.dprMax)) { if ((this.folga = (this.folga ?? 0) + 1) > 8) { this.folga = 0; this.dpr = min(V.dprMax, devicePixelRatio || 1, this.dpr + 0.1); this.redimensiona(); } }
   }
+  voo() { const a = this.t * 0.045 + 0.5, c = this.camera.c, x = sin(a) * 74, z = 34 + cos(a) * 66; c.position.set(x, 21 + sin(a * 1.7) * 6, z); c.lookAt(-x * 0.2, 7, -70); this.camera.yaw = Math.atan2(-x, -70 - z); this.camera._lente(1, 55, this.w / this.h); } // câmera passeando atrás da capa
 
-  voo() { // câmera passeando atrás da capa
-    const a = this.t * 0.045 + 0.5, c = this.camera.c, x = Math.sin(a) * 74, z = 34 + Math.cos(a) * 66;
-    c.position.set(x, 21 + Math.sin(a * 1.7) * 6, z); c.lookAt(-x * 0.2, 7, -70); this.camera._lente(1, 55, this.w / this.h);
+  /** Farol, lanterna e giroflex: mancha de luz no chão para os 4 mais importantes e clarão para todos por perto. */
+  _farois(q) {
+    const P = LUZ.farolP.value, D = LUZ.farolD.value; let n = 0; const noite = LUZ.noite.value, poe = (v, forca) => { if (n > 3) return; const e = v.raiz.elements; Z.set(e[8], e[9], e[10]).normalize(); const f = v.M.tipo === 'carro' ? v.M.fisica.comprimento ?? 1.2 : 0.62; P[n].set(e[12] + Z.x * f, e[13] + (v.M.tipo === 'carro' ? 0.7 : 0.92), e[14] + Z.z * f, forca); D[n].set(Z.x, Z.y - 0.13, Z.z).normalize(); n++; }, j = this.jogador;
+    if (noite > 0.2) { if (j.veiculo?.motorizado) poe(j.veiculo, noite); for (const c of this.transito.carros.filter((c) => hypot(c.x - j.x, c.z - j.z) < 60).sort((a, b) => hypot(a.x - j.x, a.z - j.z) - hypot(b.x - j.x, b.z - j.z))) poe(c, noite * 0.85); } for (; n < 4; n++) P[n].set(0, -99, 0, 0);
+    const cl = this.claroes; cl.zera(); const luz = (v, freio, farol) => { const e = v.raiz.elements, carro = v.M.tipo === 'carro', f = (carro ? v.M.fisica.comprimento ?? 1.2 : 0.62) + (carro ? 0.72 : 0.05), y = carro ? 0.66 : 0.86; for (const s of carro ? [-0.55, 0.55] : [0]) { if (farol) cl.poe(e[12] + e[0] * s + e[8] * f, e[13] + y, e[14] + e[2] * s + e[10] * f, 0.34, '#fff0cc', 0.9); cl.poe(e[12] + e[0] * s - e[8] * f, e[13] + y + 0.05, e[14] + e[2] * s - e[10] * f, freio ? 0.34 : 0.18, '#ff2a18', freio ? 1.1 : 0.55); } };
+    if (noite > 0.05) { for (const c of this.transito.carros) if (hypot(c.x - q.cam.position.x, c.z - q.cam.position.z) < 150) luz(c, c.freio, true); if (j.veiculo?.motorizado && this.camera.modo !== 'primeira') luz(j.veiculo, j.veiculo.frear, true); } for (const s of this.sistemas) s.claroes?.(cl, noite); cl.manda();
   }
 
   desenha(dt) {
-    const cam = this.camera, j = this.jogador;
-    if (this.estadoJogo === 'capa') this.voo(); else cam.atualiza(dt, j, entrada, this.w / this.h);
-    cam.c.updateMatrixWorld(); cam.c.getWorldDirection(olhar); cam.dirYaw = Math.atan2(olhar.x, olhar.z);
-    const v = j.veiculo; v?.primeiraPessoa(cam.modo === 'primeira' && !cam.cena);
-
-    this.elenco.comeca();
-    if (this.estadoJogo !== 'capa' || dist2d(j.x, j.z, cam.position.x, cam.position.z) < 80) j.desenha(this.elenco, cam);
-    for (const q of this.veiculos) { const d = dist2d(q.x, q.z, cam.position.x, cam.position.z); q.raiz.visible = d < 170; q.manchas(this.elenco, d); }
-    this.transito.desenha(this.elenco, cam);
-    this.pedestres.desenha(this.elenco, cam, this.t, this.dialogo.falante);
-    this.elenco.termina();
-    this.ambiente.atualiza(this.t, cam);
-
-    if (this.estadoJogo !== 'capa') {
-      $('hud').classList.toggle('conversa', this.dialogo.aberto);
-      const a = this.alvo, viv = !this.dialogo.aberto;
-      this.marco.poe(viv ? a : null, a?.raio); this.marco.atualiza(this.t, cam); this.setas.atualiza(viv ? this.rota : null, this.t);
-      this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto }); this.hud.grau(viv ? v : null); this.hud.corrida(this.missoes.dados, this.missoes.etapa);
-      this.hud.atualiza(dt, cam.c, this.w, this.h);
-      if ((this.nMapa = (this.nMapa ?? 0) + 1) % 2 === 0) this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota);
-      const p = this.transito.viatura;
-      som.ambiente(dt, { veiculo: v, acel: v ? entrada.acel : 0, distMar: Math.max(0, 128 - j.z), distSirene: p.alerta > 0 ? dist2d(p.x, p.z, j.x, j.z) : null });
-    }
-    this.r.render(this.cena, cam.c);
-    entrada.fimDoQuadro();
+    const cam = this.camera, j = this.jogador, capa = this.estadoJogo === 'capa', v = j.veiculo, E = this.elenco, F = this.frota; if (capa) this.voo(); else cam.atualiza(dt, j, entrada, this.w / this.h);
+    cam.c.updateMatrixWorld(); cam.c.getWorldDirection(olhar); cam.dirYaw = Math.atan2(olhar.x, olhar.z); const eu = cam.modo === 'primeira' && !cam.cena && !capa, noite = LUZ.noite.value > 0.2, q = { elenco: E, frota: F, cam, noite, t: this.t };
+    E.comeca(); F.comeca(cam.c); if (!capa) j.desenha(E, cam); for (const o of this.veiculos) if (!o.escondido) { const meu = o === v; o.desenha(F, E, meu ? (eu ? 1.5 : cam.dJogador) : dist2d(o.x, o.z, cam.position.x, cam.position.z), { farol: meu && noite && o.motorizado ? 1 : 0, semCorpo: meu && eu && o.tipo === 'carro' }); if (meu && o.tipo === 'moto' && !o.bike && ((this.nPainel = (this.nPainel ?? 0) + 1) & 3) === 1) this.painel.atualiza(o); if (meu && eu && o.tipo === 'carro') this._cabine(o); }
+    this.transito.desenha(F, E, cam, noite); this.estacionados.desenha(F, E, cam); this.pedestres.desenha(E, cam, this.t, this.dialogo.falante); for (const s of this.sistemas) s.desenha?.(q); E.termina(); F.termina(); this._farois(q);
+    // dentro de casa a lâmpada manda
+    const casa = !capa && naCasa(cam.position.x, cam.position.z); if (casa) { LUZ.dentro.value.set(CASA.x0, CASA.z0, CASA.x1, CASA.z1); const k = noite ? (estado.marcas.luzCortada ? 0.1 : 0.62) : 0.44; LUZ.luzDentro.value.set(k * 1.05, k * 0.93, k * 0.76); } else LUZ.dentro.value.set(1e6, 1e6, 1e6, 1e6);
+    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.leve ? 0.65 : 1); if (!capa) this._tela(dt, v, cam); this.r.render(this.cena, cam.c); entrada.fimDoQuadro();
+  }
+  _cabine(v) { const m = (this._mCab ??= new THREE.Matrix4()); m.copy(v.raiz).multiply((this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)); this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null); }
+  _tela(dt, v, cam) {
+    const viv = !this.dialogo.aberto && !cortina.fechada, a = this.alvo, j = this.jogador; $('hud').classList.toggle('conversa', !viv || !!this.semTela); this.marco.poe(viv && !this.semTela ? a : null, a?.raio); this.marco.atualiza(this.t, cam.c); this.setas.atualiza(viv ? this.rota : null, this.t);
+    this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao }); this.hud.grau(viv ? v : null); this.hud.corrida(this.missoes.dados, this.missoes.etapa); this.hud.atualiza(dt, cam.c, this.w, this.h); if ((this.nMapa = (this.nMapa ?? 0) + 1) % 2 === 0 && viv) this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota, LUZ.noite.value, v?.rapidez ?? 0);
+    let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(dt, { veiculo: v, distMar: max(0, 128 - j.z), distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
   }
 }

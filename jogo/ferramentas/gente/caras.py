@@ -1,12 +1,13 @@
 """Os rostos da vila: forma (MakeHuman, CC0) e o que muda em cada um. Ninguém aqui é uma pessoa real."""
 def idade(anos): return .5 + (anos - 25) / 130 if anos >= 25 else .5 - (25 - anos) / 50
 P, B, I = 'pardo', 'branco', 'indio'
-def g(sexo, anos, afr, asi, cau, musculo=.5, peso=.5, **x): return dict(sexo=sexo, idade=idade(anos), anos=anos, etnia=(afr, asi, cau), musculo=musculo, peso=peso, altura=.52, proporcao=.7, extras=x.pop('forma', {}), cara=x)
+def g(sexo, anos, afr, asi, cau, musculo=.5, peso=.5, **x): return dict(sexo=sexo, idade=idade(anos), anos=anos, etnia=(afr, asi, cau), musculo=musculo, peso=peso, altura=.52, proporcao=x.pop('proporcao', .7), extras=x.pop('forma', {}), cara=x)
 
 GENTE = {
     # ---- quem tem nome
-    'caique': g('male', 22, .36, .16, .48, .55, .44, forma={'head/head-oval': .55, 'cheek/*-cheek-bones-incr': .15, 'cheek/*-cheek-volume-incr': .12, 'chin/chin-width-decr': .15, 'mouth/mouth-lowerlip-volume-incr': .55, 'mouth/mouth-upperlip-volume-incr': .45, 'mouth/mouth-angles-up': .55, 'mouth/mouth-scale-horiz-incr': .20, 'eyes/*-eye-scale-incr': .30, 'nose/nose-point-up': .15, 'nose/nose-width1-decr': .10},
-                sobr=9, risco=1, olho='#2a180e', batom=(.40, .20, .18), forca=.42),
+    'caique': g('male', 25, .22, .14, .64, .62, .28, forma={'head/head-scale-horiz-decr': .37, 'head/head-oval': .3, 'head/head-fat-decr': .6, 'cheek/*-cheek-bones-incr': .42, 'cheek/*-cheek-inner-decr': .42, 'chin/chin-height-decr': .45, 'chin/chin-bones-incr': .18, 'chin/chin-prominent-incr': .15, 'eyes/*-eye-scale-incr': .36, 'eyes/*-eye-corner2-up': .18,
+                                                            'eyebrows/eyebrows-trans-down': .7, 'nose/nose-width2-decr': .3, 'nose/nose-width3-decr': .2, 'nose/nose-point-width-decr': .3, 'mouth/mouth-lowerlip-volume-incr': .5, 'mouth/mouth-upperlip-volume-incr': .45, 'mouth/mouth-scale-horiz-decr': .3, 'forehead/forehead-scale-vert-decr': .5, 'neck/neck-scale-horiz-decr': .25}, proporcao=1.,
+                sobr=9, risco=1, olho='#3a2414', batom=(.40, .20, .18), forca=.42),  # estilo de trap: rosto fino, maxilar marcado; a cara é inventada
     'zeca': g('male', 24, .22, .12, .66, .45, .46, forma={'head/head-round': .35, 'nose/nose-point-up': .3, 'cheek/*-cheek-volume-incr': .25, 'mouth/mouth-angles-up': .5, 'ears/*-ear-wing-incr': .35}, sobr=2, olho='#5a3d1e', barba='rala', sorriso=.5),
     'neco': g('male', 46, .86, .04, .10, .7, .58, forma={'head/head-square': .4, 'nose/nose-width2-incr': .35, 'chin/chin-width-incr': .3}, sobr=1, bigode='cheio', barba='curta', olho='#20130c'),
     'tiao': g('male', 61, .35, .15, .5, .4, .86, forma={'head/head-round': .5, 'neck/neck-double-incr': .6, 'nose/nose-point-width-incr': .4, 'cheek/*-cheek-volume-incr': .5}, sobr=6, bigode='grosso', grisalho=.65, olho='#33200f'),

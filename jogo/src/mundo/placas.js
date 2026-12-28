@@ -40,7 +40,7 @@ export class Placas {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       linhas.forEach((t, i) => {
         let f = alt * (mao ? 0.8 : 0.95);
-        const fonte = () => { g.font = mao ? `700 ${f}px "Rubik",sans-serif` : `${f}px "Lilita One",sans-serif`; };
+        const fonte = () => { g.font = mao ? `700 ${f}px "Rubik",sans-serif` : `${pt.estilo === 'reto' ? '800' : 'italic 900'} ${f}px "Barlow Condensed",sans-serif`; };
         fonte();
         const lim = w * 0.88; if (g.measureText(t).width > lim) { f *= lim / g.measureText(t).width; fonte(); }
         const cy = (pt.sub ? h * 0.38 : h * 0.52) + (i - (linhas.length - 1) / 2) * alt;

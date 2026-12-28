@@ -6,13 +6,13 @@ const TECLAS = {
   KeyA: 'esq', ArrowLeft: 'esq', KeyD: 'dir', ArrowRight: 'dir',
   ShiftLeft: 'turbo', ShiftRight: 'turbo', KeyG: 'turbo', Space: 'espaco',
   KeyE: 'interagir', KeyF: 'interagir', Enter: 'interagir', KeyC: 'camera', KeyV: 'camera',
-  KeyH: 'buzina', KeyP: 'pausa', Escape: 'pausa',
+  KeyH: 'buzina', KeyP: 'pausa', Escape: 'pausa', KeyT: 'celular', Tab: 'celular', KeyK: 'capacete', KeyO: 'foto',
 };
 
 export const entrada = {
   x: 0, y: 0, // alavanca: x direita, y frente
   turbo: false, // a pé: correr | na moto: grau
-  acel: 0, freio: 0, buzina: false,
+  acel: 0, freio: 0, mao: 0, buzina: false, // mao = freio de mão (no carro) ou freio forte (na moto)
   olharX: 0, olharY: 0, // arrasto acumulado no quadro
   bloqueada: false, // diálogo ou menu aberto
   toque: false,
@@ -26,7 +26,7 @@ export const entrada = {
   atualiza() {
     const p = (n) => this._presas.has(n) || this._toques.has(n);
     if (this.bloqueada) {
-      this.x = this.y = this.acel = this.freio = 0;
+      this.x = this.y = this.acel = this.freio = this.mao = 0;
       this.turbo = this.buzina = false;
       return;
     }
@@ -36,7 +36,7 @@ export const entrada = {
     this.y = ty || this._alav.y;
     this.turbo = p('turbo');
     this.acel = p('cima') || p('acel') ? 1 : 0;
-    this.freio = p('baixo') || p('freio') || p('espaco') ? 1 : 0;
+    this.freio = p('baixo') || p('freio') ? 1 : 0; this.mao = p('espaco') ? 1 : 0;
     this.buzina = p('buzina');
   },
   fimDoQuadro() { this.olharX = this.olharY = 0; this._pulsos.clear(); },
@@ -50,7 +50,7 @@ export function ligaEntrada({ palco, alavanca, pino, botoes, aoTocar }) {
   addEventListener('keydown', (e) => {
     const a = TECLAS[e.code];
     if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target.closest?.('button,input') && (e.code === 'Enter' || e.code === 'Space')) return;
+    if (e.target.closest?.('button,input') && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Tab')) return;
     e.preventDefault();
     if (!e.repeat) { entrada.aperta(a); entrada._presas.add(a); }
   });

@@ -1,7 +1,7 @@
 // Morro do Sabiá e Baixada: barracos encostados uns nos outros e becos de um a dois metros.
 // Quem manda no desenho é o mapa (BARRACOS e BECOS); aqui eles ganham parede, porta, laje e gato de luz.
 import { Fachada } from './malha.js';
-import { K, r, em, placa, luz, laje, roupas, catenaria, fio, vaso, arCond, arvore, bandeirinhas, banco, sacos, lixeira, vaga, poeCaixa, relevo, tipoEm, escurece, limita, T, TINTAS, TIJOLO, CONCRETO, FERRO } from './pecas.js';
+import { K, r, em, placa, luz, laje, roupas, catenaria, fio, vaso, arCond, arvore, bandeirinhas, banco, sacos, lixeira, vaga, poeCaixa, relevo, tipoEm, escurece, limita, T, TINTAS, CRUS, TIJOLO, CONCRETO, FERRO } from './pecas.js';
 import { interior } from './predios.js';
 import { BARRACOS, BECOS, VIELAS } from './mapa.js';
 
@@ -24,7 +24,7 @@ let iVenda = 0, iMuro = 0;
 
 function barraco(b) {
   const { x0, x1, z0, z1, frente } = b, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, m = em(cx, cz), D = m.det, hN = chaoEm(cx, z0 + 0.05), hS = chaoEm(cx, z1 - 0.05);
-  const cru = r.chance(0.38), c0 = cru ? r.item(TIJOLO) : r.item(TINTAS), n = r.chance(0.22) ? 1 : r.chance(0.62) ? 2 : 3, y0 = hN - 0.02, base = Math.min(hN, hS) - 0.35;
+  const q0 = r.entre(0, 1), cru = q0 < 0.52, c0 = cru ? r.item(TIJOLO) : q0 < 0.72 ? r.item(CRUS) : r.item(TINTAS), n = r.chance(0.22) ? 1 : r.chance(0.62) ? 2 : 3, y0 = hN - 0.02, base = Math.min(hN, hS) - 0.35;
   m.caixa(x0, base, z0, x1, y0 + PE, z1, c0, { ao: 0.76 });
   const caixa = poeCaixa(x0, x1, z0, z1, y0 + PE * n);
   /** Viga e coluna de concreto aparente no tijolo cru; barra pintada no reboco. */
@@ -57,7 +57,7 @@ function barraco(b) {
   // andares de cima: uns avançam sobre o beco, outros recuam e viram varanda
   let y = y0 + PE, q = { x0, x1, z0, z1 };
   for (let a = 1; a < n; a++) {
-    const c = r.chance(0.4) ? (r.chance(0.5) ? r.item(TIJOLO) : r.item(TINTAS)) : c0; let sai = false; q = { x0, x1, z0, z1 };
+    const c = r.chance(0.4) ? (r.chance(0.62) ? r.item(TIJOLO) : r.chance(0.5) ? r.item(CRUS) : r.item(TINTAS)) : c0; let sai = false; q = { x0, x1, z0, z1 };
     for (const d of frente) {
       const e = r.chance(0.42) ? r.entre(0.18, 0.42) : r.chance(0.35) ? -r.entre(0.5, 1.0) : 0; if (e > 0) sai = true;
       if (d === 's') q.z1 += e; if (d === 'n') q.z0 -= e; if (d === 'l') q.x1 += e; if (d === 'o') q.x0 -= e;
@@ -84,7 +84,7 @@ function beco(b) {
   const z = b.eixo === 'z', w = z ? b.x1 - b.x0 : b.z1 - b.z0, L = z ? b.z1 - b.z0 : b.x1 - b.x0, mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2;
   const P = (d, o, h) => { const x = z ? b.x0 + o : b.x0 + d, k = z ? b.z1 - d : b.z0 + o; return [x, chaoEm(x, k) + h, k]; }; // d = ao longo, o = de lado
   if (b.coberto && L > 7) {
-    const a = L / 2 - r.entre(1.6, 2.4), c = a + r.entre(3.4, 4.8), y = P(c, 0, 0)[1] + 2.42, t = r.chance(0.5) ? r.item(TIJOLO) : r.item(TINTAS), za = b.z1 - c, zb = b.z1 - a, m = em(mx, mz);
+    const a = L / 2 - r.entre(1.6, 2.4), c = a + r.entre(3.4, 4.8), y = P(c, 0, 0)[1] + 2.42, t = r.chance(0.7) ? r.item(TIJOLO) : r.item(TINTAS), za = b.z1 - c, zb = b.z1 - a, m = em(mx, mz);
     m.caixa(b.x0 - 0.06, y, za, b.x1 + 0.06, y + 2.5, zb, t, { ao: 0.9, fundo: true }); poeCaixa(b.x0, b.x1, za, zb, y + 2.5, y); K.tetos.push([b.x0, b.x1, za, zb]);
     for (const d of ['s', 'n']) { const f = new Fachada(m, b.x0, b.x1, za, zb, d, y); f.quad(-w / 2, w / 2, 0, 0.2, 0.03, CONCRETO); if (w > 1.2) f.janela(0, 0.95, 0.7, 0.8); }
     const p = P((a + c) / 2, w / 2, 0); luz(p[0], y - 0.15, p[2], '#ffd09a', 5, 1.1, 0.25); em(p[0], p[2]).det.bloco(p[0], y - 0.08, p[2], 0.1, 0.14, 0.1, '#fff3c4');

@@ -49,6 +49,20 @@ def larga(p, q, folga, desce, manga, roda=.05, gola=1.44):
     s = noBraco(p.V, q); d = np.stack([np.sign(p.V[:, 0]) * S_, -C_ * np.ones(len(y)), 0 * y], 1); p.V += d * (manga * np.clip(b * 1.2 - .2, 0, 1) * np.clip(s / .12, 0, 1))[:, None]; return p
 
 
+def ajeita_manga(p, q='H', solta=(.005, .008, .018), forca=.8):
+    """Ombro colado no corpo e manga reta que abre devagar até a barra (sem isso parece ombreira)."""
+    from scipy.spatial import cKDTree
+    from scipy.sparse import coo_matrix, diags
+    bv, bf = corpoDe(q); Q = bv[bf[(bv[bf][:, :, 1].min(1) > 1.0) & (bv[bf][:, :, 1].max(1) < 1.56)]]; n = np.cross(Q[:, 2] - Q[:, 0], Q[:, 3] - Q[:, 1]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); a, b_ = [x.ravel() for x in np.meshgrid(np.linspace(.1, .9, 5), np.linspace(.1, .9, 5))]
+    P = (Q[:, None, 0] * ((1 - a) * (1 - b_))[None, :, None] + Q[:, None, 1] * (a * (1 - b_))[None, :, None] + Q[:, None, 2] * (a * b_)[None, :, None] + Q[:, None, 3] * ((1 - a) * b_)[None, :, None]).reshape(-1, 3); N = np.repeat(n, 25, 0); kd = cKDTree(P)
+    V = p.V; x, y = np.abs(V[:, 0]), V[:, 1]; b = braco(p); suave = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); mg = suave(.25, .75, b); om = suave(1.33, 1.42, y) * suave(.075, .125, x); reg = np.maximum(mg, om); _, j = kd.query(V, k=6); pj, nj = P[j].mean(1), N[j].mean(1); nj /= np.maximum(np.linalg.norm(nj, axis=1, keepdims=True), 1e-9)
+    sd = ((V - pj) * nj).sum(1); s = noBraco(V, q); lim = np.interp(s, [-.06, .05, .19], solta) + .006 * mg * np.clip(-nj[:, 1], 0, 1); alvo = V + nj * (lim - sd)[:, None]; V = V + (alvo - V) * (reg * forca)[:, None]
+    F = p.F; e = np.concatenate([F[:, [i, (i + 1) % 4]] for i in range(4)]); e = np.concatenate([e, e[:, ::-1]]); m = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(V), len(V))).tocsr(); m.data[:] = 1; m = diags(1 / np.maximum(np.asarray(m.sum(1)).ravel(), 1)) @ m
+    ec, c = np.unique(np.sort(np.concatenate([F[:, [i, (i + 1) % 4]] for i in range(4)]), 1), axis=0, return_counts=True); borda = np.zeros(len(V), bool); borda[ec[c == 1].ravel()] = True
+    for _ in range(7): V = V + (m @ V - V) * (reg * np.where(borda, 0, .55))[:, None]
+    _, j = kd.query(V, k=6); pj, nj = P[j].mean(1), N[j].mean(1); nj /= np.maximum(np.linalg.norm(nj, axis=1, keepdims=True), 1e-9); sd = ((V - pj) * nj).sum(1); V = V + nj * np.maximum(.0045 - sd, 0)[:, None] * reg[:, None]; p.V = V; return p
+
+
 def semManga(p, q, cava=.0):
     b = noBraco(p.V, q); x = np.abs(p.V[:, 0]); ox = SK['ombroX']['male' if q == 'H' else 'female']; return p.corta(lambda V: np.maximum(np.abs(V[:, 0]) - (ox - .035 - cava) - np.clip((V[:, 1] - 1.40) * -.55, 0, .075), -9) * (V[:, 1] > 1.2) - 9 * (V[:, 1] <= 1.2))
 
@@ -76,7 +90,7 @@ def faz(nome):
             f = os.path.join(PASTA, baixo + '.npz')
             if os.path.exists(f): z = np.load(f); fora.append((z['V'], z['F']))
             else: t = tira(baixo); fora.append((t.V, t.F))
-        y = p.V[:, 1]; preso = np.clip((y - (1.485 if base != 'regata' else 1.47)) / .02, 0, 1); return cai(p, *junto(*fora), preso, quadros=34, rigidez=10 if base != 'moletom' else 14, dobra=.08 if base in ('camiseta', 'regata') else .3, massa=.25)
+        y = p.V[:, 1]; preso = np.clip((y - (1.485 if base != 'regata' else 1.47)) / .02, 0, 1); r = cai(p, *junto(*fora), preso, quadros=34, rigidez=10 if base != 'moletom' else 14, dobra=.08 if base in ('camiseta', 'regata') else .3, massa=.25); return ajeita_manga(r, q) if nome == 'camisetaH' else r
     if base in ('saiaLonga', 'vestido'):
         p = tira('vestidoM'); ate = {'saiaLonga': .27, 'vestido': .5}[base]
         if base == 'saiaLonga': p.corta(lambda V: V[:, 1] - 1.035)

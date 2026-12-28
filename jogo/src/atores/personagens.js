@@ -3,8 +3,10 @@
 import { CASA } from '../mundo/casa.js';
 
 const cima = (peca, cor, o) => ({ peca, cor, ...o }), jeans = (cor) => ({ peca: 'jeans', cor }), it = (peca, cor, o) => ({ peca, cor, ...o });
+/** O protagonista. O nome mora só aqui: a mãe chama pelo nome, os cria chamam pelo vulgo. */
+export const EU = { nome: 'Ícaro', vulgo: 'Asa' };
 export const PERSONAGENS = {
-  caique: { nome: 'Caíque', tom: 200 },
+  caique: { nome: EU.nome, tom: 200 }, // o id ficou o antigo para não quebrar progresso salvo; o nome vem de EU
   mae: {
     nome: 'Dona Marlene', curto: 'Mãe', quem: 'Sua mãe. Faz faxina no bairro rico e nunca pediu nada pra ninguém.', tom: 290, x: CASA.mae.x, z: CASA.mae.z, yaw: CASA.mae.yaw,
     v: { rosto: 'mae', pele: '#9a6c4e', cabelo: '#1c1412', corte: 'rabo', corpo: 0.45, cima: cima('blusa', '#7c8f86'), baixo: jeans('#46586e'), pe: { peca: 'chinelo', cor: '#8c3b52', cor2: '#e6ded0' } },
@@ -23,7 +25,7 @@ export const PERSONAGENS = {
   zeca: {
     nome: 'Zeca', quem: 'Amigo de infância. Dinheiro no bolso, corrente no pescoço e pressa demais.', tom: 170, x: 5.2, z: -164.5, yaw: -Math.PI / 2, lado: 'errada', gosta: ['cerveja', 'baile', 'rolê'],
     v: { rosto: 'zeca', pele: '#b58a68', cabelo: '#2a1a12', corte: 'navalhado', tinta: '#a98a55', corpo: -0.15, esc: 1.02, cima: cima('polo', '#17171a', { pano: 'patraoZiper', cor2: '#e8e4da', met: -1 }), baixo: { peca: 'bermuda', cor: '#1a1c22', pano: 'tactel', cor2: '#b9b4a8' }, pe: { peca: 'mola', cor: '#b9bdc4', cor2: '#1a1b20', cor3: '#a5181e' }, mais: [it('corrente', '#d9a13a', { asp: 0.2 }), it('relogio', '#d2a043', { cor2: '#d2a043', cor3: '#111', asp: 0.2 }), it('lupa', '#b9bec6', { cor2: '#8a8f98', cor3: '#3f86c9' })] },
-    solta: ['E aí, Caíque! Tá na correria de pobre ainda?', 'A vila é pequena. A gente se esbarra.', 'Fala que é nóis, pô.'],
+    solta: [`E aí, ${EU.vulgo}! Tá na correria de pobre ainda?`, 'A vila é pequena. A gente se esbarra.', 'Fala que é nóis, pô.'],
   },
   ruan: {
     nome: 'Ruan', quem: 'Amigo de verdade. Meia do União, ajudante de pedreiro e o cara que te busca de madrugada.', tom: 185, x: 27, z: -14, yaw: Math.PI / 2, lado: 'honesta', gosta: ['futebol', 'açaí', 'churrasco'],

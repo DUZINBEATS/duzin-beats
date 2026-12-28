@@ -236,11 +236,48 @@ def quadro(c, u, v, nu=1, nv=1):
     c, u, v = (np.array(x, float) for x in (c, u, v)); a, b = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(-1, 1, nv + 1)); P = c + a.reshape(-1, 1) * u + b.reshape(-1, 1) * v; n = un(np.cross(u, v)); i = (np.arange(nv)[:, None] * (nu + 1) + np.arange(nu)).ravel(); return P, np.tile(n, (len(P), 1)), np.stack([a.ravel() * .5 + .5, b.ravel() * .5 + .5], 1), np.concatenate([np.stack([i, i + 1, i + nu + 2], 1), np.stack([i, i + nu + 2, i + nu + 1], 1)])
 
 
-def folhas_da_ligeira(b): return [('corpo', 'PLACA', *quadro((0, .655, -.962), (-.1, 0, 0), (0, .083, -.018)))]
+def sem_retrovisor(b):
+    """O modelo veio com os retrovisores dobrados para dentro: saem, entram os nossos."""
+    V, I = b['V'], b['I']; g = ilhas(V, I); fica = np.ones(len(I), bool)
+    for k in np.unique(g[b['Gr'][I[:, 0]] == G['guidao']]):
+        t = g == k; P = V[I[t]].reshape(-1, 3); lo, hi = P.min(0), P.max(0)
+        if lo[1] > 1.12 and hi[1] > 1.16 and hi[2] < .2: fica[t] = False
+    b['I'] = I[fica]; return b
+
+
+def prato(c, lado, u, v, n, perfil, seg=18, quina=2.6):
+    """Casca de retrovisor: anéis de superelipse. perfil = [(escala, recuo)] da borda do vidro até o fundo."""
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False); ca, sa = np.cos(a), np.sin(a); x, y = np.sign(ca) * abs(ca) ** (2 / quina), np.sign(sa) * abs(sa) ** (2 / quina); x = x * (1 + .13 * y); P = np.concatenate([c + e * (x[:, None] * u + y[:, None] * v) - r * n for e, r in perfil]); m = len(perfil)
+    i = (np.arange(m - 1)[:, None] * seg + np.arange(seg)).ravel(); j = (np.arange(m - 1)[:, None] * seg + (np.arange(seg) + 1) % seg).ravel(); I = np.concatenate([np.stack([i, i + seg, j + seg], 1), np.stack([i, j + seg, j], 1)]); f = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); N = np.zeros_like(P)
+    for q in range(3): np.add.at(N, I[:, q], f)
+    if (f * (P[I].mean(1) - (c - perfil[-1][1] * .4 * n))).sum() < 0: I = I[:, ::-1]; N = -N
+    return P, un(N), np.zeros((len(P), 2)), I
+
+
+def retrovisores():
+    sai = []
+    for s in (1, -1):
+        c = np.array([s * .315, 1.302, .118]); n = un(np.array([-s * .235, .20, -.955])); u = un(np.cross([0, 1, 0], n)) * .074; v = un(np.cross(n, u)) * .043; u = u * (1 if u[0] * s > 0 else -1)
+        P, N, uv, I = prato(c, s, u, v, n, [(.93, 0), (1., .004), (1., .012), (.86, .030), (.52, .043), (.02, .047)]); sai.append(('guidao', 'PLASTICO', P, N, uv, I))
+        a = np.linspace(0, 2 * np.pi, 18, endpoint=False); ca, sa = np.cos(a), np.sin(a); x, y = np.sign(ca) * abs(ca) ** (2 / 2.6), np.sign(sa) * abs(sa) ** (2 / 2.6); x = x * (1 + .13 * y); D = np.concatenate([[c + n * .0006], c + n * .0006 + .92 * (x[:, None] * u + y[:, None] * v)]); k = np.arange(18); T = np.stack([np.zeros(18, int), 1 + k, 1 + (k + 1) % 18], 1); T = T if np.cross(D[T[0, 1]] - D[0], D[T[0, 2]] - D[0]) @ n > 0 else T[:, ::-1]
+        curvo = un(n + .20 * (x[:, None] * u / .074 * .9 + y[:, None] * v / .043 * .5) * -1); sai.append(('guidao', 'ESPELHO', D, np.concatenate([[n], curvo]), np.zeros((19, 2)), T))
+        q = np.linspace(0, 1, 9)[:, None]; A, B, C, E = (np.array(p) for p in ((s * .152, 1.118, .172), (s * .158, 1.215, .182), (s * .225, 1.292, .160), (s * .300, 1.298, .152))); H = (1 - q) ** 3 * A + 3 * (1 - q) ** 2 * q * B + 3 * (1 - q) * q ** 2 * C + q ** 3 * E; V, NN, II = tubo(H, .0052, 7)[:3]; sai.append(('guidao', 'PLASTICO', V, NN, np.zeros((len(V), 2)), II))
+    return sai
+
+
+def painel():
+    """Caixa do painel digital inclinada para o rosto de quem pilota; a tela acesa é desenhada pelo jogo."""
+    c = np.array([0, 1.052, .292]); n = un(np.array([0, .60, -.80])); u = np.array([-.069, 0, 0]); v = np.cross(n, un(u)) * .043; v = v if v[1] > 0 else -v
+    P, N, uv, I = prato(c, 1, u, v, n, [(.95, -.0005), (1.06, .003), (1.08, .012), (.95, .034), (.4, .046), (.02, .047)], 22, 4.5); q = quadro(c + n * .0012, u * .93, v * .93)
+    if q[1][0] @ n < 0: q = quadro(c + n * .0012, u * .93, v * .93)[0], -q[1], q[2], q[3][:, ::-1]
+    return [('guidao', 'PLASTICO', P, N, uv, I), ('guidao', 'PAINEL', *q)]
+
+
+def folhas_da_ligeira(b): return [('corpo', 'PLACA', *quadro((0, .655, -.962), (-.1, 0, 0), (0, .083, -.018))), *retrovisores(), *painel()]
 
 
 if __name__ == '__main__':
     from acervo import *
     guardado = sys.argv[2] + '.base.npz'
     if not os.path.exists(guardado): np.savez(guardado, **base(sys.argv[1]))
-    b = dict(np.load(guardado)); print('eixo', b['eixo'], 'por', b['pe'], 'rodas', b['rodaF'], b['rodaT']); ns = niveis(b, folhas_da_ligeira(b)); vet, meta = {}, {}; empacota('ligeira160', b, ns, vet, meta); print('pacote', grava(sys.argv[2], vet, dict(mat=MAT, grupo=GRUPO, veiculos=meta)) / 1024, 'KB')
+    b = sem_retrovisor(dict(np.load(guardado))); print('eixo', b['eixo'], 'por', b['pe'], 'rodas', b['rodaF'], b['rodaT']); ns = niveis(b, folhas_da_ligeira(b)); vet, meta = {}, {}; empacota('ligeira160', b, ns, vet, meta); print('pacote', grava(sys.argv[2], vet, dict(mat=MAT, grupo=GRUPO, veiculos=meta)) / 1024, 'KB')
