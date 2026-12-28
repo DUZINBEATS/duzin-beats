@@ -181,11 +181,11 @@ export function bandeirinhas(a, b) {
     ant = p;
   }
 }
-/** Poste comum da rua. (ex,ez) = para que lado sai o braço da lâmpada. */
+/** Poste comum da rua. (ex,ez) = para que lado sai o braço da lâmpada. Na rua larga o braço chega mais longe que na do morro. */
 export const poste = dura(function poste(x, z, y, ex, ez, { trafo = r.chance(0.3), acesa = true } = {}) {
   const m = em(x, z), D = m.det; m.cil(x, y - 0.3, z, 0.15, 0.1, 8.3, 6, '#a9a499'); m.bloco(x, y + 7.4, z, ez ? 0.12 : 1.9, 0.12, ez ? 1.9 : 0.12, '#7a6a55');
   if (trafo) m.cil(x + 0.3, y + 5.7, z, 0.25, 0.25, 0.7, 8, '#8f959b'); for (const o of [-0.8, 0, 0.8]) D.bloco(x + (ez ? 0 : o), y + 7.55, z + (ez ? o : 0), 0.08, 0.18, 0.08, '#e9e6df');
-  const L = y < 1 ? 2.7 : 1.7, bx = x + ex * L, bz = z + ez * L; m.bloco(x + (ex * L) / 2, y + 6.72, z + (ez * L) / 2, ex ? L : 0.07, 0.07, ez ? L : 0.07, '#8b8b90'); // na rua larga o braço chega mais longe que na do morro m.bloco(bx, y + 6.64, bz, 0.36, 0.13, 0.36, '#8b8b90'); m.bloco(bx, y + 6.55, bz, 0.28, 0.06, 0.28, '#fff3c4');
+  const L = y < 1 ? 2.7 : 1.7, bx = x + ex * L, bz = z + ez * L; m.bloco(x + (ex * L) / 2, y + 6.72, z + (ez * L) / 2, ex ? L : 0.07, 0.07, ez ? L : 0.07, '#8b8b90'); m.bloco(bx, y + 6.64, bz, 0.36, 0.13, 0.36, '#8b8b90'); m.bloco(bx, y + 6.55, bz, 0.28, 0.06, 0.28, '#fff3c4');
   poeCaixa(x - 0.16, x + 0.16, z - 0.16, z + 0.16, y + 7).fina = true; if (acesa) luz(bx, y + 6.5, bz, '#ffc37a', y < 1 ? 17 : 13, y < 1 ? 1.25 : 1, 0.75);
 });
 /** Poste baixo e elegante, com fiação enterrada. */
