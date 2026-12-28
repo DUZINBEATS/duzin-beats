@@ -90,6 +90,12 @@ const SOMBRA_V = `${DECL} uniform vec3 sol; varying float vF;
   void main(){ ${OSSO} vec3 p = vec3(dot(fA, vec4(position, 1.)), dot(fB, vec4(position, 1.)), dot(fC, vec4(position, 1.))); vec4 c = FICHA(${F.CHAO});
     float t = max(0., (p.y - c.x - c.y*(p.z - c.z))/(sol.y - c.y*sol.z)); p -= sol*t; p.y += .035; vF = c.w; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); if (c.w < .02) gl_Position = vec4(0., 0., 2., 1.); }`;
 
+let gD = null, gR = null, gB = 0; // ficha, raiz e começo da linha do veículo que está sendo posto agora
+/** Grupo g da malha (guidão, roda, porta…) = raiz · M. */
+function grupo(g, M) { const o = gB + g * 12, D = gD, R = gR; for (let r = 0; r < 12; r += 4) { const x = R[r], y = R[r + 1], z = R[r + 2]; D[o + r] = x * M[0] + y * M[4] + z * M[8]; D[o + r + 1] = x * M[1] + y * M[5] + z * M[9]; D[o + r + 2] = x * M[2] + y * M[6] + z * M[10]; D[o + r + 3] = x * M[3] + y * M[7] + z * M[11] + R[r + 3]; } }
+function tinta(t, c, w) { const o = gB + t * 4; gD[o] = c[0]; gD[o + 1] = c[1]; gD[o + 2] = c[2]; gD[o + 3] = w; }
+const PARADAS = [0, 0, 0, 0];
+
 export class Frota {
   constructor(cena, envMap, { max: n = 96 } = {}) {
     this.cena = cena; this.max = n; this.d = new Float32Array(LARG * 4 * n); this.t = new THREE.DataTexture(this.d, LARG, n, THREE.RGBAFormat, THREE.FloatType); this.t.needsUpdate = true;
@@ -132,10 +138,8 @@ export class Frota {
   poe(nome, raiz, e, dist, chao) {
     const m = this.modelos.get(nome); if (!m || this.n >= this.max) return -1; const R = this.R, w = raiz.elements; for (let r = 0; r < 3; r++) { R[r * 4] = w[r]; R[r * 4 + 1] = w[4 + r]; R[r * 4 + 2] = w[8 + r]; R[r * 4 + 3] = w[12 + r]; }
     if (this.corta) { this.esf.center.set(w[12], w[13] + 0.6, w[14]); this.esf.radius = m.info.raio ?? 1.6; if (!this.frustum.intersectsSphere(this.esf)) return -1; }
-    const l = this.n++, D = this.d, b = l * LARG * 4, i = m.info, bota = (g, M) => { const o = b + g * 12; for (let r = 0; r < 12; r += 4) { const x = R[r], y = R[r + 1], z = R[r + 2]; D[o + r] = x * M[0] + y * M[4] + z * M[8]; D[o + r + 1] = x * M[1] + y * M[5] + z * M[9]; D[o + r + 2] = x * M[2] + y * M[6] + z * M[10]; D[o + r + 3] = x * M[3] + y * M[7] + z * M[11] + R[r + 3]; } };
-    (i.carro ? this._carro : this._moto).call(this, i, e, bota);
-    const cor = (t, hex, ww) => { const c = this._cor(hex), o = b + t * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = ww; }, kit = KITS[e.kit] ? KITS[e.kit].camada : -1;
-    cor(F.COR1, e.cor ?? '#a50d0c', e.sujo ?? 0.25); cor(F.COR2, e.cor2 ?? '#111214', 0); cor(F.COR3, e.aro ?? '#141416', 0); cor(F.KITA, e.kitA ?? KITS[e.kit]?.a ?? '#ffffff', kit); cor(F.KITB, e.kitB ?? KITS[e.kit]?.b ?? '#111111', 0);
+    const l = this.n++, D = this.d, b = l * LARG * 4, i = m.info; gD = D; gR = R; gB = b; if (i.carro) this._carro(i, e, grupo); else this._moto(i, e, grupo);
+    const K = KITS[e.kit]; tinta(F.COR1, this._cor(e.cor ?? '#a50d0c'), e.sujo ?? 0.25); tinta(F.COR2, this._cor(e.cor2 ?? '#111214'), 0); tinta(F.COR3, this._cor(e.aro ?? '#141416'), 0); tinta(F.KITA, this._cor(e.kitA ?? K?.a ?? '#ffffff'), K ? K.camada : -1); tinta(F.KITB, this._cor(e.kitB ?? K?.b ?? '#111111'), 0);
     const o = b + F.LUZ * 4; D[o] = e.farol ?? 0; D[o + 1] = e.freio ?? 0; D[o + 2] = e.seta ?? 0; D[o + 3] = e.sirene ?? 0; const c = b + F.CHAO * 4; if (chao) for (let k = 0; k < 4; k++) D[c + k] = chao[k]; else D[c + 3] = 0;
     const nv = min(m.niveis.length - 1, dist < this.raio[0] ? 0 : dist < this.raio[1] ? 1 : 2), p = m.niveis[nv]; p.a.array[p.n++] = l; if (chao && chao[3] > 0.02) m.sombra.a.array[m.sombra.n++] = l; return nv;
   }
@@ -147,9 +151,9 @@ export class Frota {
     nada(B); const s = 1 - max(-0.3, min(0.5, st / 0.16)); B[5] = s; B[7] = 0.665 * (1 - s); bota(6, B); if (i.pedivela) bota(7, rodaX(A, i.pedivela[1], i.pedivela[2], e.giroP ?? 0));
   }
   _carro(i, e, bota) {
-    const [A, B, C] = this.tmp; bota(0, nada(A)); const s = e.susp ?? [0, 0, 0, 0];
+    const [A, B, C] = this.tmp; bota(0, nada(A)); const s = e.susp ?? PARADAS;
     for (let r = 0; r < 4; r++) { const p = i.rodas[r]; giraEixo(A, 1, 0, p[1], p[2], r < 2 ? e.esterco ?? 0 : 0); A[3] = p[0] - (A[0] * p[0] + A[2] * p[2]) ; A[11] = p[2] - (A[8] * p[0] + A[10] * p[2]); A[7] = s[r]; vezes(C, A, rodaX(B, p[1], p[2], r < 2 ? e.giroF ?? 0 : e.giroT ?? 0)); bota(1 + r, C); }
-    for (const [g, k, l] of [[5, 'portaE', 1], [6, 'portaD', -1]]) { const d = i.dobra; if (!d) { bota(g, nada(A)); continue; } giraEixo(A, 1, 0, 0, d[2], -(e[k] ?? 0) * l); A[3] = l * d[0] - (A[0] * l * d[0] + A[2] * d[2]); A[11] = d[2] - (A[8] * l * d[0] + A[10] * d[2]); bota(g, A); }
+    for (let g = 5; g < 7; g++) { const d = i.dobra, l = g === 5 ? 1 : -1; if (!d) { bota(g, nada(A)); continue; } giraEixo(A, 1, 0, 0, d[2], -((g === 5 ? e.portaE : e.portaD) ?? 0) * l); A[3] = l * d[0] - (A[0] * l * d[0] + A[2] * d[2]); A[11] = d[2] - (A[8] * l * d[0] + A[10] * d[2]); bota(g, A); }
     if (i.volante) { const [, py, pz] = i.volante, a = 0.42; giraEixo(A, sin(a), -cos(a), py, pz, (e.esterco ?? 0) * 5); A[3] = i.volante[0] * (1 - A[0]); A[7] -= A[4] * i.volante[0]; A[11] -= A[8] * i.volante[0]; bota(7, A); }
   }
 }

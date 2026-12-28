@@ -7,10 +7,10 @@ import { estado, salva, apagaProgresso } from './nucleo/estado.js';
 import { entrada } from './nucleo/entrada.js';
 import { som } from './nucleo/som.js';
 import { dist2d, limita, reais, sorteia } from './nucleo/util.js';
+import { Ritmo, QUALIDADE } from './nucleo/ritmo.js';
 import { REVELA } from './mundo/revela.js';
 import { constroiBairro } from './mundo/bairro.js';
-import { mapaDeReflexo, sombras, LUZ, Clarao } from './mundo/luz.js';
-import { cenarioLeve } from './mundo/texturas.js';
+import { mapaDeReflexo, LUZ, Clarao } from './mundo/luz.js';
 import { criaAmbiente } from './mundo/ambiente.js';
 import { CASA, naCasa } from './mundo/casa.js';
 import { Soltos } from './mundo/soltos.js';
@@ -41,18 +41,32 @@ export class Jogo {
   static async cria(tela, aoAndar = () => {}) { const j = new Jogo(tela); await j._monta(aoAndar); return j; }
   constructor(tela) {
     this.tela = tela; this.t = 0; this.estadoJogo = 'capa'; this.quadros = 0; this.sistemas = []; this.agenda = []; this.travas = 0; const r = (this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, stencil: true, powerPreference: 'high-performance' }));
-    r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true; r.toneMapping = REVELA; r.toneMappingExposure = 0.92; this.dpr = min(devicePixelRatio || 1, CFG.video.dprMax); this.media = 16; this.cena = new THREE.Scene();
+    r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; r.toneMapping = REVELA; r.toneMappingExposure = 0.92; this.dpr = min(devicePixelRatio || 1, 1.5); this.cena = new THREE.Scene(); this.ritmo = new Ritmo((q, dpr) => this.qualidade(q, dpr));
   }
   async _monta(anda) {
     const { cena, r } = this, respira = () => new Promise((f) => setTimeout(f, 0)); const mundo = (this.mundo = await constroiBairro(cena, (f) => anda(f * 0.55)));
-    this.ambiente = criaAmbiente(cena, r, CFG.video); const envMap = mapaDeReflexo(r); anda(0.58); await respira(); this.elenco = new Elenco(cena, { max: 128, envMap }); await this.elenco.prepara((f) => anda(0.58 + f * 0.24)); anda(0.83); await respira();
+    this.ambiente = criaAmbiente(cena, r); const envMap = mapaDeReflexo(r); anda(0.58); await respira(); this.elenco = new Elenco(cena, { max: 128, envMap }); await this.elenco.prepara((f) => anda(0.58 + f * 0.24)); anda(0.83); await respira();
     this.frota = new Frota(cena, envMap, { max: 96 }).carrega('motos').carrega('carros'); this.frota.prepara(); this.painel = new Painel(this.frota); anda(0.92); await respira();
     this.postes = new Clarao(cena, 1500); for (const l of mundo.luzes) if (l.claro) this.postes.poe(l.x, l.y, l.z, l.claro, l.cor); this.postes.manda(); this.claroes = new Clarao(cena, 160);
     this.veiculos = []; this.jogador = new Jogador(CASA.cama.pe.x, CASA.cama.pe.z, 0); this.transito = new Transito(24); this.estacionados = new Estacionados(mundo.vagas); this.pedestres = new Pedestres(38); this.soltos = new Soltos(cena); this.setas = new Setas(cena); this.marco = new Marco(cena); this.camera = new Camera();
     this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]);
     this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; this.lombadas = LOMBADAS; this.contexto = null; this.rota = null; this.tRota = 0; this.corpos = []; this.meus();
     this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)));
-    this.leve = false; this.ajustaGrafico(); this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); anda(1);
+    this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); this.ambiente.sombra.refaz(); await this._esquenta((f) => anda(0.92 + f * 0.07)); await this._calibra(); anda(1);
+  }
+  /** Desenha tudo uma vez, pequenininho, atrás da capa: shader, textura e malha sobem agora e não no meio da rua. */
+  async _esquenta(anda) {
+    const { r, cena } = this, c = this.camera.c, T = [], S = r.getDrawingBufferSize(new THREE.Vector2()); this.voo(); c.updateMatrixWorld(); cena.traverse((o) => { if (o.isMesh || o.isLine || o.isPoints) T.push({ o, v: o.visible, f: o.frustumCulled, i: o.geometry.instanceCount, n: o.count }); });
+    try { if (r.extensions.has('KHR_parallel_shader_compile')) await r.compileAsync(cena, c); else r.compile(cena, c); } catch { /* o desenho abaixo compila o que faltar */ } anda(0.4);
+    for (const q of T) { q.o.visible = false; q.o.frustumCulled = false; if (q.o.geometry.isInstancedBufferGeometry && !q.i) q.o.geometry.instanceCount = 1; if (q.o.isInstancedMesh && !q.n) q.o.count = 1; } r.setViewport(0, 0, 48, 24);
+    for (let k = 0; k < T.length; ) { let peso = 0; const de = k; for (; k < T.length && (k === de || peso < 9e4) && k - de < 24; k++) { T[k].o.visible = true; peso += (T[k].o.geometry.index?.count ?? 3000) / 3; } r.render(cena, c); for (let i = de; i < k; i++) T[i].o.visible = false; anda(0.4 + (0.6 * k) / T.length); await new Promise((f) => setTimeout(f, 0)); }
+    for (const q of T) { q.o.visible = q.v; q.o.frustumCulled = q.f; if (q.o.geometry.isInstancedBufferGeometry) q.o.geometry.instanceCount = q.i; if (q.o.isInstancedMesh) q.o.count = q.n; } r.setViewport(0, 0, S.x / r.getPixelRatio(), S.y / r.getPixelRatio());
+  }
+  /** Mede o aparelho com a rua cheia na tela e escolhe o gráfico antes de o jogo aparecer. */
+  async _calibra() {
+    const R = this.ritmo, fixo = /q([0-2])/.exec(location.hash), gl = this.r.getContext(), px = new Uint8Array(4), c = this.camera.c; await R.mede(); R.prende(estado.opcoes.grafico); if (fixo) { R.modo = 'fixo'; this.qualidade(+fixo[1], min(devicePixelRatio || 1, 1.5)); return; }
+    const desenha = () => { const t = performance.now(); c.position.set(14, 3.4, 23); c.lookAt(2, 7, -70); this.camera._lente(1, 62, this.w / this.h); c.updateMatrixWorld(); for (const p of this.pedestres.gente) p.fora = false; this.elenco.comeca(); this.frota.comeca(c); this.transito.desenha(this.frota, this.elenco, this.camera, false); this.estacionados.desenha(this.frota, this.elenco, this.camera); this.pedestres.desenha(this.elenco, this.camera, 0); this.elenco.termina(); this.frota.termina(); this.ambiente.atualiza(0, c, { x: 10, z: 10 }, this.Q); this.r.render(this.cena, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+    await R.calibra(async (q, d) => { this.qualidade(q, d); const l = []; for (let k = 0; k < 9; k++) { const ms = desenha(); if (k > 1 || ms > 90) l.push(ms); if (ms > 90) break; if (k % 3 === 2) await new Promise((f) => setTimeout(f, 0)); } return l.sort((a, b) => a - b)[l.length >> 1]; });
   }
 
   // ---------------------------------------------------------------- consultas usadas pelas missões
@@ -139,30 +153,29 @@ export class Jogo {
     const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n; for (let k = 0; k < n; k++) { j.atualiza(h, entrada, this.camera); for (const v of this.veiculos) if (v !== j.veiculo && !v.piloto && (v.rapidez > 0 || v.tombada || v.noAr || abs(v.roll) > 0.012)) v.atualiza(h); }
     const hora = estado.tempo.hora; this.transito.atualiza(dt, this.t, j, this.veiculos, this.camera, this.corpos, hora); this.pedestres.atualiza(dt, this.t, j, this.camera, hora); this.soltos.atualiza(dt, [j.onde]); this.missoes.atualiza(dt); for (const s of this.sistemas) s.passo?.(dt);
     if (!j.veiculo && j.vel > 0.5) { const p = Math.floor(j.fase / Math.PI); if (p !== this._pe) { this._pe = p; if (!j.noAr) som.passo(j.vel); } }
-    this.contexto = entrada.bloqueada ? null : this._contexto(); if (this.contexto && entrada.pulso('interagir')) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
+    const usa = !entrada.bloqueada && entrada.pulso('interagir'); this.tCtx = (this.tCtx ?? 0) - dt; if (entrada.bloqueada) this.contexto = null; else if (usa || this.tCtx <= 0) { this.tCtx = 0.09; this.contexto = this._contexto(); } if (this.contexto && usa) { const c = this.contexto; this.contexto = null; som.clique(); c.faz(); }
     // GPS: missão manda; sem missão, o lugar marcado no celular ou a próxima história
     if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino ?? this.missoes.alvo(); this.tRota -= dt; if (this.tRota <= 0) { this.tRota = 0.5; const a = this.alvo, vale = a && (this.missoes.etapa || estado.celular.destino); this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null; if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) { estado.celular.destino = null; this.hud.aviso('Você chegou.', 2); } }
     if (!this.missoes.atual && !this.dialogo.aberto) { const s = this.missoes.sugestao(); this.hud.objetivo(s ? s.convite : null, s ? s.titulo : ''); }
-    if (abs(hora - this.horaLuz) > 0.02) { this.horaLuz = hora; this.ambiente.acerta(hora); } if ((this.tSalva = (this.tSalva ?? 25) - dt) < 0) { this.tSalva = 25; this.lembra(); }
+    if (abs(hora - this.horaLuz) > 0.004) { this.horaLuz = hora; this.ambiente.acerta(hora); } if ((this.tSalva = (this.tSalva ?? 25) - dt) < 0) { this.tSalva = 25; this.lembra(); }
   }
+  /** Atrás da capa a rua continua viva. */
+  vitrine(dt) { this.t += dt; const h = estado.tempo.hora; this.transito.atualiza(dt, this.t, this.jogador, this.veiculos, this.camera, [], h); this.pedestres.atualiza(dt, this.t, this.jogador, this.camera, h); }
   foto() { const h = this.hud.raiz; if (h.classList.toggle('foto')) { som.camera(); setTimeout(() => h.classList.remove('foto'), 6000); } }
 
   // ---------------------------------------------------------------- tela
-  /** auto começa bonito e só cai para leve se o aparelho não aguentar nem com a nitidez no chão. */
-  ajustaGrafico(leve = estado.opcoes.grafico === 'leve') { if (this.leve !== leve) cenarioLeve(leve); this.leve = leve; sombras.ligadas = !leve; this.elenco.sombraLigada = !leve; }
-  redimensiona() { const w = innerWidth, h = innerHeight; this.w = w; this.h = h; this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false); }
-  /** Baixa ou sobe a nitidez conforme o aparelho aguenta. */
-  _ritmo(ms) {
-    if (ms > 250) return; this.media += (ms - this.media) * 0.05; if (++this.quadros % 45) return; const V = CFG.video;
-    if (this.media > V.alvoMs * 1.25 && this.dpr > V.dprMin) { this.dpr = max(V.dprMin, this.dpr - 0.2); this.redimensiona(); this.folga = 0; } else if (this.media > V.alvoMs * 1.6 && !this.leve && estado.opcoes.grafico === 'auto') { this.ajustaGrafico(true); this.media = V.alvoMs; }
-    else if (this.media < V.alvoMs * 0.88 && this.dpr < min(devicePixelRatio || 1, V.dprMax)) { if ((this.folga = (this.folga ?? 0) + 1) > 8) { this.folga = 0; this.dpr = min(V.dprMax, devicePixelRatio || 1, this.dpr + 0.1); this.redimensiona(); } }
+  /** q: 0 leve, 1 médio, 2 bonito. nitidez = pontos desenhados por ponto da tela. */
+  qualidade(q, nitidez = this.dpr) {
+    const Q = (this.Q = QUALIDADE[q]); LUZ.qual.value = q; if (this.q !== q) { this.ambiente.sombra.qualidade(q); this.q = q; } this.elenco.sombraLigada = Q.sombra; this.elenco.raio = Q.raio; this.frota.raio = Q.raioV; this.transito.quantos = Q.carros; this.pedestres.quantos = Q.gente; this.pedestres.ve = Q.vePessoa; this.cena.fog.near = Q.neblina[0]; this.cena.fog.far = Q.neblina[1];
+    if (abs(this.dpr - nitidez) > 0.01 || !this.w) { this.dpr = nitidez; this.redimensiona(); }
   }
+  redimensiona() { const w = innerWidth, h = innerHeight; this.w = w; this.h = h; this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false); }
   voo() { const a = this.t * 0.045 + 0.5, c = this.camera.c, x = sin(a) * 74, z = 34 + cos(a) * 66; c.position.set(x, 21 + sin(a * 1.7) * 6, z); c.lookAt(-x * 0.2, 7, -70); this.camera.yaw = Math.atan2(-x, -70 - z); this.camera._lente(1, 55, this.w / this.h); } // câmera passeando atrás da capa
 
   /** Farol, lanterna e giroflex: mancha de luz no chão para os 4 mais importantes e clarão para todos por perto. */
   _farois(q) {
     const P = LUZ.farolP.value, D = LUZ.farolD.value; let n = 0; const noite = LUZ.noite.value, poe = (v, forca) => { if (n > 3) return; const e = v.raiz.elements; Z.set(e[8], e[9], e[10]).normalize(); const f = v.M.tipo === 'carro' ? v.M.fisica.comprimento ?? 1.2 : 0.62; P[n].set(e[12] + Z.x * f, e[13] + (v.M.tipo === 'carro' ? 0.7 : 0.92), e[14] + Z.z * f, forca); D[n].set(Z.x, Z.y - 0.13, Z.z).normalize(); n++; }, j = this.jogador;
-    if (noite > 0.2) { if (j.veiculo?.motorizado) poe(j.veiculo, noite); for (const c of this.transito.carros.filter((c) => hypot(c.x - j.x, c.z - j.z) < 60).sort((a, b) => hypot(a.x - j.x, a.z - j.z) - hypot(b.x - j.x, b.z - j.z))) poe(c, noite * 0.85); } for (; n < 4; n++) P[n].set(0, -99, 0, 0);
+    if (noite > 0.2) { if (j.veiculo?.motorizado) poe(j.veiculo, noite); for (let k = n, ja = -1; k < 4; k++) { let m = null, md = 3600; for (const c of this.transito.carros) { const dx = c.x - j.x, dz = c.z - j.z, d = dx * dx + dz * dz; if (d > ja && d < md) { md = d; m = c; } } if (!m) break; ja = md; poe(m, noite * 0.85); } } for (; n < 4; n++) P[n].set(0, -99, 0, 0);
     const cl = this.claroes; cl.zera(); const luz = (v, freio, farol) => { const e = v.raiz.elements, carro = v.M.tipo === 'carro', f = (carro ? v.M.fisica.comprimento ?? 1.2 : 0.62) + (carro ? 0.72 : 0.05), y = carro ? 0.66 : 0.86; for (const s of carro ? [-0.55, 0.55] : [0]) { if (farol) cl.poe(e[12] + e[0] * s + e[8] * f, e[13] + y, e[14] + e[2] * s + e[10] * f, 0.34, '#fff0cc', 0.9); cl.poe(e[12] + e[0] * s - e[8] * f, e[13] + y + 0.05, e[14] + e[2] * s - e[10] * f, freio ? 0.34 : 0.18, '#ff2a18', freio ? 1.1 : 0.55); } };
     if (noite > 0.05) { for (const c of this.transito.carros) if (hypot(c.x - q.cam.position.x, c.z - q.cam.position.z) < 150) luz(c, c.freio, true); if (j.veiculo?.motorizado && this.camera.modo !== 'primeira') luz(j.veiculo, j.veiculo.frear, true); } for (const s of this.sistemas) s.claroes?.(cl, noite); cl.manda();
   }
@@ -174,12 +187,13 @@ export class Jogo {
     this.transito.desenha(F, E, cam, noite); this.estacionados.desenha(F, E, cam); this.pedestres.desenha(E, cam, this.t, this.dialogo.falante); for (const s of this.sistemas) s.desenha?.(q); E.termina(); F.termina(); this._farois(q);
     // dentro de casa a lâmpada manda
     const casa = !capa && naCasa(cam.position.x, cam.position.z); if (casa) { LUZ.dentro.value.set(CASA.x0, CASA.z0, CASA.x1, CASA.z1); const k = noite ? (estado.marcas.luzCortada ? 0.1 : 0.62) : 0.44; LUZ.luzDentro.value.set(k * 1.05, k * 0.93, k * 0.76); } else LUZ.dentro.value.set(1e6, 1e6, 1e6, 1e6);
-    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.leve ? 0.65 : 1); if (!capa) this._tela(dt, v, cam); this.r.render(this.cena, cam.c); entrada.fimDoQuadro();
+    foco.x = capa ? 0 : cam.position.x * 0.35 + (j.x + olhar.x * 12) * 0.65; foco.z = capa ? 0 : cam.position.z * 0.35 + (j.z + olhar.z * 12) * 0.65; this.ambiente.atualiza(this.t, cam.c, foco, this.Q); if (!capa) this._tela(dt, v, cam); this.r.render(this.cena, cam.c); entrada.fimDoQuadro();
   }
   _cabine(v) { const m = (this._mCab ??= new THREE.Matrix4()); m.copy(v.raiz).multiply((this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)); this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null); }
   _tela(dt, v, cam) {
     const viv = !this.dialogo.aberto && !cortina.fechada, a = this.alvo, j = this.jogador; $('hud').classList.toggle('conversa', !viv || !!this.semTela); this.marco.poe(viv && !this.semTela ? a : null, a?.raio); this.marco.atualiza(this.t, cam.c); this.setas.atualiza(viv ? this.rota : null, this.t);
-    this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao }); this.hud.grau(viv ? v : null); this.hud.corrida(this.missoes.dados, this.missoes.etapa); this.hud.atualiza(dt, cam.c, this.w, this.h); if ((this.nMapa = (this.nMapa ?? 0) + 1) % 2 === 0 && viv) this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota, LUZ.noite.value, v?.rapidez ?? 0);
-    let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(dt, { veiculo: v, distMar: max(0, 128 - j.z), distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
+    const k = (this.nTela = (this.nTela ?? -1) + 1) % 3, fora = v?.grau > 0.12; this.hud.atualiza(dt, cam.c, this.w, this.h); if (fora || this._grau) this.hud.grau(viv ? v : null); this._grau = fora;
+    if (k === 0) { this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao }); this.hud.corrida(this.missoes.dados, this.missoes.etapa); } if (k === 1 && viv) this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota, LUZ.noite.value, v?.rapidez ?? 0);
+    if ((this.tSom = (this.tSom ?? 0) + dt) < 0.045) return; const ds = this.tSom; this.tSom = 0; if (!som.ligado) return; let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(ds, { veiculo: v, distMar: max(0, 128 - j.z), distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
   }
 }

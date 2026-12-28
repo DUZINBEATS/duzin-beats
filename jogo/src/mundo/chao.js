@@ -100,9 +100,9 @@ export function marcas() {
   }
   for (const [x, z] of [[-90, 20], [30, 90], [-68, -20], [72, 40], [100, -50], [-2, 60], [-250, 20], [-212, 60], [180, 20], [213, -20], [-318, 90]]) K.dec.em(x, z).cil(x, sobre(x, z, 0), z, 0.42, 0.42, 0.02, 12, '#46444b');
   // buracos
-  for (const b of BURACOS) for (const [f, hex, a] of [[1.12, '#77737a', 0.018], [0.98, '#3a3535', 0.03], [0.6, '#2b2626', 0.034]]) {
-    const n = 9, p = (i) => { const g = ((i % n) / n) * Math.PI * 2, q = b.r * f * (0.88 + 0.16 * Math.sin((i % n) * 2.4 + b.x)); return [b.x + Math.cos(g) * q, sobre(b.x + Math.cos(g) * q, b.z - Math.sin(g) * q, a), b.z - Math.sin(g) * q]; };
-    for (let i = 0; i < n; i++) K.dec.em(b.x, b.z).tri([b.x, sobre(b.x, b.z, a), b.z], p(i), p(i + 1), hex);
+  for (const b of BURACOS) for (const [f, hex, a, s, k0, k1] of [[1.2, tipoEm(b.x, b.z) === T.VIELA ? '#9c958a' : '#6a676e', 0.016, 0.1, 0.8, 0.95], [0.98, '#7d766c', 0.024, 0.2, 0.62, 0.86], [0.8, '#857460', 0.029, 0.22, 0.55, 0.8], [0.4, '#68777c', 0.033, 0.3, 0.72, 0.6]]) {
+    const n = 14, p = (i) => { const j = i % n, g = (j / n) * Math.PI * 2, q = b.r * f * (0.9 + s * (Math.sin(j * 2.4 + b.x) * 0.6 + Math.sin(j * 5.1 + b.z) * 0.4)); return [b.x + Math.cos(g) * q, sobre(b.x + Math.cos(g) * q, b.z - Math.sin(g) * q, a), b.z - Math.sin(g) * q]; }, m = K.dec.em(b.x, b.z);
+    for (let i = 0; i < n; i++) m.tri([b.x, sobre(b.x, b.z, a), b.z], p(i), p(i + 1), hex, k0, k1);
   }
   // lombadas listradas
   for (const l of LOMBADAS) {

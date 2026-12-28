@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA, LAGOA } from './mapa.js';
 import { Malha, nivelDeDetalhe } from './malha.js';
 import { SOL, LUZ, forcaDaSombra } from './luz.js';
+import { Sombras } from './sombra.js';
 import { reflexoDoCeu } from './texturas.js';
 import { limita, mistura, suave } from '../nucleo/util.js';
 
@@ -57,9 +58,8 @@ function texturaRuido(n = 256) {
 }
 
 const VERT = 'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position,1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }';
-const PERTO = 66, LONGE = { x: 420, z0: -250, z1: 180 };
 
-export function criaAmbiente(cena, r, cfg) {
+export function criaAmbiente(cena, r) {
   cena.fog = new THREE.Fog('#dfe3dc', 90, 640);
   const E = {}, u = { nuvem: { value: texturaRuido() }, sol: { value: SOL }, t: { value: 0 }, nevoa: { value: cena.fog.color }, noite: LUZ.noite, zen: { value: null }, meio: { value: null }, hor: { value: null }, halo: { value: null }, nuv: { value: null }, somb: { value: null } };
 
@@ -91,33 +91,8 @@ export function criaAmbiente(cena, r, cfg) {
 
   // ------------------------------------------------------------- luzes: a segunda só empresta o mapa de sombra da vila toda
   const hemi = new THREE.HemisphereLight('#fff', '#fff', 1); cena.add(hemi);
-  const luz = (tam, cx, near, far, bias, nb) => {
-    const l = new THREE.DirectionalLight('#fff', 0); l.castShadow = true; const s = l.shadow;
-    s.mapSize.set(cfg.sombra, cfg.sombra); s.autoUpdate = false; s.needsUpdate = true; Object.assign(s.camera, { left: -tam, right: tam, top: cx, bottom: -cx, near, far }); s.bias = bias; s.normalBias = nb; cena.add(l, l.target); return l;
-  };
-  const perto = luz(PERTO, PERTO, 20, 330, -0.0007, 0.06), longe = luz(1, 1, 100, 1300, -0.0012, 0.6);
-  const O = new THREE.Vector3(), X = new THREE.Vector3(), Yv = new THREE.Vector3(), W = new THREE.Matrix4(), solP = new THREE.Vector3(), solL = new THREE.Vector3(), centro = new THREE.Vector3(1e9, 0, 0); let tLonge = 0;
-  /** Encaixa o mapa grosso em volta da vila inteira, visto da direção do sol. */
-  function ajustaLonge() {
-    longe.position.copy(SOL).multiplyScalar(650).add(O.set(0, 0, -35)); longe.target.position.set(0, 0, -35); longe.updateMatrixWorld(); longe.target.updateMatrixWorld();
-    W.lookAt(longe.position, longe.target.position, Yv.set(0, 1, 0)).setPosition(longe.position); W.invert();
-    let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const x of [-LONGE.x, LONGE.x]) for (const z of [LONGE.z0, LONGE.z1]) for (const y of [0, 40]) { X.set(x, y, z).applyMatrix4(W); a = Math.min(a, X.x); b = Math.max(b, X.x); c = Math.min(c, X.y); d = Math.max(d, X.y); }
-    const s = longe.shadow; Object.assign(s.camera, { left: a, right: b, bottom: c, top: d }); s.camera.updateProjectionMatrix(); s.needsUpdate = true; solL.copy(SOL);
-  }
-  /** Desenha os mapas de sombra que venceram. Devolve true se algum mudou. */
-  function sombras(x, z, t) {
-    const vira = SOL.distanceToSquared(solP) > 0.00006, andou = Math.hypot(x - centro.x, z - centro.z) > 7;
-    if (vira || andou) {
-      // o mapa anda de texel em texel, senão a borda da sombra treme
-      const px = (PERTO * 2) / cfg.sombra; perto.position.copy(SOL).multiplyScalar(170); W.lookAt(perto.position, O.set(0, 0, 0), Yv.set(0, 1, 0)); X.setFromMatrixColumn(W, 0); Yv.setFromMatrixColumn(W, 1);
-      const y = Math.max(0, z < -58 && Math.abs(x) < 190 ? 12 : 2), cx = Math.round((x * X.x + y * X.y + z * X.z) / px) * px - (x * X.x + y * X.y + z * X.z), cy = Math.round((x * Yv.x + y * Yv.y + z * Yv.z) / px) * px - (x * Yv.x + y * Yv.y + z * Yv.z);
-      O.set(x, y, z).addScaledVector(X, cx).addScaledVector(Yv, cy); perto.target.position.copy(O); perto.position.add(O); centro.set(x, 0, z); solP.copy(SOL); perto.shadow.needsUpdate = true;
-    }
-    let tudo = false;
-    if (longe.shadow.needsUpdate || (SOL.distanceToSquared(solL) > 0.0028 && t - tLonge > 4)) { tLonge = t; ajustaLonge(); tudo = true; }
-    if (perto.shadow.needsUpdate || longe.shadow.needsUpdate) r.shadowMap.needsUpdate = true;
-    return tudo;
-  }
+  const luz = (bias, nb) => { const l = new THREE.DirectionalLight('#fff', 0); l.castShadow = true; Object.assign(l.shadow, { autoUpdate: false, needsUpdate: false, bias, normalBias: nb }); cena.add(l, l.target); return l; };
+  const perto = luz(-0.0007, 0.06), longe = luz(-0.0012, 0.6), sombra = new Sombras(r, perto, longe);
 
   // ------------------------------------------------------------- águas
   const agua = (geo, x, y, z, ordem, frag, op = {}) => { const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: VERT, fragmentShader: `varying vec3 w; uniform vec3 nevoa; ${CEU} ${frag}`, ...op })); m.position.set(x, y, z); m.renderOrder = ordem; m.updateMatrixWorld(); m.matrixAutoUpdate = false; cena.add(m); return m; };
@@ -161,22 +136,22 @@ export function criaAmbiente(cena, r, cfg) {
   const ob = new THREE.Object3D(); let quadro = 0;
 
   const amb = {
-    hora: -1, ceu, mar, luzes: { perto, longe, hemi }, dia: true, estado: E,
+    hora: -1, ceu, mar, sombra, luzes: { perto, longe, hemi }, dia: true, estado: E,
     /** Muda tudo o que depende da hora (0 a 24). */
     acerta(h) {
       this.hora = h; this.dia = poeSol(h); luzDaHora(h, E);
       u.zen.value = E.zen; u.meio.value = E.meio; u.hor.value = E.hor; u.halo.value = E.halo; u.nuv.value = E.nuv; u.somb.value = E.somb;
       cena.fog.color.copy(E.nev); LUZ.brilho.value.set(E.halo.r, E.halo.g, E.halo.b).multiplyScalar(this.dia ? 0.5 : 0.12); LUZ.noite.value = E.noite;
-      perto.color.copy(E.sol); perto.intensity = E.fs; longe.color.copy(E.sol); hemi.color.copy(E.alto); hemi.groundColor.copy(E.baixo); hemi.intensity = E.fh; r.toneMappingExposure = E.exp;
+      perto.position.copy(SOL).multiplyScalar(100); perto.color.copy(E.sol); perto.intensity = E.fs; longe.color.copy(E.sol); hemi.color.copy(E.alto); hemi.groundColor.copy(E.baixo); hemi.intensity = E.fh; r.toneMappingExposure = E.exp;
       // na troca do sol pela lua ninguém tem sombra: assim ela não pula de lado
       const troca = limita(Math.min(Math.abs(h - 5.4), Math.abs(h - 18.35)) / 0.45, 0, 1); perto.shadow.intensity = 0.94 * troca; perto.intensity *= 0.25 + 0.75 * troca; forcaDaSombra(troca * (this.dia ? 1 : 0.75));
       reflexoDoCeu.ceuAlto.value.copy(E.meio).lerp(E.zen, 0.25); reflexoDoCeu.ceuBaixo.value.copy(E.hor);
     },
     /** Antes de desenhar: céu acompanha a câmera, blocos longe somem, sombras vencidas são refeitas. */
-    atualiza(t, cam, foco, fator = 1) {
+    atualiza(t, cam, foco, Q) {
       const p = cam.position; ceu.position.set(p.x, 0, p.z); ceu.updateMatrixWorld(); u.t.value = t;
-      const tudo = sombras(foco.x, foco.z, t); if (tudo) nivelDeDetalhe(p.x, p.z, 1e6); else if (quadro++ % 6 === 0 || this.tudo) nivelDeDetalhe(p.x, p.z, fator); this.tudo = tudo;
-      pipas.visible = this.dia; if (!this.dia) return;
+      sombra.passo(foco.x, foco.z); if (quadro++ % 8 === 0) nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista);
+      pipas.visible = this.dia && p.z < 60; if (!pipas.visible) return;
       for (let i = 0; i < 6; i++) {
         ob.position.set(-85 + i * 33 + Math.sin(t * 0.5 + i * 2) * 5, 42 + (i % 3) * 6 + Math.sin(t * 0.8 + i) * 2.5, -120 - (i % 2) * 40 + Math.cos(t * 0.4 + i) * 4);
         ob.rotation.set(0.2, Math.sin(t * 0.6 + i) * 0.5, Math.sin(t * 1.6 + i * 1.3) * 0.35);

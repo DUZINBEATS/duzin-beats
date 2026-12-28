@@ -19,7 +19,7 @@ const LOJAS = {
   D2n: [L(12, { tipo: 'construcao', nome: 'CONSTRUÇÃO & CIA', sub: 'TIJOLO · AREIA · CIMENTO', fundo: '#d8622b', tinta: '#ffffff', parede: '#c9b99c', andares: 1 }), auto()],
   A1s: [auto(), recado('CONSERTA-SE\nPANELA'), auto(), L(10, { tipo: 'lan', nome: 'LAN HOUSE TURBO', fundo: '#1b1b2f', tinta: '#59f0c2', parede: '#b28ac0', brilho: '#8fffe0' })],
   D1n: [auto(), recado('ALUGO QUARTO'), auto()],
-  D1s: [{ w: 12 }, L(12, { tipo: 'roupa', nome: 'GARAGEM DA MODA', sub: 'CAMISA · BONÉ · TÊNIS', fundo: '#e0524d', tinta: '#ffffff', sombra: '#6b1512', parede: '#f4e7cf', toldo: ['#26252c', '#fbf1dc'], brilho: '#ffe0e0' }), auto()],
+  D1s: [{ w: 12 }, L(12, { tipo: 'roupa', nome: 'GARAGEM DA MODA', sub: 'CAMISA · BONÉ · TÊNIS', fundo: '#e0524d', tinta: '#ffffff', sombra: '#6b1512', parede: '#f4e7cf', toldo: ['#2f7f8c', '#fbf1dc'], brilho: '#ffe0e0' }), auto()],
 };
 export function quarteiroes() {
   for (const q of QUADRAS) if (q.uso === 'casas') {

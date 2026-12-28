@@ -10,24 +10,27 @@ const inicial = () => ({
   missoes: {}, // id -> { vezes, melhor }
   marcas: {}, // decisões de história, ex.: zeca: 'recusou'
   recordes: { grau: 0 },
-  opcoes: { som: true, vozes: true, sensibilidade: 1, grafico: 'auto' }, // grafico: auto | bonito | leve
+  opcoes: { som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false }, // grafico: auto | bonito | leve
 
   tempo: { dia: 1, hora: 8 }, // hora com fração: 8.5 = 8h30
-  corpo: { fome: 46, aperto: 34, cabeca: 58 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo
+  corpo: { fome: 46, aperto: 34, cabeca: 58, saude: 100, vicio: 0 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo | vicio 0 = limpo
+  saude: { receita: null, usos: [], barato: null, limpo: 0, caps: 0 }, // receita: { preco } | usos: horas em que usou | barato: efeito que está valendo
+  bolso: {}, // o que ele carrega: id -> quantidade (ver vida/saude.js e vida/balcoes.js)
   lacos: { mae: 70, amigos: 30, chefe: 0, amor: 0 },
   rumo: 0, // -100 vida errada ... 100 vida honesta
-  policia: { procurado: 0, prisoes: 0 },
+  policia: { procurado: 0, piso: 0, prisoes: 0, multas: 0, retrato: null, procura: null, motivos: {}, denuncia: 0 }, // piso = de onde a barra não baixa | procura: id do veículo que eles procuram
+  docs: { cnh: 0, tentativas: 0 }, // cnh: dia em que tirou (0 = não tem)
   garagem: { magrela: {} }, // id -> {} pago, ou { restam, parcela, atraso } no carnê
   usando: 'magrela', // último veículo meu que usei
   tanque: {}, dano: {}, // id do veículo -> combustível (0..1) e lataria amassada
-  gente: {}, // id -> { xp, numero, status, hoje } (ver vida/lacos.js)
+  gente: {}, // id -> { nivel, xp, num, dia } (ver vida/gente.js)
   carreira: { entregador: 0, bico: 0, empresario: 0, crime: 0 }, // experiência em cada caminho
   arma: null, porte: false, // arma: { legal } | porte: documento
   armario: ['camiseta-velha', 'bermuda-velha', 'chinelo'],
   visual: { corte: 'risquinho', tinta: 'natural', camisa: 'camiseta-velha', calca: 'bermuda-velha', pe: 'chinelo', cabeca: null, olhos: null, pescoco: null, pulso: null, ombro: null, tatuagens: [] },
   moradia: { onde: 'mae', minhas: [], atraso: 0 }, // onde: mae | rua | id de CASAS
   negocios: {}, // id -> { caixa, estoque, preco, gente, seguranca, vermelho }
-  celular: { conversas: {}, vistos: {}, destino: null },
+  celular: { conversas: {}, vistos: {}, destino: null, fotos: [], papel: 0 }, // conversas: id -> [{ eu, t, dia, hora }]
 });
 
 /** Completa um salvamento antigo com os campos que nasceram depois dele. */

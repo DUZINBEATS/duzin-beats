@@ -27,6 +27,9 @@ function junta(o, p, x, y, z, rx, ry, rz) {
   for (let r = 0; r < 12; r += 4) { const p0 = p[r], p1 = p[r + 1], p2 = p[r + 2]; o[r] = p0 * m0 + p1 * m4 + p2 * m8; o[r + 1] = p0 * m1 + p1 * m5 + p2 * m9; o[r + 2] = p0 * d + p1 * m6 + p2 * m10; o[r + 3] = p0 * x + p1 * y + p2 * z + p[r + 3]; }
   return o;
 }
+let gD = null, gBase = 0;
+/** Escreve um osso na ficha da pessoa, já descontando onde a junta fica no molde. */
+function grava(o, m, x, y, z, c = 1, s = 0) { const i = gBase + o * 12; for (let r = 0; r < 12; r += 4) { const a = m[r] * c - m[r + 1] * s, b = m[r] * s + m[r + 1] * c, g = m[r + 2]; gD[i + r] = a; gD[i + r + 1] = b; gD[i + r + 2] = g; gD[i + r + 3] = m[r + 3] - a * x - b * y - g * z; } }
 const k0 = new THREE.Color(), cores = new Map(), lin = (h) => { let c = cores.get(h); if (!c) { k0.set(h); cores.set(h, (c = [k0.r, k0.g, k0.b])); } return c; };
 /** O tom que a gente escolhe é o que se vê; a luz quente do jogo puxa para o laranja, então a tinta entra um pouco mais fria. */
 const tomDePele = (h) => { const c = lin(h), m = (c[0] + c[1] + c[2]) / 3; return [m + (c[0] - m) * 0.80, m + (c[1] - m) * 0.80 + 0.002, m + (c[2] - m) * 0.80]; };
@@ -223,7 +226,7 @@ export class Elenco {
     await lote(2, async (s) => { const p = (await pixels('gente-h' + s)).data; for (let c = 0; c < 4 && s * 4 + c < 6; c++) for (let y = 0, o = (s * 4 + c) * C; y < N; y++) for (let x = 0; x < N; x++, o += 4) { const a = (y * 2048 + c * N + x) * 4; cta[o] = p[a]; cta[o + 1] = p[a + 4194304]; cta[o + 3] = 255; } });
     this.u.relevos.value = camadas(rel, N); this.u.couros.value = camadas(cou, N); this.u.caras.value = camadas(car, N); this.u.cartas.value = camadas(cta, N);
     for (const nome in meta.pecas) for (let l = 0; l < meta.pecas[nome].lods; l++) this._monta(nome, l, meta.pecas[nome], v);
-    const h = (this.heroi = await carregaHeroi()); if (h) for (const nome in h.meta.pecas) for (let l = 0; l < h.meta.pecas[nome].lods; l++) this._monta(nome, l, h.meta.pecas[nome], h.v); this.pronto = true; return this;
+    await this.panos.prepara(async () => { await folga(); }); const h = (this.heroi = await carregaHeroi()); if (h) for (const nome in h.meta.pecas) for (let l = 0; l < h.meta.pecas[nome].lods; l++) this._monta(nome, l, h.meta.pecas[nome], h.v); this.pronto = true; return this;
   }
   _monta(nome, lod, i, v) {
     const k = `${nome}.${lod}.`, p = v[k + 'p'], n = p.length / 3, g = new THREE.InstancedBufferGeometry(), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), osso = new Uint8Array(n * 4), ex = new Uint8Array(n * 4), o = v[k + 'o'], e = v[k + 'e'], nn = v[k + 'n'], perna = PERNAS.has(nome.slice(0, -1)) ? 1 : 0, cam = i.camada < 0 ? 255 : i.camada; let tipos = 0;
@@ -247,7 +250,7 @@ export class Elenco {
   daquiPraLonge() { this.longe = true; }
   termina() {
     for (const p of this.pecas.values()) { p.o.visible = p.n > 0; p.g.instanceCount = p.n; if (p.n) { p.b.clearUpdateRanges(); p.b.addUpdateRange(0, p.n * p.passo); p.b.needsUpdate = true; } }
-    if (this.n) this.t.needsUpdate = true; this.contato.instanceMatrix.needsUpdate = true; this.panos.subiu();
+    if (this.n) this.t.needsUpdate = true; this.contato.instanceMatrix.needsUpdate = true;
   }
   /** Diz de quem são as próximas peças: onde cai a sombra e quanto detalhe merece. dist = até a câmera. */
   dono(d, x, z, dist = 99) { this.chao = pisa(d, x, z); this.dist = dist; return this; }
@@ -278,9 +281,8 @@ export class Elenco {
   }
 
   _ossos(l, raiz, p, k, f) {
-    const J = this.J, e = raiz.elements, B = J[0], D = this.d, base = l * LARG * 4, OX = SK.ombroX[f], Q0 = SK.quadril; // raiz vem por colunas
+    const J = this.J, e = raiz.elements, B = J[0], D = this.d, base = l * LARG * 4, poe = grava; gD = D; gBase = base; const OX = SK.ombroX[f], Q0 = SK.quadril; // raiz vem por colunas
     for (let r = 0; r < 3; r++) { B[r * 4] = e[r] * k; B[r * 4 + 1] = e[4 + r] * k; B[r * 4 + 2] = e[8 + r] * k; B[r * 4 + 3] = e[12 + r]; }
-    const poe = (o, m, x, y, z, c = 1, s = 0) => { const i = base + o * 12; for (let r = 0; r < 12; r += 4) { const a = m[r] * c - m[r + 1] * s, b = m[r] * s + m[r + 1] * c, g = m[r + 2]; D[i + r] = a; D[i + r + 1] = b; D[i + r + 2] = g; D[i + r + 3] = m[r + 3] - a * x - b * y - g * z; } };
     const H = junta(J[1], B, p.lado, Q0 - p.desce, 0, 0, p.quadY, p.quadZ), Q = junta(J[2], H, 0, 0, 0, p.quadX, 0, 0); poe(0, Q, 0, Q0, 0);
     const W = junta(J[3], Q, 0, SK.cintura - Q0, SK.z, p.tronco * 0.45, p.giro * 0.4 - p.quadY * 0.5, -p.quadZ * 0.65); poe(1, W, 0, SK.cintura, SK.z);
     const P = junta(J[4], W, 0, SK.peito - SK.cintura, 0, p.tronco * 0.55, p.giro * 0.6 - p.quadY * 0.5, -p.quadZ * 0.35); poe(2, P, 0, SK.peito, SK.z);

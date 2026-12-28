@@ -3,7 +3,6 @@
 import { sorteador, amortece, amorteceAng, limita, dist2d } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
 import { altura, QUADRAS, BECOS, CONDOMINIO } from '../mundo/mapa.js';
-import { CFG } from '../config.js';
 import { PERSONAGENS, EU } from './personagens.js';
 import { sorteia } from './tipos.js';
 import { andando, passada, falando, caido, vendendo, acenando, sentado, noCelular, bracosCruzados, dancando, maosAoAlto, ouvindo } from './poses.js';
@@ -41,7 +40,7 @@ function figurante(tipo) { let l = elencoDe.get(tipo); if (!l) elencoDe.set(tipo
 
 export class Pedestres {
   constructor(quantos = 38) {
-    this.gente = []; this.quantos = quantos; this.soltos = [];
+    this.gente = []; this.quantos = quantos; this.ve = 75; this.soltos = [];
     const poe = (this.poe = (o) => { const p = { tipo: 'anda', x: 0, z: 0, yaw: 0, vel: 0, fase: r.entre(0, 6), caido: 0, foge: 0, medo: 0, fx: 0, fz: 0, calado: r.entre(0, 6), ritmo: r.entre(1.05, 1.6), grupo: 'centro', v: null, t0: r.entre(0, 9), tom: 200, ...o }; p.v ??= figurante('trabalhador'); p.y = altura(p.x, p.z); this.gente.push(p); return p; });
     // feira: quem vende e quem compra
     for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.75) && !(s > 0 && k === 4)) poe({ tipo: 'vende', x: s * 4.75, z: -37 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', das: 6, ate: 17, v: sorteia('feirante', 60 + k * 2 + s) });
@@ -131,7 +130,7 @@ export class Pedestres {
   carinho(c = this.cao) { c.amigo = 60; }
 
   desenha(elenco, cam, t, falandoId) {
-    const cx = cam.position.x, cz = cam.position.z, fx = sin(cam.dirYaw), fz = cos(cam.dirYaw), ate = CFG.distPessoas * (elenco.sombraLigada ? 1 : 0.65), ve = (x, z) => { const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz; return d2 < ate * ate && (d2 < 25 || dx * fx + dz * fz > -1) ? Math.sqrt(d2) : -1; };
+    const cx = cam.position.x, cz = cam.position.z, fx = sin(cam.dirYaw), fz = cos(cam.dirYaw), ate = this.ve, ve = (x, z) => { const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz; return d2 < ate * ate && (d2 < 25 || dx * fx + dz * fz > -1) ? Math.sqrt(d2) : -1; };
     for (const c of this.caes) { const d = ve(c.x, c.z); if (d >= 0) { elenco.dono(c, c.x, c.z, d).mancha(c.x, c.y, c.z, 0.45, 0.85, c.yaw); elenco.cachorro(c.x, c.y, c.z, c.yaw, c.fase, c.vel, t, c.pelo, c.deita); } }
     const b = this.bola, db = ve(b.x, b.z); if (db >= 0) { elenco.dono(b, b.x, b.z, db).mancha(b.x, 0.14, b.z, 0.3, 0.3); elenco.bola(b.x, b.y, b.z, b.rx, b.ry); }
     const lista = (this._l ??= []); lista.length = 0; for (const p of this.gente) { if (p.fora) continue; const d = ve(p.x, p.z); if (d >= 0) { p.dc = d; lista.push(p); } } lista.sort((a, b) => a.dc - b.dc); let longe = false;

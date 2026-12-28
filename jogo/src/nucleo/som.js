@@ -58,14 +58,14 @@ export const som = {
     if (!ctx) return; const t = ctx.currentTime, abafa = dentro ? 0.3 : 1; let vol = 0, ar = 0, pneu = 0, ve = 0;
     if (v) {
       const vel = v.rapidez; ve = limita((vel - 5) / 26, 0, 1); if (v.motorizado && v.combustivel > 0) {
-        const moto = v.tipo === 'moto', giro = (motor.rpm = amortece(motor.rpm, v.rpm, 14, dt)), base = moto ? 21 + giro * 92 : 26 + giro * 128; motor.a.frequency.setTargetAtTime(base, t, 0.015); motor.b.frequency.setTargetAtTime(base * (moto ? 2 : 1.5), t, 0.015);
+        const moto = v.tipo === 'moto', giro = (motor.rpm = amortece(motor.rpm, v.rpm, 14, dt)), base = moto ? 21 + giro * 92 : 26 + giro * 128; motor.a.frequency.setTargetAtTime(base, t, 0.03); motor.b.frequency.setTargetAtTime(base * (moto ? 2 : 1.5), t, 0.03);
         motor.f.frequency.setTargetAtTime(420 + giro * 2300 + v.acelera * 900, t, 0.03); motor.corpo.frequency.setTargetAtTime(moto ? 210 + giro * 260 : 130 + giro * 160, t, 0.05); motor.arF.frequency.setTargetAtTime(500 + giro * 2600, t, 0.05); ar = 0.05 + giro * 0.22; vol = (0.07 + v.acelera * 0.07 + giro * 0.05) * (moto ? 1 : 0.8);
       }
       if (v.bike && vel > 1) { this._cat = (this._cat ?? 0) + dt * vel * 3.2; if (this._cat > 1) { this._cat %= 1; if (!v.acelera) estouro(0.012, 0.05, 5200, { tipo: 'highpass' }); } }
       pneu = v.solo?.[1] > 0.8 ? limita(v.derrapa * 1.6, 0, 1) : 0; canta.f.frequency.setTargetAtTime(860 + vel * 16 + pneu * 260, t, 0.05); vento.f.frequency.setTargetAtTime(300 + ve * 900, t, 0.1);
     }
     motor.g.gain.setTargetAtTime(vol, t, 0.05); motor.ar.gain.setTargetAtTime(ar, t, 0.05); canta.gain.setTargetAtTime(pneu * 0.24, t, 0.04); vento.gain.setTargetAtTime(ve * ve * 0.16, t, 0.1);
-    mar.gain.setTargetAtTime(limita(1 - distMar / 80, 0, 1) * (0.12 + 0.05 * Math.sin(t * 0.7)) * abafa, t, 0.2); sirene.gain.setTargetAtTime(distSirene == null ? 0 : limita(1 - distSirene / 130, 0, 1) * 0.085 * abafa, t, 0.05); sirene.o.frequency.setTargetAtTime(660 + 330 * abs(((t * 0.55) % 2) - 1), t, 0.02);
+    mar.gain.setTargetAtTime(limita(1 - distMar / 80, 0, 1) * (0.12 + 0.05 * Math.sin(t * 0.7)) * abafa, t, 0.2); sirene.gain.setTargetAtTime(distSirene == null ? 0 : limita(1 - distSirene / 130, 0, 1) * 0.085 * abafa, t, 0.05); sirene.o.frequency.setTargetAtTime(660 + 330 * abs(((t * 0.55) % 2) - 1), t, 0.04);
     vozes.gain.setTargetAtTime(gente * (0.05 + 0.018 * Math.sin(t * 2.3)) * abafa, t, 0.4); noiteS.gain.setTargetAtTime(noite * 0.007 * abafa, t, 0.6); tocaMusica();
     if (!noite && !dentro && random() < dt * 0.25) { const f = 2300 + random() * 1600; for (let k = 0, n = 2 + random() * 4; k < n; k++) nota('sine', f, k * 0.11, 0.07, 0.012, f * 1.25); }
   },

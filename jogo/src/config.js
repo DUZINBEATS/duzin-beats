@@ -28,15 +28,10 @@ export const CFG = {
   // Carga frágil: quanto cada tranco machuca o que está no baú (em % por unidade).
   carga: { tolerancia: 15, danoTranco: 5.5, danoGrau: 5, danoTombo: 22, danoBatida: 1.6 },
 
-  camera: { fov3: 58, fov1: 76, distPe: 3.7, distDentro: 2.3, distBike: 4.3, distMoto: 4.7, distCarro: 6.4 },
-
-  // Resolução dinâmica: baixa a nitidez quando o aparelho não acompanha.
-  video: { dprMax: 1.6, dprMin: 0.7, alvoMs: 20, sombra: 2048 },
-
-  distPessoas: 75,
+  camera: { fov3: 58, fov1: 76, distPe: 3.0, distDentro: 2.2, distBike: 3.6, distMoto: 4.0, distCarro: 5.6 },
 
   // Vida: quanto tempo real dura uma hora da vila, e em quantas horas a barriga ronca.
-  vida: { segPorHora: 28, horasFome: 15, horasAperto: 14 },
+  vida: { segPorHora: 60, horasFome: 40, horasAperto: 28 }, // um dia = 24 minutos; barriga cheia dura 40 minutos de jogo
 
   policia: {
     chama: 25, reforco: 65, // procurado que põe a 1ª e a 2ª viatura na rua

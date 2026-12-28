@@ -21,7 +21,7 @@ material(TX.TIJOLO, TIJOLO); material(TX.TELHA, TELHA, '#4b4a4f');
 material(TX.ASFALTO, '#5d5b63', '#504e56', '#6a676e');
 material(TX.CALCADA, '#bdb3a2', '#cbbfa9', '#d8ccb6', '#c4b698');
 material(TX.CONCRETO, CONCRETO, '#a99b86', '#8f877d', '#d9d2c4', '#d8d0c0', '#c9bfae', '#d6ccba', '#a9a499', '#d9d0c0', '#77737a', '#3a3535', '#b9b0a2', '#9c958a', '#878077');
-material(TX.GRAMA, '#6f9f45', '#7db04c', '#69a83f'); material(TX.TERRA, '#9a7b58', '#c08a55', '#a9835a'); material(TX.AREIA, '#f1d99b');
+material(TX.GRAMA, '#6f9f45', '#7db04c', '#69a83f'); material(TX.TERRA, '#9a7b58', '#c08a55', '#a9835a', '#857460'); material(TX.AREIA, '#f1d99b');
 material(TX.PEDRINHA, '#e6dcc6', '#5f9f8f', '#e0953a', '#8d8478', '#7d766c', '#9b9184');
 material(TX.PARALELO, '#8d857c', '#978e82'); material(TX.MURO, '#c9b897', '#a99c88');
 material(TX.FOLHA, VERDES, '#d0567f', '#e0a33a', '#7a5fb0', '#357a3a'); material(TX.MATA, '#5f9150', '#6d9c5a', '#7ba86b', '#6f9f7c', '#4f8246');

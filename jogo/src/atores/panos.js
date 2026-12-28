@@ -83,24 +83,26 @@ export const PANOS = {
 /** Tatuagens: funções extras chegam de tatuagens.js. */
 export const registra = (o) => Object.assign(PANOS, o);
 
-const N1 = 512, N2 = 1024, VAGAS = 15, VAGAS2 = 3;
+const N1 = 320, N2 = 1024, VAGAS2 = 3;
+/** Folha comum: todas as estampas já pintadas atrás da capa (320² chega de 2 m em diante). Folha grande: o que a câmera vê de perto. */
 export class Panos {
   constructor() {
     const faz = (n, k) => { const t = new THREE.DataArrayTexture(new Uint8Array(n * n * 4 * k).fill(128), n, n, k); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
-    this.t = faz(N1, VAGAS); this.h = faz(N2, VAGAS2); this.onde = new Map(); this.dono = [null]; this.donoH = []; this.uso = new Float64Array(VAGAS); this.usoH = new Float64Array(VAGAS2); this.q = 0; this.pintados = 0;
+    this.nomes = Object.keys(PANOS).filter((n) => !n.startsWith('tat')); this.camada = new Map(this.nomes.map((n, i) => [n, i + 1])); this.t = faz(N1, this.nomes.length + 1); this.h = faz(N2, VAGAS2); this.onde = new Map(); this.donoH = []; this.usoH = new Float64Array(VAGAS2); this.q = 0; this.pintados = 0;
   }
+  /** Pinta tudo, um pouco por vez para a barra da capa andar. */
+  async prepara(anda) { const l = this.nomes; for (let i = 0; i < l.length; i++) { this._pinta(PANOS[l[i]], this.t, N1, i + 1, l[i]); if (i % 6 === 5) await anda(i / l.length); } this.t.needsUpdate = true; }
   quadro() { this.q++; this.pintados = 0; }
-  /** Camada de um desenho (0 = nenhum). heroi = folha grande, para quem a câmera olha de perto. Tatuagem sem folha volta -1. */
+  /** Camada de um desenho (0 = nenhum). heroi = folha grande. Tatuagem sem folha volta -1. */
   pano(nome, heroi) {
-    if (nome == null) return heroi ? -1 : 0; const k = (heroi ? 'H' : '') + nome, tem = this.onde.get(k); if (tem !== undefined) { if (tem > 99) this.usoH[tem - 100] = this.q; else this.uso[tem] = this.q; return tem; }
-    const faz = PANOS[nome]; if (!faz || this.pintados > 2) return heroi ? -1 : 0; const uso = heroi ? this.usoH : this.uso; let i = heroi ? 0 : 1; for (let j = i; j < uso.length; j++) if (uso[j] < uso[i]) i = j; if (uso[i] === this.q) return heroi ? -1 : 0;
-    const dono = heroi ? this.donoH : this.dono; if (dono[i]) this.onde.delete(dono[i]); dono[i] = k; uso[i] = this.q; this.onde.set(k, heroi ? 100 + i : i); this._pinta(faz, heroi ? this.h : this.t, heroi ? N2 : N1, i, nome); this.pintados++; return heroi ? 100 + i : i;
+    if (nome == null) return heroi ? -1 : 0; if (!heroi) return this.camada.get(nome) ?? 0; const tem = this.onde.get(nome); if (tem !== undefined) { this.usoH[tem] = this.q; return 100 + tem; }
+    const faz = PANOS[nome], reserva = this.camada.get(nome) ?? -1; if (!faz || this.pintados > 2) return reserva; let i = 0; for (let j = 1; j < VAGAS2; j++) if (this.usoH[j] < this.usoH[i]) i = j; if (this.usoH[i] === this.q) return reserva;
+    if (this.donoH[i]) this.onde.delete(this.donoH[i]); this.donoH[i] = nome; this.usoH[i] = this.q; this.onde.set(nome, i); this._pinta(faz, this.h, N2, i, nome); this.h.addLayerUpdate(i); this.h.needsUpdate = true; this.pintados++; return 100 + i;
   }
   _pinta(faz, t, N, i, nome) {
-    const c = (this._c ??= document.createElement('canvas')); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), d = lapis(g, N); d.fundo(nome.startsWith('tat') ? '#ffffff' : N0); faz(d, N); g.setTransform(1, 0, 0, 1, 0, 0); if (!nome.startsWith('tat')) uso(g, N, 7, nome.length);
-    const p = g.getImageData(0, 0, N, N).data, L = N * 4, o = i * N * L, D = t.image.data; for (let y = 0; y < N; y++) D.set(p.subarray((N - 1 - y) * L, (N - y) * L), o + y * L); t.addLayerUpdate(i); t.needsUpdate = true;
+    const c = (this._c ??= document.createElement('canvas')); if (c.width !== N) c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), d = lapis(g, N); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, N, N); d.fundo(nome.startsWith('tat') ? '#ffffff' : N0); g.save(); faz(d, N); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); if (!nome.startsWith('tat')) uso(g, N, 7, nome.length);
+    const p = g.getImageData(0, 0, N, N).data, L = N * 4, o = i * N * L, D = t.image.data; for (let y = 0; y < N; y++) D.set(p.subarray((N - 1 - y) * L, (N - y) * L), o + y * L);
   }
   /** Joga fora um desenho que mudou (tatuagem nova). */
-  esquece(nome) { for (const k of [nome, 'H' + nome]) { const i = this.onde.get(k); if (i === undefined) continue; this.onde.delete(k); if (i > 99) this.donoH[i - 100] = null; else this.dono[i] = null; } }
-  subiu() {}
+  esquece(nome) { const i = this.onde.get(nome); if (i === undefined) return; this.onde.delete(nome); this.donoH[i] = null; }
 }

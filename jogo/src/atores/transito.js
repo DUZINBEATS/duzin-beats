@@ -39,6 +39,13 @@ const QUEM = {
   rico: [['curio', 5], ['guara', 4], ['tie', 0.6], ['beijaflor', 0.4], ['taxi', 1.6], ['drible', 0.6], ['ligeira', 2]],
   povo: [['tatu', 5], ['drible', 3.4], ['chalana', 2.6], ['curio', 3], ['onibus', 1.6], ['ligeira', 4], ['ligeira125', 2], ['taxi', 1], ['tatuFirma', 1]],
 };
+// rascunho do motorista que está dirigindo agora: x, z, seno, cosseno, meio comprimento, quanto conta a largura do outro, folga
+const V = new Float64Array(7), poca = []; let nPoca = 0;
+/** Tem algo no caminho? Guarda a menor folga em V[6] e diz se foi este que apertou. */
+function olha(x, z, raio) { const dx = x - V[0], dz = z - V[1], a = dx * V[2] + dz * V[3]; if (a <= 0 || a >= 28 || abs(dx * V[3] - dz * V[2]) >= 0.85 + raio * V[5]) return false; const f = a - V[4] - raio; if (f >= V[6]) return false; V[6] = f; return true; }
+const culpado = { x: 0, z: 0, r: 0 }, culpa = (x, z, r) => { culpado.x = x; culpado.z = z; culpado.r = r; return culpado; };
+/** Corpo que empurra: os objetos são reaproveitados de um quadro para o outro. */
+function movel(x, z, raio, vx, vz, dono) { const m = poca[nPoca] ?? (poca[nPoca] = { x: 0, z: 0, r: 0, vx: 0, vz: 0, dono: null }); nPoca++; m.x = x; m.z = z; m.r = raio; m.vx = vx; m.vz = vz; m.dono = dono; moveis.push(m); }
 const sorteiaPeso = (l) => { let t = r() * l.reduce((s, x) => s + x[1], 0); for (const [k, p] of l) if ((t -= p) < 0) return k; return l[0][0]; };
 const TAM = (M) => (M.tipo === 'carro' ? (M.malha === 'onibus' ? 5.4 : 2.15) : 1), M4 = new THREE.Matrix4(), T4 = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ');
 
@@ -46,7 +53,7 @@ export class Transito {
   constructor(quantos = 24) { this.carros = []; this.cruz = new Map(); this.quantos = quantos; this.pilotos = Array.from({ length: 8 }, (_, i) => { const v = sorteia(i % 3 ? 'trabalhador' : 'cria', 300 + i, i % 2 ? 'mototaxi' : undefined); if (!(i % 2)) v.mais = [...v.mais.filter((x) => !/bone|chapeu/.test(x.peca)), { peca: 'capacete', cor: ['#17181c', '#8c1a1f', '#d8d6d0', '#1f3f6b'][i >> 1], cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); this.garupas = [31, 32, 33].map((s) => { const v = sorteia('moca', s); v.mais = [{ peca: 'capacete', cor: '#b9527a', cor2: '#17181c', cor3: '#0c0c0e' }]; return v; }); }
 
   _cria(modelo) {
-    const M = MODELOS[modelo], c = { modelo, M, tipo: M.tipo === 'carro' ? 'carro' : 'moto', cor: M.cor, tam: TAM(M), x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, vel: 0, s: 0, giro: 0, esterco: 0, dx: 0, dz: 0, ix: 0, iz: 0, dyaw: 0, susto: 0, preso: 0, parado: 0, raiz: new THREE.Matrix4(), e: {}, seta: 0, freio: 0 };
+    const M = MODELOS[modelo], c = { modelo, M, tipo: M.tipo === 'carro' ? 'carro' : 'moto', cor: M.cor, tam: TAM(M), x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, vel: 0, s: 0, giro: 0, esterco: 0, dx: 0, dz: 0, ix: 0, iz: 0, dyaw: 0, susto: 0, preso: 0, parado: 0, raiz: new THREE.Matrix4(), e: { ...M.visual, cor: '', sujo: 0, esterco: 0, giroF: 0, giroT: 0, freio: 0, farol: 0, seta: 0, sirene: 0 }, seta: 0, freio: 0 };
     if (!/taxi|onibus|viatura|Firma/.test(modelo)) c.cor = r.item(CORES); c.max = M.malha === 'onibus' ? 8 : c.tipo === 'moto' ? r.entre(9.5, 13) : r.entre(8.4, 11.5); c.sujo = r.entre(0.12, 0.65); c.educado = r() < 0.55;
     if (c.tipo === 'moto') { c.piloto = r.item(this.pilotos); c.carona = r() < 0.22 ? r.item(this.garupas) : null; }
     c.levouBatida = (f, quem, nx = 0, nz = 0) => { const p = (c.tipo === 'moto' ? 1.1 : M.malha === 'onibus' ? 0.12 : 0.55) * min(f, 14); c.ix += nx * p; c.iz += nz * p; c.dyaw += limita((nx * cos(c.yaw) - nz * sin(c.yaw)) * f * 0.018, -0.35, 0.35); c.vel *= 0.35; c.susto = max(c.susto, 1.4 + f * 0.22); if (f > 2.4) eventos.emite('bateram', { quem: c, forca: f, x: c.x, z: c.z }); };
@@ -70,7 +77,7 @@ export class Transito {
 
   /** corpos: outros móveis que os motoristas respeitam: { x, z, raio, v?, yaw? }. */
   atualiza(dt, t, jogador, veiculos, cam, corpos = [], hora = 12) {
-    moveis.length = 0; const j = jogador.onde, quer = Math.round(this.quantos * (hora < 5 || hora > 22 ? 0.4 : hora < 7 ? 0.7 : 1));
+    moveis.length = 0; nPoca = 0; const j = jogador.onde, quer = Math.round(this.quantos * (hora < 5 || hora > 22 ? 0.4 : hora < 7 ? 0.7 : 1));
     if (this.carros.length < quer) { const rico = j.x > 145, c = this._cria(sorteiaPeso(rico ? QUEM.rico : QUEM.povo)); if (this._nasce(c, j, cam, !this.cheio)) this.carros.push(c); } else this.cheio = true;
     for (let q = this.carros.length - 1; q >= 0; q--) {
       const c = this.carros[q], dj = hypot(c.x - j.x, c.z - j.z); if (dj > 235) { this._larga(c); if (this.carros.length > quer || r() < 0.5) { this.carros.splice(q, 1); continue; } if (!this._nasce(c, j, cam)) { this.carros.splice(q, 1); continue; } }
@@ -81,20 +88,19 @@ export class Transito {
       const w = difAng(ya, c.yaw) / dt; c.esterco = amortece(c.esterco, c.vel > 0.4 ? limita((w * (c.M.fisica.entreEixos ?? 1.3)) / c.vel, -0.5, 0.5) : c.esterco, 8, dt); c.giro += (c.vel * dt) / (c.M.fisica.R ?? 0.3156);
       const e = c.tam * 0.6, sn = sin(c.yaw), cs = cos(c.yaw), perto = dj < 130; if (perto) { const hf = altura(c.x + sn * e, c.z + cs * e, c.tipo === 'moto'), ht = altura(c.x - sn * e, c.z - cs * e, c.tipo === 'moto'); c.y = amortece(c.y, (hf + ht) / 2, 18, dt); c.pitch = amortece(c.pitch, -atan2(hf - ht, e * 2), 12, dt); } else c.y = altura(c.x, c.z);
       c.roll = amortece(c.roll, c.tipo === 'moto' ? limita(-Math.atan((c.vel * w) / 9.8), -0.6, 0.6) : limita(-c.vel * w * 0.006, -0.05, 0.05) * -1, 7, dt); if (c.tipo === 'moto' && c.vel < 0.5) c.roll = amortece(c.roll, 0.07, 4, dt);
-      if (dj < 75) { const n = c.tam > 4 ? 5 : c.tam > 1.5 ? 3 : 1, raio = c.tam > 4 ? 1.28 : c.tam > 1.5 ? (c.M.fisica.raio ?? 0.84) + 0.06 : 0.42, vx = sn * c.vel + c.ix, vz = cs * c.vel + c.iz; for (let i = 0; i < n; i++) { const o = n === 1 ? 0 : -(c.tam - raio) + (2 * (c.tam - raio) * i) / (n - 1); moveis.push({ x: c.x + sn * o, z: c.z + cs * o, r: raio, vx, vz, dono: c }); } }
+      if (dj < 75) { const n = c.tam > 4 ? 5 : c.tam > 1.5 ? 3 : 1, raio = c.tam > 4 ? 1.28 : c.tam > 1.5 ? (c.M.fisica.raio ?? 0.84) + 0.06 : 0.42, vx = sn * c.vel + c.ix, vz = cs * c.vel + c.iz; for (let i = 0; i < n; i++) { const o = n === 1 ? 0 : -(c.tam - raio) + (2 * (c.tam - raio) * i) / (n - 1); movel(c.x + sn * o, c.z + cs * o, raio, vx, vz, c); } }
     }
     // veículos parados também são sólidos
-    for (const v of veiculos) if (v !== jogador.veiculo && !v.semCorpo && hypot(v.x - j.x, v.z - j.z) < 90) for (const o of v.tipo === 'moto' ? [0] : [-v.p.comprimento, 0, v.p.comprimento]) moveis.push({ x: v.x + sin(v.yaw) * o, z: v.z + cos(v.yaw) * o, r: v.tipo === 'moto' ? 0.36 : v.p.raio, vx: v.vx, vz: v.vz, dono: v });
+    for (const v of veiculos) if (v !== jogador.veiculo && !v.semCorpo && hypot(v.x - j.x, v.z - j.z) < 90) { const moto = v.tipo === 'moto', sn = sin(v.yaw), cs = cos(v.yaw); for (let k = moto ? 0 : -1; k <= (moto ? 0 : 1); k++) movel(v.x + sn * v.p.comprimento * k, v.z + cs * v.p.comprimento * k, moto ? 0.36 : v.p.raio, v.vx, v.vz, v); }
   }
 
   _dirige(c, dt, t, jogador, j, dj, veiculos, corpos) {
-    const cn = c.contorna, yb = cn ? ponto(c.f, c.s).yaw : c.yaw, sn = sin(yb), cs = cos(yb), f = c.f, resta = f.total - c.s, frente = c.tam; let folga = 99, largado = null, culpa = null;
-    const lx = c.x + (cn ? cs * (cn.lado - c.desvio) : 0), lz = c.z - (cn ? sn * (cn.lado - c.desvio) : 0); // quem está contornando olha pelo caminho que vai fazer
-    const olha = (x, z, raio) => { const dx = x - lx, dz = z - lz, a = dx * sn + dz * cs; if (a > 0 && a < 28 && abs(dx * cs - dz * sn) < 0.85 + raio * (c.tipo === 'moto' ? 0.7 : 1)) folga = min(folga, a - frente - raio); };
+    const cn = c.contorna, yb = cn ? ponto(c.f, c.s).yaw : c.yaw, sn = sin(yb), cs = cos(yb), f = c.f, resta = f.total - c.s; let largado = null, quem = null;
+    V[0] = c.x + (cn ? cs * (cn.lado - c.desvio) : 0); V[1] = c.z - (cn ? sn * (cn.lado - c.desvio) : 0); V[2] = sn; V[3] = cs; V[4] = c.tam; V[5] = c.tipo === 'moto' ? 0.7 : 1; V[6] = 99; // quem está contornando olha pelo caminho que vai fazer
     for (const o of this.carros) if (o !== c && abs(o.x - c.x) < 30 && abs(o.z - c.z) < 30 && !(o.espera !== undefined && o.espera === f.no)) { olha(o.x, o.z, 0.8); if (o.tam > 4) { olha(o.x + sin(o.yaw) * 4, o.z + cos(o.yaw) * 4, 1); olha(o.x - sin(o.yaw) * 4, o.z - cos(o.yaw) * 4, 1); } else { olha(o.x - sin(o.yaw) * o.tam * 0.7, o.z - cos(o.yaw) * o.tam * 0.7, 0.7); } }
-    if (dj < 34) { const a = folga, rj = j.tipo === 'carro' ? 1.5 : 0.55; olha(j.x, j.z, rj); if (folga < a) culpa = { x: j.x, z: j.z, r: rj }; const ve = j.v ?? j.vel ?? 0; if (abs(ve) > 1) for (const q of [0.4, 0.85]) olha(j.x + sin(j.yaw) * ve * q, j.z + cos(j.yaw) * ve * q, 0.45); }
-    for (const v of veiculos) if (v !== j && abs(v.x - c.x) < 28 && abs(v.z - c.z) < 28) { const a = folga; olha(v.x, v.z, v.tipo === 'carro' ? 1.6 : 0.6); if (folga < a) { largado = v; culpa = { x: v.x, z: v.z, r: v.tipo === 'carro' ? 1.6 : 0.6 }; } }
-    for (const o of corpos) if (abs(o.x - c.x) < 26 && abs(o.z - c.z) < 26) { const a = folga; olha(o.x, o.z, o.raio ?? 0.4); if (folga < a) culpa = { x: o.x, z: o.z, r: o.raio ?? 0.4 }; }
+    if (dj < 34) { const rj = j.tipo === 'carro' ? 1.5 : 0.55; if (olha(j.x, j.z, rj)) quem = culpa(j.x, j.z, rj); const ve = j.v ?? j.vel ?? 0; if (abs(ve) > 1) { const vx = sin(j.yaw) * ve, vz = cos(j.yaw) * ve; olha(j.x + vx * 0.4, j.z + vz * 0.4, 0.45); olha(j.x + vx * 0.85, j.z + vz * 0.85, 0.45); } }
+    for (const v of veiculos) if (v !== j && abs(v.x - c.x) < 28 && abs(v.z - c.z) < 28) { const rv = v.tipo === 'carro' ? 1.6 : 0.6; if (olha(v.x, v.z, rv)) { largado = v; quem = culpa(v.x, v.z, rv); } }
+    for (const o of corpos) if (abs(o.x - c.x) < 26 && abs(o.z - c.z) < 26) if (olha(o.x, o.z, o.raio ?? 0.4)) quem = culpa(o.x, o.z, o.raio ?? 0.4); const folga = V[6];
     // velocidade da rua, esquina, lombada, água
     let alvo = c.max * (f.morro ? 0.62 : f.larga ? 1.2 : 1) * (c.pressa ?? 1); if (!f.reta) alvo = min(alvo, f.v * (c.tipo === 'moto' ? 1.15 : c.tam > 4 ? 0.75 : 1));
     c.espera = undefined; if (f.reta) {
@@ -106,7 +112,7 @@ export class Transito {
     c.freio = (antes - c.vel) / dt > 1.2 || c.vel < 0.2 ? 1 : 0;
     // veículo largado no meio da rua: depois de um tempo o guincho leva
     c.travado = largado && c.vel < 0.4 ? (c.travado ?? 0) + dt : 0; if (c.travado > 14 && hypot(largado.x - jogador.x, largado.z - jogador.z) > 25) { c.travado = 0; eventos.emite('guincho', { veiculo: largado }); }
-    c.preso = c.vel < 0.4 && c.susto <= 0 && c.espera === undefined ? c.preso + dt : 0; if (c.preso > (c.pressa ? 1 : 3)) { c.preso = 0; if (dj < 16) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); if (culpa && !cn) this._contorna(c, culpa, resta); }
+    c.preso = c.vel < 0.4 && c.susto <= 0 && c.espera === undefined ? c.preso + dt : 0; if (c.preso > (c.pressa ? 1 : 3)) { c.preso = 0; if (dj < 16) eventos.emite('buzinaram', { x: c.x, z: c.z, quem: c }); if (quem && !cn) this._contorna(c, quem, resta); }
     if (cn) { if (cn.re > 0) { cn.re -= dt; c.vel = amortece(c.vel, -1.5, 5, dt); if (this.carros.some((o) => o !== c && this._atras(c, o))) cn.re = 0; } else { c.vel = min(c.vel, 3.4); cn.t += dt; if (c.s > cn.ate || cn.t > 9 || !f.reta) c.contorna = null; } }
     c.s = max(0, c.s + c.vel * dt); while (c.s >= c.f.total) { c.s -= c.f.total; if (c.f.reta) c.f = curva(c.f.a, c.f.b, c.prox); else { const n = c.f.no; c.f = faixa(c.f.a, c.f.b); this._escolhe(c); if (this.cruz.get(n) === c) this.cruz.delete(n); } }
   }
@@ -122,7 +128,7 @@ export class Transito {
   desenha(fr, elenco, cam, noite) {
     for (const c of this.carros) {
       const d = hypot(c.x - cam.position.x, c.z - cam.position.z); if (d > 230) continue; const chao = d < 70 ? pisa(c, c.x, c.z) : null;
-      c.raiz.makeRotationFromEuler(E.set(c.pitch, c.yaw, c.roll)).setPosition(c.x, c.y, c.z); Object.assign(c.e, c.M.visual, { cor: c.cor, sujo: c.sujo, esterco: c.esterco, giroF: c.giro, giroT: c.giro, freio: c.freio, farol: noite ? 1 : 0, seta: c.seta, sirene: c.sirene ?? 0 });
+      c.raiz.makeRotationFromEuler(E.set(c.pitch, c.yaw, c.roll)).setPosition(c.x, c.y, c.z); const e = c.e; e.cor = c.cor; e.sujo = c.sujo; e.esterco = c.esterco; e.giroF = e.giroT = c.giro; e.freio = c.freio; e.farol = noite ? 1 : 0; e.seta = c.seta; e.sirene = c.sirene ?? 0;
       if (d < 60) elenco.mancha(c.x, altura(c.x, c.z), c.z, c.tipo === 'moto' ? 0.75 : c.tam > 4 ? 3.2 : 2.3, c.tam * 2.1, c.yaw, c.pitch); fr.poe(c.M.malha, c.raiz, c.e, d, chao); for (const x of c.M.extras ?? []) fr.poe(x, c.raiz, c.e, d, null);
       if (c.piloto && d < 80) { const m = c.M; elenco.dono(c, c.x, c.z, d); elenco.pessoa(M4.multiplyMatrices(c.raiz, T4.makeTranslation(0, m.piloto.y, m.piloto.z)), c.piloto, montado(m, { esterco: c.esterco, roll: c.roll })); if (c.carona && d < 45) elenco.pessoa(M4.multiplyMatrices(c.raiz, T4.makeTranslation(0, m.garupa.y, m.garupa.z)), c.carona, garupa()); }
     }

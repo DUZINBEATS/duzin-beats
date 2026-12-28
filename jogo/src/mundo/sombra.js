@@ -1,0 +1,63 @@
+// Sombra do sol, feita aos poucos. O cenário não anda: o mapa só vence quando o sol gira ou o jogador se afasta.
+// Refazer tudo num quadro só dava tranco; então o próximo mapa é desenhado escondido, um pedaço por quadro,
+// e entra no lugar do outro quando fica pronto. `perto` é nítido e segue o jogador; `longe` cobre a vila toda.
+import * as THREE from 'three';
+import { SOL } from './luz.js';
+import { pedacos } from './malha.js';
+
+const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), CIMA = new THREE.Vector3(0, 1, 0), VILA = { x: 420, z0: -250, z1: 180, meio: -35 };
+const MEIO = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+
+function alvo(n) {
+  const t = new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, stencilBuffer: false }), d = (t.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedShortType));
+  d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return { t, m: new THREE.Matrix4(), sol: new THREE.Vector3(), x: 1e9, z: 1e9 };
+}
+
+/** Um mapa na tela e outro no forno. */
+class Mapa {
+  constructor(r, luz, n) { this.r = r; this.luz = luz; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000); this.cam.matrixAutoUpdate = false; this.fila = []; this.i = -1; this.n = 0; this.tamanho(n); }
+  tamanho(n) { if (this.n === n) return; this.n = n; for (const a of [this.a, this.b]) a?.t.dispose(); this.a = alvo(n); this.b = alvo(n); this.i = -1; this.luz.shadow.mapSize.set(n, n); this.luz.shadow.map = this.a.t; for (const q of [this.a, this.b]) { this.r.setRenderTarget(q.t); this.r.clear(true, true, false); } this.r.setRenderTarget(null); }
+  get noForno() { return this.i >= 0; }
+  /** Prepara o próximo: de onde o sol está agora, olhando para (x, y, z), com meia largura `larg` (ou a vila inteira). */
+  comeca(x, y, z, larg, S) {
+    const c = this.cam, q = this.b; Z.copy(SOL); X.crossVectors(CIMA, Z).normalize(); Y.crossVectors(Z, X); q.x = x; q.z = z; q.sol.copy(SOL);
+    if (larg) { // anda de texel em texel, senão a borda da sombra treme
+      const px = (larg * 2) / this.n; O.set(x, y, z); const a = O.dot(X), b = O.dot(Y); O.addScaledVector(X, Math.round(a / px) * px - a).addScaledVector(Y, Math.round(b / px) * px - b); O.addScaledVector(Z, 170); c.left = c.bottom = -larg; c.right = c.top = larg; c.near = 20; c.far = 330;
+    } else {
+      O.set(0, 0, VILA.meio).addScaledVector(Z, 650); let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (const px of [-VILA.x, VILA.x]) for (const pz of [VILA.z0, VILA.z1]) for (const py of [0, 40]) { const u = (px - O.x) * X.x + (py - O.y) * X.y + (pz - O.z) * X.z, v = (px - O.x) * Y.x + (py - O.y) * Y.y + (pz - O.z) * Y.z; a = Math.min(a, u); b = Math.max(b, u); d = Math.min(d, v); e = Math.max(e, v); }
+      c.left = a; c.right = b; c.bottom = d; c.top = e; c.near = 100; c.far = 1300;
+    }
+    c.matrix.makeBasis(X, Y, Z).setPosition(O); c.matrixWorld.copy(c.matrix); c.matrixWorldInverse.copy(c.matrix).invert(); c.updateProjectionMatrix(); M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); q.m.multiplyMatrices(MEIO, M); S.fr.setFromProjectionMatrix(M);
+    this.fila.length = 0; for (const o of S.quem) if (S.fr.intersectsSphere(o.geometry.boundingSphere)) this.fila.push(o); this.i = 0;
+  }
+  /** Desenha até `tri` triângulos do próximo mapa. Devolve true quando ele ficou pronto e entrou em cena. */
+  anda(r, S, tri) {
+    const F = this.fila, de = this.i; let k = de, soma = 0; while (k < F.length && (k === de || soma + F[k].geometry.index.count / 3 <= tri)) { F[k].visible = true; soma += F[k].geometry.index.count / 3; k++; }
+    r.setRenderTarget(this.b.t); r.autoClear = false; if (de === 0) r.clear(true, true, false); r.render(S.cena, this.cam); r.setRenderTarget(null); r.autoClear = true; for (let i = de; i < k; i++) F[i].visible = false; this.i = k;
+    if (k < F.length) return false; const q = this.b; this.b = this.a; this.a = q; this.i = -1; this.luz.shadow.map = q.t; this.luz.shadow.matrix.copy(q.m); return true;
+  }
+}
+
+/** Por qualidade: tamanho dos mapas, meia largura do de perto e quantos triângulos por quadro. */
+const JEITO = [{ perto: 16, larg: 0, longe: 1024, tri: 9e3 }, { perto: 1024, larg: 46, longe: 1536, tri: 16e3 }, { perto: 2048, larg: 66, longe: 2048, tri: 24e3 }];
+
+export class Sombras {
+  constructor(r, perto, longe) {
+    this.r = r; this.cena = new THREE.Scene(); this.cena.matrixWorldAutoUpdate = false; this.quem = []; this.fr = new THREE.Frustum(); this.J = JEITO[2];
+    const m = new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', side: THREE.BackSide, colorWrite: false });
+    for (const p of pedacos) if (p.o.castShadow) { const o = new THREE.Mesh(p.o.geometry, m); o.matrixAutoUpdate = false; o.matrixWorldAutoUpdate = false; o.visible = false; o.frustumCulled = false; this.cena.add(o); this.quem.push(o); }
+    this.perto = new Mapa(r, perto, this.J.perto); this.longe = new Mapa(r, longe, this.J.longe);
+  }
+  qualidade(q) { this.J = JEITO[q]; this.perto.tamanho(this.J.perto); this.longe.tamanho(this.J.longe); this.refaz(); }
+  _comecaPerto(x, z) { this.perto.comeca(x, Math.max(0, z < -58 && Math.abs(x) < 190 ? 12 : 2), z, this.J.larg, this); }
+  /** Faz tudo de uma vez. Só atrás da capa, da cortina ou quando a placa de vídeo perdeu a memória. */
+  refaz(x = this.x ?? 0, z = this.z ?? 0) { this.longe.comeca(0, 0, 0, 0, this); this.longe.anda(this.r, this, 1e9); if (this.J.larg) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); } }
+  /** Um passinho por quadro. x, z = onde o jogador está. Devolve quantos mapas estão no forno. */
+  passo(x, z) {
+    this.x = x; this.z = z; const { perto: P, longe: L, J, r } = this;
+    if (P.noForno) P.anda(r, this, J.tri); else if (L.noForno && !(J.larg && this._venceu(x, z))) L.anda(r, this, J.tri);
+    else if (J.larg && this._venceu(x, z)) this._comecaPerto(x, z); else if (L.a.sol.distanceToSquared(SOL) > 0.0016) L.comeca(0, 0, 0, 0, this);
+  }
+  /** O mapa de perto venceu? Quem dá um salto (acordar, viajar) refaz na hora. */
+  _venceu(x, z) { const a = this.perto.a, d = Math.hypot(x - a.x, z - a.z); if (d > this.J.larg * 0.6) { this._comecaPerto(x, z); this.perto.anda(this.r, this, 1e9); return false; } return d > 9 || a.sol.distanceToSquared(SOL) > 0.00005; }
+}

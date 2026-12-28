@@ -15,6 +15,7 @@ export const LUZ = {
   mapaAlt: { value: vazio() }, // altura do chão
   mapaEsc: { value: new THREE.Vector4(1 / (MUNDO.x1 - MUNDO.x0), 1 / (MUNDO.z1 - MUNDO.z0), -MUNDO.x0 / (MUNDO.x1 - MUNDO.x0), -MUNDO.z0 / (MUNDO.z1 - MUNDO.z0)) },
   noite: { value: 0 }, // 0 = dia, 1 = postes acesos
+  qual: { value: 2 }, // qualidade: 0 leve, 1 médio, 2 bonito. Muda na hora, sem refazer shader
   solDir: { value: SOL }, brilho: { value: new THREE.Vector3() }, // cor que a neblina ganha na direção do sol
   farolP: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, farolD: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, 1)) },
   dentro: { value: new THREE.Vector4(1e6, 1e6, 1e6, 1e6) }, luzDentro: { value: new THREE.Vector3() }, // cômodo onde o jogador está
@@ -49,14 +50,14 @@ export function ilumina(m, { compacta = false, vertice, fragmento, uniforms, cha
     if (compacta) v = v.replace('#include <color_vertex>', '#include <color_vertex>\nvTx = floor(color.a*255. + .5); vColor = vec4(color.rgb*color.rgb, 1.);');
     let f = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D mapaLuz; uniform vec4 mapaEsc, farolP[4], dentro; uniform vec3 farolD[4], brilho, solDir, luzDentro; uniform float noite;
+        uniform sampler2D mapaLuz; uniform vec4 mapaEsc, farolP[4], dentro; uniform vec3 farolD[4], brilho, solDir, luzDentro; uniform float noite, qual;
         varying vec3 vMundo; varying float vAlt; ${compacta ? 'flat varying float vTx; flat varying vec3 vCanto;' : ''}`)
       .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
         #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
         float sombraDoSol() { // perto: mapa nítido que acompanha o jogador; longe: mapa grosso da vila toda
-          vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(a.xy - .5)*2.; float k = smoothstep(.82, .97, max(q.x, q.y)), s = 1.;
+          vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(a.xy - .5)*2.; float k = qual < .5 ? 1. : smoothstep(.84, .98, max(q.x, q.y)), s = 1.;
           DirectionalLightShadow p = directionalLightShadows[0];
-          if (k < 1.) s = getShadow(directionalShadowMap[0], p.shadowMapSize, 1., p.shadowBias, p.shadowRadius, vDirectionalShadowCoord[0]);
+          if (k < 1.) { if (qual > 1.5) s = getShadow(directionalShadowMap[0], p.shadowMapSize, 1., p.shadowBias, p.shadowRadius, vDirectionalShadowCoord[0]); else if (a.z <= 1.) s = texture(directionalShadowMap[0], vec3(a.xy, a.z + p.shadowBias)); }
           if (k > 0. && b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) s = mix(s, texture(directionalShadowMap[1], vec3(b.xy, b.z + directionalLightShadows[1].shadowBias)), k);
           return mix(1., s, p.shadowIntensity);
         }
@@ -182,49 +183,6 @@ export function pisa(dono, x, z) {
 const FORCA = { value: 1 }; export { FORCA as FORCA_SOMBRA };
 /** 0 = sol fraco demais para fazer sombra (anoitecendo, nublado). */
 export const forcaDaSombra = (f) => { FORCA.value = f; };
-const VERT = `uniform vec3 sol; varying float vF;
-#ifdef POR_INSTANCIA
-  attribute vec4 chaoI;
-#else
-  uniform vec4 chao;
-#endif
-void main(){
-  vec4 p = vec4(position, 1.); vec4 c;
-  #ifdef USE_INSTANCING
-    p = instanceMatrix * p;
-  #endif
-  #ifdef POR_INSTANCIA
-    c = chaoI;
-  #else
-    c = chao;
-  #endif
-  p = modelMatrix * p;
-  float t = max(0., (p.y - c.x - c.y*(p.z - c.z)) / (sol.y - c.y*sol.z));
-  p.xyz -= sol * t; p.y += .035; vF = c.w;
-  gl_Position = projectionMatrix * viewMatrix * p;
-}`;
-/** Achata a própria malha no chão, na direção do sol. O estêncil evita escurecer duas vezes. */
-export function materialSombra(porInstancia) {
-  const m = new THREE.ShaderMaterial({
-    uniforms: { sol: { value: SOL }, chao: { value: new THREE.Vector4() }, forca: FORCA }, defines: porInstancia ? { POR_INSTANCIA: 1 } : {},
-    vertexShader: VERT, fragmentShader: 'uniform float forca; varying float vF; void main(){ if (vF*forca < .02) discard; gl_FragColor = vec4(.05,.035,.09, .5*vF*forca); }',
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-  });
-  Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
-  return m;
-}
-const porObjeto = materialSombra(false);
-export const sombras = { ligadas: true };
-/** Dá sombra projetada a uma malha comum. dono.chao é um array preenchido por planoDoChao. */
-export function daSombra(malha, dono) {
-  const s = new THREE.Mesh(malha.geometry, porObjeto);
-  s.renderOrder = 1; s.frustumCulled = false; s.userData.sombra = true;
-  s.onBeforeRender = () => { porObjeto.uniforms.chao.value.fromArray(dono.chao); porObjeto.uniformsNeedUpdate = true; };
-  (dono.sombras ??= []).push(s); malha.add(s); return s;
-}
-/** Liga a sombra só de quem está perto (e só no gráfico bonito). */
-export function mostraSombra(dono, perto) { const v = perto && sombras.ligadas && dono.chao[3] > 0.02; for (const s of dono.sombras) s.visible = v; }
-
 // ---------------------------------------------------------------- clarões: poste, farol, giroflex
 /** Bolinhas de luz viradas para a câmera, somadas à imagem. Fixas (postes) ou refeitas a cada quadro (carros). */
 export class Clarao {

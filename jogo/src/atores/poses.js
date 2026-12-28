@@ -23,8 +23,8 @@ function sola(cx, jl, pe) {
 }
 const assenta = (extra = 0) => { const pE = pose.peE ?? -(pose.cxE + pose.jlE), pD = pose.peD ?? -(pose.cxD + pose.jlD); pose.desce = 0.95 + min(sola(pose.cxE, pose.jlE, pE), sola(pose.cxD, pose.jlD, pD)) - extra; };
 
-export function andando(fase, vel, t = 0, { ginga = 1, manco = 0 } = {}) {
-  limpa();
+export function andando(fase, vel, t = 0, op) {
+  limpa(); const ginga = op?.ginga ?? 1, manco = op?.manco ?? 0;
   if (vel < 0.15) { // parado: respira, troca o peso de perna, olha em volta
     const s = sin(t * 1.7), k = sin(t * 0.23) > 0 ? 1 : -1, q = min(1, abs(sin(t * 0.23)) * 3.5) * k;
     pose.tronco = 0.015 + 0.012 * s; pose.quadZ = 0.035 * q; pose.lado = 0.018 * q; pose.quadY = 0.05 * q; pose.giro = -0.05 * q;
@@ -33,8 +33,8 @@ export function andando(fase, vel, t = 0, { ginga = 1, manco = 0 } = {}) {
     pose.cabY = sin(t * 0.47) * 0.28 + sin(t * 0.19) * 0.16; pose.cabX = 0.02 * s; assenta(); return pose;
   }
   const r = lim((vel - 2.4) / 2.6, 0, 1), A = mist(lim(0.62 + vel * 0.3, 0.7, 1.32), 1.72, r), f = fase % VOLTA;
-  for (const [E, o] of [[1, 0], [0, PI]]) {
-    const q = f + o, flex = (0.05 + 0.12 * r + 0.4 * cos(q) - 0.055 * cos(2 * q)) * A * (E ? 1 : 1 - manco * 0.5);
+  for (let E = 1; E >= 0; E--) {
+    const q = E ? f : f + PI, flex = (0.05 + 0.12 * r + 0.4 * cos(q) - 0.055 * cos(2 * q)) * A * (E ? 1 : 1 - manco * 0.5);
     const jl = 0.07 + mist(0.17, 0.42, r) * sobe(q, 0.75, 0.55) + mist(1.0, 1.62, r) * sobe(q, mist(4.5, 4.35, r), 0.98) + 0.1 * r, cx = -flex - jl * 0.12 * r;
     const mundo = -mist(0.3, 0.1, r) * sobe(q, 0, 0.42) + mist(0.86, 1.05, r) * sobe(q, mist(3.72, 3.3, r), 0.66), pe = lim(mundo - (cx + jl), -0.6, 0.85);
     const om = (mist(0.34, 0.78, r) * cos(q) - 0.04) * min(1.15, A), cot = -mist(0.24, 1.5, r) - mist(0.2, 0.25, r) * max(0, -cos(q));

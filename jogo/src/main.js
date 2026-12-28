@@ -30,17 +30,17 @@ async function monta() {
   barra.style.width = '0'; b.disabled = false; troca(rot, estado.marcas.acordou ? 'Continuar' : 'Jogar'); b.addEventListener('click', () => { som.liga(); som.clique(); if (entrada.toque) telaCheia(); jogo.comeca(); }); b.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { entrada.toque = true; controles(); } });
   const rotSom = () => troca($('p-som'), 'Som: ' + (estado.opcoes.som ? 'ligado' : 'desligado')), NOMES = { auto: 'automático', bonito: 'bonito', leve: 'leve' }, rotGraf = () => troca($('p-grafico'), 'Gráfico: ' + NOMES[estado.opcoes.grafico]); rotSom(); rotGraf();
   $('p-continua').onclick = () => jogo.pausa(false); $('p-moto').onclick = () => { jogo.pausa(false); jogo.hud.aviso(jogo.chama(), 3); }; $('p-som').onclick = () => { som.alterna(); salva(); rotSom(); };
-  $('p-grafico').onclick = () => { const l = Object.keys(NOMES); estado.opcoes.grafico = l[(l.indexOf(estado.opcoes.grafico) + 1) % 3]; salva(); rotGraf(); jogo.ajustaGrafico(); jogo.desenha(0); }; $('p-tela').onclick = telaCheia; $('p-sens').value = estado.opcoes.sensibilidade; $('p-sens').oninput = (e) => { estado.opcoes.sensibilidade = +e.target.value; salva(); };
+  $('p-grafico').onclick = () => { const l = Object.keys(NOMES); estado.opcoes.grafico = l[(l.indexOf(estado.opcoes.grafico) + 1) % 3]; salva(); rotGraf(); jogo.ritmo.prende(estado.opcoes.grafico); jogo.desenha(0); }; const rotQps = () => { troca($('p-qps'), 'Mostrar FPS: ' + (estado.opcoes.qps ? 'sim' : 'não')); mostra($('qps'), estado.opcoes.qps); }; rotQps(); $('p-qps').onclick = () => { estado.opcoes.qps = !estado.opcoes.qps; salva(); rotQps(); }; $('p-tela').onclick = telaCheia; $('p-sens').value = estado.opcoes.sensibilidade; $('p-sens').oninput = (e) => { estado.opcoes.sensibilidade = +e.target.value; salva(); };
   $('p-credito').onclick = () => { jogo.pausa(false); jogo.folha('Créditos', CREDITOS.map(([a, t]) => cria('section', [cria('h3', a), cria('p', t)]))); };
   let certeza = 0; $('p-zera').onclick = (e) => { if (Date.now() - certeza < 4000) jogo.zera(); else { certeza = Date.now(); troca(e.target, 'Toque de novo para apagar o progresso'); setTimeout(() => troca(e.target, 'Recomeçar a história'), 4000); } };
 
   addEventListener('resize', () => jogo.redimensiona()); document.addEventListener('visibilitychange', () => { if (document.hidden && jogo.estadoJogo === 'jogo') jogo.pausa(true); }); addEventListener('pagehide', () => jogo.estadoJogo !== 'capa' && jogo.lembra());
-  $('palco').addEventListener('webglcontextlost', (e) => { e.preventDefault(); jogo.pausa(true); }); $('palco').addEventListener('webglcontextrestored', () => { const { perto, longe } = jogo.ambiente.luzes; perto.shadow.needsUpdate = longe.shadow.needsUpdate = true; jogo.r.shadowMap.needsUpdate = true; });
+  $('palco').addEventListener('webglcontextlost', (e) => { e.preventDefault(); jogo.pausa(true); }); $('palco').addEventListener('webglcontextrestored', () => { jogo.ambiente.sombra.refaz(); });
 
-  let ant = performance.now(); jogo.r.setAnimationLoop((agora) => {
-    const ms = agora - ant; ant = agora; if (jogo.manual) return; // os testes assumem o relógio
-    if (entrada.pulso('pausa')) jogo.pausa(); const dt = Math.min(0.1, ms / 1000); jogo._ritmo(ms); if (jogo.estadoJogo === 'pausa') { entrada.fimDoQuadro(); return; }
-    if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else { jogo.t += dt; jogo.transito.atualiza(dt, jogo.t, jogo.jogador, jogo.veiculos, jogo.camera, [], jogo.corpo.hora); jogo.pedestres.atualiza(dt, jogo.t, jogo.jogador, jogo.camera, jogo.corpo.hora); } jogo.desenha(dt);
+  const R = jogo.ritmo, sinal = $('qps'); jogo.r.setAnimationLoop((agora) => {
+    if (jogo.manual) { R.ult = 0; return; } // os testes assumem o relógio
+    if (entrada.pulso('pausa')) jogo.pausa(); if (jogo.estadoJogo === 'pausa') { R.escuta(agora); entrada.fimDoQuadro(); return; }
+    const dt = R.bate(agora); if (!dt) return; if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); if (estado.opcoes.qps && R.quadros % 20 === 0) troca(sinal, R.rotulo);
   });
 }
 monta();

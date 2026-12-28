@@ -103,14 +103,9 @@ const comuns = { atlas: { value: null }, ceuAlto: { value: new THREE.Color('#5fb
 /** O que o vidro reflete, conforme a hora. */
 export const reflexoDoCeu = comuns;
 
-const todos = [];
-/** Gráfico leve: sem relevo nem segunda leitura de textura. Troca com o jogo rodando. */
-export function cenarioLeve(sim) { for (const m of todos) { m.defines = sim ? { LEVE: 1 } : {}; m.needsUpdate = true; } }
-
 export function materialCenario(op = {}) {
   comuns.atlas.value ??= geraAtlas();
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...op });
-  todos.push(m);
   return ilumina(m, {
     compacta: true, chave: 'cenario', uniforms: comuns,
     fragmento: (f) => f
@@ -129,15 +124,10 @@ export function materialCenario(op = {}) {
         else { T = vec3(sign(fn.z),0.,0.); B = vec3(0.,1.,0.); }
         vec4 tex = texture(atlas, vec3(vec2(dot(vMundo, T), dot(vMundo, B)) / METROS[kt], float(kt)));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.40,.365,.32), tex.a) * tex.r * 2.;
-        #ifndef LEVE
-          float largo = texture(atlas, vec3(vMundo.xz*.019 + vMundo.y*.031, ${TX.CONCRETO}.)).r * 2.; // manchas grandes quebram a repetição
-          diffuseColor.rgb *= mix(1., largo, .75);
-        #endif
+        if (qual > .5) { float largo = texture(atlas, vec3(vMundo.xz*.019 + vMundo.y*.031, ${TX.CONCRETO}.)).r * 2.; diffuseColor.rgb *= mix(1., largo, .75); } // manchas grandes quebram a repetição
         if (kx >= ${VITRINE}) totalEmissiveRadiance += diffuseColor.rgb * noite * (kx == ${LAMPADA} ? 3.4 : .85);`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-        #ifndef LEVE
-          { vec2 r = (tex.gb * 2. - 1.) * RELEVO[kt]; normal = normalize(normal + (viewMatrix * vec4(T*r.x + B*r.y, 0.)).xyz); }
-        #endif`)
+        if (qual > .5) { vec2 r = (tex.gb * 2. - 1.) * RELEVO[kt]; normal = normalize(normal + (viewMatrix * vec4(T*r.x + B*r.y, 0.)).xyz); }`)
       .replace('#include <opaque_fragment>', `
         if (kt == ${TX.VIDRO}) { // vidro devolve o céu; de noite, algumas janelas têm gente em casa
           vec3 V = normalize(vViewPosition), R = inverseTransformDirection(reflect(-V, normal), viewMatrix);

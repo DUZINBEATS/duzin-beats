@@ -73,13 +73,14 @@ export class Malha {
     // os dois triângulos terminam no vértice a: assim o quadro inteiro tem a mesma "origem" no shader (janela acesa à noite)
     this.face(i + 1, i + 2, i); this.face(i + 2, i + 3, i);
   }
-  tri(a, b, c, hex, f = 1) {
+  /** f = claridade no vértice a; g = nos outros dois. */
+  tri(a, b, c, hex, f = 1, g = f) {
     const k = typeof hex === 'string' ? cor(hex) : hex;
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
     const i = this.vert(a[0], a[1], a[2], nx, ny, nz, k, f);
-    this.vert(b[0], b[1], b[2], nx, ny, nz, k, f); this.vert(c[0], c[1], c[2], nx, ny, nz, k, f);
+    this.vert(b[0], b[1], b[2], nx, ny, nz, k, g); this.vert(c[0], c[1], c[2], nx, ny, nz, k, g);
     this.face(i + 1, i + 2, i);
   }
 
@@ -179,11 +180,11 @@ export class Malha {
 }
 
 // ---------------------------------------------------------------- blocos do cenário, com distância de desenho
-const pedacos = []; // { o: malha, x, z, r, d: até onde se vê }
+export const pedacos = []; // { o: malha, x, z, r, d: até onde se vê }
 export const NIVEL = { det: 92, base: 470 };
 /** Mostra só o que está perto o bastante para valer a pena. */
-export function nivelDeDetalhe(x, z, fator = 1) {
-  for (const p of pedacos) p.o.visible = Math.hypot(p.x - x, p.z - z) - p.r < p.d * fator;
+export function nivelDeDetalhe(x, z, miudo = NIVEL.det, vista = NIVEL.base) {
+  for (let i = 0; i < pedacos.length; i++) { const p = pedacos[i], dx = p.x - x, dz = p.z - z, d = p.r + Math.min(p.d, p.d > 300 ? vista : (p.d * miudo) / NIVEL.det); p.o.visible = dx * dx + dz * dz < d * d; }
 }
 export function registraPedaco(o, d) { const e = o.geometry.boundingSphere; pedacos.push({ o, x: e.center.x, z: e.center.z, r: e.radius, d }); }
 
@@ -243,13 +244,13 @@ export class Fachada {
     this.caixa(u + w * 0.36, u + w * 0.43, h * 0.46, h * 0.5, 0.05, 0.12, '#c9ccd1', {}, D);
     this.caixa(u - w / 2 - 0.15, u + w / 2 + 0.15, -0.04, 0.07, 0, 0.3, '#c9bfae', {}, D);
   }
-  toldo(u0, u1, v, prof, c1, c2, queda = 0.55) {
+  toldo(u0, u1, v, prof, c1, c2, queda = 0.42) {
     const n = Math.max(3, Math.round((u1 - u0) / 0.6)), p = (u, vv, o) => this.p(u, vv, o);
     for (let i = 0; i < n; i++) {
       const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, c = i % 2 ? c2 : c1;
       this.m.quad(p(a, v - queda, prof), p(b, v - queda, prof), p(b, v, 0), p(a, v, 0), c, 0.95, 1);
-      this.d.quad(p(a, v - queda - 0.22, prof), p(b, v - queda - 0.22, prof), p(b, v - queda, prof), p(a, v - queda, prof), c, 0.85);
-      this.m.quad(p(b, v - queda, prof - 0.01), p(a, v - queda, prof - 0.01), p(a, v, -0.01), p(b, v, -0.01), c, 0.5);
+      this.d.quad(p(a, v - queda - 0.18, prof), p(b, v - queda - 0.18, prof), p(b, v - queda, prof), p(a, v - queda, prof), c, 0.85);
+      this.m.quad(p(b, v - queda, prof - 0.01), p(a, v - queda, prof - 0.01), p(a, v, -0.01), p(b, v, -0.01), c, 0.74);
     }
   }
 }
