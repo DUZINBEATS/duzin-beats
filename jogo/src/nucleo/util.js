@@ -2,7 +2,10 @@ export const limita = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const mistura = (a, b, t) => a + (b - a) * t;
 /** Aproxima a de b de forma independente do FPS. */
 export const amortece = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-export const suave = (t) => { t = limita(t, 0, 1); return t * t * (3 - 2 * t); };
+export const suave = (t) => {
+  t = limita(t, 0, 1);
+  return t * t * (3 - 2 * t);
+};
 export const dist2d = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
 /** Menor diferença entre dois ângulos, de -PI a PI. */
@@ -24,7 +27,9 @@ export function sorteador(semente) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   /** Volta (ou pula) para um ponto conhecido da sequência. */
-  r.semente = (v) => { s = v | 0; };
+  r.semente = (v) => {
+    s = v | 0;
+  };
   r.entre = (a, b) => a + (b - a) * r();
   r.item = (l) => l[Math.floor(r() * l.length)];
   r.chance = (p) => r() < p;

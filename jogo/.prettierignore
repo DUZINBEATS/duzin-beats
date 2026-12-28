@@ -1,0 +1,6 @@
+node_modules
+assets
+testes/saida
+src/index.html
+package-lock.json
+*.md

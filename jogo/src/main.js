@@ -9,42 +9,292 @@ import { $, troca, mostra, cria } from './ui/hud.js';
 import { CFG } from './config.js';
 import * as poses from './atores/poses.js';
 
-const TECLADO = [['Andar ou dirigir', 'W A S D ou setas'], ['Olhar', 'arrastar o mouse'], ['Correr / grau na moto', 'segurar Shift'], ['Pular, escalar muro', 'Espaço'], ['Freio de mão', 'Espaço (no carro)'], ['RL na moto', 'Espaço correndo'], ['Borrachão', 'Espaço + acelerar, parado'], ['Falar, subir, usar', 'E'], ['Celular', 'T'], ['Mapa', 'M'], ['Trocar câmera (4 vistas)', 'C'], ['Buzina', 'H'], ['Capacete', 'K'], ['Foto sem tela', 'O'], ['Pausa', 'P']];
-const TOQUE = [['Andar ou virar', 'polegar esquerdo ou as setas'], ['Mapa grande', 'tocar no mapinha'], ['Olhar', 'arrastar do lado direito'], ['Correr', 'segurar o boneco correndo'], ['Escalar muro', 'pular de frente para ele'], ['Nadar', 'entrar no mar ou na lagoa'], ['Virar o carro', 'girar o volante da tela; na pausa dá para trocar por setas'], ['Trocar câmera', 'botão da máquina: perto, média, longe e primeira pessoa'], ['Grau', 'segurar o botão da moto empinada; lá em cima o acelerador segura e o freio desce'], ['RL', 'correndo, segurar o botão da traseira levantada'], ['Borrachão', 'parado, botão do RL + acelerador'], ['Ver a missão de novo', 'tocar na plaquinha dela'], ['Descer', 'parar e tocar em DESCER']];
+const TECLADO = [
+  ['Andar ou dirigir', 'W A S D ou setas'],
+  ['Olhar', 'arrastar o mouse'],
+  ['Correr / grau na moto', 'segurar Shift'],
+  ['Pular, escalar muro', 'Espaço'],
+  ['Freio de mão', 'Espaço (no carro)'],
+  ['RL na moto', 'Espaço correndo'],
+  ['Borrachão', 'Espaço + acelerar, parado'],
+  ['Falar, subir, usar', 'E'],
+  ['Celular', 'T'],
+  ['Mapa', 'M'],
+  ['Trocar câmera (4 vistas)', 'C'],
+  ['Buzina', 'H'],
+  ['Capacete', 'K'],
+  ['Foto sem tela', 'O'],
+  ['Pausa', 'P'],
+];
+const TOQUE = [
+  ['Andar ou virar', 'polegar esquerdo ou as setas'],
+  ['Mapa grande', 'tocar no mapinha'],
+  ['Olhar', 'arrastar do lado direito'],
+  ['Correr', 'segurar o boneco correndo'],
+  ['Escalar muro', 'pular de frente para ele'],
+  ['Nadar', 'entrar no mar ou na lagoa'],
+  ['Virar o carro', 'girar o volante da tela; na pausa dá para trocar por setas'],
+  ['Trocar câmera', 'botão da máquina: perto, média, longe e primeira pessoa'],
+  ['Grau', 'segurar o botão da moto empinada; lá em cima o acelerador segura e o freio desce'],
+  ['RL', 'correndo, segurar o botão da traseira levantada'],
+  ['Borrachão', 'parado, botão do RL + acelerador'],
+  ['Ver a missão de novo', 'tocar na plaquinha dela'],
+  ['Descer', 'parar e tocar em DESCER'],
+];
 const CREDITOS = [
-  ['Moto Ligeira 160', 'a partir de “CG 160”, de rafaazx1000 (sketchfab.com/rafaazx1000), licença CC BY 4.0. Marca e nome tirados, malha refeita em três níveis, cores novas.'], ['Base dos corpos', 'MakeHuman, dados CC0. Rostos, roupas, cabelos e texturas feitos para o jogo.'], ['Motor 3D', 'Three.js, licença MIT.'], ['Letras', 'Permanent Marker (Apache 2.0), Barlow Condensed e Rubik (OFL).'], ['Marcas, lugares e pessoas', 'são todos inventados. Empinar moto na rua é infração e derruba gente de verdade: grau só em pista.'],
+  [
+    'Moto Ligeira 160',
+    'a partir de “CG 160”, de rafaazx1000 (sketchfab.com/rafaazx1000), licença CC BY 4.0. Marca e nome tirados, malha refeita em três níveis, cores novas.',
+  ],
+  ['Base dos corpos', 'MakeHuman, dados CC0. Rostos, roupas, cabelos e texturas feitos para o jogo.'],
+  ['Motor 3D', 'Three.js, licença MIT.'],
+  ['Letras', 'Permanent Marker (Apache 2.0), Barlow Condensed e Rubik (OFL).'],
+  [
+    'Marcas, lugares e pessoas',
+    'são todos inventados. Empinar moto na rua é infração e derruba gente de verdade: grau só em pista.',
+  ],
 ];
 
-function controles() { const l = entrada.toque ? TOQUE : TECLADO; $('controles').replaceChildren(...l.map(([a, b]) => cria('div', [cria('span', a), cria('b', b)]))); document.body.classList.toggle('toque', entrada.toque); }
-async function telaCheia() { try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhone e páginas embutidas não deixam; segue o jogo */ } }
-function arcosDoGrau() { const G = CFG.grau, p = (v) => { const a = Math.PI * (1 - v / G.limite); return [60 + 52 * Math.cos(a), 60 - 52 * Math.sin(a)]; }, arco = (a, b) => `M${p(a).join(' ')}A52 52 0 0 1 ${p(b).join(' ')}`; $('grau-zona').setAttribute('d', arco(...G.zona)); $('grau-perigo').setAttribute('d', arco(G.zona[1], G.limite)); }
+function controles() {
+  const l = entrada.toque ? TOQUE : TECLADO;
+  $('controles').replaceChildren(...l.map(([a, b]) => cria('div', [cria('span', a), cria('b', b)])));
+  document.body.classList.toggle('toque', entrada.toque);
+}
+async function telaCheia() {
+  try {
+    await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
+    await screen.orientation?.lock?.('landscape');
+  } catch {
+    /* iPhone e páginas embutidas não deixam; segue o jogo */
+  }
+}
+function arcosDoGrau() {
+  const G = CFG.grau,
+    p = (v) => {
+      const a = Math.PI * (1 - v / G.limite);
+      return [60 + 52 * Math.cos(a), 60 - 52 * Math.sin(a)];
+    },
+    arco = (a, b) => `M${p(a).join(' ')}A52 52 0 0 1 ${p(b).join(' ')}`;
+  $('grau-zona').setAttribute('d', arco(...G.zona));
+  $('grau-perigo').setAttribute('d', arco(G.zona[1], G.limite));
+}
 
 async function monta() {
   // as placas e as estampas usam as fontes: espera antes de pintar
-  await Promise.all(['40px "Permanent Marker"', '700 20px Rubik', '600 20px "Barlow Condensed"', '800 20px "Barlow Condensed"', 'italic 900 20px "Barlow Condensed"'].map((f) => document.fonts.load(f, 'ÃÇÉ'))).catch(() => {});
-  const b = $('joga'), rot = $('joga-texto'), barra = $('carregando'); await new Promise((r) => setTimeout(r, 30)); let jogo;
-  try { jogo = await Jogo.cria($('palco'), (f) => { barra.style.width = Math.round(f * 100) + '%'; troca(rot, f < 0.55 ? 'Montando o bairro…' : f < 0.83 ? 'Chamando o pessoal…' : f < 1 ? 'Lavando os carros…' : 'Quase lá…'); }); } catch (e) { console.error(e); troca(rot, 'Este navegador não abriu o 3D (precisa de WebGL 2)'); return; }
-  window.jogo = jogo; window.entrada = entrada; window.estado = estado; window.eventos = eventos; window.mundo = { ...mapa, ...colisao }; window.CFG = CFG; window.poses = poses; // console e testes
-  entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches; controles(); arcosDoGrau(); ligaEntrada({ palco: $('palco'), alavanca: $('alavanca'), pino: $('pino'), volante: $('volante'), botoes: document.querySelectorAll('#hud [data-acao]'), aoTocar: controles });
-  troca($('teclas'), 'WASD anda · mouse olha · Shift corre / grau\nEspaço pula · E usa · T celular · M mapa · C câmera · P pausa'); setTimeout(() => mostra($('teclas'), false), 90000);
+  await Promise.all(
+    [
+      '40px "Permanent Marker"',
+      '700 20px Rubik',
+      '600 20px "Barlow Condensed"',
+      '800 20px "Barlow Condensed"',
+      'italic 900 20px "Barlow Condensed"',
+    ].map((f) => document.fonts.load(f, 'ÃÇÉ')),
+  ).catch(() => {});
+  const b = $('joga'),
+    rot = $('joga-texto'),
+    barra = $('carregando');
+  await new Promise((r) => setTimeout(r, 30));
+  let jogo;
+  try {
+    jogo = await Jogo.cria($('palco'), (f) => {
+      barra.style.width = Math.round(f * 100) + '%';
+      troca(
+        rot,
+        f < 0.55 ? 'Montando o bairro…' : f < 0.83 ? 'Chamando o pessoal…' : f < 1 ? 'Lavando os carros…' : 'Quase lá…',
+      );
+    });
+  } catch (e) {
+    console.error(e);
+    troca(rot, 'Este navegador não abriu o 3D (precisa de WebGL 2)');
+    return;
+  }
+  window.jogo = jogo;
+  window.entrada = entrada;
+  window.estado = estado;
+  window.eventos = eventos;
+  window.mundo = { ...mapa, ...colisao };
+  window.CFG = CFG;
+  window.poses = poses; // console e testes
+  entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
+  controles();
+  arcosDoGrau();
+  ligaEntrada({
+    palco: $('palco'),
+    alavanca: $('alavanca'),
+    pino: $('pino'),
+    volante: $('volante'),
+    botoes: document.querySelectorAll('#hud [data-acao]'),
+    aoTocar: controles,
+  });
+  troca(
+    $('teclas'),
+    'WASD anda · mouse olha · Shift corre / grau\nEspaço pula · E usa · T celular · M mapa · C câmera · P pausa',
+  );
+  setTimeout(() => mostra($('teclas'), false), 90000);
 
-  barra.style.width = '0'; b.disabled = false; troca(rot, estado.marcas.acordou ? 'Continuar a história' : 'Jogar a história'); mostra($('testa'), true); const entra = (faz) => { jogo.ritmo.toque(); som.liga(); som.clique(); if (entrada.toque) telaCheia(); faz(); };
-  for (const [e, faz] of [[b, () => jogo.comeca()], [$('testa'), () => jogo.troca('teste')]]) { e.addEventListener('click', () => entra(faz)); e.addEventListener('pointerup', (ev) => { if (ev.pointerType === 'touch') { entrada.toque = true; controles(); } }); }
-  const rotSom = () => troca($('p-som'), 'Som: ' + (estado.opcoes.som ? 'ligado' : 'desligado')), NOMES = { auto: 'automático', bonito: 'bonito', leve: 'leve' }, rotGraf = () => troca($('p-grafico'), 'Gráfico: ' + NOMES[estado.opcoes.grafico]); rotSom(); rotGraf();
-  $('p-continua').onclick = () => jogo.pausa(false); $('p-moto').onclick = () => { jogo.pausa(false); jogo.hud.aviso(jogo.chama(), 3); }; $('p-som').onclick = () => { som.alterna(); salva(); rotSom(); };
-  $('p-grafico').onclick = () => { const l = Object.keys(NOMES); estado.opcoes.grafico = l[(l.indexOf(estado.opcoes.grafico) + 1) % 3]; salva(); rotGraf(); jogo.ritmo.prende(estado.opcoes.grafico); jogo.desenha(0); }; const rotQps = () => { troca($('p-qps'), 'Mostrar FPS: ' + (estado.opcoes.qps ? 'sim' : 'não')); mostra($('qps'), estado.opcoes.qps); }; rotQps(); $('p-qps').onclick = () => { estado.opcoes.qps = !estado.opcoes.qps; salva(); rotQps(); }; $('p-tela').onclick = telaCheia; $('p-sens').value = estado.opcoes.sensibilidade; $('p-sens').oninput = (e) => { estado.opcoes.sensibilidade = +e.target.value; salva(); };
-  const rotVirar = () => troca($('p-virar'), 'Carro: ' + (estado.opcoes.volante ? 'volante' : 'setas')); rotVirar(); $('p-virar').onclick = () => { estado.opcoes.volante = !estado.opcoes.volante; salva(); rotVirar(); }; $('p-painel').onclick = () => { jogo.pausa(false); jogo.celular.abre('teste'); }; const ocupado = () => (jogo.dialogo.aberto || jogo.semTela || jogo.travas > 0) && (jogo.hud.aviso('Espera essa cena acabar.', 2), true); $('p-teste').onclick = () => { jogo.pausa(false); if (!ocupado()) jogo.troca(noTeste() ? 'historia' : 'teste'); };
-  $('p-credito').onclick = () => { jogo.pausa(false); jogo.folha('Créditos', CREDITOS.map(([a, t]) => cria('section', [cria('h3', a), cria('p', t)]))); };
-  let certeza = 0; $('p-zera').onclick = (e) => { if (Date.now() - certeza < 4000) { if (noTeste()) { jogo.pausa(false); if (ocupado()) return; } jogo.zera(); } else { certeza = Date.now(); troca(e.target, 'Toque de novo para apagar o progresso'); setTimeout(() => troca(e.target, rotZera()), 4000); } }; const rotZera = () => (noTeste() ? 'Começar o teste do zero' : 'Recomeçar a história');
-  jogo.aoPausar = () => { mostra($('p-painel'), noTeste()); troca($('p-teste'), noTeste() ? 'Voltar para a história' : 'Ir para o modo teste'); troca($('p-zera'), rotZera()); rotVirar(); rotSom(); rotGraf(); };
+  barra.style.width = '0';
+  b.disabled = false;
+  troca(rot, estado.marcas.acordou ? 'Continuar a história' : 'Jogar a história');
+  mostra($('testa'), true);
+  const entra = (faz) => {
+    jogo.ritmo.toque();
+    som.liga();
+    som.clique();
+    if (entrada.toque) telaCheia();
+    faz();
+  };
+  for (const [e, faz] of [
+    [b, () => jogo.comeca()],
+    [$('testa'), () => jogo.troca('teste')],
+  ]) {
+    e.addEventListener('click', () => entra(faz));
+    e.addEventListener('pointerup', (ev) => {
+      if (ev.pointerType === 'touch') {
+        entrada.toque = true;
+        controles();
+      }
+    });
+  }
+  const rotSom = () => troca($('p-som'), 'Som: ' + (estado.opcoes.som ? 'ligado' : 'desligado')),
+    NOMES = { auto: 'automático', bonito: 'bonito', leve: 'leve' },
+    rotGraf = () => troca($('p-grafico'), 'Gráfico: ' + NOMES[estado.opcoes.grafico]);
+  rotSom();
+  rotGraf();
+  $('p-continua').onclick = () => jogo.pausa(false);
+  $('p-moto').onclick = () => {
+    jogo.pausa(false);
+    jogo.hud.aviso(jogo.chama(), 3);
+  };
+  $('p-som').onclick = () => {
+    som.alterna();
+    salva();
+    rotSom();
+  };
+  $('p-grafico').onclick = () => {
+    const l = Object.keys(NOMES);
+    estado.opcoes.grafico = l[(l.indexOf(estado.opcoes.grafico) + 1) % 3];
+    salva();
+    rotGraf();
+    jogo.ritmo.prende(estado.opcoes.grafico);
+    jogo.desenha(0);
+  };
+  const rotQps = () => {
+    troca($('p-qps'), 'Mostrar FPS: ' + (estado.opcoes.qps ? 'sim' : 'não'));
+    mostra($('qps'), estado.opcoes.qps);
+  };
+  rotQps();
+  $('p-qps').onclick = () => {
+    estado.opcoes.qps = !estado.opcoes.qps;
+    salva();
+    rotQps();
+  };
+  $('p-tela').onclick = telaCheia;
+  $('p-sens').value = estado.opcoes.sensibilidade;
+  $('p-sens').oninput = (e) => {
+    estado.opcoes.sensibilidade = +e.target.value;
+    salva();
+  };
+  const rotVirar = () => troca($('p-virar'), 'Carro: ' + (estado.opcoes.volante ? 'volante' : 'setas'));
+  rotVirar();
+  $('p-virar').onclick = () => {
+    estado.opcoes.volante = !estado.opcoes.volante;
+    salva();
+    rotVirar();
+  };
+  $('p-painel').onclick = () => {
+    jogo.pausa(false);
+    jogo.celular.abre('teste');
+  };
+  const ocupado = () =>
+    (jogo.dialogo.aberto || jogo.semTela || jogo.travas > 0) && (jogo.hud.aviso('Espera essa cena acabar.', 2), true);
+  $('p-teste').onclick = () => {
+    jogo.pausa(false);
+    if (!ocupado()) jogo.troca(noTeste() ? 'historia' : 'teste');
+  };
+  $('p-credito').onclick = () => {
+    jogo.pausa(false);
+    jogo.folha(
+      'Créditos',
+      CREDITOS.map(([a, t]) => cria('section', [cria('h3', a), cria('p', t)])),
+    );
+  };
+  let certeza = 0;
+  $('p-zera').onclick = (e) => {
+    if (Date.now() - certeza < 4000) {
+      if (noTeste()) {
+        jogo.pausa(false);
+        if (ocupado()) return;
+      }
+      jogo.zera();
+    } else {
+      certeza = Date.now();
+      troca(e.target, 'Toque de novo para apagar o progresso');
+      setTimeout(() => troca(e.target, rotZera()), 4000);
+    }
+  };
+  const rotZera = () => (noTeste() ? 'Começar o teste do zero' : 'Recomeçar a história');
+  jogo.aoPausar = () => {
+    mostra($('p-painel'), noTeste());
+    troca($('p-teste'), noTeste() ? 'Voltar para a história' : 'Ir para o modo teste');
+    troca($('p-zera'), rotZera());
+    rotVirar();
+    rotSom();
+    rotGraf();
+  };
 
-  addEventListener('resize', () => jogo.redimensiona()); document.addEventListener('visibilitychange', () => { if (document.hidden && jogo.estadoJogo === 'jogo') jogo.pausa(true); }); addEventListener('pagehide', () => jogo.estadoJogo !== 'capa' && jogo.lembra());
-  $('palco').addEventListener('webglcontextlost', (e) => { e.preventDefault(); jogo.pausa(true); }); $('palco').addEventListener('webglcontextrestored', () => { jogo.ambiente.sombra.refaz(); });
+  addEventListener('resize', () => jogo.redimensiona());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && jogo.estadoJogo === 'jogo') jogo.pausa(true);
+  });
+  addEventListener('pagehide', () => jogo.estadoJogo !== 'capa' && jogo.lembra());
+  $('palco').addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    jogo.pausa(true);
+  });
+  $('palco').addEventListener('webglcontextrestored', () => {
+    jogo.ambiente.sombra.refaz();
+  });
 
-  const R = jogo.ritmo, sinal = $('qps'); R.aoTravar = (sim) => { if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return; R.avisou = true; jogo.hud.aviso('Seu celular está segurando o jogo em 30 quadros. Costuma ser economia de bateria: no iPhone, desligue o Modo Pouca Energia em Ajustes > Bateria.', 8); }; jogo.r.setAnimationLoop((agora) => {
-    if (jogo.manual) { R.ult = 0; return; } // os testes assumem o relógio
-    if (jogo.mapao.aberto) { jogo.passo(0); R.escuta(agora); entrada.fimDoQuadro(); return; } if (entrada.pulso('pausa')) jogo.pausa(); if (jogo.estadoJogo === 'pausa') { R.escuta(agora); entrada.fimDoQuadro(); return; }
-    R.situa(jogo.jogador.veiculo ? 'roda' : 'pe'); if (jogo.travas) R.sossego(agora); const dt = R.bate(agora); if (!dt) return; const t0 = performance.now(); if (jogo.estadoJogo === 'jogo') jogo.passo(dt); else jogo.vitrine(dt); jogo.desenha(dt); R.custou(performance.now() - t0); if (estado.opcoes.qps) { if (R.quadros % 20 === 0) troca(sinal, R.rotulo); if (R.quadros === 9) R.mira(jogo.r.getContext()); }
+  const R = jogo.ritmo,
+    sinal = $('qps');
+  R.aoTravar = (sim) => {
+    if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return;
+    R.avisou = true;
+    jogo.hud.aviso(
+      'Seu celular está segurando o jogo em 30 quadros. Costuma ser economia de bateria: no iPhone, desligue o Modo Pouca Energia em Ajustes > Bateria.',
+      8,
+    );
+  };
+  jogo.r.setAnimationLoop((agora) => {
+    if (jogo.manual) {
+      R.ult = 0;
+      return;
+    } // os testes assumem o relógio
+    if (jogo.mapao.aberto) {
+      jogo.passo(0);
+      R.escuta(agora);
+      entrada.fimDoQuadro();
+      return;
+    }
+    if (entrada.pulso('pausa')) jogo.pausa();
+    if (jogo.estadoJogo === 'pausa') {
+      R.escuta(agora);
+      entrada.fimDoQuadro();
+      return;
+    }
+    R.situa(jogo.jogador.veiculo ? 'roda' : 'pe');
+    if (jogo.travas) R.sossego(agora);
+    const dt = R.bate(agora);
+    if (!dt) return;
+    const t0 = performance.now();
+    if (jogo.estadoJogo === 'jogo') jogo.passo(dt);
+    else jogo.vitrine(dt);
+    jogo.desenha(dt);
+    R.custou(performance.now() - t0);
+    if (estado.opcoes.qps) {
+      if (R.quadros % 20 === 0) troca(sinal, R.rotulo);
+      if (R.quadros === 9) R.mira(jogo.r.getContext());
+    }
   });
 }
 monta();

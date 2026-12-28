@@ -8,11 +8,16 @@
     "teste": "node testes/ritmo.mjs && node build.mjs && node testes/jogar.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@fontsource/barlow-condensed": "^6.0.1",
     "@fontsource/lilita-one": "6.0.0",
     "@fontsource/permanent-marker": "^6.0.0",
     "@fontsource/rubik": "6.0.0",
     "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "knip": "6.59.0",
+    "prettier": "3.10.3",
     "three": "0.188.0"
   }
 }

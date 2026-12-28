@@ -4,23 +4,73 @@ import * as THREE from 'three';
 import { pacote, pixels, tem } from '../nucleo/acervo.js';
 import { fazMecha, fazPelo, TELHA } from './pelo.js';
 
-export const H = { PELE: 13, FIO: 14, CASCA: 15, MECHA: 16 }, BARBA = { fino: 1, cavanhaque: 2, cheia: 3 };
+export const H = { PELE: 13, FIO: 14, CASCA: 15, MECHA: 16 },
+  BARBA = { fino: 1, cavanhaque: 2, cheia: 3 };
 const uni = (value) => ({ value });
 export const HEROI = { hCor: uni(null), hRel: uni(null), hCorte: uni(null), hPelo: uni(null), hMecha: uni(null) };
 
 function textura(d, w, h, prof) {
-  const t = prof ? new THREE.DataArrayTexture(d, w, h, prof) : new THREE.DataTexture(d, w, h); if (prof) t.needsUpdate = true;
-  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const t = prof ? new THREE.DataArrayTexture(d, w, h, prof) : new THREE.DataTexture(d, w, h);
+  if (prof) t.needsUpdate = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
 }
 /** Quatro canais lado a lado numa imagem de 2N × 2N → RGBA de N × N. */
-function quatro(im, N, d, o = 0) { const p = im.data, W = N * 2; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = (y * W + x) * 4, i = o + (y * N + x) * 4; d[i] = p[a]; d[i + 1] = p[a + N * 4]; d[i + 2] = p[a + N * W * 4]; d[i + 3] = p[a + N * W * 4 + N * 4]; } }
+function quatro(im, N, d, o = 0) {
+  const p = im.data,
+    W = N * 2;
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const a = (y * W + x) * 4,
+        i = o + (y * N + x) * 4;
+      d[i] = p[a];
+      d[i + 1] = p[a + N * 4];
+      d[i + 2] = p[a + N * W * 4];
+      d[i + 3] = p[a + N * W * 4 + N * 4];
+    }
+}
 
 export async function carregaHeroi() {
-  if (!tem('caique')) return null; const { meta, v } = pacote('caique'), N = 512, C = N * N * 4, folhas = meta.cortes.length / 2 + 2;
-  const [cor, rel, ...c] = await Promise.all([pixels('caique-cor'), pixels('caique-rel'), ...Array.from({ length: folhas }, (_, i) => pixels('caique-c' + i))]);
-  const a = new Uint8Array(1024 * 1024 * 4), p = cor.data, meio = 1024 * 1024 * 4; for (let i = 0; i < meio; i += 4) { a[i] = p[i]; a[i + 1] = p[i + 1]; a[i + 2] = p[i + 2]; a[i + 3] = p[i + meio]; } HEROI.hCor.value = textura(a, 1024, 1024);
-  const r = new Uint8Array(C); quatro(rel, N, r); HEROI.hRel.value = textura(r, N, N); const l = new Uint8Array(C * folhas); c.forEach((im, i) => quatro(im, N, l, i * C)); HEROI.hCorte.value = textura(l, N, N, folhas);
-  const t = textura(fazPelo(), TELHA.n, TELHA.n, TELHA.fatias); t.wrapS = t.wrapT = THREE.RepeatWrapping; HEROI.hPelo.value = t; HEROI.hMecha.value = textura(fazMecha(), 256, 256); return { meta, v, corte: Object.fromEntries(meta.cortes.map((n, i) => [n, i])), volume: Object.fromEntries(meta.cortes.map((n, i) => [n, meta.volume[i]])) };
+  if (!tem('caique')) return null;
+  const { meta, v } = pacote('caique'),
+    N = 512,
+    C = N * N * 4,
+    folhas = meta.cortes.length / 2 + 2;
+  const [cor, rel, ...c] = await Promise.all([
+    pixels('caique-cor'),
+    pixels('caique-rel'),
+    ...Array.from({ length: folhas }, (_, i) => pixels('caique-c' + i)),
+  ]);
+  const a = new Uint8Array(1024 * 1024 * 4),
+    p = cor.data,
+    meio = 1024 * 1024 * 4;
+  for (let i = 0; i < meio; i += 4) {
+    a[i] = p[i];
+    a[i + 1] = p[i + 1];
+    a[i + 2] = p[i + 2];
+    a[i + 3] = p[i + meio];
+  }
+  HEROI.hCor.value = textura(a, 1024, 1024);
+  const r = new Uint8Array(C);
+  quatro(rel, N, r);
+  HEROI.hRel.value = textura(r, N, N);
+  const l = new Uint8Array(C * folhas);
+  c.forEach((im, i) => quatro(im, N, l, i * C));
+  HEROI.hCorte.value = textura(l, N, N, folhas);
+  const t = textura(fazPelo(), TELHA.n, TELHA.n, TELHA.fatias);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  HEROI.hPelo.value = t;
+  HEROI.hMecha.value = textura(fazMecha(), 256, 256);
+  return {
+    meta,
+    v,
+    corte: Object.fromEntries(meta.cortes.map((n, i) => [n, i])),
+    volume: Object.fromEntries(meta.cortes.map((n, i) => [n, meta.volume[i]])),
+  };
 }
 
 /** Comprimento do cabelo (metros) naquele ponto do couro. w = corte + 16·barba + 64·estampa. */

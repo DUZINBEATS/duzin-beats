@@ -24,46 +24,90 @@ export function poeCaixa(x0, x1, z0, z1, topo = 99, base = -99) {
 
 const saida = { x: 0, z: 0, bateu: false, nx: 0, nz: 0, dono: null };
 /** Na serra e na represa o próprio terreno é parede: barranco e paredão empurram de volta quem tenta subir reto. */
-const RUMOS = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.sin((k * Math.PI) / 4), Math.cos((k * Math.PI) / 4)]), INGREME = 1.3;
+const RUMOS = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.sin((k * Math.PI) / 4), Math.cos((k * Math.PI) / 4)]),
+  INGREME = 1.3;
 function barranco(x, z, r, y) {
   if (noTunel(x, z) || deque(x, z) > -90) return;
   for (let k = 0; k < 8; k++) {
-    const a = RUMOS[k], qx = x + a[0] * r, qz = z + a[1] * r; if (noTunel(qx, qz)) continue; const passa = terra(qx, qz) - y - r * INGREME - 0.1; if (passa <= 0) continue;
-    const p = Math.min(r, passa / 2.2); x -= a[0] * p; z -= a[1] * p; saida.bateu = true; saida.nx = -a[0]; saida.nz = -a[1];
+    const a = RUMOS[k],
+      qx = x + a[0] * r,
+      qz = z + a[1] * r;
+    if (noTunel(qx, qz)) continue;
+    const passa = terra(qx, qz) - y - r * INGREME - 0.1;
+    if (passa <= 0) continue;
+    const p = Math.min(r, passa / 2.2);
+    x -= a[0] * p;
+    z -= a[1] * p;
+    saida.bateu = true;
+    saida.nx = -a[0];
+    saida.nz = -a[1];
   }
-  saida.x = x; saida.z = z;
+  saida.x = x;
+  saida.z = z;
 }
 /** Tira um círculo de dentro do que for sólido. Devolve posição corrigida e a normal da batida. */
 export function resolve(x, z, r, y, ignora = null) {
-  saida.bateu = false; saida.nx = saida.nz = 0; saida.dono = null;
+  saida.bateu = false;
+  saida.nx = saida.nz = 0;
+  saida.dono = null;
   for (let passada = 0; passada < 2; passada++) {
-    const i0 = Math.floor((x - r) / LADO), i1 = Math.floor((x + r) / LADO);
-    const j0 = Math.floor((z - r) / LADO), j1 = Math.floor((z + r) / LADO);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const l = grade.get(chave(i, j));
-      if (!l) continue;
-      for (const c of l) {
-        if (c.topo < y + 0.35 || c.base > y + 1.6) continue;
-        const px = Math.max(c.x0, Math.min(x, c.x1)), pz = Math.max(c.z0, Math.min(z, c.z1));
-        let dx = x - px, dz = z - pz, d = Math.hypot(dx, dz);
-        if (d >= r) continue;
-        if (d < 1e-5) { // centro dentro da caixa: sai pelo lado mais perto
-          const e = x - c.x0, f = c.x1 - x, g = z - c.z0, h = c.z1 - z, m = Math.min(e, f, g, h);
-          dx = m === e ? -1 : m === f ? 1 : 0; dz = dx ? 0 : m === g ? -1 : 1;
-          x += dx * (m + r); z += dz * (m + r); d = 1;
-        } else { dx /= d; dz /= d; x += dx * (r - d); z += dz * (r - d); }
-        saida.bateu = true; saida.nx = dx; saida.nz = dz;
+    const i0 = Math.floor((x - r) / LADO),
+      i1 = Math.floor((x + r) / LADO);
+    const j0 = Math.floor((z - r) / LADO),
+      j1 = Math.floor((z + r) / LADO);
+    for (let i = i0; i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const l = grade.get(chave(i, j));
+        if (!l) continue;
+        for (const c of l) {
+          if (c.topo < y + 0.35 || c.base > y + 1.6) continue;
+          const px = Math.max(c.x0, Math.min(x, c.x1)),
+            pz = Math.max(c.z0, Math.min(z, c.z1));
+          let dx = x - px,
+            dz = z - pz,
+            d = Math.hypot(dx, dz);
+          if (d >= r) continue;
+          if (d < 1e-5) {
+            // centro dentro da caixa: sai pelo lado mais perto
+            const e = x - c.x0,
+              f = c.x1 - x,
+              g = z - c.z0,
+              h = c.z1 - z,
+              m = Math.min(e, f, g, h);
+            dx = m === e ? -1 : m === f ? 1 : 0;
+            dz = dx ? 0 : m === g ? -1 : 1;
+            x += dx * (m + r);
+            z += dz * (m + r);
+            d = 1;
+          } else {
+            dx /= d;
+            dz /= d;
+            x += dx * (r - d);
+            z += dz * (r - d);
+          }
+          saida.bateu = true;
+          saida.nx = dx;
+          saida.nz = dz;
+        }
       }
-    }
   }
   for (const m of moveis) {
     if (m.dono === ignora) continue;
-    const dx = x - m.x, dz = z - m.z, d = Math.hypot(dx, dz), s = r + m.r;
+    const dx = x - m.x,
+      dz = z - m.z,
+      d = Math.hypot(dx, dz),
+      s = r + m.r;
     if (d >= s || d < 1e-5) continue;
-    x += (dx / d) * (s - d); z += (dz / d) * (s - d);
-    saida.bateu = true; saida.nx = dx / d; saida.nz = dz / d; saida.dono = m;
+    x += (dx / d) * (s - d);
+    z += (dz / d) * (s - d);
+    saida.bateu = true;
+    saida.nx = dx / d;
+    saida.nz = dz / d;
+    saida.dono = m;
   }
-  saida.x = x; saida.z = z; if (x > VILA_X1 + 1) barranco(x, z, r, y);
+  saida.x = x;
+  saida.z = z;
+  if (x > VILA_X1 + 1) barranco(x, z, r, y);
   return saida;
 }
 
@@ -74,23 +118,76 @@ export function livre(x, z, r, y) {
 
 /** Até onde dá para ir em linha reta sem uma lente de raio r encostar em parede. (dx, dy, dz) tem tamanho 1. Poste, galho e fio não contam. */
 export function alcance(x, y, z, dx, dy, dz, L, r) {
-  let m = L; const xf = x + dx * L, zf = z + dz * L, i0 = Math.floor((Math.min(x, xf) - r) / LADO), i1 = Math.floor((Math.max(x, xf) + r) / LADO), j0 = Math.floor((Math.min(z, zf) - r) / LADO), j1 = Math.floor((Math.max(z, zf) + r) / LADO);
-  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-    const l = grade.get(chave(i, j)); if (!l) continue;
-    for (let k = 0; k < l.length; k++) {
-      const c = l[k]; if (c.x1 - c.x0 < 0.72 && c.z1 - c.z0 < 0.72) continue;
-      // quem já está colado na parede usa a parede de verdade; quem está dentro dela não conta
-      let q = r; if (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r && y > c.base - r && y < c.topo + r) { if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && y > c.base && y < c.topo) continue; q = 0; }
-      let a = 0, b = m; const xa = c.x0 - q - x, xb = c.x1 + q - x, ya = c.base - q - y, yb = c.topo + q - y, za = c.z0 - q - z, zb = c.z1 + q - z;
-      if (Math.abs(dx) < 1e-7) { if (xa > 0 || xb < 0) continue; } else { const u = xa / dx, v = xb / dx; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
-      if (Math.abs(dy) < 1e-7) { if (ya > 0 || yb < 0) continue; } else { const u = ya / dy, v = yb / dy; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
-      if (Math.abs(dz) < 1e-7) { if (za > 0 || zb < 0) continue; } else { const u = za / dz, v = zb / dz; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
-      if (a < b) m = q ? a : Math.max(0, a - r);
+  let m = L;
+  const xf = x + dx * L,
+    zf = z + dz * L,
+    i0 = Math.floor((Math.min(x, xf) - r) / LADO),
+    i1 = Math.floor((Math.max(x, xf) + r) / LADO),
+    j0 = Math.floor((Math.min(z, zf) - r) / LADO),
+    j1 = Math.floor((Math.max(z, zf) + r) / LADO);
+  for (let i = i0; i <= i1; i++)
+    for (let j = j0; j <= j1; j++) {
+      const l = grade.get(chave(i, j));
+      if (!l) continue;
+      for (let k = 0; k < l.length; k++) {
+        const c = l[k];
+        if (c.x1 - c.x0 < 0.72 && c.z1 - c.z0 < 0.72) continue;
+        // quem já está colado na parede usa a parede de verdade; quem está dentro dela não conta
+        let q = r;
+        if (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r && y > c.base - r && y < c.topo + r) {
+          if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && y > c.base && y < c.topo) continue;
+          q = 0;
+        }
+        let a = 0,
+          b = m;
+        const xa = c.x0 - q - x,
+          xb = c.x1 + q - x,
+          ya = c.base - q - y,
+          yb = c.topo + q - y,
+          za = c.z0 - q - z,
+          zb = c.z1 + q - z;
+        if (Math.abs(dx) < 1e-7) {
+          if (xa > 0 || xb < 0) continue;
+        } else {
+          const u = xa / dx,
+            v = xb / dx;
+          a = Math.max(a, Math.min(u, v));
+          b = Math.min(b, Math.max(u, v));
+        }
+        if (Math.abs(dy) < 1e-7) {
+          if (ya > 0 || yb < 0) continue;
+        } else {
+          const u = ya / dy,
+            v = yb / dy;
+          a = Math.max(a, Math.min(u, v));
+          b = Math.min(b, Math.max(u, v));
+        }
+        if (Math.abs(dz) < 1e-7) {
+          if (za > 0 || zb < 0) continue;
+        } else {
+          const u = za / dz,
+            v = zb / dz;
+          a = Math.max(a, Math.min(u, v));
+          b = Math.min(b, Math.max(u, v));
+        }
+        if (a < b) m = q ? a : Math.max(0, a - r);
+      }
     }
-  }
-  if (Math.max(x, xf) > VILA_X1 && !noTunel(x, z)) for (let k = 1, a = 0; k <= 12; k++) { // a lente também não entra no morro
-    const t = (L * k) / 12; if (t >= m + 0.3) break; const px = x + dx * t, pz = z + dz * t, f = px > VILA_X1 ? y + dy * t - terra(px, pz) - r : 9; if (f < 0) { const v = (L * (k - 1)) / 12; m = Math.min(m, Math.max(0, v + ((t - v) * a) / (a - f || 1))); break; } a = f;
-  }
+  if (Math.max(x, xf) > VILA_X1 && !noTunel(x, z))
+    for (let k = 1, a = 0; k <= 12; k++) {
+      // a lente também não entra no morro
+      const t = (L * k) / 12;
+      if (t >= m + 0.3) break;
+      const px = x + dx * t,
+        pz = z + dz * t,
+        f = px > VILA_X1 ? y + dy * t - terra(px, pz) - r : 9;
+      if (f < 0) {
+        const v = (L * (k - 1)) / 12;
+        m = Math.min(m, Math.max(0, v + ((t - v) * a) / (a - f || 1)));
+        break;
+      }
+      a = f;
+    }
   return m;
 }
 
@@ -104,32 +201,69 @@ export function solido(x, y, z) {
 /** Folga da lente: empurra o ponto p para no mínimo r longe de parede larga, senão a borda da tela atravessa. Poste e corpo não contam. */
 export function afasta(p, r) {
   for (let v = 0; v < 2; v++) {
-    const i0 = Math.floor((p.x - r) / LADO), i1 = Math.floor((p.x + r) / LADO), j0 = Math.floor((p.z - r) / LADO), j1 = Math.floor((p.z + r) / LADO);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const l = grade.get(chave(i, j)); if (!l) continue;
-      for (let k = 0; k < l.length; k++) { const c = l[k]; if (c.fina || p.y > c.topo + 0.08 || p.y < c.base) continue; const dx = p.x - Math.max(c.x0, Math.min(p.x, c.x1)), dz = p.z - Math.max(c.z0, Math.min(p.z, c.z1)), d = Math.hypot(dx, dz); if (d >= r) continue;
-        if (d > 1e-5) { p.x += (dx / d) * (r - d); p.z += (dz / d) * (r - d); continue; }
-        // já entrou um pouco: sai pela face mais perto (bem dentro ela não mexe, quem resolve é a distância)
-        const e = p.x - c.x0, f = c.x1 - p.x, g = p.z - c.z0, h = c.z1 - p.z, m = Math.min(e, f, g, h), q = (m + r) * Math.min(1, Math.max(0, (0.7 - m) / 0.3)); if (m === e) p.x -= q; else if (m === f) p.x += q; else if (m === g) p.z -= q; else p.z += q;
+    const i0 = Math.floor((p.x - r) / LADO),
+      i1 = Math.floor((p.x + r) / LADO),
+      j0 = Math.floor((p.z - r) / LADO),
+      j1 = Math.floor((p.z + r) / LADO);
+    for (let i = i0; i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const l = grade.get(chave(i, j));
+        if (!l) continue;
+        for (let k = 0; k < l.length; k++) {
+          const c = l[k];
+          if (c.fina || p.y > c.topo + 0.08 || p.y < c.base) continue;
+          const dx = p.x - Math.max(c.x0, Math.min(p.x, c.x1)),
+            dz = p.z - Math.max(c.z0, Math.min(p.z, c.z1)),
+            d = Math.hypot(dx, dz);
+          if (d >= r) continue;
+          if (d > 1e-5) {
+            p.x += (dx / d) * (r - d);
+            p.z += (dz / d) * (r - d);
+            continue;
+          }
+          // já entrou um pouco: sai pela face mais perto (bem dentro ela não mexe, quem resolve é a distância)
+          const e = p.x - c.x0,
+            f = c.x1 - p.x,
+            g = p.z - c.z0,
+            h = c.z1 - p.z,
+            m = Math.min(e, f, g, h),
+            q = (m + r) * Math.min(1, Math.max(0, (0.7 - m) / 0.3));
+          if (m === e) p.x -= q;
+          else if (m === f) p.x += q;
+          else if (m === g) p.z -= q;
+          else p.z += q;
+        }
       }
-    }
   }
   return p;
 }
 
 /** Topo de caixa que serve de piso em (x,z) para quem está na altura y: laje, muro baixo, banco. -99 se não há. */
 export function pisoSolido(x, z, y, folga = 0.4) {
-  const l = grade.get(chave(Math.floor(x / LADO), Math.floor(z / LADO))); let m = -99;
-  if (l) for (const c of l) if (c.topo > m && c.topo <= y + folga && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) m = c.topo;
+  const l = grade.get(chave(Math.floor(x / LADO), Math.floor(z / LADO)));
+  let m = -99;
+  if (l)
+    for (const c of l)
+      if (c.topo > m && c.topo <= y + folga && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) m = c.topo;
   return m;
 }
 /** Dá para subir no que está à frente? Devolve { x, z, y } de onde pisar, ou null. */
 export function apoioNaFrente(x, z, y, dx, dz, ate, longe = 0.95) {
   for (let d = 0.45; d <= longe + 0.01; d += 0.2) {
-    const px = x + dx * d, pz = z + dz * d, l = grade.get(chave(Math.floor(px / LADO), Math.floor(pz / LADO))); let m = -99; if (!l) continue;
-    for (const c of l) if (px > c.x0 && px < c.x1 && pz > c.z0 && pz < c.z1 && c.base < y + 1.2) m = Math.max(m, c.topo);
-    if (m <= y + 0.35) continue; if (m > y + ate) return null;
-    const qx = px + dx * 0.18, qz = pz + dz * 0.18; return solido(px, m + 0.3, pz) || solido(px, m + 1.4, pz) || solido(qx, m + 1, qz) ? null : { x: px + dx * 0.12, z: pz + dz * 0.12, y: m };
+    const px = x + dx * d,
+      pz = z + dz * d,
+      l = grade.get(chave(Math.floor(px / LADO), Math.floor(pz / LADO)));
+    let m = -99;
+    if (!l) continue;
+    for (const c of l)
+      if (px > c.x0 && px < c.x1 && pz > c.z0 && pz < c.z1 && c.base < y + 1.2) m = Math.max(m, c.topo);
+    if (m <= y + 0.35) continue;
+    if (m > y + ate) return null;
+    const qx = px + dx * 0.18,
+      qz = pz + dz * 0.18;
+    return solido(px, m + 0.3, pz) || solido(px, m + 1.4, pz) || solido(qx, m + 1, qz)
+      ? null
+      : { x: px + dx * 0.12, z: pz + dz * 0.12, y: m };
   }
   return null;
 }

@@ -7,16 +7,32 @@ const TIPO = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, u
 export const tem = (id) => !!document.getElementById('a-' + id);
 /** Bytes de um arquivo embutido. O texto sai da página depois de lido, para não ocupar memória duas vezes. */
 export function bytes(id) {
-  const e = document.getElementById('a-' + id); if (!e) throw new Error('falta o arquivo ' + id);
-  const t = e.textContent; e.remove(); if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t);
-  const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b;
+  const e = document.getElementById('a-' + id);
+  if (!e) throw new Error('falta o arquivo ' + id);
+  const t = e.textContent;
+  e.remove();
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t);
+  const s = atob(t),
+    b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b;
 }
 /** Abre um pacote: { meta, v: { nome: vetor } }, cada vetor linha a linha. */
 export function pacote(id) {
-  const r = inflateSync(bytes(id)), n = new DataView(r.buffer, r.byteOffset).getUint32(0, true), cab = JSON.parse(new TextDecoder().decode(r.subarray(4, 4 + n))), v = {};
+  const r = inflateSync(bytes(id)),
+    n = new DataView(r.buffer, r.byteOffset).getUint32(0, true),
+    cab = JSON.parse(new TextDecoder().decode(r.subarray(4, 4 + n))),
+    v = {};
   for (const [nome, [t, linhas, col, o]] of Object.entries(cab.v)) {
-    const T = TIPO[t], a = new T(linhas * col), casa = T.BYTES_PER_ELEMENT, N = linhas * col, q = new Uint8Array(a.buffer), p = 4 + n + o;
-    for (let b = 0; b < casa; b++) for (let c = 0, k = p + b * N; c < col; c++) for (let l = 0; l < linhas; l++) q[(l * col + c) * casa + b] = r[k++];
+    const T = TIPO[t],
+      a = new T(linhas * col),
+      casa = T.BYTES_PER_ELEMENT,
+      N = linhas * col,
+      q = new Uint8Array(a.buffer),
+      p = 4 + n + o;
+    for (let b = 0; b < casa; b++)
+      for (let c = 0, k = p + b * N; c < col; c++)
+        for (let l = 0; l < linhas; l++) q[(l * col + c) * casa + b] = r[k++];
     if (t !== 'f4') for (let i = col; i < N; i++) a[i] += a[i - col];
     v[nome] = a;
   }
@@ -24,6 +40,15 @@ export function pacote(id) {
 }
 /** Imagem embutida → pixels. Vem sem transparência; máscara é guardada como outro pedaço da mesma folha. */
 export async function pixels(id, w, h) {
-  const img = await createImageBitmap(new Blob([bytes(id)]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = w ?? img.width; c.height = h ?? img.height;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height); img.close?.(); return g.getImageData(0, 0, c.width, c.height);
+  const img = await createImageBitmap(new Blob([bytes(id)]), {
+      colorSpaceConversion: 'none',
+      premultiplyAlpha: 'none',
+    }),
+    c = document.createElement('canvas');
+  c.width = w ?? img.width;
+  c.height = h ?? img.height;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, c.width, c.height);
+  img.close?.();
+  return g.getImageData(0, 0, c.width, c.height);
 }
