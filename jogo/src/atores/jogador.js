@@ -198,6 +198,7 @@ export class Jogador {
     pisa(this.offE + b, this.offD - b, this.cai_, Math.atan(this.ladeira) * 0.6); const jeito = papo ? (this.fala ? 'fala' : 'ouve') : fez ? 'toa' : 'chao'; return this._emenda(p, jeito, this.jeito === 'ar' ? 0.1 : jeito === 'chao' && this.jeito !== 'chao' ? 0.24 : papo ? 0.3 : 0.17);
   }
   desenha(elenco, cam) {
+    if (this.oculto) return; // vitrine de moto e carro: a câmera é só do veículo
     const eu = cam.modo === 'primeira' && !cam.cena, v = this.veiculo;
     if (v) {
       this.dtv = 0; this.jeito = ''; if (v.tipo === 'carro') { if (eu) this._aoVolante(elenco, v); return; } elenco.dono(this, v.x, v.z, eu ? 1 : cam.dJogador ?? 5);

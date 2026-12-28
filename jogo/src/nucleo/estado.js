@@ -27,6 +27,7 @@ const inicial = () => ({
   // cnh: dia em que tirou (0 = não tem)
   garagem: { magrela: {} }, // id -> {} pago, ou { restam, parcela, atraso } no carnê
   usando: 'magrela', // último veículo meu que usei
+  carnes: [], // [{ id, nome, com, parcela, faltam, atraso }] (ver vida/carne.js)
   tanque: {}, dano: {}, // id do veículo -> combustível (0..1) e lataria amassada
   gente: {}, // id -> { nivel, xp, num, dia } (ver vida/gente.js)
   carreira: { entregador: 0, bico: 0, empresario: 0, crime: 0 }, // experiência em cada caminho

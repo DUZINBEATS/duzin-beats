@@ -109,8 +109,8 @@ export function cartao({ titulo, texto, linhas = [], total, tom, botoes }, aoFec
 }
 
 /** Folha grande por cima do jogo (loja, guarda-roupa, celular em telas pequenas). Devolve { corpo, fecha }. */
-export function folha(titulo, conteudo, { aoFechar, classe = '', fechar = 'Fechar' } = {}) {
+export function folha(titulo, conteudo, { aoFechar, classe = '', fechar = 'Fechar', pe = null } = {}) {
   const t = $('tela'), corpo = cria('div.corpo'), fecha = () => { mostra(t, false); t.replaceChildren(); folha.aberta = null; som.clique(); aoFechar?.(); };
-  t.replaceChildren(cria('div.folha.rola' + (classe ? '.' + classe : ''), [cria('header', [cria('h2', titulo), cria('button.fecha', fechar, { onclick: fecha })]), corpo])); corpo.append(...[conteudo].flat().filter(Boolean)); mostra(t, true); return (folha.aberta = { corpo, fecha, raiz: t });
+  t.replaceChildren(cria('div.folha.rola' + (classe ? '.' + classe : ''), [cria('header', [cria('h2', titulo), cria('button.fecha', fechar, { onclick: fecha })]), corpo, pe && cria('footer', [pe])])); corpo.append(...[conteudo].flat().filter(Boolean)); mostra(t, true); return (folha.aberta = { corpo, fecha, raiz: t });
 }
 export { $, mostra, troca };

@@ -1,6 +1,6 @@
 // Casas, lojas, prédios e mansões. Cada função recebe o lote (x0,x1,z0,z1) e para onde a frente olha.
 import { Fachada } from './malha.js';
-import { comercio, FUNDO } from './comercio.js';
+import { comercio, balcaoDaLoja, FUNDO } from './comercio.js';
 import { K, r, Y, em, placa, luz, laje, mureta, vaso, arCond, varal, poeCaixa, escurece, TINTAS, CHIQUES, TELHA, VIDRO, FERRO, VERDES, palmeira, arbusto, grade, vaga } from './pecas.js';
 
 const PORTAS = ['#7b4a2e', '#2f6b8a', '#5b7f3b', '#8a6440', '#f0ead9'];
@@ -47,11 +47,11 @@ export function vitrine(f, u0, u1, h, hex = '#f7e8cc') {
 export function loja(x0, x1, z0, z1, dir, { nome, sub, fundo, tinta: tl = '#ffffff', tintaSub, sombra, parede = r.item(TINTAS), toldo, laterais = [], andares = 2, brilho = '#ffdca8', chique = false, tipo = 'mercado' }) {
   const m = em((x0 + x1) / 2, (z0 + z1) / 2), h = 3.7 + 2.9 * (andares - 1), f = new Fachada(m, x0, x1, z0, z1, dir, Y), L = f.larg / 2, n = L > 5 ? 2 : 1, W = Math.min(L - 0.2, 4.6);
   const topo = 3.3 + 3 * (andares - 1) + 1;
-  if (chique) { poeCaixa(x0, x1, z0, z1, topo); m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.82 }); for (let k = 0; k < n; k++) { const a = -L + 0.4 + ((2 * L - 0.8) * k) / n + 0.12, b = -L + 0.4 + ((2 * L - 0.8) * (k + 1)) / n - 0.12; vitrine(f, a, b, 2.5); } }
+  if (chique) { poeCaixa(x0, x1, z0, z1, topo); m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.82 }); for (let k = 0; k < n; k++) { const a = -L + 0.4 + ((2 * L - 0.8) * k) / n + 0.12, b = -L + 0.4 + ((2 * L - 0.8) * (k + 1)) / n - 0.12; vitrine(f, a, b, 2.5); } balcaoDaLoja(f, tipo, nome, 0, 1.2, 0.45); }
   else { // térreo aberto: paredes sem a frente de baixo, fundo sólido e o andar de cima apoiado no teto da loja
     const a = -L + 0.45, V = 2.55, F = (d) => (d === dir ? f : new Fachada(m, x0, x1, z0, z1, d, Y)); for (const d of ['s', 'n', 'l', 'o']) { const g = F(d), w = g.larg / 2; g.quad(-w, w, d === dir ? V : 0, h, 0, parede, d === dir ? 0.92 : 0.82, 1); } m.quad([x0, Y + h, z1], [x1, Y + h, z1], [x1, Y + h, z0], [x0, Y + h, z0], parede);
     for (const [p, q] of [[-L, a], [-a, L]]) f.quad(p, q, 0, V, 0, parede, 0.82, 0.95); f.caixa(a, -a, V - 0.05, V + 0.17, 0, 0.16, '#8f9399'); for (const u of [a, -a]) f.caixa(u - 0.04, u + 0.04, 0, V, -0.06, 0.03, '#8f9399', {}, f.d);
-    poeCaixa(x0, x1, z0, z1, topo, Y + V + 0.17); poeCaixa(dir === 'o' ? x0 + FUNDO : x0, dir === 'l' ? x1 - FUNDO : x1, dir === 'n' ? z0 + FUNDO : z0, dir === 's' ? z1 - FUNDO : z1, topo); comercio(m, f, a, -a, V, tipo, brilho);
+    poeCaixa(x0, x1, z0, z1, topo, Y + V + 0.17); poeCaixa(dir === 'o' ? x0 + FUNDO : x0, dir === 'l' ? x1 - FUNDO : x1, dir === 'n' ? z0 + FUNDO : z0, dir === 's' ? z1 - FUNDO : z1, topo); comercio(m, f, a, -a, V, tipo, brilho, nome);
   }
   K.placas.naFachada(f, { texto: nome, sub, fundo, tinta: tl, tintaSub, sombra, borda: tl }, -W, W, 2.82, 3.72, 0.12); f.caixa(-W, W, 2.8, 3.74, 0, 0.1, escurece(fundo, 0.7));
   { const q = f.p(0, 2.6, 1.8); luz(q[0], q[1], q[2], brilho, 9, 1.05, 0); }

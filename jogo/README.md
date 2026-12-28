@@ -18,6 +18,20 @@ node testes/ritmo.mjs        # só o controle de quadros por segundo, em telas s
 
 O botão da capa abre outra vida, com salvamento próprio (`vila-maracuja.teste`); a história (`vila-maracuja.v2`) não é tocada. `src/vida/teste.js` tem o ponto de partida e o painel, que é o aplicativo Teste do celular. `noTeste()`, em `src/nucleo/estado.js`, diz em qual vida o jogo está. Sistema novo que cobra, bloqueia ou demora deve respeitar isso, e veículo ou lugar novo entra nas listas do começo desse arquivo.
 
+## Lojas
+
+| Loja | Quem atende | O que vende |
+|---|---|---|
+| Garagem da Moda | Kelly | camisa, calça, tênis, boné, lupa, corrente (9h às 20h) |
+| Garça Fina | Wanderley | social, terno, sapato, ouro (10h às 21h) |
+| Banca do Promoção, na feira | Promoção | roupa barata (6h às 17h) |
+| Navalha Fina | Régua | corte e cor de cabelo (8h às 20h) |
+| Oficina do Neco | Neco | moto e carro usado; conserto, pintura, adesivo, roda; compra o seu (8h às 18h) |
+| Tiê Motors | Seu Juarez | carro novo e importado (9h às 18h) |
+| Posto Maré | Valmir | gasolina, 24 horas |
+
+O carnê (`src/vida/carne.js`) tem entrada de 20% e 20 parcelas, uma por dia de jogo; na terceira atrasada o veículo volta para a loja e o nome fica sujo por 12 dias. As falas de cada vendedor ficam em `src/vida/vendedores.js`, os preços em `src/vida/visual.js` (roupa) e `src/atores/garagem.js` (veículo).
+
 ## Onde fica cada coisa
 
 | Pasta | O que tem |

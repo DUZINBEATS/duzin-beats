@@ -3,7 +3,7 @@
 // Nada de balanço, nada de tranco em guia ou poste, nada de parede entre a lente e ele.
 import * as THREE from 'three';
 import { CFG } from './config.js';
-import { limita, amortece, amorteceAng, mistura, difAng } from './nucleo/util.js';
+import { limita, amortece, amorteceAng, mistura, difAng, valor } from './nucleo/util.js';
 import { altura, agua } from './mundo/mapa.js';
 import { solido, afasta, alcance } from './mundo/colisao.js';
 import { naCasa } from './mundo/casa.js';
@@ -46,7 +46,20 @@ export class Camera {
   }
   /** Câmera parada em algum canto. */
   planta(pos, alvoP, fov = 45, anda = null) { this.cena = { pos: new THREE.Vector3(...pos), alvo: new THREE.Vector3(...alvoP), fov, nova: true, anda }; }
-  solta(j) { if (this.cena) { this.cena = null; this.corta(j.yaw); } }
+  /**
+   * Estúdio de loja: olha um corpo de frente e empurra a imagem para o pedaço da tela que a folha não cobre, sem mexer a câmera do lugar (assim ela nunca entra na parede nem no chão).
+   * centro(): ponto olhado [x, y, z] | alto, largo: metros que precisam caber | folha: elemento que cobre a tela. Devolve { yaw, sobe, perto }, que o dono gira com o dedo.
+   */
+  estudio({ centro, alto = 1.95, largo = 1.1, yaw = 0, sobe = 0.12, fov = 40, longe = 99, folha = null }) {
+    const E = { yaw, sobe, perto: 1, limpa: 3 }, livre = { w: 0, h: 0, x1: 1, y1: 1 };
+    this.planta([0, 2, 0], [0, 2, 1], fov, (c, pos, mira, tc) => {
+      const w = innerWidth, h = innerHeight; if (w !== livre.w || h !== livre.h) { const r = folha?.getBoundingClientRect(), lado = r && r.left > w * 0.25; Object.assign(livre, { w, h, x1: lado ? r.left / w : 1, y1: r && !lado ? r.top / h : 1 }); }
+      const asp = w / h, t = Math.tan((fov * Math.PI) / 360) / (asp < 1 ? Math.sqrt(asp) : 1), quer = min(longe, max(valor(alto) / (1.86 * t * livre.y1), valor(largo) / (1.9 * t * asp * livre.x1))) * E.perto, d = (E.d = E.d === undefined ? quer : quer + (E.d - quer) * exp(-7 * max(0, tc - E.t))), [x, y, z] = centro(); E.t = tc; // troca de moto para carro: a câmera recua macio
+      E.limpa = d; pos.set(x + sin(E.yaw) * d, y + E.sobe * d, z + cos(E.yaw) * d); mira.set(x, y, z); this.c.setViewOffset(w, h, (w * (1 - livre.x1)) / 2, (h * (1 - livre.y1)) / 2, w, h);
+    });
+    this.cena.limpa = E; return E;
+  }
+  solta(j) { if (this.cena) { this.cena = null; if (this.c.view?.enabled) this.c.clearViewOffset(); this.corta(j.yaw); } }
 
   atualiza(dt, j, ent, aspecto) {
     const cam = this.c, v = j.veiculo, sens = 0.0052 * estado.opcoes.sensibilidade, C = CFG.camera; this.t += dt; this.dentro = !v && naCasa(j.x, j.z);

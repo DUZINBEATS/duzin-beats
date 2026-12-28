@@ -4,6 +4,7 @@
 import { K, r as mundo, luz, poeCaixa, escurece } from './pecas.js';
 import { TX, material, VITRINE, LAMPADA } from './texturas.js';
 import { sorteador } from '../nucleo/util.js';
+import { aqui } from './medida.js';
 
 const { PI, min, max, sin, cos, round, floor } = Math, FUNDO = 3.5;
 material(VITRINE, '#efe9dc', '#e4edf0', '#e9dcc6', '#f3dfe6', '#d9e6df', '#3a3540', '#d6dbe0', '#e8ddc8'); material(LAMPADA, '#fbfdff');
@@ -117,8 +118,17 @@ const ARRUMA = {
   saude(f, a, b, h, o) { const c = (a + b) / 2; forra(f, a, b, h, [['saude', {}, 1]], o); balcao(f, c - 2, c + 2, { cor: '#3fa79f', topo: '#ffffff' }); for (const s of [-1, 1]) for (let l = 0; l < 2; l++) for (let k = 0; k < 5; k++) cadeira(f, c + s * (3.6 + k * 0.62), -2.8 + l * 1.3, '#3fa79f', 1); },
 };
 
+/** Onde o freguês encosta, contado no vão [a, b] da loja. Fica longe de quem tem nome (Cida, Luana, Tião, Neco), para comprar e conversar não brigarem pelo mesmo botão. */
+const ENCOSTA = { padaria: (a, b) => (a + b) / 2 - 3.5, mercado: (a, b) => b - 0.97, oficina: (a, b) => (a + b) / 2 - 4.3, barbearia: (a, b) => a + (b - a) * 0.37, acai: (a, b) => (a + b) / 2 + 2.7, bar: (a, b) => (a + b) / 2 + 3, roupa: (a, b) => b - 1.8 };
+const bonito = (t) => t.toLowerCase().replace(/(^|[\s&])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E) /g, (m) => m.toLowerCase());
+/** Anota um balcão na medida do mundo. Mapa grande, compra e missão usam a mesma lista (mundo.pontos.balcoes). yaw = para onde o freguês olha. */
+export function anotaBalcao(tipo, nome, compra, vende) {
+  const [x, z] = aqui(...compra), [vx, vz] = aqui(...vende), yaw = Math.atan2(vx - x, vz - z); (K.pontos.balcoes ??= []).push({ tipo, nome: bonito(nome), x, z, yaw, vende: { x: vx, z: vz, yaw: yaw + PI } });
+}
+export function balcaoDaLoja(f, tipo, nome, u, o, oVende) { const a = f.p(u, 0, o), b = f.p(u, 0, oVende); anotaBalcao(tipo, nome, [a[0], a[2]], [b[0], b[2]]); }
+
 /** Abre o térreo entre u0 e u1 e arruma por dentro conforme o tipo. h = altura do vão. Devolve o que sobrou de fachada fechada. */
-export function comercio(m, f, u0, u1, h, tipo, brilho = '#ffdca8') {
+export function comercio(m, f, u0, u1, h, tipo, brilho = '#ffdca8', nome = '') {
   const P = FUNDO, piso = PISO[tipo] ?? '#d9d3c6', c = PAREDE[tipo] ?? '#e8ddc8', p = (u, v, o) => f.p(u, v, o), fundo = -P;
   m.quad(p(u0, 0.012, 0), p(u1, 0.012, 0), p(u1, 0.012, fundo), p(u0, 0.012, fundo), piso, 1, 0.72); // piso
   m.quad(p(u0, h, fundo), p(u1, h, fundo), p(u1, h, 0), p(u0, h, 0), '#d9d2c4', 0.55, 0.8); // teto
@@ -126,7 +136,7 @@ export function comercio(m, f, u0, u1, h, tipo, brilho = '#ffdca8') {
   const L = f.larg / 2, larga = u1 - u0; for (const k of larga > 9 ? [1 / 4, 3 / 4] : [1 / 2]) { const u = u0 + larga * k; m.quad(p(u - 0.6, h - 0.015, -1.95), p(u + 0.6, h - 0.015, -1.95), p(u + 0.6, h - 0.015, -1.75), p(u - 0.6, h - 0.015, -1.75), '#fbfdff'); const q = p(u, h - 0.25, -1.6); luz(q[0], q[1], q[2], brilho, 6.5, 1.15, 0, true); }
   if (larga > 9) { const u = (u0 + u1) / 2; f.caixa(u - 0.14, u + 0.14, 0, h, -0.32, -0.04, '#d9d2c4'); sf(f, u - 0.14, u + 0.14, -0.32, -0.04, f.y + h + 0.17); } // pilar no meio do vão
   sf(f, -L, u0, fundo, 0, f.y + h + 0.17); sf(f, u1, L, fundo, 0, f.y + h + 0.17);
-  (ARRUMA[tipo] ?? ARRUMA.mercado)(f, u0, u1, h, fundo + 0.02);
+  (ARRUMA[tipo] ?? ARRUMA.mercado)(f, u0, u1, h, fundo + 0.02); if (nome) balcaoDaLoja(f, tipo, nome, (ENCOSTA[tipo] ?? ((a, b) => (a + b) / 2))(u0, u1), -1.05, -2.62);
 }
 export { FUNDO, M as MODULOS, pinta };
 /** Vendinha de beco: não tem fundo para entrar; a prateleira pintada fica logo atrás do balcão. */

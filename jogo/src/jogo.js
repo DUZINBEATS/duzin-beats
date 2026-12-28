@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import { eventos } from './nucleo/eventos.js';
-import { estado, salva, apagaProgresso, trocaVida, noTeste } from './nucleo/estado.js';
+import { estado, movimenta, salva, apagaProgresso, trocaVida, noTeste } from './nucleo/estado.js';
 import { entrada } from './nucleo/entrada.js';
 import { som } from './nucleo/som.js';
 import { dist2d, limita, reais, sorteia } from './nucleo/util.js';
@@ -33,6 +33,8 @@ import { Sinais } from './mundo/sinais.js';
 import { Fiscal } from './vida/multas.js';
 import { Corpo } from './vida/corpo.js';
 import { Lar } from './vida/lar.js';
+import { Lojas } from './vida/lojas.js';
+import { Carnes } from './vida/carne.js';
 import { Teste, semeia } from './vida/teste.js';
 import { Missoes } from './missoes/motor.js';
 import { HONESTA } from './missoes/honesta.js';
@@ -61,7 +63,8 @@ export class Jogo {
     this.veiculos = []; this.jogador = new Jogador(CASA.cama.pe.x, CASA.cama.pe.z, 0); this.transito = new Transito(24); this.estacionados = new Estacionados(mundo.vagas); this.pedestres = new Pedestres(38); this.soltos = new Soltos(cena); this.setas = new Setas(cena); this.rastro = new Rastro(cena); this.sinais = new Sinais(cena); this.transito.naRua = this.pedestres.naRua; this.marco = new Marco(cena); this.camera = new Camera();
     this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]); this.mapao = new Mapao(this); this.celular = new Celular(this);
     this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; this.lombadas = LOMBADAS; this.contexto = null; this.rota = null; this.tRota = 0; this.corpos = []; this.meus();
-    this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)), (this.fiscal = new Fiscal(this)), (this.teste = new Teste(this)));
+    this.assuntos = {}; // id de quem tem nome -> o que ele resolve, além de conversar
+    this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)), (this.fiscal = new Fiscal(this)), (this.teste = new Teste(this)), (this.lojas = new Lojas(this)), (this.carnes = new Carnes(this)));
     this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); this.ambiente.sombra.refaz(); await this._esquenta((f) => anda(0.92 + f * 0.07)); cena.updateMatrixWorld(true); cena.matrixWorldAutoUpdate = false; await this._calibra(); anda(1); // daqui em diante só o céu, o sol e o marco da missão mudam de lugar, e cada um avisa quando anda
   }
   /** Desenha tudo uma vez, pequenininho, atrás da capa: shader, textura e malha sobem agora e não no meio da rua. */
@@ -154,9 +157,9 @@ export class Jogo {
   }
   pausa(sim = this.estadoJogo === 'jogo') { if (sim && this.celular.aberto) return this.celular.fecha(); if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) { this.lembra(); this.aoPausar?.(); } }
   lembra() { const j = this.jogador, v = j.veiculo; estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) }; if (v) this.guarda(v); salva(); }
-  chama() {
-    const j = this.jogador, v = this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu' && !q.barco); if (!v) return 'Você não tem condução nenhuma.'; if (j.veiculo) return 'Você já está dirigindo.'; if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.'; const custo = v.bike ? 0 : 1000; if (custo > estado.dinheiro) return `O Neco cobra ${reais(custo)} para trazer ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}.`;
-    if (!this.traz(v)) return 'Sem espaço aqui. Vai para um lugar mais aberto.'; if (custo) estado.dinheiro -= custo; this.guarda(v); return `Trouxeram ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}${custo ? ' por ' + reais(custo) : ''}.`;
+  chama(qual) {
+    const j = this.jogador, v = qual ?? this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu' && !q.barco); if (!v) return 'Você não tem condução nenhuma.'; if (j.veiculo) return 'Você já está dirigindo.'; if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.'; const custo = v.bike ? 0 : 1000; if (custo > estado.dinheiro) return `O Neco cobra ${reais(custo)} para trazer ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}.`;
+    if (!this.traz(v)) return 'Sem espaço aqui. Vai para um lugar mais aberto.'; if (custo) movimenta(-custo, `Guincho: ${v.nome}`, 'compra'); this.guarda(v); return `Trouxeram ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}${custo ? ' por ' + reais(custo) : ''}.`;
   }
   zera() { if (noTeste()) return this.teste.zera(); apagaProgresso(); location.reload(); }
   /** Passa da história para o modo teste, ou volta. A cidade é a mesma; a vida de cada um fica guardada no seu canto. */
@@ -174,7 +177,7 @@ export class Jogo {
     const tenta = (d, r, o) => { const n = d - (o.forte ?? 0) * 3; if (d < r && (!melhor || n < melhor.n)) melhor = { n, ...o }; }; for (const s of this.sistemas) s.ofertas?.(tenta, j);
     if (j.veiculo) return melhor ?? (j.veiculo.rapidez < 3 && !j.veiculo.guia ? { rotulo: 'DESCER', faz: () => j.desmonta() } : null);
     for (const v of this.veiculos) if (v.dono !== 'venda' && !v.guia) tenta(v.barco ? v.perto(j.x, j.z) - 0.5 : dist2d(j.x, j.z, v.x, v.z) - (v.tipo === 'carro' ? 0.9 : 0), 1.9, { rotulo: v.dono === 'alheio' ? 'PEGAR DE NOVO' : (v.tipo === 'carro' ? 'ENTRAR ' : 'SUBIR ') + v.no.toUpperCase(), forte: this.missoes.etapa?.tipo === 'montar' ? 0.9 : 0.12, faz: () => { j.embarca(v); this.camera.desvio = 0; } });
-    for (const [id, p] of Object.entries(this.pedestres.nomeados)) { if (id === 'cliente' || p.fora) continue; const oferta = this.missoes.ofertaDe(id); tenta(dist2d(j.x, j.z, p.x, p.z), 3.4, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), forte: oferta ? 0.4 : 0, faz: () => (oferta ? this.missoes.inicia(oferta) : this.papo(id)) }); }
+    for (const [id, p] of Object.entries(this.pedestres.nomeados)) { if (id === 'cliente' || p.fora) continue; const oferta = this.missoes.ofertaDe(id); tenta(dist2d(j.x, j.z, p.x, p.z), 3.4, { rotulo: 'FALAR COM ' + p.nome.toUpperCase(), forte: oferta ? 0.4 : 0, faz: () => (oferta ? this.missoes.inicia(oferta) : this.assuntos[id] ? this.assuntos[id]() : this.papo(id)) }); }
     for (const c of this.pedestres.caes) tenta(dist2d(j.x, j.z, c.x, c.z), 1.5, { rotulo: 'FAZER CARINHO', faz: () => { this.pedestres.carinho(c); som.latido(); this.hud.balao(c, 'Au!', 1.1); eventos.emite('carinho', { cao: c }); } });
     return melhor;
   }

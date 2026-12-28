@@ -1,17 +1,16 @@
 // Modo teste: uma vida à parte, que já nasce com moto, carro e dinheiro, para experimentar tudo sem esperar.
 // A história fica em outra gaveta (nucleo/estado.js) e nada feito aqui mexe nela. O painel é o aplicativo Teste, no celular.
 import { estado, salva, noTeste, movimenta, apagaProgresso } from '../nucleo/estado.js';
-import { dist2d } from '../nucleo/util.js';
 import { som } from '../nucleo/som.js';
-import { LOCAIS, ZONAS, ZS, altura, agua, zonaEm } from '../mundo/mapa.js';
+import { LOCAIS, ZS, altura, agua } from '../mundo/mapa.js';
 import { CASA, naCasa } from '../mundo/casa.js';
 import { livre } from '../mundo/colisao.js';
-import { MODELOS } from '../atores/garagem.js';
+import { MODELOS, kmh } from '../atores/garagem.js';
 import { registra, linha, secao, nota, botao } from '../ui/celular.js';
 import { DESENHO } from '../ui/minimapa.js';
 import { cortina, cria } from '../ui/hud.js';
 
-const { PI, sin, cos, atan2, round, floor } = Math, FORTUNA = 100000000, LESTE = PI / 2;
+const { PI, sin, cos, atan2, floor } = Math, FORTUNA = 100000000, LESTE = PI / 2;
 const MOTOS = ['ligeira125', 'ligeira', 'quebrada'], CARROS = ['tatu', 'drible', 'chalana', 'curio', 'guara', 'tie', 'beijaflor'];
 const HORAS = [['Manhã', 8], ['Tarde', 15], ['Pôr do sol', 17.6], ['Noite', 21], ['Madrugada', 2]];
 /** Lugares do painel. rua = onde a condução cai quando não é na porta. */
@@ -30,7 +29,7 @@ export function semeia() {
 
 export class Teste {
   constructor(jogo) { this.jogo = jogo; }
-  passo() { const v = noTeste() && this.jogo.jogador.veiculo; if (v) v.combustivel = 1; } // tanque sem fundo
+  passo() { const v = noTeste() && estado.marcas.tanqueSemFundo && this.jogo.jogador.veiculo; if (v) v.combustivel = 1; }
 
   /** Traz a condução na hora. Quem já está dirigindo troca sem descer: a outra volta para a garagem. */
   pega(id) {
@@ -66,13 +65,13 @@ registra({
   id: 'teste', nome: 'Teste', cor: '#e9a91c', tinta: '#17181b', ordem: 0, icone: `<path d="${DESENHO.raio}"/>`, some: () => !noTeste(),
   abre: (cel) => {
     const J = cel.jogo, T = J.teste, aqui = J.jogador.veiculo?.modelo, h = estado.tempo.hora, C = estado.marcas;
-    const carro = (id) => { const M = MODELOS[id]; return linha({ ico: `<path d="${DESENHO[M.tipo === 'carro' ? 'carro' : 'moto']}"/>`, cor: M.cor, titulo: M.nome, sub: `até ${round((M.fisica.vmax * 3.6) / 5) * 5} km/h`, lado: id === aqui ? 'é esse' : 'pegar', faz: () => T.pega(id) }); };
+    const carro = (id) => { const M = MODELOS[id]; return linha({ ico: `<path d="${DESENHO[M.tipo === 'carro' ? 'carro' : 'moto']}"/>`, cor: M.cor, titulo: M.nome, sub: `até ${kmh(M)} km/h`, lado: id === aqui ? 'é esse' : 'pegar', faz: () => T.pega(id) }); };
     return { corpo: [
       nota('Aqui é tudo de graça e nada mexe na sua história. Toque num veículo para ele chegar na hora.'), secao('Motos', MOTOS.map(carro)), secao('Carros', CARROS.map(carro)),
       secao('Ir para', fichas(...LUGARES.map((p) => [p.nome, () => T.vai(p)])), nota('No mapa grande dá para ir a qualquer lugar: toque nele e em “Ir agora”.')),
       secao('Hora do dia', fichas(...HORAS.map(([n, v]) => [n, () => { T.hora(v); cel.refaz(); }, Math.abs(h - v) < 1.2]))),
       secao('Dinheiro', fichas(['+ R$ 1.000', () => movimenta(100000, 'Dinheiro de teste', 'teste')], ['+ R$ 100.000', () => movimenta(10000000, 'Dinheiro de teste', 'teste')], ['Ficar duro', () => movimenta(-estado.dinheiro, 'Ficou duro de propósito', 'teste')])),
-      secao('Corpo', linha({ titulo: 'Fome e banheiro', sub: 'Parados, você testa sem interrupção.', lado: C.corpoAnda ? 'normais' : 'parados', faz: () => { C.corpoAnda = !C.corpoAnda; salva(); cel.refaz(); } })),
+      secao('Corpo e tanque', linha({ titulo: 'Fome e banheiro', sub: 'Parados, você testa sem interrupção.', lado: C.corpoAnda ? 'normais' : 'parados', faz: () => { C.corpoAnda = !C.corpoAnda; salva(); cel.refaz(); } }), linha({ titulo: 'Tanque', sub: 'Normal gasta de verdade: dá para testar o posto e o galão do Neco.', lado: C.tanqueSemFundo ? 'sem fundo' : 'normal', faz: () => { C.tanqueSemFundo = !C.tanqueSemFundo; salva(); cel.refaz(); } })),
       secao('Missões', nota('As missões prontas ficam todas abertas e dá para repetir. Estão no mapa e na Agenda.')),
       botao('Voltar para a história', () => { cel.fecha(); J.troca('historia'); }), botao('Começar o teste do zero', () => { cel.fecha(); T.zera(); }, { fraco: true }),
     ] };

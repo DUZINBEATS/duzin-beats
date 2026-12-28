@@ -11,7 +11,7 @@ import { $, cria, mostra } from './hud.js';
 
 const { PI, abs, min, max, round, hypot } = Math, LARG = MUNDO.x1 - MUNDO.x0, ALT = MUNDO.z1 - MUNDO.z0, FIM = BEIRA_MAR; // FIM = linha da água
 const GRUPOS = { ...Object.fromEntries(Object.entries(TIPOS).map(([id, t]) => [id, { nome: t.curto, cor: t.cor }])), lugares: { nome: 'Lugares', cor: '#8a9099' }, lojas: { nome: 'Lojas', cor: '#5d7f8c' } };
-const DA_LOJA = { padaria: 'comida', mercado: 'sacola', bar: 'bar', lanche: 'comida', acai: 'comida', farmacia: 'cruz', roupa: 'roupa', barbearia: 'tesoura', salao: 'tesoura', oficina: 'oficina', construcao: 'oficina', lan: 'estrela', pousada: 'casa', saude: 'cruz', delegacia: 'escudo', adega: 'bar', banco: 'dinheiro', autoescola: 'carro', vendinha: 'sacola', feira: 'comida', cafe: 'comida', restaurante: 'comida', grife: 'roupa' };
+const DA_LOJA = { padaria: 'comida', mercado: 'sacola', bar: 'bar', lanche: 'comida', acai: 'comida', farmacia: 'cruz', roupa: 'roupa', barbearia: 'tesoura', salao: 'tesoura', oficina: 'oficina', construcao: 'oficina', lan: 'estrela', pousada: 'casa', saude: 'cruz', delegacia: 'escudo', adega: 'bar', banco: 'dinheiro', autoescola: 'carro', vendinha: 'sacola', feira: 'comida', cafe: 'comida', restaurante: 'comida', grife: 'roupa', banca: 'roupa', usados: 'moto', carros: 'carro' };
 const metros = (d) => (d > 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : max(10, round(d / 10) * 10) + ' m');
 
 export class Mapao {
@@ -44,7 +44,7 @@ export class Mapao {
     const J = this.jogo, l = (this.pinos = []);
     for (const id in LOCAIS) { const p = LOCAIS[id]; l.push({ grupo: 'lugares', id, x: p.x, z: p.z, nome: p.nome, cor: p.cor, icone: QUAL[id], tam: 11, sub: zonaEm(p.x, p.z) }); }
     for (const b of J.mundo.pontos.balcoes ?? []) if (!l.some((p) => p.grupo === 'lugares' && dist2d(p.x, p.z, b.x, b.z) < 13)) l.push({ grupo: 'lojas', x: b.x, z: b.z, nome: b.nome, cor: '#5d7f8c', icone: DA_LOJA[b.tipo] ?? 'sacola', tam: 9, sub: zonaEm(b.x, b.z) });
-    for (const c of J.mundo.pontos.caixas ?? []) l.push({ grupo: 'lojas', x: c.x, z: c.z, nome: 'Caixa eletrônico', cor: '#3f7a4a', icone: 'dinheiro', tam: 8, sub: 'Saque e depósito' });
+    for (const c of J.mundo.pontos.caixas ?? []) l.push({ grupo: 'lojas', x: c.x, z: c.z, nome: 'Caixa eletrônico', cor: '#3f7a4a', icone: 'dinheiro', tam: 8, sub: 'Fora do ar por enquanto' });
     for (const v of J.veiculos) if (v.dono === 'meu' && v !== J.jogador.veiculo) l.push({ grupo: 'meu', x: v.x, z: v.z, nome: v.nome[0].toUpperCase() + v.nome.slice(1), cor: '#e9e6de', tinta: '#17181b', icone: v.barco ? 'barco' : v.tipo === 'carro' ? 'carro' : v.bike ? 'bici' : 'moto', tam: 10, sub: 'Onde você deixou' });
     for (const p of J.missoes.pontos()) l.push({ grupo: p.tipo, x: p.x, z: p.z, nome: p.lista[0].titulo, cor: TIPOS[p.tipo].cor, icone: TIPOS[p.tipo].icone, tam: 15, missoes: p.lista, quem: p.quem });
   }
@@ -67,7 +67,7 @@ export class Mapao {
     if (!s && !D) { c.replaceChildren(cria('p.dica', 'Toque num desenho para ver o que é. Toque em qualquer rua para marcar no GPS.')); return; }
     if (!s) { c.replaceChildren(cria('small', 'No GPS'), cria('b', D.nome ?? 'Ponto marcado'), cria('p', `${zonaEm(D.x, D.z)}. ${tempo(this.metros)}.`), cria('button.fraco', 'Tirar do GPS', { onclick: () => { som.clique(); this.marca(D); } }), ja(D) || ''); return; }
     const ali = D && dist2d(D.x, D.z, s.x, s.z) < 1, d = rota(j.x, j.z, s.x, s.z).metros, ir = cria(ali ? 'button.fraco' : 'button.forte', ali ? 'Tirar do GPS' : 'Marcar no GPS', { onclick: () => { som.clique(); this.marca(s); } });
-    const quem = s.quem && this.jogo.hud.nome(s.quem); if (!s.missoes) { c.replaceChildren(cria('small', s.sub), cria('b', s.nome), cria('p', tempo(d) + '.'), ir, ja(s) || ''); return; }
+    const quem = s.quem && this.jogo.hud.nome(s.quem); if (!s.missoes) { const tem = this.jogo.lojas.noMapa(s.x, s.z); c.replaceChildren(cria('small', s.sub), cria('b', s.nome), tem && cria('p', tem), cria('p', tempo(d) + '.'), ir, ja(s) || ''); return; }
     c.replaceChildren(...s.missoes.slice(0, 4).map((m) => { const t = TIPOS[tipoDe(m)], q = cria('div.uma', [cria('small', t.nome + (m.paga ? ' · ' + valor(m.paga) : '')), cria('b', m.titulo), m.convite && cria('p', m.convite)]); q.firstChild.style.color = t.cor; return q; }), cria('p', `${quem ? 'Com ' + quem + '. ' : ''}${tempo(d)}. Vá até lá para começar.`), ir, ja(s) || '');
   }
 

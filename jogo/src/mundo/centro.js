@@ -5,6 +5,7 @@ import { K, r, Y, em, placa, luz, faixa, fio, catenaria, arvore, coqueiro, banco
 import { casa, loja, predio, fileira } from './predios.js';
 import { QUADRAS, BURACOS, quadra } from './planta.js';
 import { aqui } from './medida.js';
+import { anotaBalcao } from './comercio.js';
 
 // ---------------------------------------------------------------- quarteirões de casas e comércio
 const L = (w, op) => ({ w, op, faz: loja }), P = (w, op) => ({ w, op, faz: predio }), auto = (peso) => ({ peso }), vazio = (w) => ({ w, faz: () => {} });
@@ -32,7 +33,26 @@ export function quarteiroes() {
 }
 
 // ---------------------------------------------------------------- feira livre (rua x = 0)
-export function patioDaOficina() { vaga(37.3, 29.7, Math.PI / 2 + 0.12, 'moto', '#2f6fa8'); } // moto no conserto, em cima da mancha de óleo
+export function patioDaOficina() {
+  vaga(37.3, 29.7, Math.PI / 2 + 0.12, 'moto', '#2f6fa8'); // moto no conserto, em cima da mancha de óleo
+  const x = 33.1, z = 26.3, m = em(x, z); for (const s of [-1, 1]) for (const q of [-1, 1]) m.det.bloco(x + s * 0.53, Y + 0.62, z + q * 0.05, 0.05, 1.24, 0.05, '#7c5a34'); // cavalete de anúncio
+  placa({ texto: 'MOTO E CARRO', sub: 'USADO, MAS HONESTO', fundo: '#f2c230', tinta: '#1b1c20', tintaSub: '#7a1f1a', estilo: 'mao' }, x, Y + 0.42, z, 1.12, 0.78, Math.PI, true); poeCaixa(x - 0.55, x + 0.55, z - 0.2, z + 0.2, 1.2).fina = true;
+  const [X, Z] = aqui(36.5, 24.25); (K.pontos.vitrines ??= {}).usados = { x: X, z: Z, y: null, yaw: Math.PI / 2, gira: 0.75 }; anotaBalcao('usados', 'USADOS DO NECO', [34.9, 26.35], [39.8, 30.1]);
+}
+/** Camiseta pendurada de frente para o corredor (plano z–y), vista dos dois lados. */
+function cabide(m, x, y, z, hex, faixa) {
+  const d = m.det, q = (a, b, c, e, k) => { d.quad(a, b, c, e, k); d.quad(b, a, e, c, k, 0.85); }, p = (w, v, o = 0) => [x + o, y - v, z + w];
+  q(p(-0.21, 0.62), p(0.21, 0.62), p(0.22, 0.08), p(-0.22, 0.08), hex); q(p(-0.22, 0.08), p(0.22, 0.08), p(0.08, 0), p(-0.08, 0), hex); for (const s of [-1, 1]) q(p(s * 0.21, 0.24), p(s * 0.33, 0.3), p(s * 0.38, 0.2), p(s * 0.21, 0.07), hex);
+  if (faixa) for (const o of [-0.006, 0.006]) q(p(-0.13, 0.34, o), p(0.13, 0.34, o), p(0.13, 0.22, o), p(-0.13, 0.22, o), faixa); d.quad(p(-0.01, 0), p(0.01, 0), p(0.01, -0.12), p(-0.01, -0.12), '#8b8b90');
+}
+/** A banca do Promoção: camiseta no varal, pilha dobrada, boné enfileirado e placa que não fecha a conta. */
+function camelo(m, xi, s, z, z1) {
+  const C = [['#e9e6de'], ['#22262b', '#f0b429'], ['#1d4a96', '#f1ede2'], ['#1c5a3c', '#f4ecd8'], ['#a3161c', '#f1ede6'], ['#e6e3db', '#17171a'], ['#5b2a7a', '#f1ede2']];
+  C.forEach(([k, f], i) => cabide(m, xi - s * 0.02, 2.06, z + 0.36 + i * 0.5, k, f)); for (let i = 0; i < 7; i++) cabide(m, xi + s * 2.0, 2.06, z + 0.36 + i * 0.5, C[(i * 3 + 1) % 7][0], C[(i * 3 + 1) % 7][1]);
+  for (let i = 0; i < 8; i++) for (const o of [0.42, 0.84]) { const q = z + 0.42 + i * 0.4; let y = 0.72; for (let c = 0; c < 2 + ((i * 5 + (o > 0.6 ? 1 : 0)) % 3); c++, y += 0.055) m.det.caixa(xi + s * o - 0.15, y, q - 0.15, xi + s * o + 0.15, y + 0.05, q + 0.15, ['#e9e6de', '#1b1b20', '#1f5b7a', '#c0392b', '#d9b36b', '#2f6b57', '#8f8a80'][(i * 2 + c * 3) % 7]); }
+  for (let i = 0; i < 9; i++) { const q = z + 0.4 + i * 0.36, x = xi + s * 1.4, k = ['#1d4a96', '#17181c', '#e4e1d9', '#8c1a1f'][i % 4]; m.bolota(x, 0.76, q, 0.105, 0.1, 0.095, k, { det: 1, irreg: 0 }); m.det.caixa(x - s * 0.1 - 0.08, 0.745, q - 0.075, x - s * 0.1 + 0.08, 0.76, q + 0.075, k); }
+  placa({ texto: 'É ORIGINAL!', sub: 'DE R$ 50 POR R$ 49,90', fundo: '#fbf1dc', tinta: '#c0392b', tintaSub: '#22304f', estilo: 'mao' }, xi - s * 0.05, 0.12, (z + z1) / 2, 2.3, 0.5, (-s * Math.PI) / 2); anotaBalcao('banca', 'BANCA DO PROMOÇÃO', [xi - s * 0.95, (z + z1) / 2], [s * 5.8, (z + z1) / 2]);
+}
 /** A Rua da Feira. Já escrita na medida do mundo: barraca não estica com a rua, ela chega mais perto do freguês. */
 export function feira() {
   const FRUTA = [['#f08a24', '#f4c543', '#6db33f'], ['#d8332f', '#8fbd5e', '#e9d3a4'], ['#f4d03f', '#7a3fa1', '#e67b58'], ['#6db33f', '#c03a2b', '#f08a24']]; material(TX.FRUTA, FRUTA.flat());
@@ -50,10 +70,10 @@ export function feira() {
       m.quad([e[0], 2.24, q1], [e[0], 2.24, q0], [mx, 2.74, q0], [mx, 2.74, q1], c, 0.55); m.quad([e[1], 2.24, q0], [e[1], 2.24, q1], [mx, 2.74, q1], [mx, 2.74, q0], c, 0.55);
       m.det.quad([e[0], 2.05, q0], [e[0], 2.05, q1], [e[0], 2.25, q1], [e[0], 2.25, q0], c, 0.8); m.det.quad([e[1], 2.05, q1], [e[1], 2.05, q0], [e[1], 2.25, q0], [e[1], 2.25, q1], c, 0.8);
     }
-    const F = FRUTA[(k * 2 + (s > 0 ? 1 : 0)) % 4];
-    for (let i = 0; i < 3; i++) for (const o of [0.55, 1.45]) { const q = z + 0.75 + i * 1.1, x = xi + s * o; m.caixa(x - 0.38, 0.72, q - 0.42, x + 0.38, 0.86, q + 0.42, '#a9763f'); m.bolota(x, 0.84, q, 0.37, 0.24, 0.41, F[(i + (o > 1 ? 1 : 0)) % 3], { irreg: 0.08, semente: q + o, det: 1 }); }
+    const F = FRUTA[(k * 2 + (s > 0 ? 1 : 0)) % 4], roupa = k === 8 && s < 0; if (roupa) camelo(m, xi, s, z, z1);
+    else for (let i = 0; i < 3; i++) for (const o of [0.55, 1.45]) { const q = z + 0.75 + i * 1.1, x = xi + s * o; m.caixa(x - 0.38, 0.72, q - 0.42, x + 0.38, 0.86, q + 0.42, '#a9763f'); m.bolota(x, 0.84, q, 0.37, 0.24, 0.41, F[(i + (o > 1 ? 1 : 0)) % 3], { irreg: 0.08, semente: q + o, det: 1 }); }
     poeCaixa(a, b, z, z1, 0.75);
-    if (k % 3 === 1) placa({ texto: ['BANANA R$ 5 A DÚZIA', 'PASTEL + CALDO R$ 12', 'MAMÃO DOCE 3 POR 10'][(k + (s > 0 ? 1 : 0)) % 3], fundo: '#fbf1dc', tinta: '#c0392b', estilo: 'mao' }, xi - s * 0.02, 1.62, (z + z1) / 2, 1.9, 0.42, (-s * Math.PI) / 2);
+    if (k % 3 === 1 && !roupa) placa({ texto: ['BANANA R$ 5 A DÚZIA', 'PASTEL + CALDO R$ 12', 'MAMÃO DOCE 3 POR 10'][(k + (s > 0 ? 1 : 0)) % 3], fundo: '#fbf1dc', tinta: '#c0392b', estilo: 'mao' }, xi - s * 0.02, 1.62, (z + z1) / 2, 1.9, 0.42, (-s * Math.PI) / 2);
     luz((a + b) / 2, 2.2, (z + z1) / 2, '#ffe0a8', 6, 0.8, 0.2);
   }
   for (const z of [7, -44]) for (const s of [-1, 1]) { // cavaletes: carro não entra, moto passa no meio

@@ -7,7 +7,7 @@ import { CASA, daCasa } from '../mundo/casa.js';
 import { dormindo, acordando, sonolento, mescla, comendo, andando } from '../atores/poses.js';
 import { cortina, cria } from '../ui/hud.js';
 import { cabeca, come, laco } from './corpo.js';
-import { abreGuardaRoupa } from '../ui/roupeiro.js';
+import { guardaRoupa } from '../ui/provador.js';
 import { EU } from '../atores/personagens.js';
 
 const C = CASA.cama, PES = daCasa(-25.2, 36.87).z, COLCHAO = 0.56; // topo da colcha
@@ -52,6 +52,6 @@ export class Lar {
   ofertas(tenta, j) {
     if (!this.naMae || j.veiculo) return; const d = (p) => dist2d(j.x, j.z, p.x, p.z), J = this.jogo; if (d(CASA.banheiro) > 14) return; if (J.missoes.atual?.m.id === 'pao-da-mae' && J.missoes.atual.i === 0) { tenta(d(CASA.banheiro), 1.3, { rotulo: 'USAR O BANHEIRO', faz: () => this.banheiro() }); return; }
     tenta(d(C.pe), 1.1, { rotulo: estado.tempo.hora > 19.5 || estado.tempo.hora < 5 ? 'DORMIR' : 'TIRAR UM COCHILO', faz: () => this.dorme() }); tenta(d(CASA.banheiro), 1.3, { rotulo: 'USAR O BANHEIRO', faz: () => this.banheiro() }); tenta(d(CASA.geladeira), 1.35, { rotulo: 'ABRIR A GELADEIRA', faz: () => this.geladeira() });
-    tenta(d(CASA.guardaRoupa), 1.2, { rotulo: 'ABRIR O GUARDA-ROUPA', faz: () => abreGuardaRoupa(J) }); tenta(d(CASA.tv), 1.2, { rotulo: 'VER TELEVISÃO', faz: () => this.tv() });
+    tenta(d(CASA.guardaRoupa), 1.2, { rotulo: 'ABRIR O GUARDA-ROUPA', faz: () => guardaRoupa(J) }); tenta(d(CASA.tv), 1.2, { rotulo: 'VER TELEVISÃO', faz: () => this.tv() });
   }
 }

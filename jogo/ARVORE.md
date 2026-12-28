@@ -5,20 +5,20 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Modo teste na capa: começa com moto, carro e R$ 1 milhão, sem mexer na história. Volante
-│                          na tela para o carro e as mãos no volante por dentro. Mais o conserto do FPS
+JÁ NO SEU CELULAR ........ Lojas que vendem: roupa com provador, barbeiro, moto e carro à vista ou no carnê, oficina,
+│                          posto, galão do Neco e aplicativo Garagem. E o modo teste com o volante
 │
-AGORA .................... 🔨 Lojas que vendem de verdade, para o dinheiro ter uso: roupa (com provador), barbeiro,
-│                          moto e carro no Neco e na Tiê Motors, gasolina no posto
-│
-TESTE 8 .................. 🔨 Represa do Tucano. De pé: túnel, estrada, paredões, cachoeiras, marina, prainha, bar
+AGORA (TESTE 8) .......... 🔨 Represa do Tucano. De pé: túnel, estrada, paredões, cachoeiras, marina, prainha, bar
 │                          que boia, Pedra Verde, jet e lancha andando. Falta: passeio, aluguel do jet, pulseira
-│                          do bar, entrada da cachoeira, gente nos lugares, Biscoito pequeno e duas missões
+│                          do bar, entrada da cachoeira, gente nos lugares, Biscoito pequeno e UMA MISSÃO COM
+│                          HISTÓRIA EM CADA LUGAR: mirante, marina, prainha, bar, cachoeira, cânion, condomínio
 │
 TESTE 9 .................. Mulheres com o acabamento do Ícaro (rosto, cabelo, corpo) e a paquera até o beijo
 │
 DEPOIS ................... Asa narrando + xingamento + quatro celulares → dinheiro, mochila e comida → emoções,
-                           bebida e vício → missões e história → trabalho, carteira e carro → polícia e crime
+│                          bebida e vício → missões e história → trabalho, carteira e carro → polícia e crime
+│
+POR ÚLTIMO ............... Parque abandonado: invadir de noite com um amigo, tomar susto, história besta e da hora
 ```
 
 ```
@@ -62,6 +62,8 @@ VILA MARACUJÁ
 │   │     a queda → a altura do voo; a escolha muda quem está do lado e qual é o final
 │   ├─ ⬜ SECUNDÁRIAS: a história de cada pessoa (Luana, Zeca, Ruan, Tio Bira, Seu Jonas, Neide, Neco, Lurdes,
 │   │     Safira e a personagem negra), de 3 a 5 partes cada, com escolha que fica
+│   ├─ ⬜ Represa: uma missão com história em cada lugar (mirante, marina, prainha, bar, cachoeira, cânion, condomínio)
+│   ├─ ⬜ Parque abandonado, com o jogo já pronto: invade de noite com um amigo, toma susto, e a história é besta e da hora
 │   ├─ ⬜ RAPIDINHAS, de 1 a 3 minutos e que se repetem: pão, água, gás, levar a mãe no posto, achar cachorro,
 │   │     empurrar carro, pelada, entrega, bico
 │   ├─ ⬜ Carreiras com nível (crime, empresário, entregador, bicos) e uma história curta nos níveis que mudam
@@ -74,9 +76,12 @@ VILA MARACUJÁ
 │   ├─ ⬜ Caixa eletrônico: dinheiro na mão x dinheiro na conta
 │   ├─ ⬜ Banco no celular: guardar, investir (seguro, preso, arriscado), empréstimo
 │   ├─ ⬜ Trabalho: entrega de várias lojas; corrida com passageiro (só com moto); bicos; paga mais por nível
-│   ├─ ⬜ Comprar moto e carro, combustível, conserto, pintura, documento
+│   ├─ ✅ Comprar moto e carro, à vista ou no carnê (três parcelas atrasadas e levam de volta); posto e galão; oficina
+│   │     que conserta, pinta, põe adesivo, troca a roda e compra a sua; aplicativo Garagem no celular
+│   ├─ ⬜ Documento da moto e do carro
 │   ├─ ⬜ Carteira de motorista: autoescola, prova de placas e prova de rua; A para moto, B para carro
-│   ├─ ⬜ Concessionária de luxo; usados com defeito à mostra; multa no celular que vence e vira apreensão
+│   ├─ ✅ Concessionária de luxo (Tiê Motors)
+│   ├─ ⬜ Usados com defeito à mostra; multa no celular que vence e vira apreensão
 │   ├─ ⬜ Leilão de carro e moto (evento no celular): lance ao vivo, defeito visível e escondido, preço até pela
 │   │     metade; depois conserta na oficina, roda assim ou revende
 │   ├─ ⬜ Ter loja: estoque, preço, funcionário, segurança, assalto
@@ -153,7 +158,8 @@ VILA MARACUJÁ
 └─ 11. VISUAL
     ├─ 🔨 Protagonista detalhado; ⬜ tela "quem é você?" com dois protagonistas
     ├─ ✅ Corpo mais largo para os lados e um pouco mais baixo, em todo mundo
-    ├─ ⬜ Todo personagem com quem se fala no mesmo capricho; barbearia, tatuagem, roupa
+    ├─ ✅ Loja de roupa, loja chique, banca de camelô e barbearia: prova no corpo, gira com o dedo e só paga no fim
+    ├─ ⬜ Todo personagem com quem se fala no mesmo capricho; tatuagem
     ├─ ⬜ Motos e carros que faltam
     └─ ⬜ Rua, prédio, céu e mar mais realistas (sem perder o jogo liso)
 ```

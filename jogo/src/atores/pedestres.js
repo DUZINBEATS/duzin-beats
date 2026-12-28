@@ -23,6 +23,7 @@ const FALAS = {
   praia: ['Olha o mate, olha o biscoito!', 'Água tá uma delícia.', 'Passa protetor, menino.', 'Vai dar onda à tarde.'],
   feira: ['Olha a banana, freguesa!', 'É doce, é mel, pode provar!', 'Três por dez, leva quatro!', 'Pastel de vento, mas com muito vento!', 'Fim de feira, tudo barato!', 'Cuidado com o tomate, ô da bicicleta!'],
   bola: ['Toca, toca!', 'Era pênalti, juiz!', 'Tá sozinho!', 'Marca ele!'], festa: ['Parabéns, Dona Lurdes!', 'Cadê o bolo?', 'Guarda um pedaço pra mim.'], bar: ['Bate esse dominó!', 'Mais uma e eu vou.', 'No meu tempo isso aqui era tudo mato.', 'Fiado, Tião? Não custa perguntar.'],
+  posto: ['Completa, chefe?', 'Olhei o óleo. O óleo me olhou de volta.', 'Calibro o pneu de graça. A conversa também.', 'Dez conto dá pra ir. Voltar já é outro assunto.', 'Aditivada? O nome é só pra ela se sentir melhor.', 'Desliga o motor e o cigarro, nessa ordem.'],
   represa: ['Amor, tira outra. Nessa eu saí com cara de boleto.', 'Meu sócio tá vindo de helicóptero. Ele falou isso mês passado.', 'Caiu meu drone na água. De novo.', 'Terceiro drink, primeira conversa.', 'A gente podia comprar essa ilha, né?', 'Aqui é o mar de quem não quer descer a serra.', 'Vou postar só amanhã, pra parecer que vim mais.'],
   lago: ['A água tá boa! Fria, mas boa.', 'Trouxe a farofa, né?', 'Não entra depois da boia, menino!', 'Quem passou meu protetor no cachorro?', 'Peixe do meu tio tinha esse tamanho, ó.', 'Segura o guarda-sol!'],
   susto: ['Ei! Olha por onde anda!', 'Tá maluco?!', 'Quase, hein!', 'Calçada é de gente!', 'Ô, abençoado!'], esbarra: ['Ô, licença né.', 'Calma, corre não.', 'Opa! Desculpa.', 'Tá com pressa?'], panico: ['Corre!', 'Meu Deus do céu!', 'Chama a polícia!', 'Sai daí, menino!'],
@@ -69,11 +70,13 @@ export class Pedestres {
     this.gente = []; this.naRua = []; this.quantos = quantos; this.ve = 75; this.soltos = []; this.rotas = ROTAS;
     const poe = (this.poe = (o) => { const p = { tipo: 'anda', x: 0, z: 0, yaw: 0, vel: 0, fase: r.entre(0, 6), caido: 0, foge: 0, medo: 0, fx: 0, fz: 0, calado: r.entre(0, 6), ritmo: r.entre(1.05, 1.6), grupo: 'centro', v: null, t0: r.entre(0, 9), tom: 200, ...o }; p.v ??= figurante('trabalhador'); p.y = altura(p.x, p.z); this.gente.push(p); return p; });
     // feira: quem vende e quem compra
-    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.75) && !(s > 0 && k === 4)) poe({ tipo: 'vende', x: s * 5.8, z: -40.5 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', das: 6, ate: 17, v: sorteia('feirante', 60 + k * 2 + s) });
+    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) if (r.chance(0.75) && !(s > 0 && k === 4) && !(s < 0 && k === 8)) poe({ tipo: 'vende', x: s * 5.8, z: -40.5 + k * 4.9 + 1.8, yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2, grupo: 'feira', das: 6, ate: 17, v: sorteia('feirante', 60 + k * 2 + s) });
     for (let k = 0; k < 7; k++) { const x = (k % 2 ? 1 : -1) * r.entre(1.7, 2.3), z = -39.5 + k * 6; poe({ tipo: 'anda', rota: { p: [[x, z], [x, z + r.entre(5, 11)]] }, alvo: 1, x, z, ritmo: 0.7, para: true, das: 6, ate: 17, grupo: 'centro', v: sorteia(r.item(['senhora', 'trabalhador', 'moca', 'igreja']), 90 + k) }); }
     // bar do Tião, praça e trailer
     for (const [i, [x, z, yaw, tipo]] of [[-110.8, 81.4, 1.57, 'tiozinho'], [-100.2, 81.4, -1.57, 'tiozinho'], [-109, 82.6, 3.1, 'torcedor']].entries()) poe({ tipo: 'senta', ...W(x, z), yaw, grupo: 'bar', das: 10, ate: 25, v: sorteia(tipo, 140 + i) });
     for (const [i, [x, z, yaw, tipo]] of [[-43, -4.9, 0, 'senhora'], [-27, -14.9, 0.2, 'tiozinho']].entries()) poe({ tipo: 'senta', ...W(x, z), yaw, das: 6, ate: 21, v: sorteia(tipo, 150 + i) });
+    // posto: dois frentistas entre as bombas
+    for (const [i, x] of [-192.5, -184.2].entries()) poe({ tipo: 'fixo', ...W(x, 64 + i), yaw: i ? 1.57 : -1.57, yaw0: i ? 1.57 : -1.57, grupo: 'posto', das: i ? 7 : 0, ate: i ? 22 : 24, tom: i ? 150 : 175, v: sorteia('trabalhador', 210 + i, 'frentista') });
     // festa no mirante
     for (const [i, [x, z, yaw, tipo]] of [[-6, -177, 2.4, 'senhora'], [-3.4, -179.4, 1, 'moca'], [5.5, -178.4, -1.2, 'cria'], [9, -177, 3, 'tiozinho'], [-11, -178, 2.8, 'igreja']].entries()) poe({ tipo: 'festa', ...W(x, z), yaw, grupo: 'festa', v: sorteia(tipo, 160 + i) });
 
@@ -182,7 +185,7 @@ export class Pedestres {
   desenha(elenco, cam, t, falandoId) {
     const cx = cam.position.x, cz = cam.position.z, fx = sin(cam.dirYaw), fz = cos(cam.dirYaw), ate = this.ve, ve = (x, z) => { const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz; return d2 < ate * ate && (d2 < 25 || dx * fx + dz * fz > -1) ? Math.sqrt(d2) : -1; };
     // quem passa entre a câmera e o jogador não é desenhado: as costas dele tomavam a tela toda
-    const meio = cam.modo === 'terceira' && !cam.cena ? cam.dJogador - 0.55 : 0, tapa = (x, z) => { const dx = x - cx, dz = z - cz, a = dx * fx + dz * fz; return a > -0.3 && a < meio && Math.abs(dx * fz - dz * fx) < 0.85 - (0.4 * a) / meio; };
+    const meio = cam.cena?.limpa ? cam.cena.limpa.limpa - 0.35 : cam.modo === 'terceira' && !cam.cena ? cam.dJogador - 0.55 : 0, tapa = (x, z) => { const dx = x - cx, dz = z - cz, a = dx * fx + dz * fz; return a > -0.3 && a < meio && Math.abs(dx * fz - dz * fx) < 0.85 - (0.4 * a) / meio; };
     for (const c of this.caes) { const d = ve(c.x, c.z); if (d >= 0) { elenco.dono(c, c.x, c.z, d).mancha(c.x, c.y, c.z, 0.45, 0.85, c.yaw); elenco.cachorro(c.x, c.y, c.z, c.yaw, c.fase, c.vel, t, c.pelo, c.deita); } }
     const b = this.bola, db = ve(b.x, b.z); if (db >= 0) { elenco.dono(b, b.x, b.z, db).mancha(b.x, 0.14, b.z, 0.3, 0.3); elenco.bola(b.x, b.y, b.z, b.rx, b.ry); }
     const lista = (this._l ??= []); lista.length = 0; for (const p of this.gente) { if (p.fora) continue; const d = ve(p.x, p.z); if (d >= 0 && !tapa(p.x, p.z)) { p.dc = d; lista.push(p); } } lista.sort((a, b) => a.dc - b.dc); let longe = false;

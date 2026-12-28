@@ -78,6 +78,32 @@ export const PERSONAGENS = {
     v: { rosto: 'moca1', pele: '#5c3d2d', cabelo: '#0f0b0a', corte: 'coque', cima: cima('blusa', '#22262e'), baixo: { peca: 'jeans', cor: '#1d2027' }, pe: { peca: 'sapato', cor: '#15110f' } },
     solta: ['Eu lembro de rosto, rapaz.'],
   },
+  // ---- quem vende (balcão em vida/lojas.js)
+  regua: {
+    nome: 'Régua', quem: 'Barbeiro, técnico de futebol e psicólogo sem diploma.', tom: 160, ...W(-44.45, 30.35), yaw: Math.PI, lado: 'honesta', das: 8, ate: 20, gosta: ['futebol', 'fofoca'],
+    v: { rosto: 'moreno', pele: '#7a5140', cabelo: '#120d0b', corte: 'navalhado', tinta: '#a98a55', corpo: 0.25, cima: cima('camiseta', '#17181c'), baixo: jeans('#2c3542'), pe: { peca: 'tenis', cor: '#d8d4ca', cor2: '#b9b5aa' }, mais: [it('avental', '#26252c', { cor2: '#c9a227' }), it('relogio', '#bfc4cb', { cor2: '#bfc4cb', cor3: '#0d1b2e', asp: 0.22 })] },
+    solta: ['Só o pezinho? Pezinho leva duas horas, que eu converso.', 'Eu escalava esse time aí com o olho fechado. Melhor: eu escalava ele fora.', 'Cabelo cresce. O meu preço também.'],
+  },
+  kelly: {
+    nome: 'Kelly da Moda', curto: 'Kelly', quem: 'Vende na Garagem da Moda. Nunca viu uma roupa que não ficasse perfeita.', tom: 285, ...W(99.75, 9.38), yaw: 0, lado: 'honesta', das: 9, ate: 20, gosta: ['novela', 'açaí'],
+    v: { rosto: 'moca2', pele: '#8d654a', cabelo: '#140e0c', corte: 'rabo', tinta: '#7a3324', corpo: 0.2, cima: cima('blusa', '#c2457e'), baixo: jeans('#1b1c20'), pe: { peca: 'tenis', cor: '#e9e6df', cor2: '#dedad0' }, mais: [it('correntinha', '#d9a13a', { asp: 0.25 })] },
+    solta: ['Ficou perfeito! Você nem provou ainda, mas ficou.', 'Tá me vendo com cara de quem mente? Então. Perfeito.', 'Quem não compra hoje paga mais caro amanhã. Eu que ponho a etiqueta.'],
+  },
+  wanderley: {
+    nome: 'Wanderley', quem: 'Recebe na porta da Garça Fina. Olha primeiro o seu pé, depois você.', tom: 155, ...W(200.6, 13.0), yaw: 0, das: 10, ate: 21, gosta: ['silêncio', 'linho'],
+    v: { rosto: 'senhor', pele: '#c39a7c', cabelo: '#2a2320', corte: 'entradas', corpo: 0.05, esc: 1.01, cima: cima('terno', '#26252c', { cor2: '#e9e6de', cor3: '#c9a96a' }), baixo: { peca: 'alfaiate', cor: '#26252c' }, pe: { peca: 'sapato', cor: '#0f0d0c', asp: 0.22 } },
+    solta: ['Bom dia. A entrega é pelos fundos.', 'Aqui nós não temos preço. Temos investimento.', 'Esse chinelo… é de alguma coleção?'],
+  },
+  juarez: {
+    nome: 'Seu Juarez', quem: 'Vendedor da Tiê Motors. Financia até sonho, com vinte por cento de entrada.', tom: 150, ...W(174.1, 9.1), yaw: 0.25, das: 9, ate: 18, gosta: ['café', 'comissão'],
+    v: { rosto: 'norte', pele: '#a5775a', cabelo: '#57504a', corte: 'curto', corpo: 0.95, esc: 0.97, cima: cima('camisa', '#d9a9a0', { pano: 'social' }), baixo: { peca: 'alfaiate', cor: '#2a2c36' }, pe: { peca: 'sapato', cor: '#2e1a10', asp: 0.28 }, mais: [it('relogio', '#d2a043', { cor2: '#d2a043', cor3: '#0c0c0e', asp: 0.2 })] },
+    solta: ['Esse aqui eu estava guardando pro senhor. Eu guardo pra todos, mas o senhor veio.', 'Pode olhar à vontade. Com os olhos.', 'Zero na cidade, quinze na estrada… de quilômetro por litro eu não falo.'],
+  },
+  promocao: {
+    nome: 'Promoção', quem: 'Camelô. O preço dele só dura até a esquina.', tom: 190, x: -5.8, z: 0.55, yaw: Math.PI / 2, lado: 'honesta', das: 6, ate: 17, gosta: ['pastel', 'pechincha'],
+    v: { rosto: 'cria2', pele: '#6e4a35', cabelo: '#120d0b', corte: 'curto', corpo: 0.3, cima: cima('camiseta', '#22262b', { met: -1, pano: 'vila', cor2: '#e8e2d2', cor3: '#f0b429' }), baixo: { peca: 'bermuda', cor: '#4b4a44' }, pe: { peca: 'chinelo', cor: '#23262b', cor2: '#3a3d43' }, mais: [it('bone', '#1d4a96', { pano: 'boneU', cor2: '#f2ede0' }), it('bolsa', '#1a1b1f', { cor2: '#8f949c' })] },
+    solta: ['Era cinquenta, hoje é quarenta e nove e noventa, e só porque é você!', 'Original! Original de mim mesmo.', 'Se a fiscalização passar, a gente nunca se viu.'],
+  },
   // ---- gente da represa (posição já no mapa do mundo)
   divino: {
     nome: 'Divino da Lancha', curto: 'Divino', quem: 'Barqueiro. Conhece cada pedra da represa. As que não conhece, inventa.', tom: 135, x: 530.4, z: -10.25, yaw: 0, lado: 'honesta', gosta: ['café', 'pescaria', 'conversa'],

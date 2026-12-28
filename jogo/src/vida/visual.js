@@ -83,6 +83,6 @@ export function montaVisual(prova = {}) {
   if ((estado.visual.tatuagens ?? []).length || prova.tatuagens) v.tat = 'tatCaique'; if (e.extra) v.mais.push(...e.extra); if (e.uniforme) Object.assign(v, e.uniforme); return v;
 }
 /** De 0 a 50 e poucos: quanto ele está no estilo. */
-export const estilo = () => Object.keys(PARTES).reduce((s, q) => s + (ROUPAS[estado.visual[q]]?.estilo ?? 0), 0) + (CORTES[estado.visual.corte]?.estilo ?? 0) + (TINTAS_CABELO[estado.visual.tinta]?.estilo ?? 0) + (estado.visual.tatuagens ?? []).length * 2;
+export const estilo = (prova = {}) => { const e = { ...estado.visual, ...prova }; return Object.keys(PARTES).reduce((s, q) => s + (ROUPAS[e[q]]?.estilo ?? 0), 0) + (CORTES[e.corte]?.estilo ?? 0) + (TINTAS_CABELO[e.tinta]?.estilo ?? 0) + (e.tatuagens ?? []).length * 2; };
 /** O que a testemunha descreveu para a polícia: se mudou o bastante, não batem mais com você. */
 export const retrato = () => [estado.visual.camisa, estado.visual.calca, estado.visual.cabeca, estado.visual.olhos].join('|');
