@@ -5,8 +5,11 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Lojas que vendem: roupa com provador, barbeiro, moto e carro à vista ou no carnê, oficina,
-│                          posto, galão do Neco e aplicativo Garagem. E o modo teste com o volante
+JÁ NO SEU CELULAR ........ Lojas que vendem, modo teste, volante. E o jogo mais leve: abre com 38% menos trabalho,
+│                          usa 103 MB a menos de memória e volta sozinho quando o celular apaga a tela
+│
+ORGANIZADO ............... Código em pastas por assunto, sem o que não servia, com documentação, 22 roteiros que jogam
+│                          sozinhos e 50 provas rápidas. Progresso com cópia de reserva
 │
 AGORA (TESTE 8) .......... 🔨 Represa do Tucano. De pé: túnel, estrada, paredões, cachoeiras, marina, prainha, bar
 │                          que boia, Pedra Verde, jet e lancha andando. Falta: passeio, aluguel do jet, pulseira
@@ -41,6 +44,8 @@ VILA MARACUJÁ
 │   ├─ ✅ Modo teste: vida separada da história, com os dez veículos, dinheiro, hora do dia, viagem para qualquer
 │   │     lugar do mapa, fome parada e missões abertas. Tudo no aplicativo Teste, no celular
 │   ├─ ✅ Volante no carro: na tela, girando com o dedo (ou setas, na pausa), e por dentro com as mãos nele e o painel vivo
+│   ├─ ✅ Mais leve sem tirar nada: abertura, memória, gravação do progresso; volta de outro aplicativo sem travar
+│   ├─ ✅ Projeto organizado: pastas por assunto, código limpo, documentação, testes automáticos e cópia de reserva
 │   ├─ 🔨 FPS preso em 30: achado e consertado (o jogo media a tela antes do primeiro toque, quando o navegador
 │   │     segura tudo em 30, e ficava preso ali); cenário virou uma malha por material. Falta você confirmar
 │   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;
