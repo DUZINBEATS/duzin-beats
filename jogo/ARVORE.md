@@ -5,11 +5,14 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Teste 7: rua de 15 m, avenida de 22 e 23 m com canteiro e duas faixas por lado, calçada
-│                          mais larga, mapa maior; o carro ficou do tamanho que estava. Antes dele, o Teste 6: bike
-│                          e moto no jeito do Projeto Grau 2, carro no jeito do GTA 5, câmera que sente a velocidade
+JÁ NO SEU CELULAR ........ Teste 7 com o conserto do FPS: o jogo não fica mais preso em 30 quadros, e o cenário
+│                          pesa bem menos. No mais é a rua larga, a avenida com canteiro e o mapa maior
 │
-AGORA ─ TESTE 8 .......... 🔨 Represa do Tucano (terreno em números já pronto e guardado) e a paquera
+AGORA ─ TESTE 8 .......... 🔨 Represa do Tucano. De pé: túnel, estrada, paredões, cachoeiras, marina, prainha, bar
+│                          que boia, Pedra Verde, jet e lancha andando. Falta: passeio, aluguel do jet, pulseira
+│                          do bar, entrada da cachoeira, gente nos lugares, Biscoito pequeno e duas missões
+│
+TESTE 9 .................. Mulheres com o acabamento do Ícaro (rosto, cabelo, corpo) e a paquera até o beijo
 │
 DEPOIS ................... Asa narrando + xingamento + quatro celulares → dinheiro, mochila e comida → emoções,
                            bebida e vício → missões e história → trabalho, carteira e carro → polícia e crime
@@ -32,7 +35,8 @@ VILA MARACUJÁ
 │   │     frente, borrachão; carro no jeito do GTA 5. Igual em 1ª e em 3ª pessoa
 │   ├─ ✅ Câmera com efeito de velocidade: afasta quando acelera, chega perto quando freia (1ª e 3ª pessoa)
 │   ├─ ✅ Parado, ele olha para os lados, mexe o braço, coça a cabeça (18 gestos); os NPCs também
-│   ├─ 🔨 FPS na bike: conserto feito e testado aqui; falta você confirmar no celular
+│   ├─ 🔨 FPS preso em 30: achado e consertado (o jogo media a tela antes do primeiro toque, quando o navegador
+│   │     segura tudo em 30, e ficava preso ali); cenário virou uma malha por material. Falta você confirmar
 │   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;
 │         agachar e rolar só com arma na mão; mira primeiro, atira depois
 │

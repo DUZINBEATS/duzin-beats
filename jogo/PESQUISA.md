@@ -8,6 +8,14 @@ Serve para o jogo falar do Brasil sem inventar regra. Onde está escrito "resumo
 - **Refrigerante, celular, moto, roupa: tudo com nome inventado.** Não achei outra "Sabiá Cola", "Guaraná Guará" nem "uaiFone", mas não achar na busca não é prova; o INPI não foi consultado. Paródia que lembra a marca pelo som é tranquila num protótipo seu e arriscada se o jogo for vendido.
 - **Moto Ligeira 160:** o modelo que você mandou é de rafaazx1000, licença CC BY 4.0 segundo o próprio arquivo; por isso o crédito aparece no jogo e não pode sair.
 
+## Quadros por segundo no celular
+
+Resumo da busca, não li as páginas inteiras.
+
+- **Modo Pouca Energia do iPhone segura página da internet em 30 quadros por segundo**, mesmo com o celular folgado: [WebKit, defeito 168837](https://bugs.webkit.org/show_bug.cgi?id=168837).
+- **Página dentro de outra página (é o caso deste jogo) também fica em 30 até o primeiro toque:** [Popmotion](https://popmotion.io/blog/20180104-when-ios-throttles-requestanimationframe/). O jogo media a tela na capa, antes do toque, e podia ficar preso nesse 30. Consertado.
+- **Celular quente:** o Safari tem freio por calor, mas não achei confirmação de para quantos quadros ele baixa.
+
 ## Trânsito
 
 - **Furar o vermelho:** gravíssima, R$ 293,47 e 7 pontos. [AutoPapo](https://autopapo.com.br/noticia/multa-sinal-vermelho-valor-pontos-cnh/), [CTB, art. 208](https://www.ctbdigital.com.br/artigo/art208).
@@ -39,6 +47,14 @@ Resumo da busca, não li as páginas inteiras.
 - Passeio de lancha com parada em cachoeira, cânion e bar flutuante; tem cachoeira com ingresso à parte: [Melhores Destinos](https://guia.melhoresdestinos.com.br/passeios-em-capitolio-243-3207-p.html), [Viagens e Caminhos](https://www.viagensecaminhos.com/2023/02/o-que-fazer-em-capitolio.html).
 - Bar flutuante com lancha parada em volta: [UAI](https://www.uai.com.br/cidades/2026/04/25/a-cidade-que-vira-praia-em-minas-gerais-1-440-km2-de-espelho-dagua-e-canions-de-20-metros/).
 - Som alto é proibido nos cânions: [Acessa](https://www.acessa.com/noticias/2023/01/amp/121125-capitolio-troca-balada-por-contemplacao-em-canions-de-furnas.html).
+
+## Jet, barco e preço na placa
+
+Resumo da busca, não li as páginas inteiras.
+
+- **Jet só com carteira** (Motonauta ou Arrais) ou com a habilitação especial de aluguel: [Marinha](https://www.marinha.mil.br/cftp/informacoes-motoaquatica), [Portaria 96/2023](https://legismap.com.br/phocadownload/anexos/Anexo_DPC_DGN_MB_96-2023.pdf). No jogo a Keila dá o colete, a aulinha e a carteirinha de aluguel.
+- **Preço:** em Búzios, R$ 400 por 30 minutos: [Garagem 360](https://garagem360.com.br/?p=227560). Não achei o de Capitólio; os R$ 90 por 3 minutos do jogo são chute meu.
+- **Preço na placa vale:** o cliente pode exigir o que está anunciado (CDC, artigos 30 e 35); erro grosseiro é julgado caso a caso: [TJDFT](https://www.tjdft.jus.br/institucional/imprensa/campanhas-e-produtos/direito-facil/edicao-semanal/consumidor-pode-exigir-que-oferta-seja-cumprida). É a discussão que dá para ter com a Tati da Pulseira.
 
 ## Referência de sensação de jogo
 

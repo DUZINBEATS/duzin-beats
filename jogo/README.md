@@ -31,6 +31,8 @@ node testes/ritmo.mjs        # só o controle de quadros por segundo, em telas s
 
 Os prédios são escritos na **planta** (`planta.js`: rua de 10 m, coordenada redonda, fácil de desenhar). A régua de `medida.js` leva a planta para o **mundo**, onde a rua tem 15 m e a avenida, 22 ou 23 m. Quarteirão não estica: só desliza. Quem joga (física, trânsito, gente, GPS, missões, progresso salvo) usa só as medidas do mundo, em `mapa.js`; `W(x, z)` converte um ponto da planta. Progresso salvo no mapa antigo é convertido ao abrir.
 
+O cenário parado vira **uma malha por material** (`Lote`, em `malha.js`), com uma fatia por bloco de 80 m: a cada quadro vão para a placa só as fatias à vista, da mais perto para a mais longe. Depois da capa a cena para de recalcular posição sozinha (`matrixWorldAutoUpdate = false`): objeto solto que anda precisa chamar o próprio `updateMatrixWorld()`; gente e veículo não precisam, porque a posição deles vai na textura de fichas.
+
 Um sistema novo entra em `jogo.sistemas` com `passo(dt)`, `ofertas(tenta, jogador)` e `desenha(quadro)`. Uma missão nova é um objeto com `etapas`, sem código de motor.
 
 ## Créditos
