@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/main.js", "testes/*.mjs", "testes/unidade/*.mjs", "ferramentas/*.mjs"],
+  "project": ["src/**/*.js", "testes/**/*.mjs", "ferramentas/**/*.mjs", "*.{js,mjs}"],
+  "ignoreDependencies": ["@fontsource/.+"],
+  "ignoreIssues": { "src/gente/poses/**": ["exports", "nsExports"] }
+}

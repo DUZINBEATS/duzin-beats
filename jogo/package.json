@@ -1,17 +1,19 @@
 {
   "name": "vila-maracuja",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "teste": "node testes/ritmo.mjs && node build.mjs && node testes/jogar.mjs"
+    "verificar": "prettier --check . && eslint . && knip && node testes/ritmo.mjs && node --test \"testes/unidade/*.test.mjs\"",
+    "teste": "node build.mjs && node testes/jogar.mjs",
+    "formatar": "prettier --write . && eslint --fix .",
+    "medir": "node ferramentas/medir.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@fontsource/barlow-condensed": "^6.0.1",
-    "@fontsource/lilita-one": "6.0.0",
-    "@fontsource/permanent-marker": "^6.0.0",
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/permanent-marker": "6.0.0",
     "@fontsource/rubik": "6.0.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
@@ -19,5 +21,6 @@
     "knip": "6.59.0",
     "prettier": "3.10.3",
     "three": "0.188.0"
-  }
+  },
+  "description": "Vila Maracujá: jogo 3D de mundo aberto no navegador, em um HTML só"
 }
