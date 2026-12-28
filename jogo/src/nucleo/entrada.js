@@ -18,6 +18,7 @@ export const entrada = {
   toque: false,
   _presas: new Set(), _toques: new Set(), _pulsos: new Set(),
   _alav: { id: null, ox: 0, oy: 0, x: 0, y: 0 },
+  _roda: { id: null, a: 0, x: 0, zera: null }, // volante na tela: a = quanto girou (rad), x = -1 a 1
 
   /** Verdadeiro uma única vez por aperto. */
   pulso(nome) { return this._pulsos.delete(nome); },
@@ -32,7 +33,7 @@ export const entrada = {
     }
     const tx = (p('dir') ? 1 : 0) - (p('esq') ? 1 : 0);
     const ty = (p('cima') ? 1 : 0) - (p('baixo') ? 1 : 0);
-    this.x = tx || this._alav.x;
+    this.x = tx || this._roda.x || this._alav.x;
     this.y = ty || this._alav.y;
     this.turbo = p('turbo');
     this.acel = p('cima') || p('acel') ? 1 : 0;
@@ -42,11 +43,28 @@ export const entrada = {
   fimDoQuadro() { this.olharX = this.olharY = 0; this._pulsos.clear(); },
   solta() {
     this._presas.clear(); this._toques.clear();
-    this._alav.x = this._alav.y = 0; this._alav.id = null;
+    this._alav.x = this._alav.y = 0; this._alav.id = null; this._roda.zera?.();
   },
 };
 
-export function ligaEntrada({ palco, alavanca, pino, botoes, aoTocar }) {
+/** Volante na tela: o dedo gira o aro como num de verdade; quem pega no miolo só arrasta para o lado. Largou, volta sozinho. */
+function ligaVolante(caixa, aoTocar) {
+  const V = entrada._roda, aro = caixa.querySelector('svg'), GIRO = 2.2; let cx = 0, cy = 0, R = 1, px = 0, py = 0, miolo = false; const mostra = () => { aro.style.transform = `rotate(${V.a.toFixed(3)}rad)`; };
+  V.zera = () => { V.id = null; V.a = V.x = 0; caixa.classList.remove('preso'); mostra(); };
+  caixa.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); if (V.id !== null) return; if (e.pointerType === 'touch' && !entrada.toque) { entrada.toque = true; aoTocar(); }
+    const q = caixa.getBoundingClientRect(); cx = q.left + q.width / 2; cy = q.top + q.height / 2; R = q.width / 2; px = e.clientX; py = e.clientY; miolo = Math.hypot(px - cx, py - cy) < R * 0.36; V.id = e.pointerId; caixa.setPointerCapture(e.pointerId); caixa.classList.add('preso');
+  });
+  caixa.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== V.id) return; const ax = px - cx, ay = py - cy, bx = e.clientX - cx, by = e.clientY - cy, r = Math.hypot(bx, by) / R; let d;
+    if (miolo) d = (e.clientX - px) / (R * 0.62); else d = Math.atan2(ax * by - ay * bx, ax * bx + ay * by) * limita(r / 0.4, 0, 1); // perto do centro um pixel viraria meia volta
+    px = e.clientX; py = e.clientY; V.a = limita(V.a + d, -GIRO, GIRO); V.x = V.a / GIRO; mostra();
+  });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) caixa.addEventListener(n, (e) => { if (e.pointerId === V.id) V.zera(); });
+}
+
+export function ligaEntrada({ palco, alavanca, pino, botoes, volante, aoTocar }) {
+  if (volante) ligaVolante(volante, aoTocar);
   addEventListener('keydown', (e) => {
     const a = TECLAS[e.code];
     if (!a || e.ctrlKey || e.metaKey || e.altKey) return;

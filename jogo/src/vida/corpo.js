@@ -1,5 +1,5 @@
 // O corpo e o relógio: hora da vila, fome, banheiro e cabeça. E os laços, que mudam com tudo que você faz.
-import { estado, salva, movimenta } from '../nucleo/estado.js';
+import { estado, salva, movimenta, noTeste } from '../nucleo/estado.js';
 import { eventos } from '../nucleo/eventos.js';
 import { limita, sorteia } from '../nucleo/util.js';
 import { CFG } from '../config.js';
@@ -28,9 +28,9 @@ export class Corpo {
   get hora() { return estado.tempo.hora; }
   /** Anda o relógio. Horas inteiras e dias novos viram eventos, mesmo num pulo de tempo. */
   anda(h, { dormindo = false, pulo = false } = {}) {
-    const T = estado.tempo, c = estado.corpo, V = CFG.vida; let falta = h;
+    const T = estado.tempo, c = estado.corpo, V = CFG.vida, gasta = noTeste() && !estado.marcas.corpoAnda ? 0 : 1; let falta = h;
     while (falta > 1e-9) {
-      const q = Math.min(falta, 0.25); falta -= q; T.hora += q; c.fome = limita(c.fome - (100 / V.horasFome) * q * (dormindo ? 0.35 : this.esforco ?? 1), 0, 100); c.aperto = limita(c.aperto + (100 / V.horasAperto) * q * (dormindo ? 0.3 : 1), 0, dormindo ? 78 : 100); c.cabeca += (humorDeBase() - c.cabeca) * 0.035 * q * (dormindo ? 1.6 : 1);
+      const q = Math.min(falta, 0.25); falta -= q; T.hora += q; c.fome = limita(c.fome - (100 / V.horasFome) * q * gasta * (dormindo ? 0.35 : this.esforco ?? 1), 0, 100); c.aperto = limita(c.aperto + (100 / V.horasAperto) * q * gasta * (dormindo ? 0.3 : 1), 0, dormindo ? 78 : 100); c.cabeca += (humorDeBase() - c.cabeca) * 0.035 * q * (dormindo ? 1.6 : 1);
       if (T.hora >= 24) { T.hora -= 24; T.dia++; eventos.emite('dia', { dia: T.dia }); } const i = Math.floor(T.hora); if (i !== this.hInt) { this.hInt = i; eventos.emite('hora', { hora: i, dia: T.dia, pulo }); }
     }
   }

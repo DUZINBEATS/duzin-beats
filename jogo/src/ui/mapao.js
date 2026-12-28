@@ -1,6 +1,6 @@
 // Mapa de tela cheia: arrasta, aproxima com dois dedos, mostra tudo que está aberto para fazer e marca para onde ir.
 // O jogo fica parado enquanto ele está aberto.
-import { estado, salva } from '../nucleo/estado.js';
+import { estado, salva, noTeste } from '../nucleo/estado.js';
 import { som } from '../nucleo/som.js';
 import { LOCAIS, MUNDO, RUAS, ZONAS, XS, ZS, BEIRA_MAR, ruaEm, zonaEm } from '../mundo/mapa.js';
 import { rota } from '../mundo/gps.js';
@@ -62,12 +62,13 @@ export class Mapao {
     som.clique(); this.sel = null; const D = estado.celular.destino; if (D && hypot((D.x - x) * this.k, (D.z - z) * this.k) < 26) return this.marca(D); estado.celular.destino = null; this.marca({ x: round(x * 10) / 10, z: round(z * 10) / 10, nome: ruaEm(x, z) ?? zonaEm(x, z) });
   }
   _cartao() {
+    const ja = (p) => noTeste() && cria('button.fraco', 'Ir agora', { onclick: () => { som.clique(); this.jogo.teste.vai({ nome: p.nome ?? 'Ponto marcado', x: p.x, z: p.z }); } }); // só no modo teste
     const c = $('mapao-cartao'), D = estado.celular.destino, s = this.sel, j = this.jogo.jogador, v = j.veiculo, tempo = (d) => { const t = d / (v?.motorizado ? 11 : v ? 5.2 : 3.6); return `${metros(d)}, ${t < 50 ? 'menos de 1' : round(t / 60)} min ${v?.motorizado ? 'dirigindo' : v ? 'pedalando' : 'a pé'}`; };
     if (!s && !D) { c.replaceChildren(cria('p.dica', 'Toque num desenho para ver o que é. Toque em qualquer rua para marcar no GPS.')); return; }
-    if (!s) { c.replaceChildren(cria('small', 'No GPS'), cria('b', D.nome ?? 'Ponto marcado'), cria('p', `${zonaEm(D.x, D.z)}. ${tempo(this.metros)}.`), cria('button.fraco', 'Tirar do GPS', { onclick: () => { som.clique(); this.marca(D); } })); return; }
+    if (!s) { c.replaceChildren(cria('small', 'No GPS'), cria('b', D.nome ?? 'Ponto marcado'), cria('p', `${zonaEm(D.x, D.z)}. ${tempo(this.metros)}.`), cria('button.fraco', 'Tirar do GPS', { onclick: () => { som.clique(); this.marca(D); } }), ja(D) || ''); return; }
     const ali = D && dist2d(D.x, D.z, s.x, s.z) < 1, d = rota(j.x, j.z, s.x, s.z).metros, ir = cria(ali ? 'button.fraco' : 'button.forte', ali ? 'Tirar do GPS' : 'Marcar no GPS', { onclick: () => { som.clique(); this.marca(s); } });
-    const quem = s.quem && this.jogo.hud.nome(s.quem); if (!s.missoes) { c.replaceChildren(cria('small', s.sub), cria('b', s.nome), cria('p', tempo(d) + '.'), ir); return; }
-    c.replaceChildren(...s.missoes.slice(0, 4).map((m) => { const t = TIPOS[tipoDe(m)], q = cria('div.uma', [cria('small', t.nome + (m.paga ? ' · ' + valor(m.paga) : '')), cria('b', m.titulo), m.convite && cria('p', m.convite)]); q.firstChild.style.color = t.cor; return q; }), cria('p', `${quem ? 'Com ' + quem + '. ' : ''}${tempo(d)}. Vá até lá para começar.`), ir);
+    const quem = s.quem && this.jogo.hud.nome(s.quem); if (!s.missoes) { c.replaceChildren(cria('small', s.sub), cria('b', s.nome), cria('p', tempo(d) + '.'), ir, ja(s) || ''); return; }
+    c.replaceChildren(...s.missoes.slice(0, 4).map((m) => { const t = TIPOS[tipoDe(m)], q = cria('div.uma', [cria('small', t.nome + (m.paga ? ' · ' + valor(m.paga) : '')), cria('b', m.titulo), m.convite && cria('p', m.convite)]); q.firstChild.style.color = t.cor; return q; }), cria('p', `${quem ? 'Com ' + quem + '. ' : ''}${tempo(d)}. Vá até lá para começar.`), ir, ja(s) || '');
   }
 
   // ---------------------------------------------------------------- desenho

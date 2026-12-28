@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import { eventos } from './nucleo/eventos.js';
-import { estado, salva, apagaProgresso } from './nucleo/estado.js';
+import { estado, salva, apagaProgresso, trocaVida, noTeste } from './nucleo/estado.js';
 import { entrada } from './nucleo/entrada.js';
 import { som } from './nucleo/som.js';
 import { dist2d, limita, reais, sorteia } from './nucleo/util.js';
@@ -33,6 +33,7 @@ import { Sinais } from './mundo/sinais.js';
 import { Fiscal } from './vida/multas.js';
 import { Corpo } from './vida/corpo.js';
 import { Lar } from './vida/lar.js';
+import { Teste, semeia } from './vida/teste.js';
 import { Missoes } from './missoes/motor.js';
 import { HONESTA } from './missoes/honesta.js';
 import { Minimapa } from './ui/minimapa.js';
@@ -60,7 +61,7 @@ export class Jogo {
     this.veiculos = []; this.jogador = new Jogador(CASA.cama.pe.x, CASA.cama.pe.z, 0); this.transito = new Transito(24); this.estacionados = new Estacionados(mundo.vagas); this.pedestres = new Pedestres(38); this.soltos = new Soltos(cena); this.setas = new Setas(cena); this.rastro = new Rastro(cena); this.sinais = new Sinais(cena); this.transito.naRua = this.pedestres.naRua; this.marco = new Marco(cena); this.camera = new Camera();
     this.mapa = new Minimapa($('mapa')); this.hud = new Hud(); this.dialogo = new Dialogo(this.hud); this.missoes = new Missoes(this, [...HONESTA]); this.mapao = new Mapao(this); this.celular = new Celular(this);
     this.caixas = caixas; this.alt = altura; this.grafo = GRAFO; this.lombadas = LOMBADAS; this.contexto = null; this.rota = null; this.tRota = 0; this.corpos = []; this.meus();
-    this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)), (this.fiscal = new Fiscal(this)));
+    this.sistemas.push((this.corpo = new Corpo(this)), (this.lar = new Lar(this)), (this.fiscal = new Fiscal(this)), (this.teste = new Teste(this)));
     this._ouve(); this.ambiente.acerta(estado.tempo.hora); this.horaLuz = estado.tempo.hora; this.redimensiona(); this.ambiente.sombra.refaz(); await this._esquenta((f) => anda(0.92 + f * 0.07)); cena.updateMatrixWorld(true); cena.matrixWorldAutoUpdate = false; await this._calibra(); anda(1); // daqui em diante só o céu, o sol e o marco da missão mudam de lugar, e cada um avisa quando anda
   }
   /** Desenha tudo uma vez, pequenininho, atrás da capa: shader, textura e malha sobem agora e não no meio da rua. */
@@ -147,15 +148,24 @@ export class Jogo {
   // ---------------------------------------------------------------- começo, pausa
   comeca() {
     this.estadoJogo = 'jogo'; mostra($('capa'), false); mostra($('hud'), true); entrada.solta(); const j = this.jogador;
-    if (!estado.missoes['pao-da-mae'] && !estado.marcas.acordou) return this.lar.acorda(true); const p = estado.onde; if (p) j.poe(p.x, p.z, p.yaw); this.camera.alterna(estado.opcoes.vista ?? 1); this.camera.corta(j.yaw);
+    document.body.classList.toggle('noTeste', noTeste()); const novo = !estado.missoes['pao-da-mae']; if (novo && !estado.marcas.acordou) return this.lar.acorda(true); const p = estado.onde; if (p) j.poe(p.x, p.z, p.yaw); this.camera.alterna(estado.opcoes.vista ?? 1); this.camera.corta(j.yaw);
+    if (novo && !noTeste()) this.missoes.inicia(this.missoes.lista[0]); // fechou o jogo no meio da primeira missão: ela recomeça, senão ficaria sem rumo
+    if (noTeste()) { if (!estado.marcas.viuTeste) { estado.marcas.viuTeste = true; this.hud.letreiro('Modo teste', 'Moto, carro e dinheiro no bolso. Só não vai se acostumar.', 4.6); } this.hud.aviso('Tudo que dá para testar está no celular, no aplicativo Teste.', 5); }
   }
-  pausa(sim = this.estadoJogo === 'jogo') { if (sim && this.celular.aberto) return this.celular.fecha(); if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) this.lembra(); }
+  pausa(sim = this.estadoJogo === 'jogo') { if (sim && this.celular.aberto) return this.celular.fecha(); if (this.estadoJogo === 'capa' || this.cartaoAberto || cortina.fechada) return; this.estadoJogo = sim ? 'pausa' : 'jogo'; mostra($('pausa'), sim); som.suspende(sim); entrada.solta(); if (sim) { this.lembra(); this.aoPausar?.(); } }
   lembra() { const j = this.jogador, v = j.veiculo; estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) }; if (v) this.guarda(v); salva(); }
   chama() {
     const j = this.jogador, v = this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu' && !q.barco); if (!v) return 'Você não tem condução nenhuma.'; if (j.veiculo) return 'Você já está dirigindo.'; if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.'; const custo = v.bike ? 0 : 1000; if (custo > estado.dinheiro) return `O Neco cobra ${reais(custo)} para trazer ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}.`;
     if (!this.traz(v)) return 'Sem espaço aqui. Vai para um lugar mais aberto.'; if (custo) estado.dinheiro -= custo; this.guarda(v); return `Trouxeram ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome}${custo ? ' por ' + reais(custo) : ''}.`;
   }
-  zera() { apagaProgresso(); location.reload(); }
+  zera() { if (noTeste()) return this.teste.zera(); apagaProgresso(); location.reload(); }
+  /** Passa da história para o modo teste, ou volta. A cidade é a mesma; a vida de cada um fica guardada no seu canto. */
+  troca(qual) { if (this.estadoJogo !== 'capa') { this.missoes.larga(); this.lembra(); } if (trocaVida(qual) && noTeste()) semeia(); this.abreVida(); }
+  /** Monta no mundo a vida que está em `estado` (condução, roupa, hora, bolso) e entra nela. */
+  abreVida() {
+    this.missoes.larga(); this.jogador.veiculo = null; this.agenda.length = 0; for (const v of [...this.veiculos]) this.tiraVeiculo(v); this.meus(); this.jogador.veste(); const h = estado.tempo.hora; this.corpo.hInt = Math.floor(h); this.ambiente.acerta(h); this.horaLuz = h;
+    this.sug = this.alvo = this.rota = this.trilho = null; this.tRota = this.tPinos = 0; this.celular._conta(); this.comeca(); this.lembra();
+  }
 
   // ---------------------------------------------------------------- lógica
   _contexto() {
@@ -229,7 +239,7 @@ export class Jogo {
   desenha(dt) {
     const cam = this.camera, j = this.jogador, capa = this.estadoJogo === 'capa', v = j.veiculo, E = this.elenco, F = this.frota; if (capa) this.voo(); else cam.atualiza(dt, j, entrada, this.w / this.h);
     cam.c.updateMatrixWorld(); cam.c.getWorldDirection(olhar); cam.dirYaw = Math.atan2(olhar.x, olhar.z); const eu = cam.modo === 'primeira' && !cam.cena && !capa, noite = LUZ.noite.value > 0.2, q = { elenco: E, frota: F, cam, noite, t: this.t };
-    E.comeca(); F.comeca(cam.c); if (!capa) { j.fala = this.dialogo.aberto ? this.dialogo.falante === 'caique' : null; j.desenha(E, cam); } for (const o of this.veiculos) if (!o.escondido) { const meu = o === v; o.desenha(F, E, meu ? (eu ? 1.5 : cam.dJogador) : dist2d(o.x, o.z, cam.position.x, cam.position.z), { farol: meu && noite && o.motorizado ? 1 : 0, semCorpo: meu && eu && o.tipo === 'carro' }); if (meu && o.tipo === 'moto' && !o.bike && ((this.nPainel = (this.nPainel ?? 0) + 1) & 3) === 1) this.painel.atualiza(o); if (meu && eu && o.tipo === 'carro') this._cabine(o); }
+    E.comeca(); F.comeca(cam.c); if (!capa) { j.fala = this.dialogo.aberto ? this.dialogo.falante === 'caique' : null; j.desenha(E, cam); } for (const o of this.veiculos) if (!o.escondido) { const meu = o === v; o.desenha(F, E, meu ? (eu ? 1.5 : cam.dJogador) : dist2d(o.x, o.z, cam.position.x, cam.position.z), { farol: meu && noite && o.motorizado ? 1 : 0, semCorpo: meu && eu && o.tipo === 'carro' }); if (meu && o.motorizado && !o.barco && (eu || o.tipo === 'moto') && ((this.nPainel = (this.nPainel ?? 0) + 1) & 3) === 1) this.painel.atualiza(o); if (meu && eu && o.tipo === 'carro') this._cabine(o); }
     this.transito.desenha(F, E, cam, noite); this.estacionados.desenha(F, E, cam); this.pedestres.desenha(E, cam, this.t, this.dialogo.falante); for (const s of this.sistemas) s.desenha?.(q); E.termina(); F.termina(); this._farois(q);
     // dentro de casa a lâmpada manda
     const casa = !capa && naCasa(cam.position.x, cam.position.z); if (casa) { LUZ.dentro.value.set(CASA.x0, CASA.z0, CASA.x1, CASA.z1); const k = noite ? (estado.marcas.luzCortada ? 0.1 : 0.62) : 0.44; LUZ.luzDentro.value.set(k * 1.05, k * 0.93, k * 0.76); } else LUZ.dentro.value.set(1e6, 1e6, 1e6, 1e6);

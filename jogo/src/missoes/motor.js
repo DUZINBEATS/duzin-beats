@@ -1,7 +1,7 @@
 // Motor de missões. Uma missão é um objeto com etapas; cada tipo de etapa está em ETAPAS.
 // Para criar missão nova, normalmente basta escrever dados (ver honesta.js). Outros módulos podem somar tipos: ETAPAS.novo = {...}
 import { eventos } from '../nucleo/eventos.js';
-import { estado, salva, movimenta } from '../nucleo/estado.js';
+import { estado, salva, movimenta, noTeste } from '../nucleo/estado.js';
 import { dist2d, limita, valor } from '../nucleo/util.js';
 import { CFG } from '../config.js';
 import { TIPOS, tipoDe } from './tipos.js';
@@ -53,14 +53,17 @@ export class Missoes {
 
   feita(id) { return !!estado.missoes[id]; }
   /** Missões liberadas agora, na ordem em que foram escritas. */
-  abertas() { return this.lista.filter((m) => (m.repete || !estado.missoes[m.id]) && (!m.requer || m.requer(estado, this.jogo))); }
+  abertas() {
+    if (noTeste()) { const vezes = (m) => estado.missoes[m.id]?.vezes ?? 0; return [...this.lista].sort((a, b) => vezes(a) - vezes(b)); } // no teste está tudo aberto; a menos jogada vem primeiro
+    return this.lista.filter((m) => (m.repete || !estado.missoes[m.id]) && (!m.requer || m.requer(estado, this.jogo)));
+  }
   ofertaDe(id) { return this.atual ? null : this.abertas().find((m) => m.quem === id); }
   /** O que sugerir a quem está solto no bairro: primeiro história, depois bico. */
-  sugestao() { if (this.atual || this.parada) return null; const a = this.abertas().filter((m) => !m.quieta && tipoDe(m) !== 'rapida'); return a.find((m) => !m.repete) ?? a[0]; }
+  sugestao() { if (this.atual || this.parada || noTeste()) return null; const a = this.abertas().filter((m) => !m.quieta && tipoDe(m) !== 'rapida'); return a.find((m) => !m.repete) ?? a[0]; }
   /** Onde estão as missões abertas agora, juntando as da mesma pessoa: [{ x, z, y, tipo, quem, lista }]. */
   pontos() {
     if (this.atual) return []; const l = new Map(); for (const m of this.abertas()) {
-      if (m.quieta) continue; const p = valor(m.onde, this.jogo) ?? this.jogo.pessoa(m.quem); if (!p) continue; const k = m.quem ?? `${Math.round(p.x)},${Math.round(p.z)}`, t = tipoDe(m), q = l.get(k); if (!q) l.set(k, { x: p.x, z: p.z, y: p.y ?? 0, tipo: t, quem: m.quem, lista: [m] }); else { if (TIPOS[t].peso > TIPOS[q.tipo].peso) { q.tipo = t; q.lista.unshift(m); } else q.lista.push(m); }
+      if (m.quieta && !noTeste()) continue; const p = valor(m.onde, this.jogo) ?? this.jogo.pessoa(m.quem); if (!p) continue; const k = m.quem ?? `${Math.round(p.x)},${Math.round(p.z)}`, t = tipoDe(m), q = l.get(k); if (!q) l.set(k, { x: p.x, z: p.z, y: p.y ?? 0, tipo: t, quem: m.quem, lista: [m] }); else { if (TIPOS[t].peso > TIPOS[q.tipo].peso) { q.tipo = t; q.lista.unshift(m); } else q.lista.push(m); }
     } return [...l.values()];
   }
 
@@ -81,6 +84,8 @@ export class Missoes {
   acao() { const e = this.etapa; return e && !this.parada ? ETAPAS[e.tipo].acao?.(e, this) ?? null : null; }
   alvo() { const e = this.etapa; return e ? ETAPAS[e.tipo].alvo(e, this) : null; }
 
+  /** Larga a missão sem cartão nem bronca: quem jogava foi viver outra vida. */
+  larga() { const a = this.atual; this.atual = null; this.parada = this.ocupada = false; if (a) { a.m.aoFalhar?.(this.jogo); this.jogo.hud.objetivo(null); } }
   falha(motivo, { sozinha = false } = {}) {
     if (!this.atual || this.parada) return; const { m, i, etapas } = this.atual; this.parada = true; eventos.emite('missao', { tipo: 'falha', id: m.id }); m.aoFalhar?.(this.jogo);
     const larga = () => { this.parada = false; this.atual = null; this.ocupada = false; this.jogo.hud.objetivo(null); if (m.perde) { estado.marcas['perdeu-' + m.id] = estado.tempo.dia; salva(); } };

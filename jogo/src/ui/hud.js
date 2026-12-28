@@ -5,6 +5,7 @@ import { som } from '../nucleo/som.js';
 import { PERSONAGENS, EU } from '../atores/personagens.js';
 import { estado, salva } from '../nucleo/estado.js';
 import { eventos } from '../nucleo/eventos.js';
+import { entrada } from '../nucleo/entrada.js';
 import { CFG } from '../config.js';
 
 const $ = (id) => document.getElementById(id), v3 = new THREE.Vector3();
@@ -32,7 +33,7 @@ export class Hud {
   sacode() { const e = $('carga'); e.classList.remove('sacode'); void e.offsetWidth; e.classList.add('sacode'); }
 
   modo({ veiculo: v, contexto, livre = true }) {
-    const m = v?.tipo === 'moto', eu = v && !v.guia, motor = v?.motorizado && !v.barco; this.raiz.classList.toggle('dirigindo', !!v); mostra($('b-pular'), !v && livre); mostra($('b-corre'), !v && livre); mostra($('b-acel'), eu); mostra($('b-freio'), eu); mostra($('b-buzina'), eu); mostra($('b-grau'), eu && m); mostra($('b-mao'), eu && (!v.barco || v.jet)); if (v && this.eMoto !== m) { this.eMoto = m; $('b-mao-uso').setAttribute('href', m ? '#i-rl' : '#i-mao'); $('b-mao').setAttribute('aria-label', m ? 'Freio da frente (RL)' : 'Freio de mão'); } mostra($('setas'), eu); mostra($('b-capacete'), m && motor);
+    const m = v?.tipo === 'moto', eu = v && !v.guia, motor = v?.motorizado && !v.barco; this.raiz.classList.toggle('dirigindo', !!v); mostra($('b-pular'), !v && livre); mostra($('b-corre'), !v && livre); mostra($('b-acel'), eu); mostra($('b-freio'), eu); mostra($('b-buzina'), eu); mostra($('b-grau'), eu && m); mostra($('b-mao'), eu && (!v.barco || v.jet)); if (v && this.eMoto !== m) { this.eMoto = m; $('b-mao-uso').setAttribute('href', m ? '#i-rl' : '#i-mao'); $('b-mao').setAttribute('aria-label', m ? 'Freio da frente (RL)' : 'Freio de mão'); } const roda = eu && (v.tipo === 'carro' || (v.barco && !v.jet)) && estado.opcoes.volante; mostra($('setas'), eu && !roda); mostra($('volante'), roda); if (!roda && entrada._roda.id !== null) entrada._roda.zera?.(); mostra($('b-capacete'), m && motor);
     mostra($('painel'), v); if (v) { troca($('vel'), String(Math.round(v.rapidez * 3.6))); mostra($('marcha').parentElement, motor); mostra($('tanque'), motor || (v.barco && eu)); if (v.barco) { $('tanque-nivel').style.width = (v.combustivel * 100).toFixed(0) + '%'; $('tanque').classList.toggle('pouco', v.combustivel < 0.15); } if (motor) { troca($('marcha'), v.marcha < 0 ? 'R' : v.marcha === 0 ? 'N' : String(v.marcha)); $('tanque-nivel').style.width = (v.combustivel * 100).toFixed(0) + '%'; $('tanque').classList.toggle('pouco', v.combustivel < 0.15); } }
     const c = $('contexto'); mostra(c, contexto); if (contexto) troca($('contexto-texto'), contexto.rotulo);
   }
@@ -60,7 +61,7 @@ export class Hud {
   letreiro(a, b, seg = 3.6) { troca($('ap-nome'), a); troca($('ap-quem'), b); const e = $('apresenta'); this.apFala = !$('dialogo').hidden; e.classList.toggle('legenda', !this.apFala); e.hidden = true; void e.offsetWidth; mostra(e, true); this.apAte = this.t + seg; }
 
   atualiza(dt, cam, w, h) {
-    this.t += dt; if (this.saldo !== estado.dinheiro) { const d = estado.dinheiro - this.saldo; this.saldo = Math.abs(d) < 60 ? estado.dinheiro : Math.round(this.saldo + d * Math.min(1, dt * 5)); troca($('dinheiro'), reais(this.saldo)); }
+    this.t += dt; if (this.saldo !== estado.dinheiro) { const d = estado.dinheiro - this.saldo; this.saldo = Math.abs(d) < 60 ? estado.dinheiro : Math.round(this.saldo + d * Math.min(1, dt * 5)); troca($('dinheiro'), Math.abs(this.saldo) < 1e6 ? reais(this.saldo) : reais(Math.round(this.saldo / 100) * 100).slice(0, -3)); }
     if (this.t > this.avisoAte) { const n = this.fila.shift(); mostra($('aviso'), n); if (n) { troca($('aviso'), n[0]); this.avisoAte = this.t + n[1]; } } // uma coisa de cada vez no meio da tela: o letreiro da pessoa, depois o recado, depois o que a missão pede
     const conversa = this.raiz.classList.contains('conversa'), ap = this.t < this.apAte && !(this.apFala && $('dialogo').hidden); if (!ap) mostra($('apresenta'), false); if (this.radioResta > 0 && !conversa && !ap) this.radioResta -= dt; const rad = this.radioResta > 0 && !ap; mostra($('radio'), rad);
     if (this.objResta > 0 && !conversa && !ap && !rad) this.objResta -= dt; mostra($('obj-texto'), this.objResta > 0 && !ap && !rad);

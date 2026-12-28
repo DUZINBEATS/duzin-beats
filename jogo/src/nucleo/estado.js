@@ -2,7 +2,10 @@
 import { eventos } from './eventos.js';
 import { W } from '../mundo/medida.js';
 
-const CHAVE = 'vila-maracuja.v2';
+// Duas vidas que nunca se misturam: a história de verdade e o modo teste, que já nasce com moto, carro e dinheiro.
+const CHAVES = { historia: 'vila-maracuja.v2', teste: 'vila-maracuja.teste' }, OPCOES = 'vila-maracuja.opcoes', guardada = {};
+let vida = 'historia';
+export const noTeste = () => vida === 'teste';
 const inicial = () => ({
   versao: 1, mapa: 2, // mapa 2 = rua larga: posição guardada antes disso está na planta e é levada para o lugar novo
   dinheiro: 0, // centavos
@@ -11,7 +14,7 @@ const inicial = () => ({
   missoes: {}, // id -> { vezes, melhor }
   marcas: {}, // decisões de história, ex.: zeca: 'recusou'
   recordes: { grau: 0 },
-  opcoes: { vista: 1, som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false }, // grafico: auto | bonito | leve
+  opcoes: { vista: 1, som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false, volante: true }, // grafico: auto | bonito | leve; volante: false = setas também no carro
 
   tempo: { dia: 1, hora: 8 }, // hora com fração: 8.5 = 8h30
   corpo: { fome: 46, aperto: 34, cabeca: 58, saude: 100, vicio: 0 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo | vicio 0 = limpo
@@ -43,18 +46,20 @@ const junta = (base, salvo) => { for (const k in salvo) base[k] = objeto(base[k]
 function muda(s) { for (const p of [...Object.values(s.garagem ?? {}), s.celular?.destino, s.onde]) if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) Object.assign(p, W(p.x, p.z)); s.mapa = 2; }
 
 function carrega() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (salvo?.versao === 1) { if (!(salvo.mapa >= 2)) muda(salvo); return junta(inicial(), salvo); }
-  } catch { /* sem armazenamento: joga sem salvar */ }
-  return inicial();
+  let texto = guardada[vida]; if (!texto) try { texto = localStorage.getItem(CHAVES[vida]); } catch { /* sem armazenamento: joga sem salvar */ }
+  try { const salvo = JSON.parse(texto ?? null); if (salvo?.versao === 1) { if (!(salvo.mapa >= 2)) muda(salvo); return junta(inicial(), salvo); } } catch { /* salvamento estragado: começa de novo */ }
+  return null;
 }
 
-export const estado = carrega();
+export const estado = carrega() ?? inicial();
+try { Object.assign(estado.opcoes, JSON.parse(localStorage.getItem(OPCOES) ?? 'null')); } catch { /* fica o padrão */ }
 
 export function salva() {
-  try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch { /* idem */ }
+  const texto = (guardada[vida] = JSON.stringify(estado)); try { localStorage.setItem(CHAVES[vida], texto); localStorage.setItem(OPCOES, JSON.stringify(estado.opcoes)); } catch { /* idem */ }
 }
+
+/** Guarda a vida de agora e abre a outra ('historia' ou 'teste'). As opções valem para as duas. Devolve true se ela está nascendo agora. */
+export function trocaVida(qual) { salva(); const { opcoes } = estado; vida = qual; const salvo = carrega(); for (const k in estado) delete estado[k]; Object.assign(estado, salvo ?? inicial(), { opcoes }); return !salvo; }
 
 /** Única porta de entrada e saída de dinheiro. origem: 'honesta' | 'errada' | 'negocio' | 'casa'. */
 export function movimenta(valor, motivo, origem = 'honesta') {

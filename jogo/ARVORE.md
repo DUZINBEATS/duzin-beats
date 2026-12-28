@@ -5,10 +5,13 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Teste 7 com o conserto do FPS: o jogo não fica mais preso em 30 quadros, e o cenário
-│                          pesa bem menos. No mais é a rua larga, a avenida com canteiro e o mapa maior
+JÁ NO SEU CELULAR ........ Modo teste na capa: começa com moto, carro e R$ 1 milhão, sem mexer na história. Volante
+│                          na tela para o carro e as mãos no volante por dentro. Mais o conserto do FPS
 │
-AGORA ─ TESTE 8 .......... 🔨 Represa do Tucano. De pé: túnel, estrada, paredões, cachoeiras, marina, prainha, bar
+AGORA .................... 🔨 Lojas que vendem de verdade, para o dinheiro ter uso: roupa (com provador), barbeiro,
+│                          moto e carro no Neco e na Tiê Motors, gasolina no posto
+│
+TESTE 8 .................. 🔨 Represa do Tucano. De pé: túnel, estrada, paredões, cachoeiras, marina, prainha, bar
 │                          que boia, Pedra Verde, jet e lancha andando. Falta: passeio, aluguel do jet, pulseira
 │                          do bar, entrada da cachoeira, gente nos lugares, Biscoito pequeno e duas missões
 │
@@ -35,6 +38,9 @@ VILA MARACUJÁ
 │   │     frente, borrachão; carro no jeito do GTA 5. Igual em 1ª e em 3ª pessoa
 │   ├─ ✅ Câmera com efeito de velocidade: afasta quando acelera, chega perto quando freia (1ª e 3ª pessoa)
 │   ├─ ✅ Parado, ele olha para os lados, mexe o braço, coça a cabeça (18 gestos); os NPCs também
+│   ├─ ✅ Modo teste: vida separada da história, com os dez veículos, dinheiro, hora do dia, viagem para qualquer
+│   │     lugar do mapa, fome parada e missões abertas. Tudo no aplicativo Teste, no celular
+│   ├─ ✅ Volante no carro: na tela, girando com o dedo (ou setas, na pausa), e por dentro com as mãos nele e o painel vivo
 │   ├─ 🔨 FPS preso em 30: achado e consertado (o jogo media a tela antes do primeiro toque, quando o navegador
 │   │     segura tudo em 30, e ficava preso ali); cenário virou uma malha por material. Falta você confirmar
 │   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;

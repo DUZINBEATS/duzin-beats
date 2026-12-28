@@ -156,6 +156,6 @@ export class Frota {
     const [A, B, C] = this.tmp; bota(0, nada(A)); const s = e.susp ?? PARADAS;
     for (let r = 0; r < 4; r++) { const p = i.rodas[r]; giraEixo(A, 1, 0, p[1], p[2], r < 2 ? e.esterco ?? 0 : 0); A[3] = p[0] - (A[0] * p[0] + A[2] * p[2]) ; A[11] = p[2] - (A[8] * p[0] + A[10] * p[2]); A[7] = s[r]; vezes(C, A, rodaX(B, p[1], p[2], r < 2 ? e.giroF ?? 0 : e.giroT ?? 0)); bota(1 + r, C); }
     for (let g = 5; g < 7; g++) { const d = i.dobra, l = g === 5 ? 1 : -1; if (!d) { bota(g, nada(A)); continue; } giraEixo(A, 1, 0, 0, d[2], -((g === 5 ? e.portaE : e.portaD) ?? 0) * l); A[3] = l * d[0] - (A[0] * l * d[0] + A[2] * d[2]); A[11] = d[2] - (A[8] * l * d[0] + A[10] * d[2]); bota(g, A); }
-    if (i.volante) { const [, py, pz] = i.volante, a = 0.42; giraEixo(A, sin(a), -cos(a), py, pz, (e.esterco ?? 0) * 5); A[3] = i.volante[0] * (1 - A[0]); A[7] -= A[4] * i.volante[0]; A[11] -= A[8] * i.volante[0]; bota(7, A); }
+    if (i.volante) { const [, py, pz] = i.volante, a = 0.42; giraEixo(A, sin(a), -cos(a), py, pz, (e.esterco ?? 0) * 3.6); A[3] += i.volante[0] * (1 - A[0]); A[7] -= A[4] * i.volante[0]; A[11] -= A[8] * i.volante[0]; bota(7, A); }
   }
 }

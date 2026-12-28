@@ -310,6 +310,7 @@ export class Elenco {
       const s = q ? -1 : 1, d = q * 3, om = q ? p.omD : p.omE, ab = (q ? p.abD : p.abE) + (q ? p.folgaD : p.folgaE) * (f ? 1 : 0.3), g = q ? p.gD : p.gE, ct = q ? p.cotD : p.cotE, ma = q ? p.maoD : p.maoE, tw = -s * (q ? p.tD : p.tE), bx = s * (OX + SN * SK.braco), by = SK.ombroY - CS * SK.braco;
       const A = junta(J[6], P, s * XO, SK.ombroY - SK.peito, 0, om, 0, s * ab);
       const U = g ? junta(J[7], A, 0, 0, 0, 0, -s * g, 0) : A, N = junta(J[8], U, 0, -SK.braco, 0, ct, tw * 0.45, 0), Z = junta(J[9], N, 0, -SK.ante, 0, ma, tw * 0.55, -s * (q ? p.dD : p.dE));
+      if (this.pega) for (let i = 0, P2 = this.pega[q]; i < 12; i++) Z[i] = i % 4 === 3 ? P2[i] : P2[i] * k; // mão num lugar exato: volante
       if (this.reto) this._reto(A, N, Z, B, s);
       poe(4 + d, A, s * OX, SK.ombroY, SK.z, G[4], CS, s * SN); poe(5 + d, N, bx, by, SK.z, G[5], CS, s * SN); poe(6 + d, Z, s * (OX + SN * (SK.braco + SK.ante)), SK.ombroY - CS * (SK.braco + SK.ante), SK.z, G[6], CS, s * SN);
       const cx = q ? p.cxD : p.cxE, jl = q ? p.jlD : p.jlE, pe = (q ? p.peD : p.peE) ?? max(-0.7, min(0.6, -(cx + jl))), X = junta(J[10], H, s * XC, 0, 0, cx, 0, s * (p.abre + (q ? p.lD : p.lE))); poe(10 + d, X, s * SK.coxaX, Q0, 0, G[7]);

@@ -101,7 +101,7 @@ export class Camera {
       olho.applyMatrix4(v.raiz); if (moto) { // deitado na curva a cabeça sai do lugar: em beco ela não passa da parede
         const hx = olho.x - v.x, hz = olho.z - v.z, h = hypot(hx, hz); if (h > 0.02) { const q = alcance(v.x, olho.y, v.z, hx / h, 0, hz / h, h, 0.14); if (q < h) { olho.x = v.x + (hx / h) * q; olho.z = v.z + (hz / h) * q; } } afasta(olho, 0.13);
       }
-      v.raiz.decompose(P, Q, S); Ev.setFromQuaternion(Q); pit = this.desvioP + (moto ? 0.34 : v.jet ? 0.22 : 0.05) + Ev.x * (moto ? 0.72 : v.barco ? 0.55 : 0.95) - rec * 0.05; rol = Ev.z * (moto || v.barco ? 0.48 : 0.9);
+      v.raiz.decompose(P, Q, S); Ev.setFromQuaternion(Q); pit = this.desvioP + (moto ? 0.34 : v.jet ? 0.22 : v.barco ? 0.05 : 0.13) + Ev.x * (moto ? 0.72 : v.barco ? 0.55 : 0.95) - rec * 0.05; rol = Ev.z * (moto || v.barco ? 0.48 : 0.9);
     } else { if (this.alturaVis === null || abs(this.alturaVis - j.y) > 2.2) { this.alturaVis = j.y; this.alturaV = 0; } else mola(this, 'alturaVis', 'alturaV', j.y, j.noAr ? 18 : 10, dt); const b = min(1, j.vel / 3); olho.set(j.x + s * 0.1, this.alturaVis + (j.nadando ? 1.56 : 1.62) - j.ag * 0.22 + cos(j.fase * 2) * 0.007 * b, j.z + c * 0.1); }
     cam.position.copy(olho); cam.rotation.set(-pit, this.yaw + Math.PI, -rol, 'YXZ'); if (v && vel > 14) this.treme(min(0.012, (vel - 14) * 0.0005)); this._treme(dt); this._lente(dt, CFG.camera.fov1 + (v ? pr.abre1 * this.corre + rec * 3 : 0), aspecto);
   }

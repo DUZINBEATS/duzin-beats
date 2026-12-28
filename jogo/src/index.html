@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Vila Maracujá</title>
-<meta name="claude:search" content="Jogo 3D de mundo aberto num bairro brasileiro original, em português, para celular e computador. O jogador é Ícaro, 22 anos: acorda na casa da mãe, começa de bicicleta, compra pão, leva bolo ao mirante, paga a conta de luz e faz entrega para a padaria. Favela com becos, avenida larga com canteiro, feira, praia, lojas onde dá para entrar, bairro rico, trânsito com semáforo e multa, grau de moto, câmera que sente a velocidade, mapa grande com GPS e um celular que funciona: conversas, agenda, banco e fotos. Versão de teste em construção.">
+<meta name="claude:search" content="Jogo 3D de mundo aberto num bairro brasileiro original, em português, para celular e computador. O jogador é Ícaro, 22 anos: acorda na casa da mãe, começa de bicicleta, leva bolo ao mirante, paga a conta de luz e faz entrega. Favela com becos, avenida larga, feira, praia, bairro rico, trânsito com semáforo e multa, grau de moto, carro com volante na tela, mapa grande com GPS e celular que funciona. O modo teste já começa com moto, carro e dinheiro, e deixa pegar os dez veículos e viajar pelo mapa. Versão em construção.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0e1013">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,6 +81,12 @@
     <button data-acao="esq" aria-label="Virar à esquerda"><svg><use href="#i-esq"/></svg></button>
     <button data-acao="dir" aria-label="Virar à direita"><svg><use href="#i-dir"/></svg></button>
   </div>
+  <div id="volante" role="slider" aria-label="Volante" hidden><svg viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="85" stroke="#0b0c0f" stroke-opacity=".82" stroke-width="25"/><circle cx="100" cy="100" r="85" stroke="#2b2f36" stroke-opacity=".9" stroke-width="18"/><circle cx="100" cy="100" r="79.5" stroke="#fff" stroke-opacity=".13" stroke-width="2"/>
+    <g fill="#23272d" fill-opacity=".92" stroke="none"><path d="M26 88 74 86a28 28 0 0 0 0 26L30 121z"/><path d="M174 88 126 86a28 28 0 0 1 0 26l44 9z"/><path d="M87 124h26l7 51h-40z"/></g>
+    <g stroke="#4a5059" stroke-width="18" stroke-linecap="butt"><path d="M163.2 43.1A85 85 0 0 1 184.5 108.9"/><path d="M15.5 108.9A85 85 0 0 1 36.8 43.1"/></g><path d="M92.6 15.3A85 85 0 0 1 107.4 15.3" stroke="#f2b632" stroke-width="18" stroke-linecap="butt"/>
+    <circle cx="100" cy="100" r="31" fill="#15171b" stroke="#3b4048" stroke-width="2"/><g fill="#d9c7ee" stroke="none"><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(0 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(36 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(72 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(108 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(144 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(180 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(216 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(252 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(288 100 100)"/><ellipse cx="100" cy="85" rx="4.6" ry="10" transform="rotate(324 100 100)"/></g><g stroke="#7b4bb0" stroke-width="2"><path d="M100.0 92.0L100.0 86.5"/><path d="M102.5 92.4L104.2 87.2"/><path d="M104.7 93.5L107.9 89.1"/><path d="M106.5 95.3L110.9 92.1"/><path d="M107.6 97.5L112.8 95.8"/><path d="M108.0 100.0L113.5 100.0"/><path d="M107.6 102.5L112.8 104.2"/><path d="M106.5 104.7L110.9 107.9"/><path d="M104.7 106.5L107.9 110.9"/><path d="M102.5 107.6L104.2 112.8"/><path d="M100.0 108.0L100.0 113.5"/><path d="M97.5 107.6L95.8 112.8"/><path d="M95.3 106.5L92.1 110.9"/><path d="M93.5 104.7L89.1 107.9"/><path d="M92.4 102.5L87.2 104.2"/><path d="M92.0 100.0L86.5 100.0"/><path d="M92.4 97.5L87.2 95.8"/><path d="M93.5 95.3L89.1 92.1"/><path d="M95.3 93.5L92.1 89.1"/><path d="M97.5 92.4L95.8 87.2"/></g><circle cx="100" cy="100" r="6" fill="#f2b632" stroke="none"/>
+  </svg></div>
   <button id="contexto" data-acao="interagir" hidden><kbd>E</kbd><span id="contexto-texto"></span></button>
   <div id="botoes">
     <button id="b-buzina" data-acao="buzina" aria-label="Buzina" hidden><svg><use href="#i-buzina"/></svg></button>
@@ -132,16 +138,18 @@
     <h2 id="pausa-titulo">Parada na sombra</h2>
     <div class="fila">
       <button class="forte" id="p-continua">Continuar</button>
+      <button class="forte" id="p-painel" hidden>Painel de teste</button>
       <button class="fraco" id="p-moto">Chamar minha condução</button>
       <button class="fraco" id="p-som">Som: ligado</button>
       <button class="fraco" id="p-grafico">Gráfico: automático</button>
+      <button class="fraco" id="p-virar">Carro: volante</button>
       <button class="fraco" id="p-qps">Mostrar FPS: não</button>
       <button class="fraco" id="p-tela">Tela cheia</button>
       <button class="fraco" id="p-credito">Créditos</button>
     </div>
     <label for="p-sens">Sensibilidade da câmera <input type="range" id="p-sens" min="0.4" max="2" step="0.1"></label>
     <div id="controles"></div>
-    <button class="fraco" id="p-zera">Recomeçar a história</button>
+    <div class="fila"><button class="fraco" id="p-teste">Ir para o modo teste</button><button class="fraco" id="p-zera">Recomeçar a história</button></div>
   </div>
 </div>
 
@@ -149,7 +157,10 @@
   <div id="capa-texto">
     <h1>Vila Maracujá</h1>
     <p>Ícaro, 22 anos, uma bicicleta que era do pai e uma vila inteira pra ganhar ou perder.</p>
-    <button id="joga" disabled><span id="joga-texto">Montando o bairro…</span><i id="carregando"></i></button>
+    <div id="capa-botoes">
+      <button id="joga" disabled><span id="joga-texto">Montando o bairro…</span><i id="carregando"></i></button>
+      <button id="testa" hidden><b>Modo teste</b><small>moto, carro e R$ 1 milhão</small></button>
+    </div>
   </div>
 </div>
 <!--ACERVO-->

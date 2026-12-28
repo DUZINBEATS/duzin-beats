@@ -7,7 +7,7 @@ import { altura, agua, LIMITE } from '../mundo/mapa.js';
 import { resolve, livre, solido, pisoSolido, apoioNaFrente } from '../mundo/colisao.js';
 import { eventos } from '../nucleo/eventos.js';
 import { aBordo, desembarca, assento } from './abordo.js';
-import { andando, passada, montado, montando, noBanco, entrando, pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando, noCelular, falandoAndando, falando, ouvindo, aToa, sentado, pisa, pes, copia, puxa, gira, RAIZ, NEUTRA } from './poses.js';
+import { andando, passada, montado, dirigindo, montando, noBanco, entrando, pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando, noCelular, falandoAndando, falando, ouvindo, aToa, sentado, pisa, pes, copia, puxa, gira, RAIZ, NEUTRA } from './poses.js';
 import { montaVisual } from '../vida/visual.js';
 
 const T = new THREE.Matrix4(), rel = new THREE.Matrix4(), V = new THREE.Vector3(), { sin, cos, hypot, atan2, max, min, abs, sign, PI } = Math;
@@ -15,6 +15,7 @@ const T = new THREE.Matrix4(), rel = new THREE.Matrix4(), V = new THREE.Vector3(
 export const chaoDe = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));
 /** Para onde o braço aponta em primeira pessoa, do punho para trás: para fora, para baixo e para trás. */
 const RETO = [0.38, -0.42, -0.82];
+const RETO_CARRO = [0.3, -0.62, -0.72], MAOS = [new Float64Array(12), new Float64Array(12)], VOLANTE = { y: -0.375, z: 0.43, r: 0.185, s: Math.sin(0.42), c: Math.cos(0.42) }; // o volante da cabine (ferramentas/carros/extras.py), medido do olho
 const OP = { manco: 0, agacha: 0, cansado: 0, ar: 0, lado: 0 };
 
 export class Jogador {
@@ -165,6 +166,17 @@ export class Jogador {
   /** Matriz do quadril de quem está pilotando. */
   _naMoto(v, onde = v.M.piloto) { return rel.multiplyMatrices(v.raiz, T.makeTranslation(onde.x ?? 0, onde.y, onde.z)); }
 
+  /** Primeira pessoa no carro: as duas mãos no volante, dez para as duas, rodando junto com ele até onde o braço alcança. */
+  _aoVolante(elenco, v) {
+    const V2 = VOLANTE, gira = 0.95 * Math.tanh((v.esterco * 3.6) / 0.95), e = rel.multiplyMatrices(v.raiz, T.makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)).elements;
+    for (let q = 0; q < 2; q++) {
+      const a = (q ? -1 : 1) * 1.02 + gira, sa = sin(a), ca = cos(a), M = MAOS[q], por = 0.62, pc = cos(por), ps = sin(por); // r: do centro para o aro, t: ao longo do aro, n: do volante para o motorista
+      const r = [sa, ca * V2.c, ca * V2.s], t = [ca, -sa * V2.c, -sa * V2.s], n = [0, V2.s, -V2.c], d = [-n[0] * pc - r[0] * ps, -n[1] * pc - r[1] * ps, -n[2] * pc - r[2] * ps], z = [-(t[1] * d[2] - t[2] * d[1]), -(t[2] * d[0] - t[0] * d[2]), -(t[0] * d[1] - t[1] * d[0])];
+      const p = [V2.r * r[0] - d[0] * 0.066 + z[0] * 0.012, V2.y + V2.r * r[1] - d[1] * 0.066 + z[1] * 0.012, V2.z + V2.r * r[2] - d[2] * 0.066 + z[2] * 0.012];
+      for (let i = 0; i < 3; i++) { const l = (o) => e[i] * o[0] + e[4 + i] * o[1] + e[8 + i] * o[2]; M[i * 4] = l(t); M[i * 4 + 1] = -l(d); M[i * 4 + 2] = l(z); M[i * 4 + 3] = l(p) + e[12 + i]; }
+    }
+    elenco.dono(this, v.x, v.z, 1); elenco.reto = RETO_CARRO; elenco.pega = MAOS; elenco.pessoa(rel, this.v, dirigindo(0), 'bracos'); elenco.reto = elenco.pega = null;
+  }
   /** Troca de gesto sem estalo: guarda a última pose e mistura com a nova. */
   _emenda(p, jeito, tempo) {
     if (jeito !== this.jeito) { if (this.jeito && tempo > 0) { copia(this.ultima, this.velha); this.mist = 1; this.tMist = tempo; } else this.mist = 0; this.jeito = jeito; }
@@ -188,7 +200,7 @@ export class Jogador {
   desenha(elenco, cam) {
     const eu = cam.modo === 'primeira' && !cam.cena, v = this.veiculo;
     if (v) {
-      this.dtv = 0; this.jeito = ''; if (v.tipo === 'carro') return; elenco.dono(this, v.x, v.z, eu ? 1 : cam.dJogador ?? 5);
+      this.dtv = 0; this.jeito = ''; if (v.tipo === 'carro') { if (eu) this._aoVolante(elenco, v); return; } elenco.dono(this, v.x, v.z, eu ? 1 : cam.dJogador ?? 5);
       const b = v.barco && !(v.jet && !this.banco) ? assento(v, this) : null, p = b ? noBanco(b, { dir: v.dir, roll: v.roll, t: this.t }) : montado(v.M, { esterco: v.esterco, grau: v.grau - v.rl, roll: v.roll, dir: v.dir, forca: v.bike ? v.acelera : 0, giroP: v.bike ? v.giroPedal : null }); copia(p, this.ultima);
       elenco.reto = eu ? RETO : null; elenco.pessoa(this._naMoto(v, b ?? undefined), this.capacete && !v.bike && !v.barco ? this.vMoto : this.v, p, eu ? 'bracos' : undefined); elenco.reto = null; return;
     }

@@ -14,6 +14,10 @@ node testes/ritmo.mjs        # só o controle de quadros por segundo, em telas s
 
 `JOGO=/caminho/jogo.html node testes/jogar.mjs direcao paredes` joga outro arquivo montado. Cada sistema tem o seu roteiro em `testes/roteiros`.
 
+## Modo teste
+
+O botão da capa abre outra vida, com salvamento próprio (`vila-maracuja.teste`); a história (`vila-maracuja.v2`) não é tocada. `src/vida/teste.js` tem o ponto de partida e o painel, que é o aplicativo Teste do celular. `noTeste()`, em `src/nucleo/estado.js`, diz em qual vida o jogo está. Sistema novo que cobra, bloqueia ou demora deve respeitar isso, e veículo ou lugar novo entra nas listas do começo desse arquivo.
+
 ## Onde fica cada coisa
 
 | Pasta | O que tem |

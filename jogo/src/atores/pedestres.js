@@ -181,9 +181,11 @@ export class Pedestres {
   }
   desenha(elenco, cam, t, falandoId) {
     const cx = cam.position.x, cz = cam.position.z, fx = sin(cam.dirYaw), fz = cos(cam.dirYaw), ate = this.ve, ve = (x, z) => { const dx = x - cx, dz = z - cz, d2 = dx * dx + dz * dz; return d2 < ate * ate && (d2 < 25 || dx * fx + dz * fz > -1) ? Math.sqrt(d2) : -1; };
+    // quem passa entre a câmera e o jogador não é desenhado: as costas dele tomavam a tela toda
+    const meio = cam.modo === 'terceira' && !cam.cena ? cam.dJogador - 0.55 : 0, tapa = (x, z) => { const dx = x - cx, dz = z - cz, a = dx * fx + dz * fz; return a > -0.3 && a < meio && Math.abs(dx * fz - dz * fx) < 0.85 - (0.4 * a) / meio; };
     for (const c of this.caes) { const d = ve(c.x, c.z); if (d >= 0) { elenco.dono(c, c.x, c.z, d).mancha(c.x, c.y, c.z, 0.45, 0.85, c.yaw); elenco.cachorro(c.x, c.y, c.z, c.yaw, c.fase, c.vel, t, c.pelo, c.deita); } }
     const b = this.bola, db = ve(b.x, b.z); if (db >= 0) { elenco.dono(b, b.x, b.z, db).mancha(b.x, 0.14, b.z, 0.3, 0.3); elenco.bola(b.x, b.y, b.z, b.rx, b.ry); }
-    const lista = (this._l ??= []); lista.length = 0; for (const p of this.gente) { if (p.fora) continue; const d = ve(p.x, p.z); if (d >= 0) { p.dc = d; lista.push(p); } } lista.sort((a, b) => a.dc - b.dc); let longe = false;
+    const lista = (this._l ??= []); lista.length = 0; for (const p of this.gente) { if (p.fora) continue; const d = ve(p.x, p.z); if (d >= 0 && !tapa(p.x, p.z)) { p.dc = d; lista.push(p); } } lista.sort((a, b) => a.dc - b.dc); let longe = false;
     for (const p of lista) {
       if (!longe && p.dc > 32) { longe = true; elenco.daquiPraLonge(); } const h = p.y, tt = t + p.t0; elenco.dono(p, p.x, p.z, p.dc); if (p.dc < 45) elenco.mancha(p.x, h, p.z, 0.6, 0.6);
       if (p.caido > 0) { const q = tombado(3.2 - p.caido, p.caido, tt, p.voo); elenco.pessoa(elenco.emPe(p.x + sin(p.yaw) * RAIZ.z, h + RAIZ.y, p.z + cos(p.yaw) * RAIZ.z, p.yaw, RAIZ.inclina, RAIZ.rola), p.v, q); continue; }
