@@ -14,6 +14,7 @@ import { baixada, viaduto, servicos, chique, condominio, parque, pier, mata, hor
 import { casaDaMae } from './casa.js';
 import { poeSinais } from './sinais.js';
 import { serra } from './represa_obra.js';
+import { lugares } from './represa_lugares.js';
 
 const morro = (parte) => () => favela(parte, 6);
 // Cada passo tem a sua semente de sorteio: mexer num canto da vila não troca a cor das casas do outro.
@@ -24,7 +25,7 @@ const PASSOS = [
   [-433228596, quarteiroes], [195862956, casaDaMae], [-2147232433, () => { patioDaOficina(); noMundo(feira); campo(); praca(); }], [-2042078939, orla],
   [987387605, baixada], [1129507893, () => { viaduto(); servicos(); }], [1779826960, chique], [-443877041, condominio], [-15686765, () => { parque(); pier(); }], [-926930829, mata],
   [777339269, () => { horizonte(); postes(); miudezas(); }], [31, poeSinais, 'mundo'], [32, encostados, 'mundo'],
-  [50, serra, 'mundo'],
+  [50, serra, 'mundo'], [51, lugares, 'mundo'],
 ];
 
 /** Fios em pedaços: de longe somem, para não virarem chuvisco na tela. */

@@ -47,7 +47,7 @@ const N3 = [0, 0, 0];
 function normal(x, z, cx, cz) { const e = 1.6, a = alto(x + e, z, cx, cz) - alto(x - e, z, cx, cz), b = alto(x, z + e, cx, cz) - alto(x, z - e, cx, cz), l = hypot(a, 2 * e, b); N3[0] = -a / l; N3[1] = (2 * e) / l; N3[2] = -b / l; return N3; }
 /** Um polígono do chão: pontos [x, z] em ordem anti-horária vista de cima. */
 function placaDeChao(P, cx, cz, fundo = false) {
-  let h = 0; const H = P.map(([x, z]) => { const a = (fundo ? min(1.2, terra(x, z)) : alto(x, z, cx, cz)) - (!naBoca(cx, cz) && pisado(x, z) ? 0.09 : 0); h += a / P.length; return a; }), g = normal(cx, cz, cx, cz), inc = hypot(g[0], g[2]) / g[1], tx = materia(cx, cz, h, inc), m = em(cx, cz);
+  let h = 0; const H = P.map(([x, z]) => { const a = (fundo ? min(0.55, terra(x, z) + 0.1) : alto(x, z, cx, cz)) - (!naBoca(cx, cz) && pisado(x, z) ? 0.09 : 0); h += a / P.length; return a; }), g = normal(cx, cz, cx, cz), inc = hypot(g[0], g[2]) / g[1], tx = fundo ? TX.TERRA : materia(cx, cz, h, inc), m = em(cx, cz);
   const b = P.map(([x, z], i) => { const q = normal(x, z, cx, cz); return m.vert(x, H[i], z, q[0], q[1], q[2], tinta(x, z, H[i], tx), 0.9 + 0.2 * nuvem(x * 0.21, z * 0.21, 5)); });
   for (let i = 2; i < b.length; i++) m.face(b[i - 1], b[i], b[0]);
 }
@@ -68,7 +68,7 @@ function celula(x0, x1, z0, z1, inteira) {
 function terreno() {
   const xs = linhas([REP.x0, TUNEL.x0, TUNEL.x1, 988.5, REP.x1], (x) => (x > TUNEL.x1 && x < 988 ? 4 : 8)), zs = linhas([REP.z0, -124.5, -76.5, -44.5, 91.5, REP.z1], (z) => (z > -124.5 && z < 91.5 ? 4 : 8));
   for (let j = 1; j < zs.length; j++) for (let i = 1; i < xs.length; i++) { if (zs[j] > 176) continue; celula(xs[i - 1], xs[i], zs[j - 1], zs[j], xs[i] - xs[i - 1] < 5 && zs[j] - zs[j - 1] < 5); }
-  for (let z = -140; z < -106; z += 2) for (let x = 600; x < 634; x += 2) if (distanciaDoCorte(x + 1, z + 1) < CORTE + 2.4 && terra(x + 1, z + 1) > -2.6 && (terra(x + 1, z + 1) < 2 || distanciaDoCorte(x + 1, z + 1) < CORTE)) placaDeChao([[x, z + 2], [x + 2, z + 2], [x + 2, z], [x, z]], x + 1, z + 1, true); // chão da fenda que leva ao poço
+  for (let z = -143; z < -106; z += 1.5) for (let x = 598; x < 632; x += 1.5) { const u = x + 0.75, v = z + 0.75, h = terra(u, v); if (distanciaDoCorte(u, v) < CORTE + 1.2 && h > -1.9 && h < 6) placaDeChao([[x, z + 1.5], [x + 1.5, z + 1.5], [x + 1.5, z], [x, z]], u, v, true); } // chão da fenda que leva ao poço
 }
 
 // ---------------------------------------------------------------- paredão de quartzito: camadas deitadas, degrau, mancha e mato
@@ -192,7 +192,7 @@ function patios() {
 
 /** Mata da serra: fecha a encosta do lado da vila e some aos poucos em cima da chapada. */
 function mata() {
-  const poe = (n, x0, x1, z0, z1, s0, s1, chance = 1) => { for (let k = 0; k < n; k++) { const x = r.entre(x0, x1), z = r.entre(z0, z1); if (tipoNaRepresa(x, z) !== T.MATO || pisado(x, z) || abs(z - TUNEL.z) < 15 && x < TUNEL.x0 + 5 || abs(z - TUNEL.z) < 13 && x > TUNEL.x1 - 4 && x < 512 || praLonge(x, z) < 3 || distanciaDoCorte(x, z) < 3.4 || nuvem(x * 0.05, z * 0.05, 8) > chance) continue; const h = terra(x, z), s = r.entre(s0, s1); if (hypot(x - 520, z + 20) < 22 || h < -0.5) continue; arvoreLonge(x, z, h, s); if (h < 6) poeCaixa(x - 0.3, x + 0.3, z - 0.3, z + 0.3, h + 4).fina = true; if (r.chance(0.35)) arbusto(x + r.entre(-3, 3), z + r.entre(-3, 3), undefined, r.entre(0.8, 1.7), r.item(['#4f7a38', '#5f8a3c', '#7a9a48'])); } };
+  const poe = (n, x0, x1, z0, z1, s0, s1, chance = 1) => { for (let k = 0; k < n; k++) { const x = r.entre(x0, x1), z = r.entre(z0, z1); if (tipoNaRepresa(x, z) !== T.MATO || pisado(x, z) || abs(z - TUNEL.z) < 15 && x < TUNEL.x0 + 5 || abs(z - TUNEL.z) < 13 && x > TUNEL.x1 - 4 && x < 512 || praLonge(x, z) < 3 || distanciaDoCorte(x, z) < 3.4 || nuvem(x * 0.05, z * 0.05, 8) > chance) continue; const h = terra(x, z), s = r.entre(s0, s1); if (hypot(x - 520, z + 20) < 22 || h < -0.5 || (x > 524 && x < 584 && z < 36) || (x < 540 && z < -62)) continue; arvoreLonge(x, z, h, s); if (h < 6) poeCaixa(x - 0.3, x + 0.3, z - 0.3, z + 0.3, h + 4).fina = true; if (r.chance(0.35)) arbusto(x + r.entre(-3, 3), z + r.entre(-3, 3), undefined, r.entre(0.8, 1.7), r.item(['#4f7a38', '#5f8a3c', '#7a9a48'])); } };
   poe(250, 416, 452, -285, 120, 1.1, 2.2); poe(90, 452, 500, -285, 70, 1.2, 2.2); poe(120, 480, 980, 84, 118, 1, 2); poe(60, 974, 1030, -120, 100, 1.2, 2.3); poe(40, 545, 740, 48, 80, 0.9, 1.6); poe(26, 497, 545, 0, 82, 0.8, 1.5);
 }
 export function serra() { borda = []; terreno(); vesteParedao(borda); borda = null; estrada(); tunel(); patios(); mata(); }

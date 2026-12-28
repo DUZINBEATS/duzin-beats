@@ -20,7 +20,7 @@ export const NIVEL_REPRESA = REP.nivel;
 const CANION = [[735, -92, 13], [724, -122, 10.5], [744, -150, 9], [736, -178, 8.5], [758, -203, 9.5], [772, -222, 17]], ENSEADA = [[580, -88, 12], [578, -100, 9]];
 const ilhas = [[820, -50, 10], [545, -62, 6]], poco = { x: 572, z: -138, r: 17 };
 /** Caminho de madeira entre o píer da enseada e o poço, no fundo da fenda. */
-const trilhaPoco = [[584, -103], [577, -110], [574, -121]];
+const trilhaPoco = [[584, -103, 3.1], [577, -110, 3.1], [574, -118.5, 3.3], [571.5, -123, 6.4]];
 const segmento = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = max(0, min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return [hypot(x - a[0] - dx * t, z - a[1] - dz * t), t]; };
 function corredor(x, z, L, folga = 0) { let d = 1e9; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i]; if (x < min(a[0], b[0]) - 60 || x > max(a[0], b[0]) + 60 || z < min(a[1], b[1]) - 60 || z > max(a[1], b[1]) + 60) { d = min(d, 40); continue; } const [e, t] = segmento(x, z, a, b); d = min(d, e - mistura(a[2] ?? folga, b[2] ?? folga, t)); } return d; }
 const junta = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; };
@@ -37,7 +37,7 @@ const beiraDoPoco = (x, z) => hypot(x - poco.x, (z - poco.z) * 1.08) - poco.r + 
 const pertoDoPoco = (x, z) => z < -92 && x > 520 && x < 630;
 
 // ---------------------------------------------------------------- estrada: [x, z, altura], arredondada
-const TRACADO = [[354, -50, 0], [382, -50, 0], [438, -50, 7], [456, -50, 7], [471, -43, 6.2], [480, -28, 4.7], [482, -9, 2.3], [482, 11, 0.35], [483, 32, 0], [490, 48, 0], [505, 55, 0], [560, 55, 0], [700, 55, 0], [800, 55, 0], [905, 55, 0]];
+const TRACADO = [[354, -50, 0], [382, -50, 0], [438, -50, 7], [456, -50, 7], [471, -43, 6.1], [480, -28, 4.1], [482, -9, 1.3], [482, 7, 0.1], [483, 32, 0], [490, 48, 0], [505, 55, 0], [560, 55, 0], [700, 55, 0], [800, 55, 0], [905, 55, 0]];
 const tunel = { x0: 382, x1: 438, z: -50 };
 /** meia: do meio até a parede. alt: do chão ao teto. */
 export const TUNEL = { x0: X(tunel.x0), x1: X(tunel.x1), z: Z(tunel.z), meia: 6.1, alt: 6.6, sobe: 7 };
@@ -61,7 +61,7 @@ function estrada(x, z) {
 // ---------------------------------------------------------------- chão feito por gente
 /** Cais, estacionamento, calçadão e condomínio: chão plano, na altura zero. */
 const retalhos = [
-  [T.CALCADA, 488, 503, -8, 31], [T.PARALELO, 490, 501, 11, 29.6], // marina e estacionamento
+  [T.CALCADA, 488, 503, -3, 31], [T.PARALELO, 490, 501, 11, 29.6], // marina e estacionamento
   [T.CALCADAO, 540, 642, 42, 47.5], // calçada da prainha
   [T.CALCADAO, 640, 661, 25, 47.5], // largo na boca da passarela do bar
   [T.GRAMA, 700, 930, 25, 88], [T.CALCADA, 700, 905, 49.5, 60.5], [T.PARALELO, 694, 905, 51, 59],
@@ -91,8 +91,8 @@ function terraExata(x, z) {
   if (m <= 0) h = min(h, REP.nivel - min(5.4, mistura(-m * 0.24, 0.6 - m * 1.5, max(rocha * suave((-84 - z) / 30), suave((-56 - z) / 60))))); // no raso da areia o fundo desce devagar; encostado na pedra já é fundo
   else h = min(h, REP.nivel + m * mistura(0.27, 12, rocha));
   if (rocha > 0) { const f = fendaDoPoco(x, z); if (f < 0) h = 0.25; else if (m > 0 && f < 6) h = min(h, 0.25 + f * 12); }
-  const p = plano(x, z); if (p < 5) h = p <= 0 ? 0 : mistura(0, h, suave(p / 5));
-  const e = estrada(x, z); if (e.d < 17) h = e.d < 6.6 ? e.h : mistura(e.h, h, suave((e.d - 6.6) / 9)); return h;
+  const e = estrada(x, z); if (e.d < 17) h = e.d < 6.6 ? e.h : mistura(e.h, h, suave((e.d - 6.6) / 9));
+  const p = plano(x, z); if (p <= 0) h = 0; else if (p < 5) h = mistura(h, mistura(0, h, suave(p / 5)), suave((e.d - 5.4) / 3)); return h; // o pátio manda no terreno, e a estrada manda no pátio
 }
 
 // Contas caras, resposta barata: tudo fica guardado numa grade de 2 m e quem pergunta recebe a média dos quatro cantos.
@@ -114,13 +114,14 @@ export const antesDoCorte = (x, z) => bruto(x - DX, z - DZ), distanciaDoCorte = 
 
 // ---------------------------------------------------------------- deques e píeres: piso por cima da água
 /** Plano, ou y → y1 ao longo de z (a passarela desce até o bar). boia: balança com a água. */
-const bar = { x0: 632, x1: 668, z0: -52, z1: -26 };
-export const BAR = { ...caixa(bar), y: -0.34, x: X(650), z: Z(-39), passarela: { x: X(650), meia: 1.6, z0: Z(-26), z1: Z(26) } };
+const bar = { x0: 632, x1: 668, z0: -52, z1: -26 }, vip = { x0: 633, x1: 642, z0: -51, z1: -41.5 };
+export const BAR = { ...caixa(bar), y: -0.34, x: X(650), z: Z(-39), passarela: { x: X(650), meia: 1.6, z0: Z(-26), z1: Z(26) }, vip: { ...caixa(vip), y: -0.04 } };
 export const DEQUES = [
-  { ...bar, y: -0.34, boia: true, nome: 'bar' }, { x0: 648.4, x1: 651.6, z0: -26, z1: 26, y: -0.34, y1: 0.02, boia: true, nome: 'passarela' },
+  { ...vip, y: -0.04, nome: 'vip' }, { ...bar, y: -0.34, boia: true, nome: 'bar' }, // o camarote é um degrau em cima do bar: quem está na frente na lista vale
+  { x0: 648.4, x1: 651.6, z0: -26, z1: 26, y: -0.34, y1: 0.02, boia: true, nome: 'passarela' },
   { x0: 638, x1: 640.4, z0: -62, z1: -52, y: -0.34, boia: true, nome: 'encosto' }, { x0: 659.6, x1: 662, z0: -62, z1: -52, y: -0.34, boia: true, nome: 'encosto' }, { x0: 668, x1: 678, z0: -44.2, z1: -41.8, y: -0.34, boia: true, nome: 'encosto' },
   { x0: 503, x1: 541, z0: 5.2, z1: 8.6, y: 0.02, nome: 'marina' }, { x0: 513.8, x1: 516.2, z0: -12, z1: 5.2, y: 0.02, nome: 'marina' }, { x0: 527.8, x1: 530.2, z0: -12, z1: 5.2, y: 0.02, nome: 'marina' }, { x0: 538.6, x1: 541, z0: -12, z1: 5.2, y: 0.02, nome: 'marina' },
-  { x0: 582, x1: 585.2, z0: -103, z1: -84, y: 0.25, nome: 'enseada' },
+  { x0: 582, x1: 585.2, z0: -103, z1: -84, y: 0.25, nome: 'enseada' }, { x0: 585.2, x1: 588, z0: -90, z1: -84, y: -0.4, boia: true, nome: 'enseada' },
   ...[722, 768, 814, 860].map((x) => ({ x0: x - 1.2, x1: x + 1.2, z0: 5, z1: 26, y: 0.02, nome: 'mansao' })),
   { x0: 484, x1: 497, z0: -73, z1: -68, y: 7.02, nome: 'mirante' },
 ].map(caixa);
@@ -178,7 +179,7 @@ export const LOCAIS_REPRESA = Object.fromEntries(Object.entries({
 /** [nome, quem é de lá, x, z do nome no mapa] */
 export const ZONAS_REPRESA = [
   ['Condomínio Pedra Verde', (x, z) => x > X(700) && x < X(930) && z > Z(25) && z < Z(88), X(815), Z(74)], ['Cânion do Tucano', (x, z) => x > X(690) && x < X(820) && z < Z(-102), X(768), Z(-160)],
-  ['Boia Bar', (x, z) => deque(x, z) === BAR.y, X(650), Z(-39)], ['Serra do Tucano', (x) => x < X(446), X(409), Z(40)], ['Represa do Tucano', () => true, X(715), Z(-14)],
+  ['Boia Bar', (x, z) => x > BAR.x0 && x < BAR.x1 && z > BAR.z0 && z < BAR.z1, X(650), Z(-39)], ['Serra do Tucano', (x) => x < X(446), X(409), Z(40)], ['Represa do Tucano', () => true, X(715), Z(-14)],
 ];
 export const ruaNaRepresa = (x, z) => (noTunel(x, z) ? 'Túnel do Tucano' : tipoNaRepresa(x, z) === T.ASFALTO ? 'Estrada da Represa' : null);
 /** Nós da estrada para o GPS: [x, z], e os ramais [de qual nó, x, z]. */
