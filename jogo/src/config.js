@@ -5,25 +5,30 @@ export const CFG = {
 
   // Unidades: metros, segundos, radianos. acel e freio em m/s². aderencia = quantos g o pneu segura de lado.
   // duro = quão depressa o pneu pega; ajuda = quanto o jogo contra-esterça por você; mola = velocidade da suspensão.
+  // vira = quanto o guidão anda por segundo, devagar e no talo; volta = quanto ele volta sozinho.
+  // curva = quantos g ela aceita na curva; deita = quanto do ângulo de verdade aparece, devagar e na velocidade vDeita.
   moto: {
-    acel: 9.2, freio: 15.5, vmax: 25, re: 3.2, vre: 1.9, arrasto: 0.02, rolagem: 1.5, entreEixos: 1.322, R: 0.3156,
-    esterco: 0.62, aderencia: 1.36, deita: 0.93, agil: 9, respDir: 8, respVolta: 11, mola: 13, amort: 0.5, mergulho: 0.0042, raio: 0.38, comprimento: 0.62,
+    acel: 9.2, freio: 13, vmax: 25, re: 3.2, vre: 1.9, arrasto: 0.02, rolagem: 1.5, entreEixos: 1.322, R: 0.3156,
+    esterco: 0.76, vGuidao: 7, vira: [3.4, 2.3], volta: 4.6, curva: 1.12, aderencia: 1.36, deita: [0.28, 0.82], vDeita: 22, agil: 8.5, mola: 13, amort: 0.5, mergulho: 0.0042, raio: 0.38, comprimento: 0.62,
   },
   carro: {
     acel: 7, freio: 17, vmax: 30, re: 5.5, vre: 7, arrasto: 0.018, motorFreia: 1.7, entreEixos: 2.5, bitola: 0.68, R: 0.3, peso: 0.45, cg: 0.5, inercia: 1.5,
-    aderencia: 1.72, duro: 8.5, traseira: 1.05, tracao: 'd', esterco: 0.6, estercoV: 0.17, respDir: 6.5, respVolta: 9.5, ajuda: 0.6,
+    aderencia: 1.72, duro: 8.5, traseira: 1.05, tracao: 'd', esterco: 0.6, estercoV: 0.17, vira: [4.4, 2.8], volta: 6.5, ajuda: 0.6, solta: 0.17,
     mola: 10, amort: 0.4, mergulho: 0.0056, rola: 0.0046, raio: 0.82, comprimento: 1.25,
   },
   // bicicleta: é a perna que empurra
   bike: {
-    acel: 4.6, freio: 10, vmax: 9.6, re: 1.8, vre: 1.3, arrasto: 0.03, rolagem: 0.55, entreEixos: 1.06, R: 0.33,
-    esterco: 0.72, aderencia: 1.12, deita: 0.72, agil: 10.5, respDir: 9, respVolta: 12, mola: 15, amort: 0.6, mergulho: 0.002, raio: 0.34, comprimento: 0.52,
+    acel: 4.6, freio: 8.5, vmax: 9.6, re: 1.8, vre: 1.3, arrasto: 0.03, rolagem: 0.55, entreEixos: 1.06, R: 0.33,
+    esterco: 0.92, vGuidao: 6, vira: [3.8, 2.9], volta: 5.2, curva: 0.62, aderencia: 1.12, deita: [0.3, 0.66], vDeita: 9, agil: 9.5, mola: 15, amort: 0.6, mergulho: 0.002, raio: 0.34, comprimento: 0.52,
   },
 
-  // Grau: pêndulo invertido. Segurar empina, soltar baixa; passou do limite, cai.
+  // Grau: pêndulo invertido. O botão levanta, o acelerador segura no alto, soltar o gás baixa, o freio derruba a frente
+  // na hora; segurou o botão demais, passa do ponto e cai. Perto do equilíbrio ela fica calma: é onde se segura o grau.
+  // rl = o contrário: freio da frente segurado levanta a traseira; demais, capota por cima.
   grau: {
-    velMin: 2.2, equilibrio: 0.92, limite: 1.36, gravidade: 9.5, motor: 13.5,
-    freio: 15, amortecimento: 2.6, zona: [0.62, 1.14],
+    velMin: 2.2, equilibrio: 0.92, limite: 1.36, gravidade: 9.5, motor: 17, alcance: 0.9, segura: 0.34, gas: 1.05, corta: 1.9,
+    folga: 0.34, calma: 0.86, freio: 15, amortecimento: 2.4, firme: 3.4, zona: [0.62, 1.14], raspa: 1.17,
+    rl: { velMin: 4.5, equilibrio: 0.86, limite: 1.18, motor: 15, freio: 5.6, zona: [0.4, 0.95] },
   },
 
   // Carga frágil: quanto cada tranco machuca o que está no baú (em % por unidade).

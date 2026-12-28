@@ -122,6 +122,7 @@ export class Jogo {
     eventos.em('chute', (e) => { if (longe(e) < 28) som.chute(); }); eventos.em('gol', (e) => { if (longe(e) < 60) hud.balao(this.pedestres.jogo[this.quadros % 8], 'GOOOL!', 2.2); }); eventos.em('dinheiro', (e) => (e.valor > 0 ? som.moeda() : som.gasta())); eventos.em('missao', (e) => { if (e.tipo === 'falha') som.falha(); else if (e.tipo === 'inicio') estado.celular.destino = null; this.sug = null; this.tPinos = 0; });
     eventos.em('laco', (e) => { if (e.nome && !e.calado && abs(e.valor) >= 2) hud.aviso(`${e.nome} ${e.valor > 0 ? 'confia mais em você' : 'perdeu um pouco da confiança'}`, 2.2); });
     eventos.em('guincho', ({ veiculo: v }) => { v.leva(); hud.aviso(`Alguém tirou ${v.artigo === 'a' ? 'a' : 'o'} ${v.nome} do meio da rua. Está no ponto de sempre.`, 3.5); });
+    eventos.em('fimrl', (e) => { if (eu(e) && !e.caiu && e.segundos > 0.8) hud.aviso(`RL de ${e.segundos.toFixed(1).replace('.', ',')} s`, 1.4); });
     eventos.em('fimgrau', (e) => { if (!eu(e) || e.caiu || e.segundos < 1.5) return; const s = e.segundos.toFixed(1).replace('.', ','); if (e.segundos > estado.recordes.grau) { estado.recordes.grau = e.segundos; salva(); hud.aviso(`Novo recorde no grau: ${s} s`, 2.4); } else hud.aviso(`Grau de ${s} s`, 1.4); });
     eventos.em('montou', ({ veiculo: v }) => { if (v.dono === 'meu') estado.usando = v.id; }); eventos.em('desmontou', ({ veiculo: v }) => this.guarda(v)); eventos.em('visual', () => this.jogador.veste());
   }
@@ -168,7 +169,7 @@ export class Jogo {
     if (this.mapao.aberto) { if (entrada.pulso('mapa') || entrada.pulso('pausa')) this.mapao.fecha(); return; } if (entrada.pulso('mapa') && this.mapao.abre()) return; if (entrada.pulso('celular')) this.celular.aberto ? this.celular.fecha() : this.celular.abre();
     this.t += dt; const j = this.jogador; for (let i = 0; i < this.agenda.length; i++) if (this.agenda[i].t <= this.t) this.agenda.splice(i--, 1)[0].faz(); entrada.atualiza(); if (entrada.pulso('camera') && !this.camera.cena) this.hud.aviso(this.camera.alterna(), 1); if (this.dialogo.aberto && (entrada.pulso('interagir') || entrada.pulso('espaco'))) this.dialogo.avanca(); this.dialogo.atualiza(dt);
     if (entrada.pulso('buzina') && j.veiculo && !entrada.bloqueada) { som.buzina(j.veiculo); eventos.emite('buzina', { x: j.x, z: j.z }); } if (entrada.pulso('capacete') && j.veiculo?.motorizado && j.veiculo.tipo === 'moto') { j.capacete = !j.capacete; this.hud.aviso(j.capacete ? 'Capacete na cabeça' : 'Sem capacete: a polícia multa', 1.6); }
-    if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto();
+    if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto(); if (entrada.pulso('objetivo')) this.hud.lembra();
     // passos curtos: a física é a mesma a 30 ou a 120 quadros por segundo
     const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)), h = dt / n; for (let k = 0; k < n; k++) { j.atualiza(h, entrada, this.camera); for (const v of this.veiculos) if (v !== j.veiculo && !v.piloto && (v.rapidez > 0 || v.tombada || v.noAr || abs(v.roll) > 0.012)) v.atualiza(h); }
     for (const v of this.veiculos) if (!v.escondido && (v.rapidez > 0.5 || v === j.veiculo)) this.rastro.veiculo(v, dt); this.rastro.passo(dt);
@@ -231,7 +232,7 @@ export class Jogo {
   _cabine(v) { const m = (this._mCab ??= new THREE.Matrix4()); m.copy(v.raiz).multiply((this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12)); this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null); }
   _tela(dt, v, cam) {
     const viv = !this.dialogo.aberto && !cortina.fechada, a = this.alvo, j = this.jogador; $('hud').classList.toggle('conversa', !viv || !!this.semTela); this.marco.poe(viv && !this.semTela ? a : null, a?.raio); this.marco.atualiza(this.t, cam.c); this.setas.atualiza(viv ? this.rota : null, this.t);
-    const k = (this.nTela = (this.nTela ?? -1) + 1) % 3, fora = v?.grau > 0.12; this.hud.atualiza(dt, cam.c, this.w, this.h); if (fora || this._grau) this.hud.grau(viv ? v : null); this._grau = fora;
+    const k = (this.nTela = (this.nTela ?? -1) + 1) % 3, fora = v?.grau > 0.12 || v?.rl > 0.12; this.hud.atualiza(dt, cam.c, this.w, this.h); if (fora || this._grau) this.hud.grau(viv ? v : null); this._grau = fora;
     if (k === 0) { this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao }); this.hud.corrida(this.missoes.dados, this.missoes.etapa); } if (k === 1 && viv) this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota, LUZ.noite.value, v?.rapidez ?? 0);
     if ((this.tSom = (this.tSom ?? 0) + dt) < 0.045) return; const ds = this.tSom; this.tSom = 0; if (!som.ligado) return; let gente = 0; for (const p of this.pedestres.gente) if (!p.fora && p.d < 22) gente++; som.ambiente(ds, { veiculo: v, distMar: max(0, 128 - j.z), distSirene: this.sirene ?? null, gente: limita(gente / 12, 0, 1), noite: LUZ.noite.value > 0.6 ? 1 : 0, dentro: cam.dentro });
   }

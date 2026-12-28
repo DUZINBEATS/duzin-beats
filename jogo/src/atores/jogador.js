@@ -34,7 +34,7 @@ export class Jogador {
     if (this.acao) return this._acao(dt);
     if (this.veiculo) {
       const v = this.veiculo, moto = v.tipo === 'moto';
-      v.atualiza(dt, { acel: ent.acel, freio: moto ? max(ent.freio, ent.mao) : ent.freio, mao: ent.mao > 0, dir: ent.x, grau: moto && ent.turbo, folego: v.bike ? this.folego * (this.gas < 0.12 ? 0.75 : 1) : 1 });
+      v.atualiza(dt, { acel: ent.acel, freio: ent.freio, mao: ent.mao > 0, dir: ent.x, grau: moto && ent.turbo, folego: v.bike ? this.folego * (this.gas < 0.12 ? 0.75 : 1) : 1 });
       if (this.veiculo) { this.x = v.x; this.y = v.y; this.z = v.z; this.yaw = v.yaw; } this.gas = min(1, this.gas + dt * 0.12); this.cansado = max(0, this.cansado - dt * 0.1);
       return;
     }
@@ -181,7 +181,7 @@ export class Jogador {
     const eu = cam.modo === 'primeira' && !cam.cena, v = this.veiculo;
     if (v) {
       this.dtv = 0; this.jeito = ''; if (v.tipo === 'carro') return; elenco.dono(this, v.x, v.z, eu ? 1 : cam.dJogador ?? 5);
-      const p = montado(v.M, { esterco: v.esterco, grau: v.grau, roll: v.roll, dir: v.dir, forca: v.bike ? v.acelera : 0, giroP: v.bike ? v.giroPedal : null }); copia(p, this.ultima);
+      const p = montado(v.M, { esterco: v.esterco, grau: v.grau - v.rl, roll: v.roll, dir: v.dir, forca: v.bike ? v.acelera : 0, giroP: v.bike ? v.giroPedal : null }); copia(p, this.ultima);
       elenco.pessoa(this._naMoto(v), this.capacete && !v.bike ? this.vMoto : this.v, p, eu ? 'bracos' : undefined); return;
     }
     if (eu && this.caidoPor <= 0 && !this.acao) { this.dtv = 0; return; } const h = chaoDe(this.x, this.z, this.y + 0.2); elenco.dono(this, this.x, this.z, cam.dJogador ?? 5); this.chao[0] = h; if (h > altura(this.x, this.z) + 0.1) this.chao[1] = 0; if (this.y - h < 1.5 && !this.nadando) elenco.mancha(this.x, h, this.z, 0.62, 0.62);

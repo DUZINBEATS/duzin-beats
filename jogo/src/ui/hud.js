@@ -16,13 +16,15 @@ export const hora = (h) => { const m = Math.floor((((h % 24) + 24) % 24) * 60 + 
 
 export class Hud {
   constructor() {
-    this.nomeCliente = 'Cliente'; this.t = 0; this.saldo = estado.dinheiro; this.fila = []; this.radioAte = 0; this.avisoAte = 0; this.apAte = 0;
+    this.nomeCliente = 'Cliente'; this.t = 0; this.saldo = estado.dinheiro; this.fila = []; this.radioAte = 0; this.objResta = 0; this.objT = null; this.avisoAte = 0; this.apAte = 0;
     this.baloes = Array.from({ length: 4 }, () => { const e = cria('div.balao'); e.hidden = true; $('baloes').append(e); return { e, ate: 0, quem: null }; });
     this.raiz = $('hud'); this.aneis = { fome: $('v-fome'), aperto: $('v-aperto'), cabeca: $('v-cabeca') }; troca($('dinheiro'), reais(estado.dinheiro)); this.alfinetes = Array.from({ length: 4 }, () => { const e = cria('div.pino', [cria('i'), cria('small')]); e.hidden = true; $('baloes').append(e); return { e, p: null }; });
   }
   nome(id) { return id === 'cliente' ? this.nomeCliente : PERSONAGENS[id]?.nome ?? id; }
 
-  objetivo(texto, titulo) { mostra($('objetivo'), texto); if (!texto) return; troca($('obj-titulo'), titulo ?? ''); mostra($('obj-titulo'), titulo); troca($('obj-texto'), texto); }
+  /** A missão mora numa plaquinha no canto. O texto passa como legenda embaixo quando muda, ou quando ele toca na plaquinha. */
+  objetivo(texto, titulo) { mostra($('objetivo'), texto); if (!texto) { this.objT = null; this.objResta = 0; return; } troca($('obj-titulo'), titulo || 'Agora'); if (texto !== this.objT) { this.objT = texto; troca($('obj-texto'), texto); this.lembra(); } }
+  lembra() { if (this.objT) this.objResta = 4.5 + this.objT.length * 0.055; }
   corrida(d, etapa) {
     const viva = etapa && d?.resta !== undefined && etapa.tempo; mostra($('obj-corrida'), viva); if (!viva) return; troca($('tempo'), relogio(d.resta)); $('tempo').classList.toggle('pouco', d.resta < 20); mostra($('carga'), etapa.carga); if (!etapa.carga) return;
     troca($('carga-nome'), etapa.carga.nome); $('carga-nivel').style.width = d.carga.toFixed(0) + '%'; $('carga-nivel').style.background = d.carga > 65 ? '#57b36a' : d.carga > 35 ? '#f2b632' : '#e0483f';
@@ -30,13 +32,13 @@ export class Hud {
   sacode() { const e = $('carga'); e.classList.remove('sacode'); void e.offsetWidth; e.classList.add('sacode'); }
 
   modo({ veiculo: v, contexto, livre = true }) {
-    const m = v?.tipo === 'moto', motor = v?.motorizado; this.raiz.classList.toggle('dirigindo', !!v); mostra($('b-pular'), !v && livre); mostra($('b-corre'), !v && livre); mostra($('b-acel'), v); mostra($('b-freio'), v); mostra($('b-buzina'), v); mostra($('b-grau'), m); mostra($('b-mao'), v && !m); mostra($('setas'), v); mostra($('b-capacete'), m && motor);
+    const m = v?.tipo === 'moto', motor = v?.motorizado; this.raiz.classList.toggle('dirigindo', !!v); mostra($('b-pular'), !v && livre); mostra($('b-corre'), !v && livre); mostra($('b-acel'), v); mostra($('b-freio'), v); mostra($('b-buzina'), v); mostra($('b-grau'), m); mostra($('b-mao'), v); if (v && this.eMoto !== m) { this.eMoto = m; $('b-mao-uso').setAttribute('href', m ? '#i-rl' : '#i-mao'); $('b-mao').setAttribute('aria-label', m ? 'Freio da frente (RL)' : 'Freio de mão'); } mostra($('setas'), v); mostra($('b-capacete'), m && motor);
     mostra($('painel'), v); if (v) { troca($('vel'), String(Math.round(v.rapidez * 3.6))); mostra($('marcha').parentElement, motor); mostra($('tanque'), motor); if (motor) { troca($('marcha'), v.marcha < 0 ? 'R' : v.marcha === 0 ? 'N' : String(v.marcha)); $('tanque-nivel').style.width = (v.combustivel * 100).toFixed(0) + '%'; $('tanque').classList.toggle('pouco', v.combustivel < 0.15); } }
     const c = $('contexto'); mostra(c, contexto); if (contexto) troca($('contexto-texto'), contexto.rotulo);
   }
   grau(v) {
-    const on = v && v.grau > 0.12; mostra($('grau'), on); if (!on) return; const G = CFG.grau;
-    $('grau-agulha').setAttribute('transform', `rotate(${limita(v.grau / G.limite, 0, 1) * 180} 60 60)`); troca($('grau-tempo'), v.tempoGrau.toFixed(1).replace('.', ',') + ' s'); $('grau').classList.toggle('bom', v.grau > G.zona[0] && v.grau < G.zona[1]);
+    const on = v && (v.grau > 0.12 || v.rl > 0.12); mostra($('grau'), on); if (!on) return; const rl = v.rl > 0, G = rl ? CFG.grau.rl : CFG.grau, a = rl ? v.rl : v.grau;
+    $('grau-agulha').setAttribute('transform', `rotate(${limita(a / G.limite, 0, 1) * 180} 60 60)`); troca($('grau-tempo'), (rl ? 'RL ' : '') + (rl ? v.tempoRl : v.tempoGrau).toFixed(1).replace('.', ',') + ' s'); $('grau').classList.toggle('bom', a > G.zona[0] && a < G.zona[1]);
   }
   /** Barras do corpo: fome (cheia = bem), aperto (cheia = mal), cabeça (cheia = bem). */
   corpo({ fome, aperto, cabeca }) {
@@ -59,7 +61,7 @@ export class Hud {
 
   atualiza(dt, cam, w, h) {
     this.t += dt; if (this.saldo !== estado.dinheiro) { const d = estado.dinheiro - this.saldo; this.saldo = Math.abs(d) < 60 ? estado.dinheiro : Math.round(this.saldo + d * Math.min(1, dt * 5)); troca($('dinheiro'), reais(this.saldo)); }
-    if (this.t > this.avisoAte) { const n = this.fila.shift(); mostra($('aviso'), n); if (n) { troca($('aviso'), n[0]); this.avisoAte = this.t + n[1]; } } if (this.t > this.radioAte) mostra($('radio'), false); if (this.t > this.apAte) mostra($('apresenta'), false);
+    if (this.t > this.avisoAte) { const n = this.fila.shift(); mostra($('aviso'), n); if (n) { troca($('aviso'), n[0]); this.avisoAte = this.t + n[1]; } } if (this.t > this.radioAte) mostra($('radio'), false); if (this.objResta > 0 && !this.raiz.classList.contains('conversa')) this.objResta -= dt; mostra($('obj-texto'), this.objResta > 0); if (this.t > this.apAte) mostra($('apresenta'), false);
     for (const a of this.alfinetes) { const p = a.p; if (!p) continue; v3.set(p.x, p.y, p.z).project(cam); const some = v3.z > 1 || Math.abs(v3.x) > 1 || Math.abs(v3.y) > 0.96 || this.baloes.some((b) => b.ate > this.t && b.quem && Math.hypot(b.quem.x - p.x, b.quem.z - p.z) < 1); mostra(a.e, !some); if (!some) a.e.style.transform = `translate(${(((v3.x + 1) * w) / 2).toFixed(1)}px,${(((1 - v3.y) * h) / 2).toFixed(1)}px) translate(-50%,-100%)`; }
     for (const b of this.baloes) {
       if (b.ate <= this.t || !b.quem) { mostra(b.e, false); continue; } v3.set(b.quem.x, (b.quem.y ?? 0) + b.alt, b.quem.z).project(cam);

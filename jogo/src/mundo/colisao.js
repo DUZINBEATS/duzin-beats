@@ -58,6 +58,25 @@ export function livre(x, z, r, y) {
   return !s.bateu;
 }
 
+/** Até onde dá para ir em linha reta sem uma lente de raio r encostar em parede. (dx, dy, dz) tem tamanho 1. Poste, galho e fio não contam. */
+export function alcance(x, y, z, dx, dy, dz, L, r) {
+  let m = L; const xf = x + dx * L, zf = z + dz * L, i0 = Math.floor((Math.min(x, xf) - r) / LADO), i1 = Math.floor((Math.max(x, xf) + r) / LADO), j0 = Math.floor((Math.min(z, zf) - r) / LADO), j1 = Math.floor((Math.max(z, zf) + r) / LADO);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    const l = grade.get(chave(i, j)); if (!l) continue;
+    for (let k = 0; k < l.length; k++) {
+      const c = l[k]; if (c.x1 - c.x0 < 0.72 && c.z1 - c.z0 < 0.72) continue;
+      // quem já está colado na parede usa a parede de verdade; quem está dentro dela não conta
+      let q = r; if (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r && y > c.base - r && y < c.topo + r) { if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && y > c.base && y < c.topo) continue; q = 0; }
+      let a = 0, b = m; const xa = c.x0 - q - x, xb = c.x1 + q - x, ya = c.base - q - y, yb = c.topo + q - y, za = c.z0 - q - z, zb = c.z1 + q - z;
+      if (Math.abs(dx) < 1e-7) { if (xa > 0 || xb < 0) continue; } else { const u = xa / dx, v = xb / dx; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
+      if (Math.abs(dy) < 1e-7) { if (ya > 0 || yb < 0) continue; } else { const u = ya / dy, v = yb / dy; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
+      if (Math.abs(dz) < 1e-7) { if (za > 0 || zb < 0) continue; } else { const u = za / dz, v = zb / dz; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
+      if (a < b) m = q ? a : Math.max(0, a - r);
+    }
+  }
+  return m;
+}
+
 /** Um ponto está dentro de algo sólido? (usado pela câmera) */
 export function solido(x, y, z) {
   const l = grade.get(chave(Math.floor(x / LADO), Math.floor(z / LADO)));

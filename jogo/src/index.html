@@ -19,6 +19,7 @@
   <symbol id="i-freio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.4v1M12 17.6v1M5.4 12h1M17.6 12h1M7.3 7.3l.7.7M16 16l.7.7M16.7 7.3l-.7.7M8 16l-.7.7"/></symbol>
   <symbol id="i-acel" viewBox="0 0 24 24"><path d="M3 9.5h4v5H3zM7 8h9.5v8H7zM16.5 9.2H21v5.6h-4.5M9.4 8v8M11.8 8v8M14.2 8v8"/><path d="M18.5 5.5c-1-2-3.6-2.9-6-2.3M12.5 3.2l1.9-1.5M12.5 3.2l2 1.3"/></symbol>
   <symbol id="i-grau" viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="3.6"/><circle cx="17.2" cy="6.2" r="3.2"/><path d="M6.5 17l3.6-6.8 5.2-.8 1.9-3.2M10.1 10.2l-1.8-3h-2.5M13.2 9.7l-1-4.2"/><path d="M12.5 20.5h9"/></symbol>
+  <symbol id="i-rl" viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="3.4"/><circle cx="18" cy="8.2" r="3.4"/><path d="M6.5 17l1.6-6.6 5.4-1.2L18 8.2M8.1 10.4 6.6 7.2M6 7.5l2.4-.9M13.5 9.2l1.2-4.4 3-1.4"/><path d="M2 20.8h9"/></symbol>
   <symbol id="i-mao" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M10.3 15.6V8.5h2.3a2.1 2.1 0 0 1 0 4.3h-2.3M3.2 7.2c-1.6 3-1.6 6.6 0 9.6M20.8 7.2c1.6 3 1.6 6.6 0 9.6"/></symbol>
   <symbol id="i-buzina" viewBox="0 0 24 24"><path d="M3.5 9.5v5h3.2l7.8 4.3V5.2L6.7 9.5zM17.5 9c1.3 1.8 1.3 4.2 0 6M20 6.6c2.4 3.3 2.4 7.5 0 10.8"/></symbol>
   <symbol id="i-corre" viewBox="0 0 24 24"><circle cx="15.5" cy="4.2" r="2"/><path d="M6 9.5l4-2.5 4 1.8-2.6 5 3.8 2.4L14 21M11.4 13.8 8.5 17.5H4M14 8.8l2 3h3.5"/></symbol>
@@ -47,20 +48,16 @@
       <span class="anel" id="v-cabeca" title="Cabeça"><svg><use href="#i-cabeca"/></svg></span>
     </div>
     <div id="procurado" hidden><svg><use href="#i-estrela"/></svg><span><small>PROCURADO</small><i><b id="procurado-nivel"></b></i></span></div>
+    <button id="objetivo" data-acao="objetivo" aria-label="Ver o que a missão pede" hidden>
+      <small id="obj-titulo"></small>
+      <span id="obj-corrida" hidden><b id="tempo">0:00</b><span id="carga"><span id="carga-nome">Bolo</span><span id="carga-barra"><i id="carga-nivel"></i></span></span></span>
+    </button>
   </div>
   <div id="topo">
     <div id="painel" hidden>
       <span class="num"><b id="vel">0</b><small>km/h</small></span>
       <span class="num marcha"><b id="marcha">N</b><small>marcha</small></span>
       <span id="tanque"><small id="tanque-nome">combustível</small><i><b id="tanque-nivel"></b></i></span>
-    </div>
-    <div id="objetivo" hidden>
-      <small id="obj-titulo"></small>
-      <div id="obj-texto"></div>
-      <div id="obj-corrida" hidden>
-        <b id="tempo">0:00</b>
-        <span id="carga"><span id="carga-nome">Bolo</span><span id="carga-barra"><i id="carga-nivel"></i></span></span>
-      </div>
     </div>
     <div id="aviso" hidden></div>
   </div>
@@ -71,7 +68,10 @@
     <button data-acao="pausa" aria-label="Pausar"><svg><use href="#i-pausa"/></svg></button>
     <button data-acao="capacete" id="b-capacete" aria-label="Capacete" hidden><svg><use href="#i-capacete"/></svg></button>
   </div>
-  <div id="radio" hidden><b id="radio-quem"></b><span id="radio-texto"></span></div>
+  <div id="rodape">
+    <div id="radio" hidden><b id="radio-quem"></b><span id="radio-texto"></span></div>
+    <div id="obj-texto" hidden></div>
+  </div>
   <div id="grau" hidden>
     <svg viewBox="0 0 120 66"><path d="M8 60a52 52 0 0 1 104 0" class="trilho"/><path id="grau-zona" class="zona"/><path id="grau-perigo" class="perigo"/><g id="grau-agulha"><path d="M60 60H14"/></g><circle cx="60" cy="60" r="5"/></svg>
     <b id="grau-tempo">0,0 s</b>
@@ -84,7 +84,7 @@
   <button id="contexto" data-acao="interagir" hidden><kbd>E</kbd><span id="contexto-texto"></span></button>
   <div id="botoes">
     <button id="b-buzina" data-acao="buzina" aria-label="Buzina" hidden><svg><use href="#i-buzina"/></svg></button>
-    <button id="b-mao" data-acao="espaco" aria-label="Freio de mão" hidden><svg><use href="#i-mao"/></svg></button>
+    <button id="b-mao" data-acao="espaco" aria-label="Freio de mão" hidden><svg><use id="b-mao-uso" href="#i-mao"/></svg></button>
     <button id="b-grau" data-acao="turbo" aria-label="Grau" hidden><svg><use href="#i-grau"/></svg></button>
     <button id="b-freio" data-acao="freio" aria-label="Frear" hidden><svg><use href="#i-freio"/></svg></button>
     <button id="b-acel" data-acao="acel" aria-label="Acelerar" hidden><svg><use href="#i-acel"/></svg></button>

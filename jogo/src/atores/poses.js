@@ -213,8 +213,8 @@ export const algemado = (t) => { andando(0, 0, t); pose.omE = pose.omD = 0.62; p
 
 /** Em cima de moto ou bicicleta, mão na manopla e pé no lugar. m = modelo (garagem.js); e = { esterco, grau, roll, forca, giroP }. */
 export function montado(m, { esterco = 0, grau = 0, roll = 0, forca = 0, giroP = null, dir = 0 } = {}) {
-  limpa(); pose.punho = true; const Y = m.piloto.y, Z = m.piloto.z, g = m.guidao, tr = (m.tronco ?? 0.3) + forca * 0.05 - grau * 0.3, q = tr * 0.38, t = tr - q; pose.quadX = q; pose.tronco = t;
-  pose.quadZ = -roll * 0.12; pose.cabZ = -roll * 0.42; pose.cabY = lim(-dir * 0.42, -0.5, 0.5); pose.cabX = -0.03 - tr * 0.12 + grau * 0.25;
+  limpa(); pose.punho = true; const Y = m.piloto.y, Z = m.piloto.z, g = m.guidao, tr = (m.tronco ?? 0.3) + forca * 0.05 + (grau > 0 ? grau * 0.13 : grau * 0.34), q = tr * 0.38, t = tr - q; pose.quadX = q; pose.tronco = t;
+  pose.quadZ = -roll * 0.12; pose.cabZ = -roll * 0.42; pose.cabY = lim(-dir * 0.42, -0.5, 0.5); pose.cabX = -0.03 - tr * 0.12 + (grau > 0 ? grau * 0.38 : grau * 0.5);
   // ombro no plano do lado: quadril, cintura e peito giram um depois do outro
   const a1 = q, a2 = q + t * 0.45, a3 = tr, sy = 0.95 + cos(a1) * 0.11 + cos(a2) * 0.13 + cos(a3) * 0.23, sz = sin(a1) * 0.11 + sin(a2) * 0.13 + sin(a3) * 0.23 - 0.01;
   for (const s of [1, -1]) {
