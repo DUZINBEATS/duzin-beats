@@ -2,23 +2,23 @@
 import { estado } from './estado.js';
 import { limita, amortece } from './util.js';
 
-let ctx,
-  mestre,
-  ruido,
-  motor,
-  mar,
-  sirene,
-  canta,
-  vento,
-  vozes,
-  noiteS,
-  musica = null;
-const MES = 0.8,
-  { abs, max, random } = Math;
+let ctx;
+let mestre;
+let ruido;
+let motor;
+let mar;
+let sirene;
+let canta;
+let vento;
+let vozes;
+let noiteS;
+let musica = null;
+const MES = 0.8;
+const { abs, max, random } = Math;
 
 function geraRuido() {
-  const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate),
-    d = b.getChannelData(0);
+  const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
   return b;
 }
@@ -54,9 +54,9 @@ const chiado = (destino) => {
 };
 
 function nota(tipo, f, t0, dur, vol, f2, destino = mestre) {
-  const g = ganho(0, destino),
-    o = ctx.createOscillator(),
-    t = ctx.currentTime + t0;
+  const g = ganho(0, destino);
+  const o = ctx.createOscillator();
+  const t = ctx.currentTime + t0;
   o.type = tipo;
   o.frequency.setValueAtTime(f, t);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
@@ -67,9 +67,9 @@ function nota(tipo, f, t0, dur, vol, f2, destino = mestre) {
   o.stop(t + dur + 0.02);
 }
 function estouro(dur, vol, freq, { tipo = 'lowpass', t0 = 0, q = 0.7, destino = mestre } = {}) {
-  const s = ctx.createBufferSource(),
-    g = ganho(0, destino),
-    t = ctx.currentTime + t0;
+  const s = ctx.createBufferSource();
+  const g = ganho(0, destino);
+  const t = ctx.currentTime + t0;
   s.buffer = ruido;
   s.connect(filtro(tipo, freq, q, g));
   g.gain.setValueAtTime(vol, t);
@@ -111,13 +111,13 @@ const RITMO = {
 };
 function tocaMusica() {
   if (!musica || !ctx) return;
-  const R = RITMO[musica.nome],
-    passo = 60 / R.bpm / 4;
+  const R = RITMO[musica.nome];
+  const passo = 60 / R.bpm / 4;
   while (musica.t < ctx.currentTime + 0.18) {
-    const k = musica.k % R.passos,
-      t0 = max(0, musica.t - ctx.currentTime),
-      d = musica.g,
-      v = (s) => (s === '.' ? 0 : +s / 9);
+    const k = musica.k % R.passos;
+    const t0 = max(0, musica.t - ctx.currentTime);
+    const d = musica.g;
+    const v = (s) => (s === '.' ? 0 : +s / 9);
     let f;
     if ((f = v(R.bumbo[k]))) nota('sine', 128, t0, 0.2, f, 42, d);
     if ((f = v(R.caixa[k])))
@@ -155,25 +155,25 @@ export const som = {
     mestre = ganho(estado.opcoes.som ? MES : 0, teto);
     ruido = geraRuido();
     // motor: trem de pulsos (explosões) passando por escape ressonante
-    const N = 24,
-      re = new Float32Array(N),
-      im = new Float32Array(N);
+    const N = 24;
+    const re = new Float32Array(N);
+    const im = new Float32Array(N);
     for (let i = 1; i < N; i++) {
       re[i] = 1 / Math.pow(i, 0.75);
       im[i] = i % 2 ? 0.3 / i : -0.2 / i;
     }
     const onda = ctx.createPeriodicWave(re, im);
-    const g = ganho(0, mestre),
-      f = filtro('lowpass', 700, 1.2, g),
-      corpo = filtro('peaking', 180, 1.4, f);
+    const g = ganho(0, mestre);
+    const f = filtro('lowpass', 700, 1.2, g);
+    const corpo = filtro('peaking', 180, 1.4, f);
     corpo.gain.value = 9;
-    const c = ctx.createWaveShaper(),
-      curva = new Float32Array(257);
+    const c = ctx.createWaveShaper();
+    const curva = new Float32Array(257);
     for (let i = 0; i < 257; i++) curva[i] = Math.tanh((i / 128 - 1) * 2.2);
     c.curve = curva;
     c.connect(corpo);
-    const ar = ganho(0, corpo),
-      arF = filtro('bandpass', 900, 0.8, ar);
+    const ar = ganho(0, corpo);
+    const arF = filtro('bandpass', 900, 0.8, ar);
     chiado(arF);
     motor = { g, f, corpo, ar, arF, a: osc(onda, 30, ganho(0.55, c)), b: osc('sawtooth', 60, ganho(0.16, c)), rpm: 0 };
     mar = ganho(0, mestre);
@@ -189,8 +189,8 @@ export const som = {
     vento.f = filtro('bandpass', 500, 0.6, vento);
     chiado(vento.f);
     vozes = ganho(0, mestre);
-    const v1 = filtro('bandpass', 480, 1.5, vozes),
-      v2 = filtro('bandpass', 1100, 2.5, ganho(0.4, vozes));
+    const v1 = filtro('bandpass', 480, 1.5, vozes);
+    const v2 = filtro('bandpass', 1100, 2.5, ganho(0.4, vozes));
     chiado(v1);
     chiado(v2);
     noiteS = ganho(0, mestre);
@@ -226,19 +226,19 @@ export const som = {
   /** Contínuos: motor pelo giro de verdade, pneu cantando, vento, mar, sirene, burburinho e grilo. */
   ambiente(dt, { veiculo: v, distMar, distQueda = 999, distSirene, gente = 0, noite = 0, dentro = false }) {
     if (!ctx) return;
-    const t = ctx.currentTime,
-      abafa = dentro ? 0.3 : 1;
-    let vol = 0,
-      ar = 0,
-      pneu = 0,
-      ve = 0;
+    const t = ctx.currentTime;
+    const abafa = dentro ? 0.3 : 1;
+    let vol = 0;
+    let ar = 0;
+    let pneu = 0;
+    let ve = 0;
     if (v) {
       const vel = v.rapidez;
       ve = limita((vel - 5) / 26, 0, 1);
       if (v.motorizado && v.combustivel > 0) {
-        const moto = v.tipo === 'moto' || v.jet,
-          giro = (motor.rpm = amortece(motor.rpm, v.rpm, 14, dt)),
-          base = v.barco ? (v.jet ? 38 + giro * 118 : 22 + giro * 82) : moto ? 21 + giro * 92 : 26 + giro * 128;
+        const moto = v.tipo === 'moto' || v.jet;
+        const giro = (motor.rpm = amortece(motor.rpm, v.rpm, 14, dt));
+        const base = v.barco ? (v.jet ? 38 + giro * 118 : 22 + giro * 82) : moto ? 21 + giro * 92 : 26 + giro * 128;
         motor.a.frequency.setTargetAtTime(base, t, 0.03);
         motor.b.frequency.setTargetAtTime(base * (moto ? 2 : 1.5), t, 0.03);
         motor.f.frequency.setTargetAtTime(420 + giro * 2300 + v.acelera * 900, t, 0.03);
@@ -262,8 +262,8 @@ export const som = {
     motor.ar.gain.setTargetAtTime(ar, t, 0.05);
     canta.gain.setTargetAtTime(pneu * 0.24, t, 0.04);
     vento.gain.setTargetAtTime(ve * ve * 0.16, t, 0.1);
-    const casco = v?.barco && !v.noAr ? limita(v.rapidez / 15, 0, 1) * 0.2 : 0,
-      cai = limita(1 - distQueda / 75, 0, 1);
+    const casco = v?.barco && !v.noAr ? limita(v.rapidez / 15, 0, 1) * 0.2 : 0;
+    const cai = limita(1 - distQueda / 75, 0, 1);
     mar.gain.setTargetAtTime(
       limita(1 - distMar / 80, 0, 1) * (0.12 + 0.05 * Math.sin(t * 0.7)) * abafa + casco + cai * cai * 0.55,
       t,
@@ -294,8 +294,8 @@ export const som = {
     }
     if (musica?.nome !== nome) {
       if (musica) this.musica(null);
-      const f = filtro('lowpass', 9000, 0.5, mestre),
-        g = ganho(0, f);
+      const f = filtro('lowpass', 9000, 0.5, mestre);
+      const g = ganho(0, f);
       musica = { nome, g, f, k: 0, t: ctx.currentTime + 0.05 };
     }
     musica.g.gain.setTargetAtTime(vol * 0.5, ctx.currentTime, 0.15);

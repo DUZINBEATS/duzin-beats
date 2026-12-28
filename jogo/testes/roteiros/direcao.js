@@ -7,29 +7,29 @@ jogo.comeca();
 await espera(200);
 estado.tempo.hora = 10;
 jogo.ambiente.acerta(10);
-const C = jogo.camera,
-  G = 57.2958;
+const C = jogo.camera;
+const G = 57.2958;
 let v;
 const quadro = () => {
-    jogo.passo(1 / 60);
-    entrada.fimDoQuadro();
-    C.atualiza(1 / 60, J, entrada, 844 / 390);
-  },
-  roda = (seg, antes) => {
-    for (let i = 0; i < seg * 60; i++) {
-      if (antes?.(i / 60) === false) return i / 60;
-      quadro();
-    }
-    return seg;
-  };
+  jogo.passo(1 / 60);
+  entrada.fimDoQuadro();
+  C.atualiza(1 / 60, J, entrada, 844 / 390);
+};
+const roda = (seg, antes) => {
+  for (let i = 0; i < seg * 60; i++) {
+    if (antes?.(i / 60) === false) return i / 60;
+    quadro();
+  }
+  return seg;
+};
 const t = (...l) => {
-    robo.solta();
-    entrada._alav.x = entrada._alav.y = 0;
-    for (const k of l) entrada._toques.add(k);
-  },
-  vira = (x) => {
-    entrada._alav.x = x;
-  };
+  robo.solta();
+  entrada._alav.x = entrada._alav.y = 0;
+  for (const k of l) entrada._toques.add(k);
+};
+const vira = (x) => {
+  entrada._alav.x = x;
+};
 const monta = (modelo, x = -329, z = 101.2, yaw = Math.PI / 2) => {
   if (J.veiculo) {
     J.desmonta();
@@ -86,15 +86,15 @@ confere('moto correndo deita de verdade', m60 > 24 && m60 < 46, `${m60.toFixed(0
 
 monta('ligeira');
 roda(0.8);
-const d0 = C.dist,
-  f0 = C.c.fov;
+const d0 = C.dist;
+const f0 = C.c.fov;
 ate(75);
 roda(0.6, () => {
   livre();
   t('acel');
 });
-const d1 = C.dist,
-  f1 = C.c.fov;
+const d1 = C.dist;
+const f1 = C.c.fov;
 roda(0.45, () => {
   livre();
   t('freio');
@@ -159,8 +159,8 @@ roda(2.5, () => {
 });
 confere('RL no freio da frente', rl > 20 && !v.tombada, `${rl.toFixed(0)}°`);
 monta('ligeira', -66, 103.5);
-let a0 = v.yaw,
-  gira = 0;
+let a0 = v.yaw;
+let gira = 0;
 roda(2.2, () => {
   livre();
   t('acel', 'espaco');

@@ -5,9 +5,9 @@ import { pacote } from '../nucleo/acervo.js';
 import { ilumina, SOL, FORCA_SOMBRA } from '../mundo/luz.js';
 import { KITS, pintaKits, CAMADA_LETRAS } from './adesivos.js';
 
-const LARG = 48,
-  F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42, LADO: 43 },
-  { sin, cos, min, max } = Math;
+const LARG = 48;
+const F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42, LADO: 43 };
+const { sin, cos, min, max } = Math;
 /** Cor (como se vê), aspereza e metal de cada material, na ordem de ferramentas/motos/ligeira.py. */
 export const MATERIAIS = {
   PINTURA: ['#ffffff', 0.2, 0],
@@ -41,13 +41,13 @@ export const MATERIAIS = {
   ESTOFADO: ['#ffffff', 0.55, 0],
   ACRILICO: ['#4d6f7d', 0.06, 0.45],
 };
-const ORDEM = Object.keys(MATERIAIS),
-  ID = Object.fromEntries(ORDEM.map((n, i) => [n, i]));
-const k0 = new THREE.Color(),
-  lin = (hex) => {
-    k0.set(hex);
-    return [k0.r, k0.g, k0.b];
-  };
+const ORDEM = Object.keys(MATERIAIS);
+const ID = Object.fromEntries(ORDEM.map((n, i) => [n, i]));
+const k0 = new THREE.Color();
+const lin = (hex) => {
+  k0.set(hex);
+  return [k0.r, k0.g, k0.b];
+};
 
 // ---------------------------------------------------------------- matrizes 3×4 por linhas
 const M34 = () => new Float32Array(12);
@@ -58,18 +58,18 @@ const nada = (o) => {
 };
 function vezes(o, a, b) {
   for (let r = 0; r < 12; r += 4) {
-    const x = a[r],
-      y = a[r + 1],
-      z = a[r + 2];
+    const x = a[r];
+    const y = a[r + 1];
+    const z = a[r + 2];
     for (let c = 0; c < 4; c++) o[r + c] = x * b[c] + y * b[4 + c] + z * b[8 + c] + (c === 3 ? a[r + 3] : 0);
   }
   return o;
 }
 /** Gira `ang` em volta do eixo (0,ey,ez) que passa por (0,py,pz). */
 function giraEixo(o, ey, ez, py, pz, ang) {
-  const c = cos(ang),
-    s = sin(ang),
-    t = 1 - c;
+  const c = cos(ang);
+  const s = sin(ang);
+  const t = 1 - c;
   o[0] = c;
   o[1] = -ez * s;
   o[2] = ey * s;
@@ -86,8 +86,8 @@ function giraEixo(o, ey, ez, py, pz, ang) {
 }
 /** Roda em volta do eixo x que passa por (y,z), mais um deslocamento (dx,dy,dz). */
 function rodaX(o, y, z, ang, dy = 0, dz = 0) {
-  const c = cos(ang),
-    s = sin(ang);
+  const c = cos(ang);
+  const s = sin(ang);
   o[0] = 1;
   o[1] = o[2] = o[3] = o[4] = o[8] = 0;
   o[5] = c;
@@ -188,18 +188,18 @@ const SOMBRA_V = `${DECL} uniform vec3 sol; varying float vF;
   void main(){ ${OSSO} vec3 p = vec3(dot(fA, vec4(position, 1.)), dot(fB, vec4(position, 1.)), dot(fC, vec4(position, 1.))); vec4 c = FICHA(${F.CHAO});
     float t = max(0., (p.y - c.x - c.y*(p.z - c.z))/(sol.y - c.y*sol.z)); p -= sol*t; p.y += .035; vF = c.w; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); if (c.w < .02) gl_Position = vec4(0., 0., 2., 1.); }`;
 
-let gD = null,
-  gR = null,
-  gB = 0; // ficha, raiz e começo da linha do veículo que está sendo posto agora
+let gD = null;
+let gR = null;
+let gB = 0; // ficha, raiz e começo da linha do veículo que está sendo posto agora
 /** Grupo g da malha (guidão, roda, porta…) = raiz · M. */
 function grupo(g, M) {
-  const o = gB + g * 12,
-    D = gD,
-    R = gR;
+  const o = gB + g * 12;
+  const D = gD;
+  const R = gR;
   for (let r = 0; r < 12; r += 4) {
-    const x = R[r],
-      y = R[r + 1],
-      z = R[r + 2];
+    const x = R[r];
+    const y = R[r + 1];
+    const z = R[r + 2];
     D[o + r] = x * M[0] + y * M[4] + z * M[8];
     D[o + r + 1] = x * M[1] + y * M[5] + z * M[9];
     D[o + r + 2] = x * M[2] + y * M[6] + z * M[10];
@@ -213,8 +213,8 @@ function tinta(t, c, w) {
   gD[o + 2] = c[2];
   gD[o + 3] = w;
 }
-const PARADAS = [0, 0, 0, 0],
-  LADO = [-1.05, 1.05, 0.02, 1.2]; // LADO: que retângulo do lado do veículo a folha de adesivo cobre (z de trás, z da frente, y de baixo, y de cima)
+const PARADAS = [0, 0, 0, 0];
+const LADO = [-1.05, 1.05, 0.02, 1.2]; // LADO: que retângulo do lado do veículo a folha de adesivo cobre (z de trás, z da frente, y de baixo, y de cima)
 
 export class Frota {
   constructor(cena, envMap, { max: n = 96 } = {}) {
@@ -223,8 +223,8 @@ export class Frota {
     this.d = new Float32Array(LARG * 4 * n);
     this.t = new THREE.DataTexture(this.d, LARG, n, THREE.RGBAFormat, THREE.FloatType);
     this.t.needsUpdate = true;
-    const pal = ORDEM.map((m) => new THREE.Vector4(...lin(MATERIAIS[m][0]), MATERIAIS[m][1])),
-      met = ORDEM.map((m) => MATERIAIS[m][2]);
+    const pal = ORDEM.map((m) => new THREE.Vector4(...lin(MATERIAIS[m][0]), MATERIAIS[m][1]));
+    const met = ORDEM.map((m) => MATERIAIS[m][2]);
     this.kits = { value: null };
     this.painel = { value: null };
     this.u = {
@@ -262,9 +262,9 @@ export class Frota {
   }
   /** Um material por distância, o mesmo para todos os modelos: trocar de material custa mais que trocar de malha. */
   _material(nivel, comPainel) {
-    const longe = nivel >= 2,
-      nome = 'frota' + (longe ? 'L' : '') + (comPainel ? 'P' : ''),
-      feito = (this._mats ??= {})[nome];
+    const longe = nivel >= 2;
+    const nome = 'frota' + (longe ? 'L' : '') + (comPainel ? 'P' : '');
+    const feito = (this._mats ??= {})[nome];
     if (feito) return feito;
     const m = longe
       ? new THREE.MeshLambertMaterial({ side: THREE.DoubleSide })
@@ -283,21 +283,21 @@ export class Frota {
     for (const [nome, info] of Object.entries(meta.veiculos)) {
       const niveis = [];
       for (let q = 0; q < info.niveis; q++) {
-        const k = `${nome}.${q}.`,
-          p = v[k + 'p'],
-          n = p.length / 3,
-          pos = new Float32Array(p.length),
-          qv = v[k + 'q'],
-          g = new THREE.InstancedBufferGeometry(),
-          g4 = new Uint8Array(n * 4);
+        const k = `${nome}.${q}.`;
+        const p = v[k + 'p'];
+        const n = p.length / 3;
+        const pos = new Float32Array(p.length);
+        const qv = v[k + 'q'];
+        const g = new THREE.InstancedBufferGeometry();
+        const g4 = new Uint8Array(n * 4);
         for (let i = 0; i < p.length; i++) pos[i] = p[i] * info.passo + info.centro[i % 3];
         for (let i = 0; i < n; i++) {
           g4[i * 4] = qv[i * 3];
           g4[i * 4 + 1] = qv[i * 3 + 1];
           g4[i * 4 + 2] = qv[i * 3 + 2];
         }
-        const nor = v[k + 'n'],
-          n4 = new Int8Array(n * 4);
+        const nor = v[k + 'n'];
+        const n4 = new Int8Array(n * 4);
         for (let i = 0; i < n; i++) {
           n4[i * 4] = nor[i * 3];
           n4[i * 4 + 1] = nor[i * 3 + 1];
@@ -310,8 +310,8 @@ export class Frota {
         g.setIndex(new THREE.BufferAttribute(v[k + 'i'], 1));
         niveis.push(this._peca(g, this._material(q, q === 0)));
       }
-      const s = new THREE.InstancedBufferGeometry(),
-        u = niveis.at(-1).g;
+      const s = new THREE.InstancedBufferGeometry();
+      const u = niveis.at(-1).g;
       for (const a of ['position', 'q']) s.setAttribute(a, u.attributes[a]);
       s.setIndex(u.index);
       const somb = this._peca(s, this.mSombra);
@@ -371,8 +371,8 @@ export class Frota {
   poe(nome, raiz, e, dist, chao) {
     const m = this.modelos.get(nome);
     if (!m || this.n >= this.max) return -1;
-    const R = this.R,
-      w = raiz.elements;
+    const R = this.R;
+    const w = raiz.elements;
     for (let r = 0; r < 3; r++) {
       R[r * 4] = w[r];
       R[r * 4 + 1] = w[4 + r];
@@ -384,10 +384,10 @@ export class Frota {
       this.esf.radius = m.info.raio ?? 1.6;
       if (!this.frustum.intersectsSphere(this.esf)) return -1;
     }
-    const l = this.n++,
-      D = this.d,
-      b = l * LARG * 4,
-      i = m.info;
+    const l = this.n++;
+    const D = this.d;
+    const b = l * LARG * 4;
+    const i = m.info;
     gD = D;
     gR = R;
     gB = b;
@@ -408,8 +408,8 @@ export class Frota {
     const c = b + F.CHAO * 4;
     if (chao) for (let k = 0; k < 4; k++) D[c + k] = chao[k];
     else D[c + 3] = 0;
-    const nv = min(m.niveis.length - 1, dist < this.raio[0] ? 0 : dist < this.raio[1] ? 1 : 2),
-      p = m.niveis[nv];
+    const nv = min(m.niveis.length - 1, dist < this.raio[0] ? 0 : dist < this.raio[1] ? 1 : 2);
+    const p = m.niveis[nv];
     p.a.array[p.n++] = l;
     if (chao && chao[3] > 0.02) m.sombra.a.array[m.sombra.n++] = l;
     return nv;
@@ -418,10 +418,10 @@ export class Frota {
     return (this._cores ??= new Map()).get(hex) ?? (this._cores.set(hex, lin(hex)), this._cores.get(hex));
   }
   _moto(i, e, bota) {
-    const [A, B, C, T] = this.tmp,
-      [, ey, ez] = i.eixo,
-      sf = e.suspF ?? 0,
-      st = e.suspT ?? 0;
+    const [A, B, C, T] = this.tmp;
+    const [, ey, ez] = i.eixo;
+    const sf = e.suspF ?? 0;
+    const st = e.suspT ?? 0;
     bota(0, nada(A));
     giraEixo(A, ey, ez, i.pe[1], i.pe[2], e.esterco ?? 0);
     bota(1, A);
@@ -432,9 +432,9 @@ export class Frota {
     bota(2, C);
     vezes(T, C, rodaX(B, i.rodaF[1], i.rodaF[2], e.giroF ?? 0));
     bota(3, T);
-    const pz = -0.09,
-      L = i.rodaT[2] - pz,
-      a = Math.asin(max(-0.5, min(0.5, st / L)));
+    const pz = -0.09;
+    const L = i.rodaT[2] - pz;
+    const a = Math.asin(max(-0.5, min(0.5, st / L)));
     rodaX(A, 0.36, pz, -a);
     bota(5, A);
     vezes(T, A, rodaX(B, i.rodaT[1], i.rodaT[2], e.giroT ?? 0));
@@ -460,8 +460,8 @@ export class Frota {
       bota(1 + r, C);
     }
     for (let g = 5; g < 7; g++) {
-      const d = i.dobra,
-        l = g === 5 ? 1 : -1;
+      const d = i.dobra;
+      const l = g === 5 ? 1 : -1;
       if (!d) {
         bota(g, nada(A));
         continue;
@@ -472,8 +472,8 @@ export class Frota {
       bota(g, A);
     }
     if (i.volante) {
-      const [, py, pz] = i.volante,
-        a = 0.42;
+      const [, py, pz] = i.volante;
+      const a = 0.42;
       giraEixo(A, sin(a), -cos(a), py, pz, (e.esterco ?? 0) * 3.6);
       A[3] += i.volante[0] * (1 - A[0]);
       A[7] -= A[4] * i.volante[0];

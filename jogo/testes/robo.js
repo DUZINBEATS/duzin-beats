@@ -28,11 +28,11 @@ window.robo = {
     for (let i = 0; i < 160 && jogo.dialogo.aberto; i++) {
       const f = jogo.dialogo.fala;
       if (f?.opcoes) {
-        const q = f.opcoes.filter((o) => !o.se || o.se()),
-          o =
-            typeof escolha === 'object'
-              ? (q.find((o) => o.valor === escolha[f.marca]) ?? q[0])
-              : q[Math.min(escolha, q.length - 1)];
+        const q = f.opcoes.filter((o) => !o.se || o.se());
+        const o =
+          typeof escolha === 'object'
+            ? (q.find((o) => o.valor === escolha[f.marca]) ?? q[0])
+            : q[Math.min(escolha, q.length - 1)];
         jogo.dialogo.escolhe(o);
       } else jogo.dialogo.avanca();
       n++;
@@ -83,9 +83,9 @@ window.robo = {
     const j = jogo.jogador;
     let i = 0;
     const log = { vmax: 0, tombos: 0, preso: 0, t: 0, res: 0 };
-    let parado = 0,
-      re = 0,
-      volta = 0;
+    let parado = 0;
+    let re = 0;
+    let volta = 0;
     log.t = this.roda(max, (t) => {
       if (!j.veiculo) {
         log.tombos++;
@@ -99,27 +99,27 @@ window.robo = {
         this.segura('freio');
         return;
       } // encostou em alguma coisa: dá ré, como gente
-      const v = j.veiculo,
-        p = pontos ?? jogo.trilho?.slice(1) ?? [jogo.alvo],
-        mao = pontos ? 2.9 : 0;
+      const v = j.veiculo;
+      const p = pontos ?? jogo.trilho?.slice(1) ?? [jogo.alvo];
+      const mao = pontos ? 2.9 : 0;
       if (pontos) while (i < p.length - 1 && Math.hypot(p[i].x - v.x, p[i].z - v.z) < folga) i++;
       let k = pontos ? i : 0;
       if (!pontos) while (k < p.length - 1 && Math.hypot(p[k].x - v.x, p[k].z - v.z) < 5.5) k++;
-      const fim = p[k],
-        prox = p[k + 1],
-        ant = k ? p[k - 1] : pontos ? null : jogo.trilho?.[0];
+      const fim = p[k];
+      const prox = p[k + 1];
+      const ant = k ? p[k - 1] : pontos ? null : jogo.trilho?.[0];
       let a = fim;
       if (ant && mundo.tipoEm(v.x, v.z) === mundo.T.ASFALTO) {
         const L = Math.hypot(fim.x - ant.x, fim.z - ant.z);
         if (L > 9) {
-          const ux = (fim.x - ant.x) / L,
-            uz = (fim.z - ant.z) / L,
-            q = Math.max(0, Math.min(L, (v.x - ant.x) * ux + (v.z - ant.z) * uz + 7));
+          const ux = (fim.x - ant.x) / L;
+          const uz = (fim.z - ant.z) / L;
+          const q = Math.max(0, Math.min(L, (v.x - ant.x) * ux + (v.z - ant.z) * uz + 7));
           a = { x: ant.x + ux * q - uz * mao, z: ant.z + uz * q + ux * mao };
         }
       }
-      const d = Math.hypot(fim.x - v.x, fim.z - v.z),
-        e = this.dif(v.yaw, Math.atan2(a.x - v.x, a.z - v.z));
+      const d = Math.hypot(fim.x - v.x, fim.z - v.z);
+      const e = this.dif(v.yaw, Math.atan2(a.x - v.x, a.z - v.z));
       let lim = Math.abs(e) > 0.5 ? 4 : vmax;
       if (volta > 0) {
         volta -= 1 / 60;
@@ -132,14 +132,14 @@ window.robo = {
         for (const l of robo.lombadas) if (Math.hypot(l.x - v.x, l.z - v.z) < 7) lim = Math.min(lim, cautela);
       // olha para os lados antes de cruzar
       let espera = false;
-      const sn = Math.sin(v.yaw),
-        cs = Math.cos(v.yaw),
-        vb = Math.max(v.v, 3);
+      const sn = Math.sin(v.yaw);
+      const cs = Math.cos(v.yaw);
+      const vb = Math.max(v.v, 3);
       for (const c of jogo.transito.carros)
         for (const q of [0.3, 0.8, 1.4]) {
-          const cx = c.x + Math.sin(c.yaw) * c.vel * q,
-            cz = c.z + Math.cos(c.yaw) * c.vel * q,
-            f = (cx - v.x) * sn + (cz - v.z) * cs;
+          const cx = c.x + Math.sin(c.yaw) * c.vel * q;
+          const cz = c.z + Math.cos(c.yaw) * c.vel * q;
+          const f = (cx - v.x) * sn + (cz - v.z) * cs;
           if (f > 0.5 && Math.hypot(cx - v.x - sn * vb * q, cz - v.z - cs * vb * q) < c.tam + 1.6) espera = true;
         }
       if (espera) lim = 0;

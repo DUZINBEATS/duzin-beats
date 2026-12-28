@@ -2,8 +2,8 @@
 // quanto tempo de jogo cada quadro anda e quando o aparelho precisa de um gráfico mais leve ou aguenta um melhor.
 // Regras da casa: o jogo anda sempre no tempo do relógio (nem câmera lenta, nem acelerado); quadro que passa da hora
 // é atraso, mesmo na tela de 120 em que ele dura "só" 25 ms; pesou, alivia em meio segundo e de uma vez, não de degrau em degrau.
-const TELAS = [30, 48, 50, 60, 72, 75, 90, 120, 144, 165].map((h) => 1000 / h),
-  { max, min, round, abs } = Math;
+const TELAS = [30, 48, 50, 60, 72, 75, 90, 120, 144, 165].map((h) => 1000 / h);
+const { max, min, round, abs } = Math;
 
 /** Tudo que muda com a força do aparelho. miudo e vista = até onde se vê a miudeza e os prédios (a neblina fecha antes); raio = distância de cada nível de malha. */
 export const QUALIDADE = [
@@ -58,13 +58,13 @@ export const ESCADA = [
   [0, 1, 30, 0.22],
   [0, 0.8, 30, 0.17],
 ];
-const perto = (ms) => TELAS.reduce((a, b) => (abs(b - ms) < abs(a - ms) ? b : a)),
-  JANELA = 550,
-  ESPERA = 12e3,
-  SESSENTA = 1000 / 60,
-  SONDA = 4,
-  ULTIMO60 = 7,
-  SAI = { 8: 5, 9: 6, 10: 7 }; // SAI: degrau de 30 que coube inteiro numa batida vai para este de 60
+const perto = (ms) => TELAS.reduce((a, b) => (abs(b - ms) < abs(a - ms) ? b : a));
+const JANELA = 550;
+const ESPERA = 12e3;
+const SESSENTA = 1000 / 60;
+const SONDA = 4;
+const ULTIMO60 = 7;
+const SAI = { 8: 5, 9: 6, 10: 7 }; // SAI: degrau de 30 que coube inteiro numa batida vai para este de 60
 
 export class Ritmo {
   /** muda(q, nitidez) aplica um degrau no jogo. aoTravar(sim): o aparelho passou a segurar (ou soltou) a tela em 30. */
@@ -121,8 +121,8 @@ export class Ritmo {
     if (!s) return;
     gl.flush();
     this.mirando = true;
-    const t0 = performance.now(),
-      canal = (this.canal ??= new MessageChannel());
+    const t0 = performance.now();
+    const canal = (this.canal ??= new MessageChannel());
     canal.port1.onmessage = () => {
       const ms = performance.now() - t0;
       if (ms < 90 && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED) return canal.port2.postMessage(0);
@@ -211,8 +211,8 @@ export class Ritmo {
       // para de desenhar por uns quadros e vê se a tela continua lenta sozinha. O menor intervalo é o que ela consegue
       if (--this.sonda < SONDA - 1) this.am.push(cru);
       if (this.sonda) return 0;
-      const T = perto(min(...this.am)),
-        p = this.pedida;
+      const T = perto(min(...this.am));
+      const p = this.pedida;
       this.am.length = 0;
       this.sondou = agora;
       this.soma = this.tiques = 0;
@@ -262,12 +262,12 @@ export class Ritmo {
   }
   /** Duas vezes por segundo: este degrau está cabendo? */
   _julga(agora, hora) {
-    const a = this.atrasos / this.quadros,
-      media = this.desde / this.quadros,
-      M = this.memoria[this.onde],
-      emVao = this.mediaAntes && media > this.mediaAntes * 0.93 && this.pesoAntes > ESCADA[this.degrau][3] * 1.2,
-      igual = this.pior - this.menor < 4 && media > hora * 1.4,
-      cabe = this.vezes > 8 && this.coube > this.vezes * 0.9;
+    const a = this.atrasos / this.quadros;
+    const media = this.desde / this.quadros;
+    const M = this.memoria[this.onde];
+    const emVao = this.mediaAntes && media > this.mediaAntes * 0.93 && this.pesoAntes > ESCADA[this.degrau][3] * 1.2;
+    const igual = this.pior - this.menor < 4 && media > hora * 1.4;
+    const cabe = this.vezes > 8 && this.coube > this.vezes * 0.9;
     this.coube = this.vezes = 0;
     this.quadros = this.atrasos = this.desde = this.pior = 0;
     this.menor = 1e9;
@@ -304,8 +304,8 @@ export class Ritmo {
   }
   /** Não coube: escolhe de uma vez o degrau que cabe. */
   _alivia(agora, a, media, hora) {
-    const M = this.memoria[this.onde],
-      [q, , , peso] = ESCADA[this.degrau];
+    const M = this.memoria[this.onde];
+    const [q, , , peso] = ESCADA[this.degrau];
     if (this.degrau >= this.fim) return;
     if (agora - M.subiu < 15e3) M.espera = min(240e3, M.espera * 2); // subiu cedo demais: da próxima vez espera o dobro
     if (!this.mediaAntes || agora - this.caiu > 4000) this.antes = this.degrau;
@@ -336,8 +336,8 @@ export class Ritmo {
   /** A pé ou em cima de alguma coisa: cada situação lembra o degrau que coube, então subir na bike não repete a queda. */
   situa(onde) {
     if (onde === this.onde) return;
-    const A = this.memoria[this.onde],
-      B = this.memoria[onde];
+    const A = this.memoria[this.onde];
+    const B = this.memoria[onde];
     A.degrau = this.degrau;
     A.novo = false;
     this.onde = onde;
@@ -352,9 +352,9 @@ export class Ritmo {
   vai(k) {
     k = max(this.topo, min(this.fim, k));
     if (k === this.degrau && this.pronto) return;
-    const [qa, da] = ESCADA[this.degrau],
-      [q, d] = ESCADA[k],
-      igual = this.pronto && qa === q && min(da, this.nitidezMax) === min(d, this.nitidezMax);
+    const [qa, da] = ESCADA[this.degrau];
+    const [q, d] = ESCADA[k];
+    const igual = this.pronto && qa === q && min(da, this.nitidezMax) === min(d, this.nitidezMax);
     this.degrau = k;
     this.pronto = true;
     this._passo();
@@ -376,8 +376,8 @@ export class Ritmo {
 
   /** Atrás da capa: mede(q, nitidez) desenha a cena pesada e devolve quantos ms levou. Desce a escada até caber, mas nunca até os degraus de 30: isso só se decide jogando. */
   async calibra(mede) {
-    const cabe = SESSENTA * 0.78,
-      ultimo = min(this.fim, max(ULTIMO60, this.topo));
+    const cabe = SESSENTA * 0.78;
+    const ultimo = min(this.fim, max(ULTIMO60, this.topo));
     let k = this.topo;
     while (
       k < this.fim &&
@@ -387,8 +387,8 @@ export class Ritmo {
       k++;
     this.topo = max(this.topo, k);
     for (; k < ultimo;) {
-      const [q, d] = ESCADA[k],
-        ms = await mede(q, min(d, this.nitidezMax));
+      const [q, d] = ESCADA[k];
+      const ms = await mede(q, min(d, this.nitidezMax));
       this.medido = ms;
       if (ms < cabe) break;
       k += ms > cabe * 4 ? 4 : ms > cabe * 2 ? 2 : 1;

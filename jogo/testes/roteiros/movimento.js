@@ -3,8 +3,8 @@ estado.marcas.acordou = true;
 estado.missoes['pao-da-mae'] = 1;
 document.getElementById('joga').click();
 await espera(500);
-const C = jogo.camera,
-  falso = { dono() {}, mancha() {}, emPe() {}, pessoa() {} };
+const C = jogo.camera;
+const falso = { dono() {}, mancha() {}, emPe() {}, pessoa() {} };
 await retrato('comeco');
 const quadro = () => {
   jogo.passo(1 / 60);
@@ -13,27 +13,27 @@ const quadro = () => {
   J.desenha(falso, C);
 };
 const roda = (seg, antes) => {
-    for (let i = 0; i < seg * 60; i++) {
-      if (antes?.(i / 60) === false) return i / 60;
-      quadro();
-    }
-    return seg;
-  },
-  poe = (x, z, yaw, y) => {
-    robo.solta();
-    J.poe(...W(x, z), yaw, y);
-    C.corta(yaw);
-    roda(0.2);
-  };
+  for (let i = 0; i < seg * 60; i++) {
+    if (antes?.(i / 60) === false) return i / 60;
+    quadro();
+  }
+  return seg;
+};
+const poe = (x, z, yaw, y) => {
+  robo.solta();
+  J.poe(...W(x, z), yaw, y);
+  C.corta(yaw);
+  roda(0.2);
+};
 const vai = (y = 1, x = 0) => {
-    entrada._alav.x = x;
-    entrada._alav.y = y;
-  },
-  corre = () => {
-    vai();
-    entrada._toques.add('turbo');
-  },
-  frente = (d) => mundo.apoioNaFrente(J.x, J.z, J.y, Math.sin(J.yaw), Math.cos(J.yaw), 2.35, d);
+  entrada._alav.x = x;
+  entrada._alav.y = y;
+};
+const corre = () => {
+  vai();
+  entrada._toques.add('turbo');
+};
+const frente = (d) => mundo.apoioNaFrente(J.x, J.z, J.y, Math.sin(J.yaw), Math.cos(J.yaw), 2.35, d);
 const ateMuro = (d, como) => {
   roda(8, () => {
     if (frente(d)) return false;
@@ -142,8 +142,8 @@ for (let i = 0; i < 4; i++) {
 }
 confere('quatro câmeras', d.includes(0) && new Set(d).size === 4, d.join(' · '));
 C.alterna(1);
-let pior = 0,
-  n = 0;
+let pior = 0;
+let n = 0;
 for (const [x, z, yaw] of [
   [-10, 26.3, 1.571],
   [-60, 13.8, 1.571],
@@ -151,14 +151,15 @@ for (const [x, z, yaw] of [
 ]) {
   poe(x, z, yaw);
   roda(0.6, corre);
-  let a, b;
+  let a;
+  let b;
   roda(6, () => {
     corre();
-    const y = C.position.y,
-      q = C.dist;
+    const y = C.position.y;
+    const q = C.dist;
     if (a) {
-      const ay = Math.abs(y - 2 * a[0] + a[1]),
-        ad = Math.abs(q - 2 * b[0] + b[1]);
+      const ay = Math.abs(y - 2 * a[0] + a[1]);
+      const ad = Math.abs(q - 2 * b[0] + b[1]);
       pior = Math.max(pior, ay, ad);
       if (ay > 0.004 || ad > 0.01) n++;
     }

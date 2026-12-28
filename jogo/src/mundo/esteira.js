@@ -3,15 +3,15 @@
 import * as THREE from 'three';
 import { REP } from './represa.js';
 
-const N = 300,
-  { sin, cos, abs, hypot } = Math; // pedaços ao todo; cada um tem 4 cantos
+const N = 300;
+const { sin, cos, abs, hypot } = Math; // pedaços ao todo; cada um tem 4 cantos
 
 export class Esteira {
   /** u = os valores de hora, ruído e névoa que a água usa. */
   constructor(cena, u) {
-    const g = new THREE.BufferGeometry(),
-      idx = new Uint16Array(N * 6),
-      din = (n) => new THREE.BufferAttribute(new Float32Array(N * 4 * n), n).setUsage(THREE.DynamicDrawUsage);
+    const g = new THREE.BufferGeometry();
+    const idx = new Uint16Array(N * 6);
+    const din = (n) => new THREE.BufferAttribute(new Float32Array(N * 4 * n), n).setUsage(THREE.DynamicDrawUsage);
     for (let i = 0; i < N; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
     this.p = din(3);
     this.q = din(4);
@@ -49,30 +49,30 @@ export class Esteira {
   }
   /** Um pedaço novo entre a última popa deste barco e a de agora. */
   risca(v, t) {
-    const av = abs(v.v),
-      e = (v._est ??= { x: 0, z: 0, a: 0, b: 0, t: 0, w: 0, vivo: false }),
-      f = v.noAr ? 0 : Math.min(0.98, Math.max(0, (av - 1.1) / 7));
+    const av = abs(v.v);
+    const e = (v._est ??= { x: 0, z: 0, a: 0, b: 0, t: 0, w: 0, vivo: false });
+    const f = v.noAr ? 0 : Math.min(0.98, Math.max(0, (av - 1.1) / 7));
     if (f < 0.03) {
       e.vivo = false;
       return;
     }
-    const s = sin(v.yaw),
-      c = cos(v.yaw),
-      popa = v.jet ? -1.35 : -3.2,
-      x = v.x + s * popa,
-      z = v.z + c * popa,
-      d = hypot(x - e.x, z - e.z);
+    const s = sin(v.yaw);
+    const c = cos(v.yaw);
+    const popa = v.jet ? -1.35 : -3.2;
+    const x = v.x + s * popa;
+    const z = v.z + c * popa;
+    const d = hypot(x - e.x, z - e.z);
     if (e.vivo && d < 0.5 + av * 0.055) return;
     const w = Math.round((v.jet ? 0.4 : 0.92) * 100) + f;
     if (e.vivo && d < 5) {
-      const i = this.n,
-        P = this.p.array,
-        Q = this.q.array;
+      const i = this.n;
+      const P = this.p.array;
+      const Q = this.q.array;
       this.n = (i + 1) % N;
       for (let k = 0; k < 4; k++) {
-        const o = i * 12 + k * 3,
-          r = i * 16 + k * 4,
-          velho = k < 2;
+        const o = i * 12 + k * 3;
+        const r = i * 16 + k * 4;
+        const velho = k < 2;
         P[o] = velho ? e.x : x;
         P[o + 1] = k & 1 ? 1 : -1;
         P[o + 2] = velho ? e.z : z;

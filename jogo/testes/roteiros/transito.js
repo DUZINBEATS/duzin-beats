@@ -3,14 +3,14 @@ estado.marcas.acordou = true;
 estado.missoes['pao-da-mae'] = 1;
 document.getElementById('joga').click();
 await espera(300);
-const T = jogo.transito,
-  par = new Map(),
-  ant = new Map();
-let preso = 0,
-  soma = 0,
-  n = 0,
-  passou = 0,
-  fila = 0;
+const T = jogo.transito;
+const par = new Map();
+const ant = new Map();
+let preso = 0;
+let soma = 0;
+let n = 0;
+let passou = 0;
+let fila = 0;
 J.poe(40, -57.35, 0);
 robo.roda(1); // plantado na faixa de dentro da avenida
 robo.roda(110, () => {

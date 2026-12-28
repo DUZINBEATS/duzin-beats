@@ -8,8 +8,8 @@ import { eventos } from '../nucleo/eventos.js';
 import { entrada } from '../nucleo/entrada.js';
 import { CFG } from '../config.js';
 
-const $ = (id) => document.getElementById(id),
-  v3 = new THREE.Vector3();
+const $ = (id) => document.getElementById(id);
+const v3 = new THREE.Vector3();
 const troca = (el, texto) => {
   if (el.textContent !== texto) el.textContent = texto;
 };
@@ -18,8 +18,8 @@ const mostra = (el, sim) => {
 };
 /** cria('b.classe', texto | filhos, { onclick }) */
 export const cria = (t, dentro, op) => {
-  const [tag, ...c] = t.split('.'),
-    e = document.createElement(tag || 'div');
+  const [tag, ...c] = t.split('.');
+  const e = document.createElement(tag || 'div');
   if (c.length) e.className = c.join(' ');
   if (Array.isArray(dentro)) e.append(...dentro.filter((x) => x != null && x !== false));
   else if (dentro != null) e.textContent = dentro;
@@ -100,9 +100,9 @@ export class Hud {
   }
 
   modo({ veiculo: v, contexto, livre = true }) {
-    const m = v?.tipo === 'moto',
-      eu = v && !v.guia,
-      motor = v?.motorizado && !v.barco;
+    const m = v?.tipo === 'moto';
+    const eu = v && !v.guia;
+    const motor = v?.motorizado && !v.barco;
     this.raiz.classList.toggle('dirigindo', !!v);
     mostra($('b-pular'), !v && livre);
     mostra($('b-corre'), !v && livre);
@@ -144,9 +144,9 @@ export class Hud {
     const on = v && (v.grau > 0.12 || v.rl > 0.12);
     mostra($('grau'), on);
     if (!on) return;
-    const rl = v.rl > 0,
-      G = rl ? CFG.grau.rl : CFG.grau,
-      a = rl ? v.rl : v.grau;
+    const rl = v.rl > 0;
+    const G = rl ? CFG.grau.rl : CFG.grau;
+    const a = rl ? v.rl : v.grau;
     $('grau-agulha').setAttribute('transform', `rotate(${limita(a / G.limite, 0, 1) * 180} 60 60)`);
     troca($('grau-tempo'), (rl ? 'RL ' : '') + (rl ? v.tempoRl : v.tempoGrau).toFixed(1).replace('.', ',') + ' s');
     $('grau').classList.toggle('bom', a > G.zona[0] && a < G.zona[1]);
@@ -247,8 +247,8 @@ export class Hud {
         this.avisoAte = this.t + n[1];
       }
     } // uma coisa de cada vez no meio da tela: o letreiro da pessoa, depois o recado, depois o que a missão pede
-    const conversa = this.raiz.classList.contains('conversa'),
-      ap = this.t < this.apAte && !(this.apFala && $('dialogo').hidden);
+    const conversa = this.raiz.classList.contains('conversa');
+    const ap = this.t < this.apAte && !(this.apFala && $('dialogo').hidden);
     if (!ap) mostra($('apresenta'), false);
     if (this.radioResta > 0 && !conversa && !ap) this.radioResta -= dt;
     const rad = this.radioResta > 0 && !ap;
@@ -436,15 +436,15 @@ export function cartao({ titulo, texto, linhas = [], total, tom, botoes }, aoFec
 
 /** Folha grande por cima do jogo (loja, guarda-roupa, celular em telas pequenas). Devolve { corpo, fecha }. */
 export function folha(titulo, conteudo, { aoFechar, classe = '', fechar = 'Fechar', pe = null } = {}) {
-  const t = $('tela'),
-    corpo = cria('div.corpo'),
-    fecha = () => {
-      mostra(t, false);
-      t.replaceChildren();
-      folha.aberta = null;
-      som.clique();
-      aoFechar?.();
-    };
+  const t = $('tela');
+  const corpo = cria('div.corpo');
+  const fecha = () => {
+    mostra(t, false);
+    t.replaceChildren();
+    folha.aberta = null;
+    som.clique();
+    aoFechar?.();
+  };
   t.replaceChildren(
     cria('div.folha.rola' + (classe ? '.' + classe : ''), [
       cria('header', [cria('h2', titulo), cria('button.fecha', fechar, { onclick: fecha })]),

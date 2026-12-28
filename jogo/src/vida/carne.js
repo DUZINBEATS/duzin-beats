@@ -7,15 +7,15 @@ import { MODELOS } from '../atores/garagem.js';
 import { somaConta } from '../ui/celular.js';
 import { cabeca } from './corpo.js';
 
-export const ENTRADA = 0.2,
-  VEZES = 20,
-  JUROS = 1.22,
-  LIMITE = 3,
-  SUJO = 12;
+export const ENTRADA = 0.2;
+export const VEZES = 20;
+export const JUROS = 1.22;
+export const LIMITE = 3;
+export const SUJO = 12;
 const cheio = (v) => Math.ceil(v / 100) * 100; // sem centavos: carnê é número redondo
 export function simula(preco) {
-  const entrada = cheio(preco * ENTRADA),
-    parcela = cheio(((preco - entrada) * JUROS) / VEZES);
+  const entrada = cheio(preco * ENTRADA);
+  const parcela = cheio(((preco - entrada) * JUROS) / VEZES);
   return { entrada, parcela, vezes: VEZES, total: entrada + parcela * VEZES };
 }
 export const doVeiculo = (id) => estado.carnes.find((c) => c.id === id);
@@ -113,8 +113,8 @@ export class Carnes {
   passo(dt) {
     if ((this.t -= dt) > 0) return;
     this.t = 1;
-    const J = this.jogo,
-      c = estado.carnes.find((q) => q.tomar);
+    const J = this.jogo;
+    const c = estado.carnes.find((q) => q.tomar);
     if (!c || J.missoes.atual || J.dialogo.aberto || J.cartaoAberto) return;
     const v = J.veiculo(c.id);
     if (v && J.jogador.veiculo === v) return;

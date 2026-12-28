@@ -6,19 +6,19 @@ import { TX, material, VITRINE, LAMPADA } from './texturas.js';
 import { sorteador } from '../nucleo/util.js';
 import { aqui } from './medida.js';
 
-const { PI, min, max, round, floor } = Math,
-  FUNDO = 3.5;
+const { PI, min, max, round, floor } = Math;
+const FUNDO = 3.5;
 material(VITRINE, '#efe9dc', '#e4edf0', '#e9dcc6', '#f3dfe6', '#d9e6df', '#3a3540', '#d6dbe0', '#e8ddc8');
 material(LAMPADA, '#fbfdff');
 material(TX.CALCADA, '#d9d3c6', '#b9b4aa', '#8d8a86', '#c7beb0');
 
 // ---------------------------------------------------------------- pincel
-const tom = (hex, k) => escurece(hex, k),
-  claro = (hex, k) => {
-    const n = parseInt(hex.slice(1), 16),
-      m = (c) => round(c + (255 - c) * k);
-    return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`;
-  };
+const tom = (hex, k) => escurece(hex, k);
+const claro = (hex, k) => {
+  const n = parseInt(hex.slice(1), 16);
+  const m = (c) => round(c + (255 - c) * k);
+  return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`;
+};
 const ret = (g, x, y, w, h, c) => {
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
@@ -119,13 +119,13 @@ const GELADAS = [
   ['garrafa', '#f0f4f6', '#4aa3df', 'ÁGUA', 0.068, 0.22],
   ['garrafa', '#f08a24', '#ffffff', 'LARANJA', 0.075, 0.22],
 ];
-const REMEDIO = ['#ffffff', '#e4f2f8', '#fdeee4', '#eaf5e6'],
-  TARJA = ['#2f86c4', '#c0392b', '#3f8440', '#e9a21f', '#7a3fa0', '#1f7a6d'];
+const REMEDIO = ['#ffffff', '#e4f2f8', '#fdeee4', '#eaf5e6'];
+const TARJA = ['#2f86c4', '#c0392b', '#3f8440', '#e9a21f', '#7a3fa0', '#1f7a6d'];
 
 function produto(g, s, [forma, c, c2, t, L, A], x, base, k = 1) {
-  const w = L * s,
-    h = A * s * k,
-    y = base - h;
+  const w = L * s;
+  const h = A * s * k;
+  const y = base - h;
   ret(g, x - 1, base - 1.5, w + 2, 2, 'rgba(0,0,0,.45)');
   if (forma === 'pacote') {
     g.fillStyle = cilindro(g, x, w, c);
@@ -151,8 +151,8 @@ function produto(g, s, [forma, c, c2, t, L, A], x, base, k = 1) {
     letra(g, t, x + w / 2, y + h * 0.5, h * 0.26, tom(c, 0.75), w * 0.9);
     elipse(g, x + w / 2, y, w / 2, max(1, w * 0.09), '#d9dcdf');
   } else {
-    const o = h * 0.34,
-      bw = w * 0.36;
+    const o = h * 0.34;
+    const bw = w * 0.36;
     g.fillStyle = cilindro(g, x, w, c);
     g.beginPath();
     g.moveTo(x + (w - bw) / 2, y + h * 0.05);
@@ -174,10 +174,10 @@ function produto(g, s, [forma, c, c2, t, L, A], x, base, k = 1) {
 function fileira(g, s, q, lista, x0, x1, base, altura, junto = [3, 6]) {
   let x = x0;
   while (x < x1 - 0.07 * s) {
-    const p = q.item(lista),
-      n = junto[0] + floor(q.entre(0, junto[1] - junto[0] + 0.99)),
-      k = min(1.12, (altura * 0.92) / p[5]),
-      f = q.entre(0.94, 1.03) * min(k, 1.06);
+    const p = q.item(lista);
+    const n = junto[0] + floor(q.entre(0, junto[1] - junto[0] + 0.99));
+    const k = min(1.12, (altura * 0.92) / p[5]);
+    const f = q.entre(0.94, 1.03) * min(k, 1.06);
     for (let i = 0; i < n && x + p[4] * s < x1; i++) {
       if (q.chance(0.95)) produto(g, s, p, x + q.entre(-0.4, 0.4), base, f);
       x += p[4] * s * 1.07;
@@ -189,12 +189,12 @@ function fileira(g, s, q, lista, x0, x1, base, altura, junto = [3, 6]) {
 // ---------------------------------------------------------------- módulos de fundo (g, largura, altura, { n })
 const M = {
   mercado(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 91 + 7);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 91 + 7);
     parede(g, w, h, '#d8cfbd');
     ret(g, 0, 0, w, h, 'rgba(60,46,34,.35)');
-    const v = [0.12, 0.56, 1.0, 1.42, 1.84],
-      a = 0.4;
+    const v = [0.12, 0.56, 1.0, 1.42, 1.84];
+    const a = 0.4;
     v.forEach((y, i) => {
       const base = h - y * s;
       ret(g, 0, base - a * s, w, a * s, 'rgba(24,18,14,.55)');
@@ -214,8 +214,8 @@ const M = {
     });
   },
   bebida(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 53 + 3);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 53 + 3);
     parede(g, w, h, '#7d5a3a');
     for (const y of [1.0, 1.42, 1.84]) {
       const base = h - y * s;
@@ -235,21 +235,21 @@ const M = {
     for (let y = 0; y < 0.9; y += 0.15) ret(g, 0, h - y * s, w, 1, 'rgba(60,50,40,.25)');
   },
   geladeira(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 31 + 11);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 31 + 11);
     parede(g, w, h, '#d6dbe0');
-    const n = max(1, round(w / s / 0.72)),
-      L = w / n;
+    const n = max(1, round(w / s / 0.72));
+    const L = w / n;
     for (let i = 0; i < n; i++) {
-      const x = i * L + 0.03 * s,
-        W = L - 0.06 * s,
-        y0 = h - 2.05 * s;
+      const x = i * L + 0.03 * s;
+      const W = L - 0.06 * s;
+      const y0 = h - 2.05 * s;
       redondo(g, x, y0, W, 2.0 * s, 0.03 * s, '#c0392b');
       letra(g, q.item(['GELADO', 'TRINCANDO', 'BEM GELADA']), x + W / 2, y0 + 0.12 * s, 0.17 * s, '#fff', W * 0.86);
-      const ix = x + 0.04 * s,
-        iw = W - 0.08 * s,
-        iy = y0 + 0.24 * s,
-        ih = 1.6 * s;
+      const ix = x + 0.04 * s;
+      const iw = W - 0.08 * s;
+      const iy = y0 + 0.24 * s;
+      const ih = 1.6 * s;
       ret(g, ix, iy, iw, ih, grad(g, 0, iy, 0, iy + ih, '#f4fbff', '#a9c4d2'));
       for (let k = 0; k < 5; k++) {
         const base = iy + ih * ((k + 1) / 5) - 0.012 * s;
@@ -278,17 +278,17 @@ const M = {
     }
   },
   paes(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 17 + 5);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 17 + 5);
     parede(g, w, h, '#efe3cb', 0.15 * s);
     for (const y of [0.62, 1.06, 1.5, 1.92]) {
-      const base = h - y * s,
-        C = 0.62 * s;
+      const base = h - y * s;
+      const C = 0.62 * s;
       ret(g, 0, base - 0.4 * s, w, 0.4 * s, 'rgba(70,44,22,.45)');
       for (let x = 0.03 * s; x + C * 0.92 < w; x += C) {
-        const tipo = floor(q.entre(0, 4.99)),
-          cw = C * 0.92,
-          ch = 0.15 * s;
+        const tipo = floor(q.entre(0, 4.99));
+        const cw = C * 0.92;
+        const ch = 0.15 * s;
         if (tipo === 0) {
           for (let k = 0; k < 9; k++) {
             const px = x + cw * (0.08 + k * 0.105);
@@ -310,16 +310,16 @@ const M = {
         } else
           for (let f = 0; f < 3; f++)
             for (let k = 0; k < 6 - f; k++) {
-              const px = x + cw * (0.1 + f * 0.07 + k * 0.16) + q.entre(-1, 1),
-                py = base - ch * 0.75 - f * 0.062 * s,
-                a = 0.056 * s,
-                b = 0.036 * s,
-                cor = [
-                  ['#c98238', '#f0c078'],
-                  ['#e0a552', '#f8dca0'],
-                  ['#8f5a2a', '#c48a4a'],
-                  ['#d8953f', '#fbe3b0'],
-                ][tipo - 1];
+              const px = x + cw * (0.1 + f * 0.07 + k * 0.16) + q.entre(-1, 1);
+              const py = base - ch * 0.75 - f * 0.062 * s;
+              const a = 0.056 * s;
+              const b = 0.036 * s;
+              const cor = [
+                ['#c98238', '#f0c078'],
+                ['#e0a552', '#f8dca0'],
+                ['#8f5a2a', '#c48a4a'],
+                ['#d8953f', '#fbe3b0'],
+              ][tipo - 1];
               elipse(g, px, py + 1.5, a, b, 'rgba(60,30,10,.7)');
               const d = g.createRadialGradient(px - a * 0.3, py - b * 0.5, 1, px, py, a);
               d.addColorStop(0, cor[1]);
@@ -345,11 +345,11 @@ const M = {
     }
   },
   cardapio(g, w, h, pt) {
-    const s = h / 2.55,
-      x = 0.1 * s,
-      y = h - 2.2 * s,
-      W = w - 0.2 * s,
-      A = 1.15 * s;
+    const s = h / 2.55;
+    const x = 0.1 * s;
+    const y = h - 2.2 * s;
+    const W = w - 0.2 * s;
+    const A = 1.15 * s;
     parede(g, w, h, pt.parede ?? '#efe3cb', pt.parede ? 0 : 0.15 * s);
     redondo(g, x - 0.04 * s, y - 0.04 * s, W + 0.08 * s, A + 0.08 * s, 2, '#7d5430');
     ret(g, x, y, W, A, grad(g, 0, y, W, y + A, '#26302c', '#1b2320'));
@@ -358,9 +358,9 @@ const M = {
     const e = (A - 0.27 * s) / (l.length - 1);
     g.textBaseline = 'middle';
     for (let i = 1; i < l.length; i++) {
-      const [a, b] = l[i].split('|'),
-        yy = y + 0.27 * s + (i - 0.5) * e,
-        f = min(0.125 * s, e * 0.86);
+      const [a, b] = l[i].split('|');
+      const yy = y + 0.27 * s + (i - 0.5) * e;
+      const f = min(0.125 * s, e * 0.86);
       g.font = `700 ${f}px Rubik,sans-serif`;
       g.fillStyle = '#f3efe4';
       g.textAlign = 'left';
@@ -402,8 +402,8 @@ const M = {
     }
   },
   ferramentas(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 13 + 2);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 13 + 2);
     parede(g, w, h, '#a8adb0');
     ret(g, 0.06 * s, h - 2.15 * s, w - 0.12 * s, 1.15 * s, '#d8b483');
     g.fillStyle = 'rgba(80,52,24,.5)';
@@ -430,9 +430,9 @@ const M = {
     for (let i = 0; i < w / s / 0.09 - 3; i++)
       if (i % 9 < 6) chave(0.2 * s + i * 0.09 * s, h - 2.05 * s, (0.16 + (i % 9) * 0.025) * s, '#c4c9cd');
     for (let x = 0.24; x < w / s - 0.3; x += 0.42) {
-      const t = floor(q.entre(0, 3.99)),
-        X = x * s,
-        Yy = h - 1.52 * s;
+      const t = floor(q.entre(0, 3.99));
+      const X = x * s;
+      const Yy = h - 1.52 * s;
       if (t === 0) {
         redondo(g, X, Yy, 0.035 * s, 0.3 * s, 3, '#a86b34');
         redondo(g, X - 0.06 * s, Yy - 0.02 * s, 0.155 * s, 0.07 * s, 2, '#5b6066');
@@ -488,17 +488,17 @@ const M = {
     );
   },
   espelho(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 7 + 1),
-      c = pt.cor ?? '#26252c';
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 7 + 1);
+    const c = pt.cor ?? '#26252c';
     parede(g, w, h, pt.parede ?? '#d6dbe0');
-    const n = max(1, round(w / s / 1.35)),
-      L = w / n;
+    const n = max(1, round(w / s / 1.35));
+    const L = w / n;
     for (let i = 0; i < n; i++) {
-      const x = i * L + 0.2 * s,
-        W = L - 0.4 * s,
-        y = h - 2.05 * s,
-        A = 1.05 * s;
+      const x = i * L + 0.2 * s;
+      const W = L - 0.4 * s;
+      const y = h - 2.05 * s;
+      const A = 1.05 * s;
       redondo(g, x - 0.05 * s, y - 0.05 * s, W + 0.1 * s, A + 0.1 * s, 0.05 * s, c);
       redondo(g, x, y, W, A, 0.02 * s, grad(g, x, y, x + W, y + A, '#eef5f8', '#9fb2bc', '#d9e4ea', '#8a9da8'));
       for (const lx of [x - 0.025 * s, x + W + 0.025 * s])
@@ -530,15 +530,15 @@ const M = {
   cortes(g, w, h, pt) {
     const s = h / 2.55;
     parede(g, w, h, pt.parede ?? '#d6dbe0');
-    const y = h - 2.12 * s,
-      A = 1.3 * s;
+    const y = h - 2.12 * s;
+    const A = 1.3 * s;
     redondo(g, 0.08 * s, y, w - 0.16 * s, A, 3, '#f4f1ea');
     letra(g, 'CORTES', w / 2, y + 0.11 * s, 0.16 * s, '#c0392b', w * 0.8);
     const nomes = ['DEGRADÊ', 'NEVOU', 'RISCA', 'TOPETE', 'JACA', 'SOCIAL'];
     for (let i = 0; i < 6; i++) {
-      const cx = 0.08 * s + ((w - 0.16 * s) * ((i % 3) + 0.5)) / 3,
-        cy = y + (0.44 + floor(i / 3) * 0.53) * s,
-        R = 0.105 * s;
+      const cx = 0.08 * s + ((w - 0.16 * s) * ((i % 3) + 0.5)) / 3;
+      const cy = y + (0.44 + floor(i / 3) * 0.53) * s;
+      const R = 0.105 * s;
       elipse(g, cx, cy, R * 0.82, R * 1.08, ['#8f6148', '#c79a78', '#5f3f2e'][i % 3]);
       g.fillStyle = i === 1 ? '#efe6cf' : '#1b1512';
       g.beginPath();
@@ -550,28 +550,28 @@ const M = {
     letra(g, 'HOJE R$ 25', w / 2, h - 0.62 * s, 0.17 * s, '#26252c', w * 0.86);
   },
   roupa(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 19 + 4);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 19 + 4);
     parede(g, w, h, '#e9e4da');
     for (const y of [2.12, 1.08]) {
       const base = h - y * s;
       ret(g, 0.05 * s, base, w - 0.1 * s, 0.025 * s, '#4a4d52');
       for (let x = 0.12; x < w / s - 0.34; x += 0.2) {
         const c = q.item([
-            '#1b1b20',
-            '#f3f0e8',
-            '#22304f',
-            '#c0392b',
-            '#2f6b57',
-            '#8f8a80',
-            '#d9b36b',
-            '#5b2a7a',
-            '#3f6fa8',
-          ]),
-          X = x * s,
-          W = 0.42 * s,
-          A = 0.72 * s,
-          Y0 = base + 0.05 * s;
+          '#1b1b20',
+          '#f3f0e8',
+          '#22304f',
+          '#c0392b',
+          '#2f6b57',
+          '#8f8a80',
+          '#d9b36b',
+          '#5b2a7a',
+          '#3f6fa8',
+        ]);
+        const X = x * s;
+        const W = 0.42 * s;
+        const A = 0.72 * s;
+        const Y0 = base + 0.05 * s;
         g.save();
         g.shadowColor = 'rgba(0,0,0,.45)';
         g.shadowBlur = 5;
@@ -609,14 +609,14 @@ const M = {
     }
   },
   bones(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 23 + 9);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 23 + 9);
     parede(g, w, h, '#e9e4da');
     for (let l = 0; l < 3; l++)
       for (let x = 0.2; x < w / s - 0.12; x += 0.34) {
-        const c = q.item(['#1b1b20', '#22304f', '#c0392b', '#f3f0e8', '#2f6b57', '#5b2a7a']),
-          X = x * s,
-          Yy = h - (1.92 - l * 0.32) * s;
+        const c = q.item(['#1b1b20', '#22304f', '#c0392b', '#f3f0e8', '#2f6b57', '#5b2a7a']);
+        const X = x * s;
+        const Yy = h - (1.92 - l * 0.32) * s;
         elipse(g, X, Yy + 0.09 * s, 0.13 * s, 0.045 * s, tom(c, 0.55));
         g.fillStyle = grad(g, X - 0.11 * s, 0, X + 0.11 * s, 0, tom(c, 0.65), claro(c, 0.18), tom(c, 0.6));
         g.beginPath();
@@ -627,8 +627,8 @@ const M = {
     for (const y of [0.18, 0.48, 0.78]) {
       const base = h - y * s;
       for (let x = 0.1; x < w / s - 0.3; x += 0.36) {
-        const c = q.item(['#f3f0e8', '#1b1b20', '#c0392b', '#8f8a80', '#3f6fa8']),
-          X = x * s;
+        const c = q.item(['#f3f0e8', '#1b1b20', '#c0392b', '#8f8a80', '#3f6fa8']);
+        const X = x * s;
         g.fillStyle = c;
         g.beginPath();
         g.moveTo(X, base);
@@ -644,19 +644,19 @@ const M = {
     }
   },
   remedio(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 29 + 6);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 29 + 6);
     parede(g, w, h, '#f4f8fa');
     for (let k = 0; k < 7; k++) {
       const base = h - (0.14 + k * 0.29) * s;
       ret(g, 0, base - 0.26 * s, w, 0.26 * s, 'rgba(120,150,165,.28)');
       let x = 0.03 * s;
       while (x < w - 0.12 * s) {
-        const L = q.entre(0.07, 0.15) * s,
-          A = q.entre(0.1, 0.2) * s,
-          c = q.item(REMEDIO),
-          t = q.item(TARJA),
-          n = 2 + floor(q.entre(0, 3.99));
+        const L = q.entre(0.07, 0.15) * s;
+        const A = q.entre(0.1, 0.2) * s;
+        const c = q.item(REMEDIO);
+        const t = q.item(TARJA);
+        const n = 2 + floor(q.entre(0, 3.99));
         for (let i = 0; i < n && x + L < w - 2; i++) {
           ret(g, x, base - A, L * 0.96, A, grad(g, x, 0, x + L, 0, c, c, tom('#dfe6ea', 0.9)));
           ret(g, x, base - A * 0.45, L * 0.96, A * 0.2, t);
@@ -669,8 +669,8 @@ const M = {
     }
   },
   tintas(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 37 + 8);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 37 + 8);
     parede(g, w, h, '#c9b99c');
     for (const [y, A] of [
       [0.1, 0.42],
@@ -682,8 +682,8 @@ const M = {
       ret(g, 0, base - A * s, w, A * s, 'rgba(40,28,18,.5)');
       let x = 0.05 * s;
       while (x < w - 0.25 * s) {
-        const L = A * 0.66 * s,
-          c = q.item(['#c0392b', '#2f6fa8', '#e9b13b', '#3f8440', '#d8622b', '#5b2a7a']);
+        const L = A * 0.66 * s;
+        const c = q.item(['#c0392b', '#2f6fa8', '#e9b13b', '#3f8440', '#d8622b', '#5b2a7a']);
         ret(g, x, base - A * 0.82 * s, L, A * 0.82 * s, cilindro(g, x, L, '#e8e8ea'));
         ret(g, x, base - A * 0.62 * s, L, A * 0.42 * s, cilindro(g, x, L, c));
         letra(g, 'TINTA', x + L / 2, base - A * 0.42 * s, A * 0.17 * s, '#fff', L * 0.8);
@@ -694,8 +694,8 @@ const M = {
     }
   },
   telas(g, w, h, pt) {
-    const s = h / 2.55,
-      q = sorteador(pt.n * 41 + 3);
+    const s = h / 2.55;
+    const q = sorteador(pt.n * 41 + 3);
     parede(g, w, h, '#3a3540');
     for (let x = 0; x < w; x += 2) ret(g, x, 0, 1, h, 'rgba(255,255,255,.012)');
     ret(g, 0, h - 2.2 * s, w, 0.03 * s, '#59f0c2');
@@ -708,10 +708,10 @@ const M = {
       grad(g, 0, h - 2.2 * s, 0, h - 1.9 * s, 'rgba(89,240,194,.35)', 'rgba(89,240,194,0)'),
     );
     for (let x = 0.14; x < w / s - 0.6; x += 0.82) {
-      const X = x * s,
-        Yy = h - 1.32 * s,
-        W = 0.6 * s,
-        A = 0.36 * s;
+      const X = x * s;
+      const Yy = h - 1.32 * s;
+      const W = 0.6 * s;
+      const A = 0.36 * s;
       redondo(g, X - 3, Yy - 3, W + 6, A + 6, 3, '#101014');
       const c = q.item([
         ['#1d4a96', '#7fd1ff', '#3f8440'],
@@ -735,15 +735,15 @@ const M = {
     redondo(g, w * 0.2, y, w * 0.6, 0.9 * s, 3, '#7d5430');
     for (let i = 0; i < 6; i++)
       for (let k = 0; k < 3; k++) {
-        const x = w * (0.25 + i * 0.1),
-          Yy = y + (0.12 + k * 0.27) * s;
+        const x = w * (0.25 + i * 0.1);
+        const Yy = y + (0.12 + k * 0.27) * s;
         letra(g, String((k + 1) * 10 + i + 1), x, Yy, 0.07 * s, '#f3ead8');
         ret(g, x - 0.01 * s, Yy + 0.05 * s, 0.018 * s, 0.09 * s, (i + k) % 3 ? '#e9b13b' : '#7d5430');
       }
   },
   policia(g, w, h) {
-    const s = h / 2.55,
-      cx = w / 2;
+    const s = h / 2.55;
+    const cx = w / 2;
     parede(g, w, h, '#d6dbe0');
     ret(g, 0, h - 1.05 * s, w, 1.05 * s, grad(g, 0, h - 1.05 * s, 0, h, '#34598a', '#22304f'));
     ret(g, 0, h - 1.07 * s, w, 0.03 * s, '#f4f1ea');
@@ -791,8 +791,8 @@ const M = {
     cart(w * 0.72, '#3f8440', 'CVV 188', 'LIGUE, É GRÁTIS');
   },
   gondola(g, w, h, pt) {
-    const s = h / 1.34,
-      q = sorteador(pt.n * 61 + 13);
+    const s = h / 1.34;
+    const q = sorteador(pt.n * 61 + 13);
     ret(g, 0, 0, w, h, '#cfc7b6');
     for (const y of [0.02, 0.36, 0.7, 1.02]) {
       const base = h - y * s;
@@ -815,8 +815,8 @@ const MODULO = 3.4; // largura-alvo de um módulo, em metros
 
 // ---------------------------------------------------------------- a loja por dentro
 const sf = (f, u0, u1, o0, o1, topo, base = -99) => {
-  const a = f.p(u0, 0, o0),
-    b = f.p(u1, 0, o1);
+  const a = f.p(u0, 0, o0);
+  const b = f.p(u1, 0, o1);
   const c = poeCaixa(min(a[0], b[0]), max(a[0], b[0]), min(a[2], b[2]), max(a[2], b[2]), topo, base);
   return c;
 };
@@ -825,8 +825,8 @@ const cil = (f, u, v, o, r0, r1, h, l, c, op, m = f.d) => {
   m.cil(p[0], p[1], p[2], r0, r1, h, l, c, op);
 };
 const bola = (f, u, v, o, a, b, c, hex, op) => {
-  const p = f.p(u, v, o),
-    s = f.dir === 's' || f.dir === 'n';
+  const p = f.p(u, v, o);
+  const s = f.dir === 's' || f.dir === 'n';
   f.d.bolota(p[0], p[1], p[2], s ? a : c, b, s ? c : a, hex, op);
 };
 const pinta = (f, nome, u0, u1, v0, v1, o, op = {}) =>
@@ -841,12 +841,12 @@ const pinta = (f, nome, u0, u1, v0, v1, o, op = {}) =>
   );
 /** Forra a parede do fundo com módulos: lista = [nome, opções, peso]. Módulo repetido não gasta atlas. */
 function forra(f, a, b, h, lista, o) {
-  const T = lista.reduce((s, l) => s + (l[2] ?? 1), 0),
-    L = b - a;
+  const T = lista.reduce((s, l) => s + (l[2] ?? 1), 0);
+  const L = b - a;
   let u = a;
   for (const [nome, op, peso = 1] of lista) {
-    const w = (L * peso) / T,
-      n = max(1, round(w / MODULO));
+    const w = (L * peso) / T;
+    const n = max(1, round(w / MODULO));
     for (let i = 0; i < n; i++)
       pinta(f, nome, u + (w * i) / n, u + (w * (i + 1)) / n, 0, h, o, { n: 1 + (i % 2), ...op });
     u += w;
@@ -861,8 +861,8 @@ function balcao(f, a, b, { cor = '#8a5a34', topo = '#e6e0d2', o = -1.75, fundo =
     f.quad(u - 0.008, u + 0.008, 0.1, alto - 0.05, o + 0.006, escurece(cor, 0.6), 1, 1, f.d);
   sf(f, a, b, o - fundo, o, f.y + alto + vidro);
   if (vidro) {
-    const v0 = alto,
-      v1 = alto + vidro;
+    const v0 = alto;
+    const v1 = alto + vidro;
     for (let u = a + 0.16; u < b - 0.1; u += 0.27) {
       const t = floor(((u * 7.3) % 5) + 5) % 5;
       const c = ['#7a3f1c', '#f3dfb4', '#c0392b', '#e9b13b', '#f6efe0'][t];
@@ -880,8 +880,8 @@ function balcao(f, a, b, { cor = '#8a5a34', topo = '#e6e0d2', o = -1.75, fundo =
   }
 }
 const claro10 = (c) => {
-  const n = parseInt(c.slice(1), 16),
-    m = (v) => round(v + (255 - v) * 0.25);
+  const n = parseInt(c.slice(1), 16);
+  const m = (v) => round(v + (255 - v) * 0.25);
   return '#' + ((1 << 24) | (m(n >> 16) << 16) | (m((n >> 8) & 255) << 8) | m(n & 255)).toString(16).slice(1);
 };
 const banqueta = (f, u, o, c = '#c0392b') => {
@@ -904,8 +904,8 @@ function mesinha(f, u, o, c, tampo = '#f3ead8') {
   sf(f, u - 0.36, u + 0.36, o - 0.36, o + 0.36, f.y + 0.8);
 }
 const pneu = (f, u, v, o, c = '#26252b') => {
-  const p = f.p(u, v, o),
-    e = f.dir === 's' || f.dir === 'n' ? 'z' : 'x';
+  const p = f.p(u, v, o);
+  const e = f.dir === 's' || f.dir === 'n' ? 'z' : 'x';
   f.d.cil(p[0] - (e === 'x' ? 0.06 : 0), p[1], p[2] - (e === 'z' ? 0.06 : 0), 0.3, 0.3, 0.12, 18, c, {
     eixo: e,
     topo: '#1b1b20',
@@ -944,19 +944,19 @@ function arara(f, u, o) {
   sf(f, u - 0.64, u + 0.64, o - 0.22, o + 0.22, f.y + 1.4);
 }
 
-const PISO = { padaria: '#d9d3c6', mercado: '#c7beb0', oficina: '#8d8a86', bar: '#b9b4aa', lan: '#8d8a86' },
-  PAREDE = {
-    padaria: '#efe9dc',
-    oficina: '#d6dbe0',
-    barbearia: '#d6dbe0',
-    salao: '#f3dfe6',
-    acai: '#e9dcc6',
-    bar: '#e9dcc6',
-    farmacia: '#e4edf0',
-    lan: '#3a3540',
-    saude: '#d9e6df',
-    delegacia: '#d6dbe0',
-  };
+const PISO = { padaria: '#d9d3c6', mercado: '#c7beb0', oficina: '#8d8a86', bar: '#b9b4aa', lan: '#8d8a86' };
+const PAREDE = {
+  padaria: '#efe9dc',
+  oficina: '#d6dbe0',
+  barbearia: '#d6dbe0',
+  salao: '#f3dfe6',
+  acai: '#e9dcc6',
+  bar: '#e9dcc6',
+  farmacia: '#e4edf0',
+  lan: '#3a3540',
+  saude: '#d9e6df',
+  delegacia: '#d6dbe0',
+};
 const LISTA = {
   padaria: [
     'PADARIA DONA CIDA',
@@ -1212,31 +1212,31 @@ const bonito = (t) =>
     .replace(/ (Da|De|Do|Das|Dos|E) /g, (m) => m.toLowerCase());
 /** Anota um balcão na medida do mundo. Mapa grande, compra e missão usam a mesma lista (mundo.pontos.balcoes). yaw = para onde o freguês olha. */
 export function anotaBalcao(tipo, nome, compra, vende) {
-  const [x, z] = aqui(...compra),
-    [vx, vz] = aqui(...vende),
-    yaw = Math.atan2(vx - x, vz - z);
+  const [x, z] = aqui(...compra);
+  const [vx, vz] = aqui(...vende);
+  const yaw = Math.atan2(vx - x, vz - z);
   (K.pontos.balcoes ??= []).push({ tipo, nome: bonito(nome), x, z, yaw, vende: { x: vx, z: vz, yaw: yaw + PI } });
 }
 export function balcaoDaLoja(f, tipo, nome, u, o, oVende) {
-  const a = f.p(u, 0, o),
-    b = f.p(u, 0, oVende);
+  const a = f.p(u, 0, o);
+  const b = f.p(u, 0, oVende);
   anotaBalcao(tipo, nome, [a[0], a[2]], [b[0], b[2]]);
 }
 
 /** Abre o térreo entre u0 e u1 e arruma por dentro conforme o tipo. h = altura do vão. Devolve o que sobrou de fachada fechada. */
 export function comercio(m, f, u0, u1, h, tipo, brilho = '#ffdca8', nome = '') {
-  const P = FUNDO,
-    piso = PISO[tipo] ?? '#d9d3c6',
-    c = PAREDE[tipo] ?? '#e8ddc8',
-    p = (u, v, o) => f.p(u, v, o),
-    fundo = -P;
+  const P = FUNDO;
+  const piso = PISO[tipo] ?? '#d9d3c6';
+  const c = PAREDE[tipo] ?? '#e8ddc8';
+  const p = (u, v, o) => f.p(u, v, o);
+  const fundo = -P;
   m.quad(p(u0, 0.012, 0), p(u1, 0.012, 0), p(u1, 0.012, fundo), p(u0, 0.012, fundo), piso, 1, 0.72); // piso
   m.quad(p(u0, h, fundo), p(u1, h, fundo), p(u1, h, 0), p(u0, h, 0), '#d9d2c4', 0.55, 0.8); // teto
   m.quad(p(u0, 0, 0), p(u0, 0, fundo), p(u0, h, fundo), p(u0, h, 0), c, 0.72, 0.8);
   m.quad(p(u1, 0, fundo), p(u1, 0, 0), p(u1, h, 0), p(u1, h, fundo), c, 0.72, 0.8);
   f.quad(u0, u1, 0, h, fundo, c, 0.6, 0.7);
-  const L = f.larg / 2,
-    larga = u1 - u0;
+  const L = f.larg / 2;
+  const larga = u1 - u0;
   for (const k of larga > 9 ? [1 / 4, 3 / 4] : [1 / 2]) {
     const u = u0 + larga * k;
     m.quad(

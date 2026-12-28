@@ -37,17 +37,17 @@ import {
 } from './poses.js';
 import { montaVisual } from '../vida/visual.js';
 
-const T = new THREE.Matrix4(),
-  rel = new THREE.Matrix4(),
-  V = new THREE.Vector3(),
-  { sin, cos, hypot, atan2, max, min, abs, sign, PI } = Math;
+const T = new THREE.Matrix4();
+const rel = new THREE.Matrix4();
+const V = new THREE.Vector3();
+const { sin, cos, hypot, atan2, max, min, abs, sign, PI } = Math;
 /** Chão de verdade embaixo de alguém: terreno ou laje. */
 export const chaoDe = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));
 /** Para onde o braço aponta em primeira pessoa, do punho para trás: para fora, para baixo e para trás. */
 const RETO = [0.38, -0.42, -0.82];
-const RETO_CARRO = [0.3, -0.62, -0.72],
-  MAOS = [new Float64Array(12), new Float64Array(12)],
-  VOLANTE = { y: -0.375, z: 0.43, r: 0.185, s: Math.sin(0.42), c: Math.cos(0.42) }; // o volante da cabine (ferramentas/carros/extras.py), medido do olho
+const RETO_CARRO = [0.3, -0.62, -0.72];
+const MAOS = [new Float64Array(12), new Float64Array(12)];
+const VOLANTE = { y: -0.375, z: 0.43, r: 0.185, s: Math.sin(0.42), c: Math.cos(0.42) }; // o volante da cabine (ferramentas/carros/extras.py), medido do olho
 const OP = { manco: 0, agacha: 0, cansado: 0, ar: 0, lado: 0 };
 
 export class Jogador {
@@ -140,8 +140,8 @@ export class Jogador {
     this.ag = limita(this.ag + this.agV * dt, 0, 1.15);
     if (this.acao) return this._acao(dt);
     if (this.veiculo) {
-      const v = this.veiculo,
-        moto = v.tipo === 'moto'; // v.guia: outra pessoa está dirigindo e ele vai de carona
+      const v = this.veiculo;
+      const moto = v.tipo === 'moto'; // v.guia: outra pessoa está dirigindo e ele vai de carona
       v.atualiza(
         dt,
         v.guia
@@ -179,19 +179,19 @@ export class Jogador {
   }
 
   _anda(dt, ent, cam) {
-    const P = CFG.pe,
-      m = min(1, hypot(ent.x, ent.y)),
-      primeira = cam.modo === 'primeira' && !cam.cena,
-      r = limita((this.vel - 1.2) / 4.2, 0, 1),
-      fundo = agua(this.x, this.z),
-      agora = this.vel;
-    let alvo = 0,
-      d = 0,
-      rumo = this.yaw,
-      corre = false;
+    const P = CFG.pe;
+    const m = min(1, hypot(ent.x, ent.y));
+    const primeira = cam.modo === 'primeira' && !cam.cena;
+    const r = limita((this.vel - 1.2) / 4.2, 0, 1);
+    const fundo = agua(this.x, this.z);
+    const agora = this.vel;
+    let alvo = 0;
+    let d = 0;
+    let rumo = this.yaw;
+    let corre = false;
     if (m > 0.05) {
-      const fx = sin(cam.yaw),
-        fz = cos(cam.yaw);
+      const fx = sin(cam.yaw);
+      const fz = cos(cam.yaw);
       rumo = atan2(fx * ent.y - fz * ent.x, fz * ent.y + fx * ent.x);
       d = difAng(this.yaw, rumo);
       if (this.gas < 0.03) this.semGas = true;
@@ -214,12 +214,12 @@ export class Jogador {
 
     if (primeira) {
       // pelos olhos dele: anda para qualquer lado sem precisar virar o corpo
-      const a = alvo > 0.1 ? 9 : 12,
-        dx = sin(rumo) * alvo - this.mx,
-        dz = cos(rumo) * alvo - this.mz,
-        l = hypot(dx, dz),
-        k = l > a * dt ? (a * dt) / l : 1,
-        q = this.noAr ? 0.12 : 1;
+      const a = alvo > 0.1 ? 9 : 12;
+      const dx = sin(rumo) * alvo - this.mx;
+      const dz = cos(rumo) * alvo - this.mz;
+      const l = hypot(dx, dz);
+      const k = l > a * dt ? (a * dt) / l : 1;
+      const q = this.noAr ? 0.12 : 1;
       this.mx += dx * k * q;
       this.mz += dz * k * q;
       this.vel = hypot(this.mx, this.mz);
@@ -231,10 +231,10 @@ export class Jogador {
       // meia-volta correndo: finca o pé, freia, e só então vira
       if (!this.pivo) this.pivo = agora > 2.6 && abs(d) > 1.95 && m > 0.4 && !this.noAr && !this.nadando;
       else if (m <= 0.05 || abs(d) < 0.9 || this.noAr) this.pivo = false;
-      const fincado = this.pivo && agora > 1.5,
-        teto = this.nadando ? 2.6 : mistura(10, 3.7, r);
-      let pede = limita(d * mistura(9, 5.5, r), -teto, teto),
-        responde = mistura(18, 10, r);
+      const fincado = this.pivo && agora > 1.5;
+      const teto = this.nadando ? 2.6 : mistura(10, 3.7, r);
+      let pede = limita(d * mistura(9, 5.5, r), -teto, teto);
+      let responde = mistura(18, 10, r);
       if (fincado) {
         alvo = 0;
         pede = sign(d) * 1.6;
@@ -248,8 +248,8 @@ export class Jogador {
       this.yaw += this.giroV * dt;
       if (this.yaw > PI) this.yaw -= 2 * PI;
       else if (this.yaw < -PI) this.yaw += 2 * PI;
-      const sobe = agora < 1.7 ? 6.6 : agora < P.trotar ? 4.9 : 2.9,
-        desce = fincado ? 17 : this.nadando ? 2.4 : m > 0.05 ? 6.5 : 7.5 + 4.5 * r;
+      const sobe = agora < 1.7 ? 6.6 : agora < P.trotar ? 4.9 : 2.9;
+      const desce = fincado ? 17 : this.nadando ? 2.4 : m > 0.05 ? 6.5 : 7.5 + 4.5 * r;
       this.ac = amortece(
         this.ac,
         limita((alvo - agora) * 9, -desce, this.nadando ? 2.2 : sobe) * (this.noAr ? 0.12 : 1),
@@ -301,8 +301,8 @@ export class Jogador {
       eventos.emite('pulo', { v: this.vel });
     }
 
-    const x0 = this.x,
-      z0 = this.z;
+    const x0 = this.x;
+    const z0 = this.z;
     this._move(this.mx * dt, this.mz * dt, dt);
     if (this.acao || this.caidoPor > 0) return;
     const real = hypot(this.x - x0, this.z - z0) / dt;
@@ -311,8 +311,8 @@ export class Jogador {
         this.agV += 2.4;
         eventos.emite('esbarrao', { v: this.vel });
       }
-      const k = Math.exp(-7 * dt),
-        novo = real + 0.3 + (this.vel - real - 0.3) * k;
+      const k = Math.exp(-7 * dt);
+      const novo = real + 0.3 + (this.vel - real - 0.3) * k;
       if (novo < this.vel) {
         this.mx *= novo / this.vel;
         this.mz *= novo / this.vel;
@@ -320,16 +320,16 @@ export class Jogador {
       }
     }
     // pé anda o que o corpo andou; virando parado, dá passinhos
-    const vv = min(this.vel, real + 0.35),
-      passinho = this.vel < 0.3 ? min(0.75, abs(this.giroV) * 0.17) : 0;
+    const vv = min(this.vel, real + 0.35);
+    const passinho = this.vel < 0.3 ? min(0.75, abs(this.giroV) * 0.17) : 0;
     this.velVis = passinho > 0.12 ? max(vv, passinho) : vv > 0.15 ? vv : 0;
     this.fase += passada(this.velVis) * dt;
     if (this.nadando) this.fase += (0.6 + this.vel * 1.3) * dt;
     let l = 0;
     if (this.vel > 0.3 && !this.noAr && !this.nadando) {
-      const s = this.mx / this.vel,
-        c = this.mz / this.vel,
-        g = chaoDe(this.x + s * 0.5, this.z + c * 0.5, this.y + 0.5) - this.y;
+      const s = this.mx / this.vel;
+      const c = this.mz / this.vel;
+      const g = chaoDe(this.x + s * 0.5, this.z + c * 0.5, this.y + 0.5) - this.y;
       if (abs(g) < 0.6) l = g / 0.5;
     }
     this.ladeira = amortece(this.ladeira, l, 7, dt);
@@ -337,16 +337,16 @@ export class Jogador {
 
   /** Muro, caixa ou banca na frente: passa por cima sem parar se o outro lado estiver livre; senão, sobe. */
   _obstaculo(f) {
-    const h = f.y - this.y,
-      s = sin(this.yaw),
-      c = cos(this.yaw),
-      v = this.vel,
-      de = { x: this.x, y: this.y, z: this.z };
+    const h = f.y - this.y;
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
+    const v = this.vel;
+    const de = { x: this.x, y: this.y, z: this.z };
     if (h <= 1.25)
       for (let d = hypot(f.x - this.x, f.z - this.z) + 0.55; d < 2.5; d += 0.3) {
-        const x = this.x + s * d,
-          z = this.z + c * d,
-          g = chaoDe(x, z, this.y + 0.1);
+        const x = this.x + s * d;
+        const z = this.z + c * d;
+        const g = chaoDe(x, z, this.y + 0.1);
         if (
           g > this.y + 0.3 ||
           solido(x, g + 0.5, z) ||
@@ -355,8 +355,8 @@ export class Jogador {
           !livre(x, z, 0.28, max(g, this.y - 0.4))
         )
           continue;
-        const fim = max(g, this.y - 0.5),
-          topo = f.y - 0.42;
+        const fim = max(g, this.y - 0.5);
+        const topo = f.y - 0.42;
         this.acao = {
           t: 0,
           dur: limita(d / max(2.9, v * 0.8), 0.42, 0.72),
@@ -382,9 +382,9 @@ export class Jogador {
       mist: 0.12,
       pose: (k) => subindo(k, h),
       move: (k) => {
-        const p = suave(limita((k - 0.14) / 0.56, 0, 1)),
-          q = suave(limita((k - 0.4) / 0.45, 0, 1)),
-          pulo = a ? 0 : sin(limita(k / 0.3, 0, 1) * PI * 0.5) * 0.18 * (1 - p);
+        const p = suave(limita((k - 0.14) / 0.56, 0, 1));
+        const q = suave(limita((k - 0.4) / 0.45, 0, 1));
+        const pulo = a ? 0 : sin(limita(k / 0.3, 0, 1) * PI * 0.5) * 0.18 * (1 - p);
         this.x = mistura(de.x, f.x, q);
         this.z = mistura(de.z, f.z, q);
         this.y = mistura(de.y, f.y, p) + pulo;
@@ -395,8 +395,8 @@ export class Jogador {
   /** Rolamento: de quem pousa correndo, ou de quem se joga para o lado. */
   rola(v = max(3.2, this.vel * 0.75), yaw = this.yaw) {
     this.yaw = yaw;
-    const s = sin(yaw),
-      c = cos(yaw);
+    const s = sin(yaw);
+    const c = cos(yaw);
     this.vel = 0;
     this.acao = {
       t: 0,
@@ -443,10 +443,10 @@ export class Jogador {
   }
 
   _move(dx, dz, dt) {
-    const P = CFG.pe,
-      x0 = this.x,
-      z0 = this.z,
-      s = resolve(this.x + dx, this.z + dz, P.raio, this.y);
+    const P = CFG.pe;
+    const x0 = this.x;
+    const z0 = this.z;
+    const s = resolve(this.x + dx, this.z + dz, P.raio, this.y);
     this.x = limita(s.x, LIMITE.x0, LIMITE.x1);
     this.z = limita(s.z, LIMITE.z0, LIMITE.z1);
     let h = chaoDe(this.x, this.z, this.y);
@@ -455,8 +455,8 @@ export class Jogador {
       this.z = z0;
       h = chaoDe(x0, z0, this.y);
     }
-    const w = agua(this.x, this.z),
-      boia = w > 1 ? altura(this.x, this.z) + w - P.boia : -99;
+    const w = agua(this.x, this.z);
+    const boia = w > 1 ? altura(this.x, this.z) + w - P.boia : -99;
     if (boia > h && this.y < boia + 0.3) {
       // fundo demais para pisar: a água segura
       if (this.noAr) {
@@ -475,8 +475,8 @@ export class Jogador {
     this.vy -= P.gravidade * dt;
     this.y += this.vy * dt;
     if (this.y <= h || (!this.noAr && this.y - h < 0.42)) {
-      const vy = this.vy,
-        caiu = this.noAr;
+      const vy = this.vy;
+      const caiu = this.noAr;
       this.y =
         this.y < h
           ? min(h, this.y + 5 * dt + max(0, h - this.y - 0.25))
@@ -539,21 +539,21 @@ export class Jogador {
       eventos.emite('embarcou', { veiculo: v });
       return;
     }
-    const moto = v.tipo === 'moto',
-      s = sin(v.yaw),
-      c = cos(v.yaw),
-      lado = (this.x - v.x) * c - (this.z - v.z) * s >= 0 ? 1 : -1,
-      L = moto ? 0.55 : (v.M.fisica?.largura ?? 0.82) + 0.42,
-      dz = moto ? v.M.piloto.z : -0.1,
-      px = v.x + c * L * lado + s * dz,
-      pz = v.z - s * L * lado + c * dz,
-      de = { x: this.x, z: this.z, y: this.y, yaw: this.yaw },
-      D = hypot(px - de.x, pz - de.z);
-    const vai = limita(D / 2.1, 0.1, 0.75),
-      senta = moto ? 0.62 : 0.72,
-      dur = vai + senta,
-      rumo = D > 0.3 ? atan2(px - de.x, pz - de.z) : v.yaw,
-      olhaPara = moto ? v.yaw : v.yaw - lado * 1.35;
+    const moto = v.tipo === 'moto';
+    const s = sin(v.yaw);
+    const c = cos(v.yaw);
+    const lado = (this.x - v.x) * c - (this.z - v.z) * s >= 0 ? 1 : -1;
+    const L = moto ? 0.55 : (v.M.fisica?.largura ?? 0.82) + 0.42;
+    const dz = moto ? v.M.piloto.z : -0.1;
+    const px = v.x + c * L * lado + s * dz;
+    const pz = v.z - s * L * lado + c * dz;
+    const de = { x: this.x, z: this.z, y: this.y, yaw: this.yaw };
+    const D = hypot(px - de.x, pz - de.z);
+    const vai = limita(D / 2.1, 0.1, 0.75);
+    const senta = moto ? 0.62 : 0.72;
+    const dur = vai + senta;
+    const rumo = D > 0.3 ? atan2(px - de.x, pz - de.z) : v.yaw;
+    const olhaPara = moto ? v.yaw : v.yaw - lado * 1.35;
     v.tombada = false;
     v.vRoll = 0;
     this.celular = false;
@@ -618,23 +618,23 @@ export class Jogador {
       eventos.emite('desmontou', { veiculo: v });
       return true;
     }
-    const moto = v.tipo === 'moto',
-      d = moto ? 0.75 : 1.42,
-      s = sin(v.yaw),
-      c = cos(v.yaw);
+    const moto = v.tipo === 'moto';
+    const d = moto ? 0.75 : 1.42;
+    const s = sin(v.yaw);
+    const c = cos(v.yaw);
     v.v = v.lat = v.giro = 0;
     this.veiculo = null;
     const opcoes = [
-        [c * d, -s * d],
-        [-c * d, s * d],
-        [-s * (d + 1.2), -c * (d + 1.2)],
-        [s * (d + 1.4), c * (d + 1.4)],
-      ],
-      n = max(
-        0,
-        opcoes.findIndex(([a, b]) => livre(v.x + a, v.z + b, CFG.pe.raio, v.y)),
-      ),
-      [ox, oz] = opcoes[n];
+      [c * d, -s * d],
+      [-c * d, s * d],
+      [-s * (d + 1.2), -c * (d + 1.2)],
+      [s * (d + 1.4), c * (d + 1.4)],
+    ];
+    const n = max(
+      0,
+      opcoes.findIndex(([a, b]) => livre(v.x + a, v.z + b, CFG.pe.raio, v.y)),
+    );
+    const [ox, oz] = opcoes[n];
     this.x = v.x + ox;
     this.z = v.z + oz;
     this.y = chaoDe(this.x, this.z, v.y);
@@ -643,9 +643,9 @@ export class Jogador {
     this.noAr = false;
     this.yv = null;
     if (n < 2) {
-      const lado = n ? -1 : 1,
-        x = this.x,
-        z = this.z;
+      const lado = n ? -1 : 1;
+      const x = this.x;
+      const z = this.z;
       this.acao = {
         t: 0,
         dur: moto ? 0.5 : 0.55,
@@ -750,25 +750,25 @@ export class Jogador {
 
   /** Primeira pessoa no carro: as duas mãos no volante, dez para as duas, rodando junto com ele até onde o braço alcança. */
   _aoVolante(elenco, v) {
-    const V2 = VOLANTE,
-      gira = 0.95 * Math.tanh((v.esterco * 3.6) / 0.95),
-      e = rel.multiplyMatrices(
-        v.raiz,
-        T.makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12),
-      ).elements;
+    const V2 = VOLANTE;
+    const gira = 0.95 * Math.tanh((v.esterco * 3.6) / 0.95);
+    const e = rel.multiplyMatrices(
+      v.raiz,
+      T.makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12),
+    ).elements;
     for (let q = 0; q < 2; q++) {
-      const a = (q ? -1 : 1) * 1.02 + gira,
-        sa = sin(a),
-        ca = cos(a),
-        M = MAOS[q],
-        por = 0.62,
-        pc = cos(por),
-        ps = sin(por); // r: do centro para o aro, t: ao longo do aro, n: do volante para o motorista
-      const r = [sa, ca * V2.c, ca * V2.s],
-        t = [ca, -sa * V2.c, -sa * V2.s],
-        n = [0, V2.s, -V2.c],
-        d = [-n[0] * pc - r[0] * ps, -n[1] * pc - r[1] * ps, -n[2] * pc - r[2] * ps],
-        z = [-(t[1] * d[2] - t[2] * d[1]), -(t[2] * d[0] - t[0] * d[2]), -(t[0] * d[1] - t[1] * d[0])];
+      const a = (q ? -1 : 1) * 1.02 + gira;
+      const sa = sin(a);
+      const ca = cos(a);
+      const M = MAOS[q];
+      const por = 0.62;
+      const pc = cos(por);
+      const ps = sin(por); // r: do centro para o aro, t: ao longo do aro, n: do volante para o motorista
+      const r = [sa, ca * V2.c, ca * V2.s];
+      const t = [ca, -sa * V2.c, -sa * V2.s];
+      const n = [0, V2.s, -V2.c];
+      const d = [-n[0] * pc - r[0] * ps, -n[1] * pc - r[1] * ps, -n[2] * pc - r[2] * ps];
+      const z = [-(t[1] * d[2] - t[2] * d[1]), -(t[2] * d[0] - t[0] * d[2]), -(t[0] * d[1] - t[1] * d[0])];
       const p = [
         V2.r * r[0] - d[0] * 0.066 + z[0] * 0.012,
         V2.y + V2.r * r[1] - d[1] * 0.066 + z[1] * 0.012,
@@ -806,23 +806,23 @@ export class Jogador {
     return p;
   }
   _emPe(cam, chao) {
-    const s = sin(this.yaw),
-      c = cos(this.yaw),
-      dt = this.dtv;
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
+    const dt = this.dtv;
     if (this.yv === null || abs(this.yv - this.y) > 0.6 || this.noAr || this.nadando) this.yv = this.y;
     else this.yv = amortece(this.yv, this.y, 15, dt);
     // cabeça acompanha a câmera, como quem procura alguma coisa
-    const olha = difAng(this.yaw, cam.yaw),
-      quer =
-        cam.modo === 'primeira' || cam.cena || abs(olha) > 2.1
-          ? 0
-          : limita(olha, -1.15, 1.15) * (this.vel > 5 ? 0.45 : 0.8);
+    const olha = difAng(this.yaw, cam.yaw);
+    const quer =
+      cam.modo === 'primeira' || cam.cena || abs(olha) > 2.1
+        ? 0
+        : limita(olha, -1.15, 1.15) * (this.vel > 5 ? 0.45 : 0.8);
     this.olha = amortece(this.olha, quer, 4.5, dt);
     this.olhaV = amortece(this.olhaV, limita((cam.pitch - 0.16) * 0.5, -0.35, 0.35) * (quer ? 1 : 0), 4.5, dt);
     if (this.nadando) {
-      const k = (this.nk = amortece(this.nk ?? 0, limita((this.vel - 0.25) / 0.7, 0, 1), 5, dt)),
-        p = k > 0.5 ? nadando(this.fase, k) : boiando(this.t),
-        a = mistura(0.12, 1.34, suave(k));
+      const k = (this.nk = amortece(this.nk ?? 0, limita((this.vel - 0.25) / 0.7, 0, 1), 5, dt));
+      const p = k > 0.5 ? nadando(this.fase, k) : boiando(this.t);
+      const a = mistura(0.12, 1.34, suave(k));
       gira(a, 1.12, 0, mistura(1.12, 1.33, suave(k)) + sin(this.t * 1.9) * 0.025);
       return this._emenda(p, k > 0.5 ? 'nada' : 'boia', 0.3);
     }
@@ -835,9 +835,10 @@ export class Jogador {
     OP.agacha = this.ag;
     OP.cansado = this.cansado;
     OP.ar = this.ar;
-    const quieto = this.vel < 0.1 && this.velVis < 0.05 && !this.celular,
-      papo = quieto && this.fala !== null,
-      p = papo && this.fala ? falando(this.t) : papo ? ouvindo(this.t) : andando(this.fase, this.velVis, this.t, OP);
+    const quieto = this.vel < 0.1 && this.velVis < 0.05 && !this.celular;
+    const papo = quieto && this.fala !== null;
+    const p =
+      papo && this.fala ? falando(this.t) : papo ? ouvindo(this.t) : andando(this.fase, this.velVis, this.t, OP);
     let fez = false;
     // parado faz um tempo, o corpo arruma o que fazer sozinho: olha para os lados, coça a cabeça, puxa a camisa
     if (quieto && !papo && this.cansado < 0.3 && this.ag < 0.05) {
@@ -854,13 +855,13 @@ export class Jogador {
       if ((fez = this.toa > 1.4)) aToa(this.toa - 1.4, this.nToa);
     }
     // cada pé no seu degrau
-    const q = pes(),
-      base = (l, z) => {
-        const g = chaoDe(this.x + c * l + s * z, this.z - s * l + c * z, this.y + 0.42) - this.yv;
-        return abs(g) > 0.5 ? 0 : g;
-      };
-    const e = base(0.095, q[1]),
-      d = base(-0.095, q[3]);
+    const q = pes();
+    const base = (l, z) => {
+      const g = chaoDe(this.x + c * l + s * z, this.z - s * l + c * z, this.y + 0.42) - this.yv;
+      return abs(g) > 0.5 ? 0 : g;
+    };
+    const e = base(0.095, q[1]);
+    const d = base(-0.095, q[3]);
     this.offE = amortece(this.offE, e, 17, dt);
     this.offD = amortece(this.offD, d, 17, dt);
     const b = sin(this.curva) * 0.095;
@@ -874,8 +875,8 @@ export class Jogador {
   }
   desenha(elenco, cam) {
     if (this.oculto) return; // vitrine de moto e carro: a câmera é só do veículo
-    const eu = cam.modo === 'primeira' && !cam.cena,
-      v = this.veiculo;
+    const eu = cam.modo === 'primeira' && !cam.cena;
+    const v = this.veiculo;
     if (v) {
       this.dtv = 0;
       this.jeito = '';
@@ -884,17 +885,17 @@ export class Jogador {
         return;
       }
       elenco.dono(this, v.x, v.z, eu ? 1 : (cam.dJogador ?? 5));
-      const b = v.barco && !(v.jet && !this.banco) ? assento(v, this) : null,
-        p = b
-          ? noBanco(b, { dir: v.dir, roll: v.roll, t: this.t })
-          : montado(v.M, {
-              esterco: v.esterco,
-              grau: v.grau - v.rl,
-              roll: v.roll,
-              dir: v.dir,
-              forca: v.bike ? v.acelera : 0,
-              giroP: v.bike ? v.giroPedal : null,
-            });
+      const b = v.barco && !(v.jet && !this.banco) ? assento(v, this) : null;
+      const p = b
+        ? noBanco(b, { dir: v.dir, roll: v.roll, t: this.t })
+        : montado(v.M, {
+            esterco: v.esterco,
+            grau: v.grau - v.rl,
+            roll: v.roll,
+            dir: v.dir,
+            forca: v.bike ? v.acelera : 0,
+            giroP: v.bike ? v.giroPedal : null,
+          });
       copia(p, this.ultima);
       elenco.reto = eu ? RETO : null;
       elenco.pessoa(
@@ -915,17 +916,17 @@ export class Jogador {
     this.chao[0] = h;
     if (h > altura(this.x, this.z) + 0.1) this.chao[1] = 0;
     if (this.y - h < 1.5 && !this.nadando) elenco.mancha(this.x, h, this.z, 0.62, 0.62);
-    const s = sin(this.yaw),
-      c = cos(this.yaw),
-      a = this.acao;
-    let x = this.x,
-      y = this.y,
-      z = this.z,
-      p;
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
+    const a = this.acao;
+    let x = this.x;
+    let y = this.y;
+    let z = this.z;
+    let p;
     RAIZ.inclina = RAIZ.rola = RAIZ.y = RAIZ.z = 0;
     if (a?.pose) {
-      const k = min(1, a.t / a.dur),
-        r = a.raiz?.(k);
+      const k = min(1, a.t / a.dur);
+      const r = a.raiz?.(k);
       p = a.pose(k, this.t);
       if (r) {
         copia(p, this.ultima);

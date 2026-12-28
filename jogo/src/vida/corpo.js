@@ -10,8 +10,8 @@ import { som } from '../nucleo/som.js';
 const NOMES = { mae: 'Dona Marlene', amigos: 'A rapaziada', chefe: 'Dona Cida' };
 /** Mexe no laço com alguém: mae, amigos, chefe, amor. */
 export function laco(quem, v, calado = false) {
-  const L = estado.lacos,
-    a = L[quem] ?? 0;
+  const L = estado.lacos;
+  const a = L[quem] ?? 0;
   L[quem] = limita(a + v, 0, 100);
   if (L[quem] !== a) eventos.emite('laco', { quem, valor: L[quem] - a, nome: NOMES[quem], calado });
 }
@@ -33,8 +33,8 @@ export function come(v, bebida = 0) {
 
 /** Para onde a cabeça vai sozinha, conforme a vida que se leva. */
 export function humorDeBase() {
-  const { lacos: L, dinheiro, corpo, policia, moradia, marcas } = estado,
-    d = dinheiro / 100;
+  const { lacos: L, dinheiro, corpo, policia, moradia, marcas } = estado;
+  const d = dinheiro / 100;
   let h = 44;
   h += limita(Math.log10(1 + Math.max(0, d)) * 4.4, 0, 20) - (d < 5 ? 9 : 0);
   h += (L.mae - 50) * 0.16 + (L.amigos - 30) * 0.08 + (L.amor ?? 0) * 0.12;
@@ -59,10 +59,10 @@ export class Corpo {
   }
   /** Anda o relógio. Horas inteiras e dias novos viram eventos, mesmo num pulo de tempo. */
   anda(h, { dormindo = false, pulo = false } = {}) {
-    const T = estado.tempo,
-      c = estado.corpo,
-      V = CFG.vida,
-      gasta = noTeste() && !estado.marcas.corpoAnda ? 0 : 1;
+    const T = estado.tempo;
+    const c = estado.corpo;
+    const V = CFG.vida;
+    const gasta = noTeste() && !estado.marcas.corpoAnda ? 0 : 1;
     let falta = h;
     while (falta > 1e-9) {
       const q = Math.min(falta, 0.25);
@@ -111,9 +111,9 @@ export class Corpo {
     this.jogo.hud.aviso(texto, seg);
   }
   passo(dt) {
-    const j = this.jogo,
-      p = j.jogador,
-      c = estado.corpo;
+    const j = this.jogo;
+    const p = j.jogador;
+    const c = estado.corpo;
     if (j.dialogo.aberto || j.cartaoAberto || cortina.fechada) return;
     const v = p.veiculo;
     this.esforco = v?.bike ? 1 + v.acelera * 0.7 : !v && p.vel > 4 ? 1.5 : 1;

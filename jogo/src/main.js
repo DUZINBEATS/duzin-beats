@@ -69,12 +69,12 @@ async function telaCheia() {
   }
 }
 function arcosDoGrau() {
-  const G = CFG.grau,
-    p = (v) => {
-      const a = Math.PI * (1 - v / G.limite);
-      return [60 + 52 * Math.cos(a), 60 - 52 * Math.sin(a)];
-    },
-    arco = (a, b) => `M${p(a).join(' ')}A52 52 0 0 1 ${p(b).join(' ')}`;
+  const G = CFG.grau;
+  const p = (v) => {
+    const a = Math.PI * (1 - v / G.limite);
+    return [60 + 52 * Math.cos(a), 60 - 52 * Math.sin(a)];
+  };
+  const arco = (a, b) => `M${p(a).join(' ')}A52 52 0 0 1 ${p(b).join(' ')}`;
   $('grau-zona').setAttribute('d', arco(...G.zona));
   $('grau-perigo').setAttribute('d', arco(G.zona[1], G.limite));
 }
@@ -90,9 +90,9 @@ async function monta() {
       'italic 900 20px "Barlow Condensed"',
     ].map((f) => document.fonts.load(f, 'ÃÇÉ')),
   ).catch(() => {});
-  const b = $('joga'),
-    rot = $('joga-texto'),
-    barra = $('carregando');
+  const b = $('joga');
+  const rot = $('joga-texto');
+  const barra = $('carregando');
   await new Promise((r) => setTimeout(r, 30));
   let jogo;
   try {
@@ -155,9 +155,9 @@ async function monta() {
       }
     });
   }
-  const rotSom = () => troca($('p-som'), 'Som: ' + (estado.opcoes.som ? 'ligado' : 'desligado')),
-    NOMES = { auto: 'automático', bonito: 'bonito', leve: 'leve' },
-    rotGraf = () => troca($('p-grafico'), 'Gráfico: ' + NOMES[estado.opcoes.grafico]);
+  const rotSom = () => troca($('p-som'), 'Som: ' + (estado.opcoes.som ? 'ligado' : 'desligado'));
+  const NOMES = { auto: 'automático', bonito: 'bonito', leve: 'leve' };
+  const rotGraf = () => troca($('p-grafico'), 'Gráfico: ' + NOMES[estado.opcoes.grafico]);
   rotSom();
   rotGraf();
   $('p-continua').onclick = () => jogo.pausa(false);
@@ -255,8 +255,8 @@ async function monta() {
     jogo.ambiente.sombra.refaz();
   });
 
-  const R = jogo.ritmo,
-    sinal = $('qps');
+  const R = jogo.ritmo;
+  const sinal = $('qps');
   R.aoTravar = (sim) => {
     if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return;
     R.avisou = true;

@@ -11,11 +11,11 @@ const poe = (x, z, yaw = 0) => {
 };
 
 // 1) carros: do lado do cruzamento, dois minutos olhando quem passa da linha no vermelho
-let furou = 0,
-  quem = '',
-  passou = 0,
-  parados = 0,
-  maiorFila = 0;
+let furou = 0;
+let quem = '';
+let passou = 0;
+let parados = 0;
+let maiorFila = 0;
 const antes = new Map();
 const S = SINAIS[1];
 poe(S.x + 10, S.z + 10);
@@ -23,19 +23,19 @@ const olha = () => {
   let fila = 0;
   for (const c of transito.carros)
     for (const s of SINAIS) {
-      const dx = c.x - s.x,
-        dz = c.z - s.z;
+      const dx = c.x - s.x;
+      const dz = c.z - s.z;
       if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue;
-      const k = c,
-        f = c.f;
+      const k = c;
+      const f = c.f;
       if (!f?.reta) {
         antes.delete(k);
         continue;
       }
-      const emX = Math.abs(Math.sin(c.yaw)) > 0.707,
-        resta = f.total - c.s,
-        dentro = resta < c.tam + 2.8,
-        /* o bico passou mais de 1 m da linha, que fica 3,9 m antes da faixa */ a = antes.get(k);
+      const emX = Math.abs(Math.sin(c.yaw)) > 0.707;
+      const resta = f.total - c.s;
+      const dentro = resta < c.tam + 2.8;
+      /* o bico passou mais de 1 m da linha, que fica 3,9 m antes da faixa */ const a = antes.get(k);
       if (a && a.f === f && !a.dentro && dentro && c.vel > 0.8) {
         passou++;
         if (jogo.sinais.haQuanto(s.k, emX, jogo.t) > 0.5) {
@@ -78,8 +78,8 @@ confere(
 );
 
 // 3) pedestre: atravessa na faixa, e só na vez dele
-let cruzou = 0,
-  errado = 0;
+let cruzou = 0;
+let errado = 0;
 const vistos = new Set();
 for (const p of pedestres.gente) if (p.cruza?.indo) vistos.add(p.cruza); // quem já vinha atravessando não conta
 for (let i = 0; i < 1500; i++) {
@@ -98,10 +98,10 @@ confere('pedestres atravessam na faixa', cruzou > 0, `${cruzou} travessias em 15
 confere('pedestre só começa no verde dele', errado === 0, `${errado} fora da hora`);
 
 // 4) jogador de moto fura o vermelho onde tem câmera: multa de R$ 293,47 e 7 pontos
-const C = SINAIS[2],
-  moto =
-    jogo.poeVeiculo?.({ id: 'teste', modelo: 'ligeira', x: C.x - 30, z: C.z + 2.9, yaw: Math.PI / 2, dono: 'meu' }) ??
-    jogo.garanteVeiculo('ligeira');
+const C = SINAIS[2];
+const moto =
+  jogo.poeVeiculo?.({ id: 'teste', modelo: 'ligeira', x: C.x - 30, z: C.z + 2.9, yaw: Math.PI / 2, dono: 'meu' }) ??
+  jogo.garanteVeiculo('ligeira');
 poe(C.x - 31, C.z + 4, Math.PI / 2);
 jogador.monta(moto);
 hud.aviso('', 0);
@@ -110,8 +110,8 @@ const limpa = () => {
 }; // o teste empurra a moto: sem carro no caminho
 const corre = async (espera0) => {
   for (let i = 0; i < 700; i++) {
-    const u = corDoSinal(C.k, true, jogo.t, estado.tempo.hora),
-      h = jogo.sinais.haQuanto(C.k, true, jogo.t);
+    const u = corDoSinal(C.k, true, jogo.t, estado.tempo.hora);
+    const h = jogo.sinais.haQuanto(C.k, true, jogo.t);
     if (espera0 === 'vermelho' ? h > 1 && h < 3 : u === 2 && corDoSinal(C.k, true, jogo.t + 5, estado.tempo.hora) === 2)
       break;
     robo.roda(0.1);

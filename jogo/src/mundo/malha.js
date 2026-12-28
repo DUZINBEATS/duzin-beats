@@ -26,10 +26,10 @@ export function escurece(hex, f) {
 
 // icosaedros com vértices repartidos: { p: posições, i: triângulos }
 const ICO = [0, 1, 2, 3].map((d) => {
-  const a = new THREE.IcosahedronGeometry(1, d).attributes.position.array,
-    p = [],
-    i = [],
-    visto = new Map();
+  const a = new THREE.IcosahedronGeometry(1, d).attributes.position.array;
+  const p = [];
+  const i = [];
+  const visto = new Map();
   for (let k = 0; k < a.length; k += 3) {
     const c = `${a[k].toFixed(4)},${a[k + 1].toFixed(4)},${a[k + 2].toFixed(4)}`;
     if (!visto.has(c)) {
@@ -42,14 +42,14 @@ const ICO = [0, 1, 2, 3].map((d) => {
 });
 /** Cubo de grade fina (mais fina nos cantos), para as caixas de canto mole. */
 const CUBO = (() => {
-  const n = 9,
-    p = [],
-    i = [],
-    visto = new Map(),
-    w = (k) => {
-      const t = (k / n) * 2 - 1;
-      return Math.sign(t) * (1 - (1 - Math.abs(t)) ** 1.5);
-    };
+  const n = 9;
+  const p = [];
+  const i = [];
+  const visto = new Map();
+  const w = (k) => {
+    const t = (k / n) * 2 - 1;
+    return Math.sign(t) * (1 - (1 - Math.abs(t)) ** 1.5);
+  };
   const id = (v) => {
     const c = v.map((x) => x.toFixed(4)).join();
     if (!visto.has(c)) {
@@ -63,16 +63,16 @@ const CUBO = (() => {
       for (let a = 0; a < n; a++)
         for (let b = 0; b < n; b++) {
           const P = (u, v) => {
-              const q = [0, 0, 0];
-              q[e] = s;
-              q[(e + 1) % 3] = w(u);
-              q[(e + 2) % 3] = w(v);
-              return id(q);
-            },
-            A = P(a, b),
-            B = P(a + 1, b),
-            C = P(a + 1, b + 1),
-            D = P(a, b + 1);
+            const q = [0, 0, 0];
+            q[e] = s;
+            q[(e + 1) % 3] = w(u);
+            q[(e + 2) % 3] = w(v);
+            return id(q);
+          };
+          const A = P(a, b);
+          const B = P(a + 1, b);
+          const C = P(a + 1, b + 1);
+          const D = P(a, b + 1);
           s > 0 ? i.push(A, B, C, A, C, D) : i.push(A, C, B, A, D, C);
         }
   return { p, i, n: p.length / 3, t: new Float32Array(p.length), m: new Float32Array(p.length) };
@@ -122,18 +122,18 @@ export class Malha {
 
   vert(x, y, z, nx, ny, nz, c, f = 1) {
     if ((this.v + 1) * 3 > this.P.length) this._cabe(1, 0);
-    const m = this.mat && this.mat.elements,
-      v = this.v++,
-      a = v * 3,
-      b = v * 4;
+    const m = this.mat && this.mat.elements;
+    const v = this.v++;
+    const a = v * 3;
+    const b = v * 4;
     if (m) {
-      const X = m[0] * x + m[4] * y + m[8] * z + m[12],
-        Y = m[1] * x + m[5] * y + m[9] * z + m[13];
+      const X = m[0] * x + m[4] * y + m[8] * z + m[12];
+      const Y = m[1] * x + m[5] * y + m[9] * z + m[13];
       z = m[2] * x + m[6] * y + m[10] * z + m[14];
       x = X;
       y = Y;
-      const U = m[0] * nx + m[4] * ny + m[8] * nz,
-        V = m[1] * nx + m[5] * ny + m[9] * nz;
+      const U = m[0] * nx + m[4] * ny + m[8] * nz;
+      const V = m[1] * nx + m[5] * ny + m[9] * nz;
       nz = m[2] * nx + m[6] * ny + m[10] * nz;
       nx = U;
       ny = V;
@@ -152,9 +152,9 @@ export class Malha {
     this.N[b] = nx * 32767;
     this.N[b + 1] = ny * 32767;
     this.N[b + 2] = nz * 32767;
-    const q = c.q ?? c.map((w) => Math.sqrt(w) * 255),
-      g = f === 1 ? 1 : Math.sqrt(f),
-      C = this.C;
+    const q = c.q ?? c.map((w) => Math.sqrt(w) * 255);
+    const g = f === 1 ? 1 : Math.sqrt(f);
+    const C = this.C;
     let e = q[0] * g;
     C[b] = e > 255 ? 255 : e;
     e = q[1] * g;
@@ -175,15 +175,15 @@ export class Malha {
   /** a,b embaixo e c,d em cima, anti-horário visto de fora. f0/f1 escurecem base/topo. */
   quad(a, b, c, d, hex, f0 = 1, f1 = f0) {
     const k = typeof hex === 'string' ? cor(hex) : hex;
-    const ux = c[0] - a[0],
-      uy = c[1] - a[1],
-      uz = c[2] - a[2],
-      vx = d[0] - b[0],
-      vy = d[1] - b[1],
-      vz = d[2] - b[2];
-    let nx = uy * vz - uz * vy,
-      ny = uz * vx - ux * vz,
-      nz = ux * vy - uy * vx;
+    const ux = c[0] - a[0];
+    const uy = c[1] - a[1];
+    const uz = c[2] - a[2];
+    const vx = d[0] - b[0];
+    const vy = d[1] - b[1];
+    const vz = d[2] - b[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
     const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     nx /= l;
     ny /= l;
@@ -199,15 +199,15 @@ export class Malha {
   /** f = claridade no vértice a; g = nos outros dois. */
   tri(a, b, c, hex, f = 1, g = f) {
     const k = typeof hex === 'string' ? cor(hex) : hex;
-    const ux = b[0] - a[0],
-      uy = b[1] - a[1],
-      uz = b[2] - a[2],
-      vx = c[0] - a[0],
-      vy = c[1] - a[1],
-      vz = c[2] - a[2];
-    let nx = uy * vz - uz * vy,
-      ny = uz * vx - ux * vz,
-      nz = ux * vy - uy * vx;
+    const ux = b[0] - a[0];
+    const uy = b[1] - a[1];
+    const uz = b[2] - a[2];
+    const vx = c[0] - a[0];
+    const vy = c[1] - a[1];
+    const vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
     const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     nx /= l;
     ny /= l;
@@ -233,14 +233,14 @@ export class Malha {
 
   /** Tronco de pirâmide deitado ao longo de z: base em y0, topo em y1. Devolve as faces. */
   tronco(cx, y0, za0, zb0, w0, y1, za1, zb1, w1, hex, topo = hex) {
-    const A = [cx - w0, y0, za0],
-      B = [cx + w0, y0, za0],
-      C = [cx + w0, y0, zb0],
-      D = [cx - w0, y0, zb0];
-    const E = [cx - w1, y1, za1],
-      F = [cx + w1, y1, za1],
-      G = [cx + w1, y1, zb1],
-      H = [cx - w1, y1, zb1];
+    const A = [cx - w0, y0, za0];
+    const B = [cx + w0, y0, za0];
+    const C = [cx + w0, y0, zb0];
+    const D = [cx - w0, y0, zb0];
+    const E = [cx - w1, y1, za1];
+    const F = [cx + w1, y1, za1];
+    const G = [cx + w1, y1, zb1];
+    const H = [cx - w1, y1, zb1];
     const f = { frente: [D, C, G, H], tras: [B, A, E, F], esq: [C, B, F, G], dir: [A, D, H, E], topo: [H, G, F, E] };
     for (const k in f) this.quad(...f[k], k === 'topo' ? topo : hex);
     return f;
@@ -249,21 +249,21 @@ export class Malha {
   dentro([a, b, c, d], u0, u1, v0, v1, hex, fora = 0.012) {
     const P = (u, v) => [0, 1, 2].map((i) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (d[i] * (1 - u) + c[i] * u) * v);
     const q = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
-    const s = (i) => q[2][i] - q[0][i],
-      t = (i) => q[3][i] - q[1][i];
-    const n = [s(1) * t(2) - s(2) * t(1), s(2) * t(0) - s(0) * t(2), s(0) * t(1) - s(1) * t(0)],
-      l = Math.hypot(...n) || 1;
+    const s = (i) => q[2][i] - q[0][i];
+    const t = (i) => q[3][i] - q[1][i];
+    const n = [s(1) * t(2) - s(2) * t(1), s(2) * t(0) - s(0) * t(2), s(0) * t(1) - s(1) * t(0)];
+    const l = Math.hypot(...n) || 1;
     this.quad(...q.map((p) => p.map((k, i) => k + (n[i] / l) * fora)), hex);
   }
 
   cil(cx, cy, cz, r0, r1, h, lados, hex, { eixo = 'y', tampas = true, topo = hex, f0 = 1 } = {}) {
-    const [U, V, W] = BASES[eixo],
-      k = cor(hex),
-      kt = cor(topo);
+    const [U, V, W] = BASES[eixo];
+    const k = cor(hex);
+    const kt = cor(topo);
     const R = (a) => [0, 1, 2].map((i) => U[i] * Math.cos(a) + V[i] * Math.sin(a));
     const P = (r, raio, t) => [cx + r[0] * raio + W[0] * t, cy + r[1] * raio + W[1] * t, cz + r[2] * raio + W[2] * t];
-    const base = this.v,
-      dirs = [];
+    const base = this.v;
+    const dirs = [];
     for (let j = 0; j <= lados; j++) dirs.push(R((j / lados) * Math.PI * 2));
     for (const d of dirs) {
       this.vert(...P(d, r0, 0), ...d, k, f0);
@@ -290,38 +290,38 @@ export class Malha {
 
   /** Bola irregular: copa de árvore, monte de fruta, pedra, morro. Com p > 2 vira almofada: caixa de cantos moles (colchão, travesseiro, sofá). */
   bolota(cx, cy, cz, rx, ry, rz, hex, { det = 1, irreg = 0.18, semente = 0, sombra = 0.35, p = 2 } = {}) {
-    const g = p === 2 ? ICO[det] : CUBO,
-      k = cor(hex),
-      a = g.p,
-      q = g.t,
-      m = g.m,
-      base = this.v;
+    const g = p === 2 ? ICO[det] : CUBO;
+    const k = cor(hex);
+    const a = g.p;
+    const q = g.t;
+    const m = g.m;
+    const base = this.v;
     m.fill(0);
     for (let i = 0; i < a.length; i += 3) {
-      const x = a[i],
-        y = a[i + 1],
-        z = a[i + 2],
-        f =
-          (p === 2 ? 1 : (Math.abs(x) ** p + Math.abs(y) ** p + Math.abs(z) ** p) ** (-1 / p)) +
-          irreg * Math.sin(x * 5.1 + semente) * Math.cos(y * 4.3 + semente * 1.7 + z * 3.9);
+      const x = a[i];
+      const y = a[i + 1];
+      const z = a[i + 2];
+      const f =
+        (p === 2 ? 1 : (Math.abs(x) ** p + Math.abs(y) ** p + Math.abs(z) ** p) ** (-1 / p)) +
+        irreg * Math.sin(x * 5.1 + semente) * Math.cos(y * 4.3 + semente * 1.7 + z * 3.9);
       q[i] = cx + x * f * rx;
       q[i + 1] = cy + y * f * ry;
       q[i + 2] = cz + z * f * rz;
     }
     for (let t = 0; t < g.i.length; t += 3) {
       // normal lisa que acompanha as irregularidades
-      const A = g.i[t] * 3,
-        B = g.i[t + 1] * 3,
-        C = g.i[t + 2] * 3,
-        ux = q[B] - q[A],
-        uy = q[B + 1] - q[A + 1],
-        uz = q[B + 2] - q[A + 2],
-        vx = q[C] - q[A],
-        vy = q[C + 1] - q[A + 1],
-        vz = q[C + 2] - q[A + 2];
-      const nx = uy * vz - uz * vy,
-        ny = uz * vx - ux * vz,
-        nz = ux * vy - uy * vx;
+      const A = g.i[t] * 3;
+      const B = g.i[t + 1] * 3;
+      const C = g.i[t + 2] * 3;
+      const ux = q[B] - q[A];
+      const uy = q[B + 1] - q[A + 1];
+      const uz = q[B + 2] - q[A + 2];
+      const vx = q[C] - q[A];
+      const vy = q[C + 1] - q[A + 1];
+      const vz = q[C + 2] - q[A + 2];
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
       for (const o of [A, B, C]) {
         m[o] += nx;
         m[o + 1] += ny;
@@ -357,20 +357,20 @@ export class Malha {
   prisma(pts, y0, y1, hex, { topo = hex, ao = 1 } = {}) {
     const n = pts.length;
     for (let i = 0; i < n; i++) {
-      const a = pts[i],
-        b = pts[(i + 1) % n];
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
       this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], hex, ao, 1);
     }
-    const k = cor(topo),
-      t = this.v;
+    const k = cor(topo);
+    const t = this.v;
     for (const p of pts) this.vert(p[0], y1, p[1], 0, 1, 0, k);
     for (let i = 1; i < n - 1; i++) this.face(t, t + i, t + i + 1);
   }
 
   /** compacta = cor e material espremidos em 4 bytes, para os materiais que passam por `ilumina`. */
   geo(compacta = false) {
-    const g = new THREE.BufferGeometry(),
-      v = this.v;
+    const g = new THREE.BufferGeometry();
+    const v = this.v;
     g.setAttribute('position', new THREE.BufferAttribute(this.P.slice(0, v * 3), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(this.N.slice(0, v * 4), 4, true));
     if (compacta) g.setAttribute('color', new THREE.BufferAttribute(this.C.slice(0, v * 4), 4, true));
@@ -397,15 +397,15 @@ export function nivelDeDetalhe(x, z, miudo = NIVEL.det, vista = NIVEL.base) {
   for (const l of lotes) l.escolhe(x, z, miudo, vista);
 }
 
-const PM = new THREE.Matrix4(),
-  F = new Float64Array(24);
+const PM = new THREE.Matrix4();
+const F = new Float64Array(24);
 /** Seis planos do que a câmera vê, com a frente para dentro. */
 export function planos(cam) {
   const e = PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
   for (let p = 0; p < 6; p++) {
-    const k = p >> 1,
-      s = p & 1 ? -1 : 1,
-      o = p * 4;
+    const k = p >> 1;
+    const s = p & 1 ? -1 : 1;
+    const o = p * 4;
     F[o] = e[3] + s * e[k];
     F[o + 1] = e[7] + s * e[4 + k];
     F[o + 2] = e[11] + s * e[8 + k];
@@ -472,38 +472,38 @@ export class Lote {
   }
   /** ver: 1 = grosso, 2 = miudeza, 3 = os dois, 0 = nada. */
   escolhe(x, z, miudo, vista) {
-    const { R, ver, nb, nd } = this,
-      q = miudo / NIVEL.det,
-      D = this.d > 300 ? Math.min(this.d, vista) : this.d * q,
-      E = this.dd * q,
-      lado = (x < SERRA.x1 ? 1 : 0) | (x > SERRA.x0 ? 2 : 0);
+    const { R, ver, nb, nd } = this;
+    const q = miudo / NIVEL.det;
+    const D = this.d > 300 ? Math.min(this.d, vista) : this.d * q;
+    const E = this.dd * q;
+    const lado = (x < SERRA.x1 ? 1 : 0) | (x > SERRA.x0 ? 2 : 0);
     for (let i = 0, k = 0; i < this.n; i++, k += 6) {
       if (!(this.lado[i] & lado)) {
         ver[i] = 0;
         continue;
       }
-      const a = R[k] - x,
-        b = R[k + 1] - z,
-        c = R[k + 2] + D,
-        e = R[k + 3] - x,
-        f = R[k + 4] - z,
-        g = R[k + 5] + E;
+      const a = R[k] - x;
+      const b = R[k + 1] - z;
+      const c = R[k + 2] + D;
+      const e = R[k + 3] - x;
+      const f = R[k + 4] - z;
+      const g = R[k + 5] + E;
       ver[i] = (nb[i] && a * a + b * b < c * c ? 1 : 0) | (nd[i] && e * e + f * f < g * g ? 2 : 0);
     }
   }
   /** Quais fatias esta câmera vê, em ordem de distância. */
   _antes(cam) {
     planos(cam);
-    const { C, ver, quais, dist } = this,
-      e = cam.matrixWorld.elements,
-      x = e[12],
-      z = e[14];
+    const { C, ver, quais, dist } = this;
+    const e = cam.matrixWorld.elements;
+    const x = e[12];
+    const z = e[14];
     let n = 0;
     for (let i = 0, o = 0; i < this.n; i++, o += 6) {
       if (!ver[i] || !aparece(C, o)) continue;
-      const dx = x < C[o] ? C[o] - x : x > C[o + 3] ? x - C[o + 3] : 0,
-        dz = z < C[o + 2] ? C[o + 2] - z : z > C[o + 5] ? z - C[o + 5] : 0,
-        d = dx * dx + dz * dz;
+      const dx = x < C[o] ? C[o] - x : x > C[o + 3] ? x - C[o + 3] : 0;
+      const dz = z < C[o + 2] ? C[o + 2] - z : z > C[o + 5] ? z - C[o + 5] : 0;
+      const d = dx * dx + dz * dz;
       let k = n++;
       while (k > 0 && dist[k - 1] > d) {
         dist[k] = dist[k - 1];
@@ -526,16 +526,16 @@ export class Lote {
   }
   /** O Three.js já deixou programa, luz e malha prontos e desenhou a primeira fatia: as outras são um comando cada. */
   _depois(r) {
-    const gl = r.getContext(),
-      g = this.o.geometry,
-      linha = this.o.isLine;
+    const gl = r.getContext();
+    const g = this.o.geometry;
+    const linha = this.o.isLine;
     for (let k = 1; k < this.vistos; k++) fatia(r, gl, g, this._ini(this.quais[k]), this._qtd(this.quais[k]), linha);
   }
 }
 /** Desenha um trecho da malha que já está ligada. */
 export function fatia(r, gl, g, de, n, linha = false) {
-  const modo = linha ? gl.LINES : gl.TRIANGLES,
-    i = g.index;
+  const modo = linha ? gl.LINES : gl.TRIANGLES;
+  const i = g.index;
   if (i)
     gl.drawElements(
       modo,
@@ -569,31 +569,31 @@ export class Obra {
     const L = [...this.blocos.values()].filter((m) => m.v || m.det.v);
     this.blocos.clear();
     if (!L.length) return null;
-    let V = 0,
-      K = 0;
+    let V = 0;
+    let K = 0;
     for (const m of L) {
       V += m.v + m.det.v;
       K += m.k + m.det.k;
     }
-    const P = new Float32Array(V * 3),
-      N = new Int8Array(V * 4),
-      C = new Uint8Array(V * 4),
-      I = new (V > 65535 ? Uint32Array : Uint16Array)(K),
-      B = [];
-    let v = 0,
-      k = 0;
+    const P = new Float32Array(V * 3);
+    const N = new Int8Array(V * 4);
+    const C = new Uint8Array(V * 4);
+    const I = new (V > 65535 ? Uint32Array : Uint16Array)(K);
+    const B = [];
+    let v = 0;
+    let k = 0;
     const junta = (m) => {
       // copia para a malha grande e devolve [x, z, raio] do que copiou
-      const p = m.P,
-        a = v * 3,
-        n = m.v * 3;
-      let x0 = 1e9,
-        x1 = -1e9,
-        z0 = 1e9,
-        z1 = -1e9;
+      const p = m.P;
+      const a = v * 3;
+      const n = m.v * 3;
+      let x0 = 1e9;
+      let x1 = -1e9;
+      let z0 = 1e9;
+      let z1 = -1e9;
       for (let i = 0; i < n; i += 3) {
-        const x = p[i],
-          z = p[i + 2];
+        const x = p[i];
+        const z = p[i + 2];
         if (x < x0) x0 = x;
         if (x > x1) x1 = x;
         if (z < z0) z0 = z;
@@ -647,9 +647,9 @@ export class Fachada {
     this.y = y;
     this.dir = dir;
     const N = { s: [0, 1], n: [0, -1], l: [1, 0], o: [-1, 0] }[dir];
-    const cx = (x0 + x1) / 2,
-      cz = (z0 + z1) / 2,
-      sn = dir === 's' || dir === 'n';
+    const cx = (x0 + x1) / 2;
+    const cz = (z0 + z1) / 2;
+    const sn = dir === 's' || dir === 'n';
     const meio = sn ? (z1 - z0) / 2 : (x1 - x0) / 2;
     this.larg = sn ? x1 - x0 : z1 - z0;
     this.p = (u, v, o) => [cx + N[1] * u + N[0] * (meio + o), y + v, cz - N[0] * u + N[1] * (meio + o)];
@@ -658,8 +658,8 @@ export class Fachada {
     m.quad(this.p(u0, v0, o), this.p(u1, v0, o), this.p(u1, v1, o), this.p(u0, v1, o), hex, f0, f1);
   }
   caixa(u0, u1, v0, v1, o0, o1, hex, op, m = this.m) {
-    const a = this.p(u0, v0, o0),
-      b = this.p(u1, v1, o1);
+    const a = this.p(u0, v0, o0);
+    const b = this.p(u1, v1, o1);
     m.caixa(Math.min(a[0], b[0]), a[1], Math.min(a[2], b[2]), Math.max(a[0], b[0]), b[1], Math.max(a[2], b[2]), hex, {
       fundo: true,
       ...op,
@@ -683,8 +683,8 @@ export class Fachada {
   porta(u, w, h, hex) {
     this.quad(u - w / 2 - 0.09, u + w / 2 + 0.09, 0, h + 0.09, 0.03, '#e9dfcc');
     this.quad(u - w / 2, u + w / 2, 0, h, 0.05, hex, 0.8, 1);
-    const D = this.d,
-      k = escurece(hex, 0.72);
+    const D = this.d;
+    const k = escurece(hex, 0.72);
     for (const [a, b] of [
       [0.08, 0.44],
       [0.52, 0.9],
@@ -694,12 +694,12 @@ export class Fachada {
     this.caixa(u - w / 2 - 0.15, u + w / 2 + 0.15, -0.04, 0.07, 0, 0.3, '#c9bfae', {}, D);
   }
   toldo(u0, u1, v, prof, c1, c2, queda = 0.42) {
-    const n = Math.max(3, Math.round((u1 - u0) / 0.6)),
-      p = (u, vv, o) => this.p(u, vv, o);
+    const n = Math.max(3, Math.round((u1 - u0) / 0.6));
+    const p = (u, vv, o) => this.p(u, vv, o);
     for (let i = 0; i < n; i++) {
-      const a = u0 + ((u1 - u0) * i) / n,
-        b = u0 + ((u1 - u0) * (i + 1)) / n,
-        c = i % 2 ? c2 : c1;
+      const a = u0 + ((u1 - u0) * i) / n;
+      const b = u0 + ((u1 - u0) * (i + 1)) / n;
+      const c = i % 2 ? c2 : c1;
       this.m.quad(p(a, v - queda, prof), p(b, v - queda, prof), p(b, v, 0), p(a, v, 0), c, 0.95, 1);
       this.d.quad(
         p(a, v - queda - 0.18, prof),

@@ -123,8 +123,8 @@ export class Celular {
     return j.veiculo && j.veiculo.rapidez > 1.2;
   }
   abre(id) {
-    const J = this.jogo,
-      j = J.jogador;
+    const J = this.jogo;
+    const j = J.jogador;
     if (J.dialogo.aberto || J.cartaoAberto || J.semTela || j.caidoPor > 0 || j.acao) return false;
     if (this.semMao) {
       J.hud.aviso('Celular andando dá multa. E dá tombo. Para primeiro.', 2.4);
@@ -169,8 +169,8 @@ export class Celular {
   }
   refaz() {
     if (this.aberto) {
-      const r = this.tela.querySelector('.rola'),
-        y = r?.scrollTop ?? 0;
+      const r = this.tela.querySelector('.rola');
+      const y = r?.scrollTop ?? 0;
       this._mostra();
       const n = this.tela.querySelector('.rola');
       if (n) n.scrollTop = y;
@@ -207,31 +207,31 @@ export class Celular {
     c.pronto?.();
   }
   _inicio() {
-    const T = estado.tempo,
-      g = cria(
-        'div.grade',
-        APPS.filter((a) => !a.some?.()).map((a) => {
-          const n = a.emblema?.(this.jogo) ?? 0,
-            q = cria(
-              'button.app',
-              [
-                cria('span.quadro', [icone(a.icone ?? a.id), n ? cria('em.novo', n > 9 ? '9+' : String(n)) : null]),
-                cria('small', a.nome),
-              ],
-              {
-                onclick: () => {
-                  som.clique();
-                  this.vai(a.id);
-                },
-              },
-            );
-          const s = q.firstChild.style;
-          s.background = a.cor;
-          s.setProperty('--fundo', a.cor);
-          s.color = a.tinta ?? '#fff';
-          return q;
-        }),
-      );
+    const T = estado.tempo;
+    const g = cria(
+      'div.grade',
+      APPS.filter((a) => !a.some?.()).map((a) => {
+        const n = a.emblema?.(this.jogo) ?? 0;
+        const q = cria(
+          'button.app',
+          [
+            cria('span.quadro', [icone(a.icone ?? a.id), n ? cria('em.novo', n > 9 ? '9+' : String(n)) : null]),
+            cria('small', a.nome),
+          ],
+          {
+            onclick: () => {
+              som.clique();
+              this.vai(a.id);
+            },
+          },
+        );
+        const s = q.firstChild.style;
+        s.background = a.cor;
+        s.setProperty('--fundo', a.cor);
+        s.color = a.tinta ?? '#fff';
+        return q;
+      }),
+    );
     this.tela.replaceChildren(
       cria('div.hora', [cria('b', hora(T.hora)), cria('span', `${diaDaSemana(T.dia)}, dia ${T.dia}`)]),
       cria('div.rola', [g]),
@@ -256,8 +256,8 @@ export class Celular {
   // ---------------------------------------------------------------- recados
   /** Recado que chega: { de, texto, calado }. Guarda na conversa e avisa. */
   _chegou({ de, texto, calado }) {
-    const C = estado.celular.conversas,
-      l = (C[de] ??= []);
+    const C = estado.celular.conversas;
+    const l = (C[de] ??= []);
     l.push({ t: texto, dia: estado.tempo.dia, hora: +estado.tempo.hora.toFixed(2), novo: 1 });
     if (l.length > 40) l.splice(0, l.length - 40);
     salva();
@@ -317,11 +317,11 @@ registra({
   ordem: 2,
   emblema: () => (estado.corpo.saude < 30 ? 1 : 0) + (estado.corpo.cabeca < 16 ? 1 : 0),
   abre: () => {
-    const c = estado.corpo,
-      L = estado.lacos,
-      P = estado.policia,
-      e = limita(estilo() * 1.6, 0, 100),
-      r = estado.rumo;
+    const c = estado.corpo;
+    const L = estado.lacos;
+    const P = estado.policia;
+    const e = limita(estilo() * 1.6, 0, 100);
+    const r = estado.rumo;
     const lado = cria('div.rumo', [
       cria('span', [
         cria('b', 'Rumo da vida'),
@@ -522,8 +522,8 @@ registra({
   icone: 'ajustes',
   ordem: 90,
   abre: (cel) => {
-    const o = estado.opcoes,
-      N = { auto: 'automático', bonito: 'bonito', leve: 'leve' };
+    const o = estado.opcoes;
+    const N = { auto: 'automático', bonito: 'bonito', leve: 'leve' };
     return {
       corpo: [
         secao(

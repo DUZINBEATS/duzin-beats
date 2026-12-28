@@ -3,9 +3,9 @@ import { eventos } from './eventos.js';
 import { W } from '../mundo/medida.js';
 
 // Duas vidas que nunca se misturam: a história de verdade e o modo teste, que já nasce com moto, carro e dinheiro.
-const CHAVES = { historia: 'vila-maracuja.v2', teste: 'vila-maracuja.teste' },
-  OPCOES = 'vila-maracuja.opcoes',
-  guardada = {};
+const CHAVES = { historia: 'vila-maracuja.v2', teste: 'vila-maracuja.teste' };
+const OPCOES = 'vila-maracuja.opcoes';
+const guardada = {};
 let vida = 'historia';
 export const noTeste = () => vida === 'teste';
 const inicial = () => ({

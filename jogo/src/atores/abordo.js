@@ -8,9 +8,9 @@ import { livre, pisoSolido } from '../mundo/colisao.js';
 import { REP } from '../mundo/represa.js';
 import { andando, montado, montando, noBanco, mescla, subindo, nadando, pulando, gira } from './poses.js';
 
-const V = new THREE.Vector3(),
-  I = new THREE.Matrix4(),
-  { sin, cos, abs, hypot, max, atan2, PI } = Math;
+const V = new THREE.Vector3();
+const I = new THREE.Matrix4();
+const { sin, cos, abs, hypot, max, atan2, PI } = Math;
 /** Onde o corpo vai: no jet, montado; na lancha, ao leme ou no banco que deram para ele. */
 export const assento = (v, j) => j?.banco ?? (v.jet ? v.M.piloto : v.M.leme);
 const chao = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));
@@ -22,14 +22,14 @@ function anima(j, v, de, L, senta, extra = {}) {
     s.de = dur;
     dur += s.t;
   }
-  const P = { x: 0, y: 0, z: 0 },
-    acha = (k) => {
-      const t = k * dur;
-      let i = 0;
-      while (i < L.length - 1 && t >= L[i].de + L[i].t) i++;
-      const s = L[i];
-      return [s, limita((t - s.de) / s.t, 0, 1), i ? L[i - 1] : de];
-    };
+  const P = { x: 0, y: 0, z: 0 };
+  const acha = (k) => {
+    const t = k * dur;
+    let i = 0;
+    while (i < L.length - 1 && t >= L[i].de + L[i].t) i++;
+    const s = L[i];
+    return [s, limita((t - s.de) / s.t, 0, 1), i ? L[i - 1] : de];
+  };
   return {
     t: 0,
     dur,
@@ -44,10 +44,10 @@ function anima(j, v, de, L, senta, extra = {}) {
       if (s.jeito === 'nada' || s.jeito === 'anda') j.fase += dt * (s.jeito === 'nada' ? 4.6 : 5.2);
     },
     onde: (k) => {
-      const [s, u, a] = acha(k),
-        q = s.jeito === 'nada' || s.jeito === 'anda' ? u : suave(u),
-        h = s.jeito === 'sobe' ? suave(limita((u - 0.14) / 0.56, 0, 1)) : q,
-        f = s.jeito === 'sobe' ? suave(limita((u - 0.4) / 0.45, 0, 1)) : q;
+      const [s, u, a] = acha(k);
+      const q = s.jeito === 'nada' || s.jeito === 'anda' ? u : suave(u);
+      const h = s.jeito === 'sobe' ? suave(limita((u - 0.14) / 0.56, 0, 1)) : q;
+      const f = s.jeito === 'sobe' ? suave(limita((u - 0.4) / 0.45, 0, 1)) : q;
       V.set(
         mistura(a.x, s.x, f),
         mistura(a.y, s.y, h) + sin(q * PI) * (s.pulo ?? 0),
@@ -84,14 +84,14 @@ const noCasco = (v, x, y, z) => {
 
 /** banco = lugar de passageiro { x, y, z }; sem ele, vai dirigir. */
 export function aBordo(j, v, banco = null) {
-  const b = banco ?? assento(v),
-    monta = v.jet && !banco,
-    de = noCasco(v, j.x, j.y, j.z),
-    L = [],
-    piso = v.jet ? 0.3 : 0.212,
-    senta = () => (monta ? montado(v.M) : noBanco(b, { t: j.t })),
-    popa = v.jet ? -1.45 : -3.4,
-    lado = de.x >= 0 ? 1 : -1;
+  const b = banco ?? assento(v);
+  const monta = v.jet && !banco;
+  const de = noCasco(v, j.x, j.y, j.z);
+  const L = [];
+  const piso = v.jet ? 0.3 : 0.212;
+  const senta = () => (monta ? montado(v.M) : noBanco(b, { t: j.t }));
+  const popa = v.jet ? -1.45 : -3.4;
+  const lado = de.x >= 0 ? 1 : -1;
   if (j.nadando) {
     const x = limita(de.x, -0.4, 0.4);
     L.push(
@@ -100,14 +100,14 @@ export function aBordo(j, v, banco = null) {
     );
     if (!v.jet) L.push({ jeito: 'passo', t: 0.6, x: x * 0.5, y: piso, z: -1.3, pulo: 0.62 });
   } else if (!v.jet) {
-    const x = limita(de.x, -0.62, 0.62),
-      z = limita(de.z, -1.45, -0.6);
+    const x = limita(de.x, -0.62, 0.62);
+    const z = limita(de.z, -1.45, -0.6);
     L.push({ jeito: 'passo', t: limita(0.4 + hypot(x - de.x, z - de.z) * 0.12, 0.45, 1), x, y: piso, z, pulo: 0.38 });
   }
   if (!v.jet) {
-    const a = L[L.length - 1],
-      x = b.x * 0.3,
-      z = b.z - 0.08;
+    const a = L[L.length - 1];
+    const x = b.x * 0.3;
+    const z = b.z - 0.08;
     L.push({ jeito: 'anda', t: max(0.2, hypot(x - a.x, z - a.z) / 1.6), x, y: piso, z });
   }
   L.push({
@@ -134,30 +134,30 @@ export function aBordo(j, v, banco = null) {
 
 /** Deque, areia ou pedra ao alcance da perna: passa para lá. Não tem? Pula na água. */
 export function desembarca(j, v) {
-  const b = assento(v, j),
-    monta = v.jet && !j.banco,
-    s = sin(v.yaw),
-    c = cos(v.yaw),
-    M = v.p.comprimento + v.p.raio,
-    W = v.jet ? 0.5 : 1.15,
-    senta = () => (monta ? montado(v.M) : noBanco(b, { t: j.t })),
-    de = { x: b.x ?? 0, y: b.y, z: b.z },
-    L = [],
-    piso = 0.212;
+  const b = assento(v, j);
+  const monta = v.jet && !j.banco;
+  const s = sin(v.yaw);
+  const c = cos(v.yaw);
+  const M = v.p.comprimento + v.p.raio;
+  const W = v.jet ? 0.5 : 1.15;
+  const senta = () => (monta ? montado(v.M) : noBanco(b, { t: j.t }));
+  const de = { x: b.x ?? 0, y: b.y, z: b.z };
+  const L = [];
+  const piso = 0.212;
   V.set(de.x, 0, de.z).applyMatrix4(v.raiz);
-  const px = V.x,
-    pz = V.z;
-  let P = null,
-    nota = 99;
+  const px = V.x;
+  const pz = V.z;
+  let P = null;
+  let nota = 99;
   for (let d = 0.8; d < 5; d += 0.3)
     for (let k = 0; k < 20 && d < nota; k++) {
       // lugar seco vale mais que o raso
-      const a = k * 0.31416 + v.yaw,
-        x = px + sin(a) * d,
-        z = pz + cos(a) * d;
+      const a = k * 0.31416 + v.yaw;
+      const x = px + sin(a) * d;
+      const z = pz + cos(a) * d;
       if (abs((x - v.x) * c - (z - v.z) * s) < W && abs((x - v.x) * s + (z - v.z) * c) < M) continue;
-      const h = chao(x, z, v.y + 0.95),
-        w = h > REP.nivel + 0.05 ? 0 : agua(x, z);
+      const h = chao(x, z, v.y + 0.95);
+      const w = h > REP.nivel + 0.05 ? 0 : agua(x, z);
       if (w > 0.9 || h > v.y + 1.35 || h < v.y - 0.9 || !livre(x, z, CFG.pe.raio, h)) continue;
       const n = d + (w > 0.08 ? 2.6 : 0);
       if (n < nota) {
@@ -167,16 +167,16 @@ export function desembarca(j, v) {
     }
   const seco = !!P;
   if (!P) {
-    const funda = (l) => agua(v.x + c * l * (W + 0.8), v.z - s * l * (W + 0.8)),
-      l = funda(1) >= funda(-1) ? 1 : -1,
-      z = limita(de.z, -1.4, 0);
+    const funda = (l) => agua(v.x + c * l * (W + 0.8), v.z - s * l * (W + 0.8));
+    const l = funda(1) >= funda(-1) ? 1 : -1;
+    const z = limita(de.z, -1.4, 0);
     P = { x: v.x + c * l * (W + 0.8) + s * z, y: v.y + 0.3, z: v.z - s * l * (W + 0.8) + c * z };
   }
   const p = noCasco(v, P.x, P.y, P.z);
   if (!v.jet) {
-    const x = limita(p.x, -0.62, 0.62),
-      z = limita(p.z, -1.45, -0.6),
-      a = { x: de.x * 0.3, z: de.z - 0.08 };
+    const x = limita(p.x, -0.62, 0.62);
+    const z = limita(p.z, -1.45, -0.6);
+    const a = { x: de.x * 0.3, z: de.z - 0.08 };
     L.push(
       { jeito: 'levanta', t: 0.4, x: a.x, y: piso, z: a.z },
       { jeito: 'anda', t: max(0.15, hypot(x - a.x, z - a.z) / 1.8), x, y: piso, z },

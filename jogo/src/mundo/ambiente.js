@@ -192,9 +192,9 @@ for (const e of HORAS) for (const k in e) if (typeof e[k] === 'string') e[k] = n
 function luzDaHora(h, out) {
   let i = 1;
   while (HORAS[i].h < h) i++;
-  const a = HORAS[i - 1],
-    b = HORAS[i],
-    t = suave((h - a.h) / (b.h - a.h));
+  const a = HORAS[i - 1];
+  const b = HORAS[i];
+  const t = suave((h - a.h) / (b.h - a.h));
   for (const k in a) {
     if (k === 'h') continue;
     if (a[k].isColor) (out[k] ??= new THREE.Color()).copy(a[k]).lerp(b[k], t);
@@ -204,10 +204,10 @@ function luzDaHora(h, out) {
 }
 /** De dia o sol vai do leste ao oeste passando pelo norte alto; de noite entra a lua. Devolve a altura. */
 function poeSol(h) {
-  const dia = h > 5.4 && h < 18.35,
-    t = dia ? (h - 5.4) / 12.95 : ((h + 24 - 18.35) % 24) / 11.05,
-    a = Math.PI * t,
-    alt = Math.sin(a);
+  const dia = h > 5.4 && h < 18.35;
+  const t = dia ? (h - 5.4) / 12.95 : ((h + 24 - 18.35) % 24) / 11.05;
+  const a = Math.PI * t;
+  const alt = Math.sin(a);
   SOL.set(Math.cos(a) * 0.95, dia ? 0.14 + alt * 0.98 : 0.3 + alt * 0.75, dia ? 0.52 : 0.4).normalize(); // vem um pouco da praia: a fachada que olha o mar pega luz
   return dia;
 }
@@ -222,22 +222,22 @@ const CEU = `
 
 /** Ruído em camadas que emenda nas bordas, para as nuvens e a água. */
 function texturaRuido(n = 256) {
-  const d = new Uint8Array(n * n * 4),
-    h = (x, y, s) => {
-      let k = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1274126177);
-      k = Math.imul(k ^ (k >>> 13), 1274126177);
-      return ((k ^ (k >>> 16)) >>> 0) / 4294967296;
-    };
+  const d = new Uint8Array(n * n * 4);
+  const h = (x, y, s) => {
+    let k = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1274126177);
+    k = Math.imul(k ^ (k >>> 13), 1274126177);
+    return ((k ^ (k >>> 16)) >>> 0) / 4294967296;
+  };
   const r = (u, v, p, s) => {
-    const x = u * p,
-      y = v * p,
-      i = Math.floor(x),
-      j = Math.floor(y),
-      f = x - i,
-      g = y - j,
-      a = f * f * (3 - 2 * f),
-      b = g * g * (3 - 2 * g),
-      q = (di, dj) => h((i + di) % p, (j + dj) % p, s);
+    const x = u * p;
+    const y = v * p;
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const f = x - i;
+    const g = y - j;
+    const a = f * f * (3 - 2 * f);
+    const b = g * g * (3 - 2 * g);
+    const q = (di, dj) => h((i + di) % p, (j + dj) % p, s);
     return (q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b;
   };
   const f = (u, v, p, s) =>
@@ -248,9 +248,9 @@ function texturaRuido(n = 256) {
     r(u, v, p * 16, s + 4) * 0.05;
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      const i = (y * n + x) * 4,
-        u = x / n,
-        v = y / n;
+      const i = (y * n + x) * 4;
+      const u = x / n;
+      const v = y / n;
       d[i] = f(u, v, 4, 1) * 255;
       d[i + 1] = f(u, v, 7, 20) * 255;
       d[i + 2] = f(u, v, 5, 40) * 255;
@@ -270,20 +270,20 @@ const VERT =
 
 export function criaAmbiente(cena, r) {
   cena.fog = new THREE.Fog('#dfe3dc', 90, 640);
-  const E = {},
-    u = {
-      nuvem: { value: texturaRuido() },
-      sol: { value: SOL },
-      t: { value: 0 },
-      nevoa: { value: cena.fog.color },
-      noite: LUZ.noite,
-      zen: { value: null },
-      meio: { value: null },
-      hor: { value: null },
-      halo: { value: null },
-      nuv: { value: null },
-      somb: { value: null },
-    };
+  const E = {};
+  const u = {
+    nuvem: { value: texturaRuido() },
+    sol: { value: SOL },
+    t: { value: 0 },
+    nevoa: { value: cena.fog.color },
+    noite: LUZ.noite,
+    zen: { value: null },
+    meio: { value: null },
+    hor: { value: null },
+    halo: { value: null },
+    nuv: { value: null },
+    somb: { value: null },
+  };
 
   const ceu = new THREE.Mesh(
     new THREE.SphereGeometry(900, 24, 14),
@@ -331,9 +331,9 @@ export function criaAmbiente(cena, r) {
     cena.add(l, l.target);
     return l;
   };
-  const perto = luz(-0.0007, 0.06),
-    longe = luz(-0.0012, 0.6),
-    sombra = new Sombras(r, perto, longe);
+  const perto = luz(-0.0007, 0.06);
+  const longe = luz(-0.0012, 0.6);
+  const sombra = new Sombras(r, perto, longe);
 
   // ------------------------------------------------------------- águas
   const agua = (geo, x, y, z, ordem, frag, op = {}) => {
@@ -410,12 +410,12 @@ export function criaAmbiente(cena, r) {
   );
 
   // a represa: verde-esmeralda, clara no raso, com o paredão refletido. `fundo`: r = distância até a margem, g = fundura, b = altura da terra, a = distância até a margem, de longe
-  const G = GRADE_BEIRA,
-    dl = new Uint8Array(G.l * G.a * 4);
+  const G = GRADE_BEIRA;
+  const dl = new Uint8Array(G.l * G.a * 4);
   for (let j = 0; j < G.a; j++)
     for (let i = 0; i < G.l; i++) {
-      const k = j * G.l + i,
-        h = terra(REP.x0 + i * G.passo, REP.z0 + j * G.passo);
+      const k = j * G.l + i;
+      const h = terra(REP.x0 + i * G.passo, REP.z0 + j * G.passo);
       dl[k * 4] = limita((G.d[k] + 14) / 18, 0, 1) * 255;
       dl[k * 4 + 1] = limita((REP.nivel - h) / 5.4, 0, 1) * 255;
       dl[k * 4 + 2] = limita((h - REP.nivel) / 36, 0, 1) * 255;
@@ -454,12 +454,12 @@ export function criaAmbiente(cena, r) {
     }`,
     { uniforms: { ...u, fundo: { value: fundo }, qual: LUZ.qual } },
   );
-  const quedas = criaQuedas(cena, u, CEU),
-    esteira = new Esteira(cena, u);
+  const quedas = criaQuedas(cena, u, CEU);
+  const esteira = new Esteira(cena, u);
 
   // ------------------------------------------------------------- pipas sobre o morro
-  const mp = new Malha(),
-    w = 0.9;
+  const mp = new Malha();
+  const w = 0.9;
   for (const v of [1, -1]) mp.quad([0, -w * 1.2, 0], [w * v, 0, 0], [0, w, 0], [-w * v, 0, 0], '#ffffff');
   for (let j = 0; j < 7; j++)
     for (const v of [1, -1])

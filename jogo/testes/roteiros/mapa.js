@@ -5,12 +5,12 @@ estado.missoes['pao-da-mae'] = { vezes: 1 };
 estado.missoes['bolo-da-lurdes'] = { vezes: 1 };
 document.getElementById('joga').click();
 await espera(500);
-const q = (i) => document.getElementById(i),
-  M = jogo.mapao,
-  meio = (e) => {
-    const b = e.getBoundingClientRect();
-    return [b.left + b.width / 2, b.top + b.height / 2];
-  };
+const q = (i) => document.getElementById(i);
+const M = jogo.mapao;
+const meio = (e) => {
+  const b = e.getBoundingClientRect();
+  return [b.left + b.width / 2, b.top + b.height / 2];
+};
 J.poe(...W(-14, 26), 1.571);
 jogo.camera.corta(1.571);
 robo.roda(1);
@@ -28,8 +28,8 @@ await foto('aberto');
 const t0 = estado.tempo.hora;
 robo.roda(1);
 confere('o jogo espera', estado.tempo.hora === t0);
-const x0 = M.x,
-  z0 = M.z;
+const x0 = M.x;
+const z0 = M.z;
 await puxa(600, 200, 470, 260);
 await espera(60);
 confere('arrasta', M.x > x0 + 20 && M.z < z0 - 8, `${(M.x - x0).toFixed(0)}, ${(M.z - z0).toFixed(0)}`);

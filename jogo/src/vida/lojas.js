@@ -14,8 +14,8 @@ import { doVeiculo, quitacao, quita } from './carne.js';
 import { VENDEDORES } from './vendedores.js';
 
 const { PI, max, min, round } = Math;
-const USADOS = ['ligeira125', 'ligeira', 'quebrada', 'tatu', 'drible', 'chalana', 'curio'],
-  NOVOS = ['guara', 'tie', 'beijaflor'];
+const USADOS = ['ligeira125', 'ligeira', 'quebrada', 'tatu', 'drible', 'chalana', 'curio'];
+const NOVOS = ['guara', 'tie', 'beijaflor'];
 /** tipo do balcão -> rótulo do botão, hora que abre e fecha, quem atende e o que tem (para o cartão do mapa). */
 const LOJA = {
   roupa: {
@@ -75,9 +75,9 @@ const LOJA = {
     abre: (L) => L.novos(),
   },
 };
-const LITRO = 589,
-  TANQUE = { moto: 14, carro: 50 },
-  GALAO = 3000;
+const LITRO = 589;
+const TANQUE = { moto: 14, carro: 50 };
+const GALAO = 3000;
 const FRENTISTA = [
   'Completa, chefe?',
   'Vinte conto! Vai longe assim. Até a esquina.',
@@ -98,8 +98,8 @@ export class Lojas {
     this.vitrines = P.vitrines ?? {};
     // conversar com quem atende também leva ao balcão
     for (const t in LOJA) {
-      const b = this.balcoes.find((q) => q.tipo === t),
-        L = LOJA[t];
+      const b = this.balcoes.find((q) => q.tipo === t);
+      const L = LOJA[t];
       if (b && t !== 'usados' && t !== 'oficina')
         jogo.assuntos[L.quem] = () =>
           this.papo(L.quem, [[L.rotulo[0] + L.rotulo.slice(1).toLowerCase(), () => this.entra(b)]]);
@@ -131,8 +131,8 @@ export class Lojas {
   }
   /** Oi, uma frase de quem atende e o que dá para fazer ali. */
   papo(quem, opcoes) {
-    const J = this.jogo,
-      F = VENDEDORES[quem];
+    const J = this.jogo;
+    const F = VENDEDORES[quem];
     let depois = null;
     J.conversa(
       quem,
@@ -169,8 +169,8 @@ export class Lojas {
     );
   }
   entra(b) {
-    const J = this.jogo,
-      L = LOJA[b.tipo];
+    const J = this.jogo;
+    const L = LOJA[b.tipo];
     if (!this.aberta(b.tipo)) return J.hud.aviso(`Fechado. ${b.nome} abre às ${L.das}h.`, 2.6);
     if (J.jogador.veiculo) return;
     som.clique();
@@ -178,8 +178,8 @@ export class Lojas {
     L.abre(this, b);
   }
   _encosta(b) {
-    const j = this.jogo.jogador,
-      y = b.yaw + PI;
+    const j = this.jogo.jogador;
+    const y = b.yaw + PI;
     j.poe(b.x, b.z, y);
     j.celular = false;
     return y;
@@ -223,8 +223,8 @@ export class Lojas {
   // ---------------------------------------------------------------- posto
   /** Bomba mais perto, até o bico alcançar. */
   bomba(v) {
-    let m = null,
-      d = v.tipo === 'carro' ? 4 : 3.2;
+    let m = null;
+    let d = v.tipo === 'carro' ? 4 : 3.2;
     for (const b of this.bombas) {
       const q = dist2d(v.x, v.z, b.x, b.z);
       if (q < d) {
@@ -235,12 +235,12 @@ export class Lojas {
     return m;
   }
   posto(v) {
-    const J = this.jogo,
-      cabe = TANQUE[v.tipo] ?? 14,
-      litros = () => (1 - v.combustivel) * cabe,
-      cheio = () => max(100, Math.ceil((litros() * LITRO) / 100) * 100),
-      fala = cria('p', sorteia(FRENTISTA)),
-      pe = cria('div.caixa');
+    const J = this.jogo;
+    const cabe = TANQUE[v.tipo] ?? 14;
+    const litros = () => (1 - v.combustivel) * cabe;
+    const cheio = () => max(100, Math.ceil((litros() * LITRO) / 100) * 100);
+    const fala = cria('p', sorteia(FRENTISTA));
+    const pe = cria('div.caixa');
     v.v = v.lat = 0;
     let pagou = false;
     const f = J.folha(
@@ -266,18 +266,18 @@ export class Lojas {
     );
     J.semTela = true;
     const op = [1000, 2000, 5000]
-        .filter((q) => q < cheio())
-        .map((q) => [reais(q), () => poe(q), { fraco: true, trava: estado.dinheiro < q }]),
-      poe = (q) => {
-        pagou = true;
-        const l = min(litros(), q / LITRO);
-        movimenta(-q, `Gasolina: ${v.nome}`, 'compra');
-        som.gasta();
-        f.fecha();
-        this.enche = { v, ate: min(1, v.combustivel + l / cabe) };
-        J.hud.aviso(`${l.toFixed(1).replace('.', ',')} litros por ${reais(q)}.`, 2.8);
-        this.quieto = J.t + 6;
-      };
+      .filter((q) => q < cheio())
+      .map((q) => [reais(q), () => poe(q), { fraco: true, trava: estado.dinheiro < q }]);
+    const poe = (q) => {
+      pagou = true;
+      const l = min(litros(), q / LITRO);
+      movimenta(-q, `Gasolina: ${v.nome}`, 'compra');
+      som.gasta();
+      f.fecha();
+      this.enche = { v, ate: min(1, v.combustivel + l / cabe) };
+      J.hud.aviso(`${l.toFixed(1).replace('.', ',')} litros por ${reais(q)}.`, 2.8);
+      this.quieto = J.t + 6;
+    };
     rodape(pe, {
       linha: reais(cheio()),
       nota: `para completar. Você tem ${reais(estado.dinheiro)}.`,
@@ -286,8 +286,8 @@ export class Lojas {
   }
   /** Secou no meio da rua: o Neco vem com o galão. Quem não tem os trinta paga o que tiver. */
   galao(v) {
-    const J = this.jogo,
-      custo = min(GALAO, max(0, estado.dinheiro));
+    const J = this.jogo;
+    const custo = min(GALAO, max(0, estado.dinheiro));
     J.corpo.pula(0.35, 'O Neco chegou com um galão e três histórias.', {
       noEscuro: () => {
         v.combustivel = max(v.combustivel, 0.3);
@@ -324,8 +324,8 @@ export class Lojas {
       return;
     }
     for (const b of this.balcoes) {
-      const L = LOJA[b.tipo],
-        ab = this.aberta(b.tipo);
+      const L = LOJA[b.tipo];
+      const ab = this.aberta(b.tipo);
       tenta(dist2d(j.x, j.z, b.x, b.z), 2.1, {
         rotulo: ab ? L.rotulo : `FECHADO, ABRE ÀS ${L.das}H`,
         forte: ab ? 0.55 : 0,
@@ -341,8 +341,8 @@ export class Lojas {
         });
   }
   passo(dt) {
-    const e = this.enche,
-      v = this.jogo.jogador.veiculo;
+    const e = this.enche;
+    const v = this.jogo.jogador.veiculo;
     if (e) {
       e.v.combustivel = min(e.ate, e.v.combustivel + dt * 0.32);
       if (e.v.combustivel >= e.ate) {
@@ -364,17 +364,17 @@ export class Lojas {
   }
   desenha(q) {
     if (this.mostra) {
-      const v = this.mostra,
-        c = q.cam.position;
+      const v = this.mostra;
+      const c = q.cam.position;
       v.desenha(q.frota, q.elenco, dist2d(v.x, v.z, c.x, c.z), {});
     }
   }
 
   /** Vila pequena: comprou, todo mundo soube. */
   repercute({ id, tipo, preco, primeira }) {
-    const J = this.jogo,
-      M = MODELOS[id],
-      manda = (seg, de, ...l) => J.daqui(seg, () => eventos.emite('recado', { de, texto: sorteia(l) }));
+    const J = this.jogo;
+    const M = MODELOS[id];
+    const manda = (seg, de, ...l) => J.daqui(seg, () => eventos.emite('recado', { de, texto: sorteia(l) }));
     if (preco >= 5e7) {
       manda(
         14,
@@ -416,15 +416,15 @@ const onde = (J, v) => {
 const desenho = (v) =>
   `<path d="${DESENHO[v.barco ? 'barco' : v.tipo === 'carro' ? 'carro' : v.bike ? 'bici' : 'moto']}"/>`;
 const um = (cel, id) => () => {
-  const J = cel.jogo,
-    v = J.veiculo(id);
+  const J = cel.jogo;
+  const v = J.veiculo(id);
   if (!v) {
     cel.volta();
     return null;
   }
-  const c = doVeiculo(id),
-    custo = v.bike ? 0 : 1000,
-    D = estado.celular;
+  const c = doVeiculo(id);
+  const custo = v.bike ? 0 : 1000;
+  const D = estado.celular;
   return {
     titulo: v.nome,
     cor: '#33506b',
@@ -492,8 +492,8 @@ registra({
   ordem: 6,
   emblema: () => estado.carnes.filter((c) => c.atraso > 0).length,
   abre: (cel) => {
-    const J = cel.jogo,
-      l = J.veiculos.filter((v) => v.dono === 'meu');
+    const J = cel.jogo;
+    const l = J.veiculos.filter((v) => v.dono === 'meu');
     return {
       corpo: [
         secao(

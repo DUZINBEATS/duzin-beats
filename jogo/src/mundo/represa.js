@@ -6,15 +6,15 @@ import { suave, mistura } from '../nucleo/util.js';
 import { daX, daZ } from './medida.js';
 import * as planta from './planta.js';
 
-const { min, max, abs, hypot, sin, cos, floor, ceil } = Math,
-  { T } = planta;
+const { min, max, abs, hypot, sin, cos, floor, ceil } = Math;
+const { T } = planta;
 /** Do papel da represa para o mundo. */
-const DX = 38.5,
-  DZ = -10.5,
-  X = (x) => x + DX,
-  Z = (z) => z + DZ;
-const caixa = (o) => ({ ...o, x0: X(o.x0), x1: X(o.x1), z0: Z(o.z0), z1: Z(o.z1) }),
-  ponto = (o) => ({ ...o, x: X(o.x), z: Z(o.z) });
+const DX = 38.5;
+const DZ = -10.5;
+const X = (x) => x + DX;
+const Z = (z) => z + DZ;
+const caixa = (o) => ({ ...o, x0: X(o.x0), x1: X(o.x1), z0: Z(o.z0), z1: Z(o.z1) });
+const ponto = (o) => ({ ...o, x: X(o.x), z: Z(o.z) });
 /** Onde a vila acaba e a serra começa. */
 export const VILA_X1 = 412.5;
 /** O pedaço de mundo da represa. nivel: a linha da água. limite: até onde se anda para leste. */
@@ -23,22 +23,22 @@ export const NIVEL_REPRESA = REP.nivel;
 
 // ---------------------------------------------------------------- água: distância até a margem (negativa dentro d'água)
 const CANION = [
-    [735, -92, 13],
-    [724, -122, 10.5],
-    [744, -150, 9],
-    [736, -178, 8.5],
-    [758, -203, 9.5],
-    [772, -222, 17],
-  ],
-  ENSEADA = [
-    [580, -88, 12],
-    [578, -100, 9],
-  ];
+  [735, -92, 13],
+  [724, -122, 10.5],
+  [744, -150, 9],
+  [736, -178, 8.5],
+  [758, -203, 9.5],
+  [772, -222, 17],
+];
+const ENSEADA = [
+  [580, -88, 12],
+  [578, -100, 9],
+];
 const ilhas = [
-    [820, -50, 10],
-    [545, -62, 6],
-  ],
-  poco = { x: 572, z: -138, r: 17 };
+  [820, -50, 10],
+  [545, -62, 6],
+];
+const poco = { x: 572, z: -138, r: 17 };
 /** Caminho de madeira entre o píer da enseada e o poço, no fundo da fenda. */
 const trilhaPoco = [
   [584, -103, 3.1],
@@ -47,16 +47,16 @@ const trilhaPoco = [
   [571.5, -123, 6.4],
 ];
 const segmento = (x, z, a, b) => {
-  const dx = b[0] - a[0],
-    dz = b[1] - a[1],
-    t = max(0, min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const t = max(0, min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
   return [hypot(x - a[0] - dx * t, z - a[1] - dz * t), t];
 };
 function corredor(x, z, L, folga = 0) {
   let d = 1e9;
   for (let i = 1; i < L.length; i++) {
-    const a = L[i - 1],
-      b = L[i];
+    const a = L[i - 1];
+    const b = L[i];
     if (x < min(a[0], b[0]) - 60 || x > max(a[0], b[0]) + 60 || z < min(a[1], b[1]) - 60 || z > max(a[1], b[1]) + 60) {
       d = min(d, 40);
       continue;
@@ -72,8 +72,8 @@ const junta = (a, b, k) => {
 };
 /** Lago grande, enseada e cânion. */
 function beira(x, z) {
-  const qx = abs(x - 715) - 170,
-    qz = abs(z + 37) - 17;
+  const qx = abs(x - 715) - 170;
+  const qz = abs(z + 37) - 17;
   let d = hypot(max(qx, 0), max(qz, 0)) + min(max(qx, qz), 0) - 45;
   d +=
     suave((-48 - z) / 30) * (5.5 * sin(x * 0.033 + 0.9) + 3 * sin(x * 0.079 + 2.1)) +
@@ -118,26 +118,26 @@ export const PISTA = 5.4;
 const estr = [];
 for (let i = 0; i < TRACADO.length - 1; i++) {
   // Catmull-Rom: passa por todos os pontos, sem quina
-  const p = (k) => TRACADO[max(0, min(TRACADO.length - 1, k))],
-    a = p(i - 1),
-    b = p(i),
-    c = p(i + 1),
-    d = p(i + 2),
-    L = hypot(c[0] - b[0], c[1] - b[1]),
-    reto = L > 40 || i < 2,
-    n = max(1, ceil(L / 3));
+  const p = (k) => TRACADO[max(0, min(TRACADO.length - 1, k))];
+  const a = p(i - 1);
+  const b = p(i);
+  const c = p(i + 1);
+  const d = p(i + 2);
+  const L = hypot(c[0] - b[0], c[1] - b[1]);
+  const reto = L > 40 || i < 2;
+  const n = max(1, ceil(L / 3));
   for (let k = 0; k < n; k++) {
-    const t = k / n,
-      t2 = t * t,
-      t3 = t2 * t,
-      q = (j) =>
-        reto
-          ? b[j] + (c[j] - b[j]) * t
-          : 0.5 *
-            (2 * b[j] +
-              (c[j] - a[j]) * t +
-              (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 +
-              (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3);
+    const t = k / n;
+    const t2 = t * t;
+    const t3 = t2 * t;
+    const q = (j) =>
+      reto
+        ? b[j] + (c[j] - b[j]) * t
+        : 0.5 *
+          (2 * b[j] +
+            (c[j] - a[j]) * t +
+            (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 +
+            (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3);
     estr.push([q(0), q(1), b[2] + (c[2] - b[2]) * suave(t)]);
   }
 }
@@ -149,8 +149,8 @@ function estrada(x, z) {
   daEstrada.d = 1e9;
   if (z < -78 || z > 78 || (x > tunel.x0 && x < tunel.x1)) return daEstrada; // por cima do túnel a serra fica inteira
   for (let i = 1; i < estr.length; i++) {
-    const a = estr[i - 1],
-      b = estr[i];
+    const a = estr[i - 1];
+    const b = estr[i];
     if (
       x < min(a[0], b[0]) - 18 ||
       x > max(a[0], b[0]) + 18 ||
@@ -198,14 +198,14 @@ const naDivisa = (Zm) => {
 };
 /** A terra antes de a água e a estrada cortarem. */
 function bruto(x, z) {
-  const o = onda(x, z),
-    mar = 1 - suave((z - 142) / 52);
+  const o = onda(x, z);
+  const mar = 1 - suave((z - 142) / 52);
   const serra =
     suave((x - 374) / 24) * (1 - suave((x - 418) / 36)) * (37 + 1.7 * o) * mistura(0.62, 1, suave((120 - z) / 90)); // a serra do túnel
   const vale = 7 * suave((x - 410) / 30) * suave((20 - z) / 34) * (1 - suave((x - 484) / 18)); // o mirante fica num degrau
   const chapada = (26 + o * 0.9) * suave((-72 - z + 9 * suave((x - 520) / 60) * -1) / 24) * suave((x - 420) / 40); // em cima dos paredões
-  const sul = (15 + 0.9 * o) * suave((z - 93) / 26) * suave((x - 400) / 40),
-    leste = (23 + o) * suave((x - 934) / 34) * suave((x - 420) / 40);
+  const sul = (15 + 0.9 * o) * suave((z - 93) / 26) * suave((x - 400) / 40);
+  const leste = (23 + o) * suave((x - 934) / 34) * suave((x - 420) / 40);
   let h = max(serra, chapada, sul, leste) + vale * (1 - suave((serra + chapada) / 30));
   if (mar < 1) h = h * mar - 4 * (1 - mar);
   return x < 398 ? max(mistura(naDivisa(Z(z)), h, suave((x - 374) / 24)), min(h, 6)) : h;
@@ -215,9 +215,9 @@ const fendaDoPoco = (x, z) => (x > 540 && x < 620 && z < -92 && z > -170 ? corre
 const recorte = (x, z) => min(beira(x, z), pertoDoPoco(x, z) ? min(beiraDoPoco(x, z), fendaDoPoco(x, z)) : 1e9);
 const rochoso = (b) => suave((b - 2.5) / 9);
 function terraExata(x, z) {
-  const b = bruto(x, z),
-    rocha = rochoso(b),
-    m = min(beira(x, z), pertoDoPoco(x, z) ? beiraDoPoco(x, z) : 1e9);
+  const b = bruto(x, z);
+  const rocha = rochoso(b);
+  const m = min(beira(x, z), pertoDoPoco(x, z) ? beiraDoPoco(x, z) : 1e9);
   let h = b;
   if (m <= 0)
     h = min(
@@ -240,29 +240,29 @@ function terraExata(x, z) {
 }
 
 // Contas caras, resposta barata: tudo fica guardado numa grade de 2 m e quem pergunta recebe a média dos quatro cantos.
-const P = 2,
-  LG = (REP.x1 - REP.x0) / P + 1,
-  AL = (REP.z1 - REP.z0) / P + 1,
-  H = new Float32Array(LG * AL),
-  D = new Float32Array(LG * AL);
+const P = 2;
+const LG = (REP.x1 - REP.x0) / P + 1;
+const AL = (REP.z1 - REP.z0) / P + 1;
+const H = new Float32Array(LG * AL);
+const D = new Float32Array(LG * AL);
 for (let j = 0; j < AL; j++)
   for (let i = 0; i < LG; i++) {
-    const x = REP.x0 + i * P - DX,
-      z = REP.z0 + j * P - DZ,
-      k = j * LG + i;
+    const x = REP.x0 + i * P - DX;
+    const z = REP.z0 + j * P - DZ;
+    const k = j * LG + i;
     H[k] = terraExata(x, z);
     D[k] = min(beira(x, z), pertoDoPoco(x, z) ? beiraDoPoco(x, z) : 1e9);
   }
 function le(G, x, z) {
-  let u = (x - REP.x0) / P,
-    v = (z - REP.z0) / P;
+  let u = (x - REP.x0) / P;
+  let v = (z - REP.z0) / P;
   u = u < 0 ? 0 : u > LG - 1.001 ? LG - 1.001 : u;
   v = v < 0 ? 0 : v > AL - 1.001 ? AL - 1.001 : v;
-  const i = floor(u),
-    j = floor(v),
-    a = u - i,
-    b = v - j,
-    k = j * LG + i;
+  const i = floor(u);
+  const j = floor(v);
+  const a = u - i;
+  const b = v - j;
+  const k = j * LG + i;
   return (G[k] * (1 - a) + G[k + 1] * a) * (1 - b) + (G[k + LG] * (1 - a) + G[k + LG + 1] * a) * b;
 }
 /** Altura do terreno. */
@@ -273,14 +273,14 @@ export const praLonge = (x, z) => le(D, x, z);
 export const GRADE_BEIRA = { d: D, l: LG, a: AL, passo: P };
 /** O que o desenho do paredão precisa: altura antes do corte e a distância até ele. */
 export const CORTE = 1.6;
-export const antesDoCorte = (x, z) => bruto(x - DX, z - DZ),
-  distanciaDoCorte = (x, z) => recorte(x - DX, z - DZ),
-  quantoRocha = (x, z) => rochoso(bruto(x - DX, z - DZ));
+export const antesDoCorte = (x, z) => bruto(x - DX, z - DZ);
+export const distanciaDoCorte = (x, z) => recorte(x - DX, z - DZ);
+export const quantoRocha = (x, z) => rochoso(bruto(x - DX, z - DZ));
 
 // ---------------------------------------------------------------- deques e píeres: piso por cima da água
 /** Plano, ou y → y1 ao longo de z (a passarela desce até o bar). boia: balança com a água. */
-const bar = { x0: 632, x1: 668, z0: -52, z1: -26 },
-  vip = { x0: 633, x1: 642, z0: -51, z1: -41.5 };
+const bar = { x0: 632, x1: 668, z0: -52, z1: -26 };
+const vip = { x0: 633, x1: 642, z0: -51, z1: -41.5 };
 export const BAR = {
   ...caixa(bar),
   y: -0.34,
@@ -319,13 +319,13 @@ export const noTunel = (x, z) => x > TUNEL.x0 - 0.5 && x < TUNEL.x1 + 0.5 && abs
 const pisoDoTunel = (x) => TUNEL.sobe * suave((x - TUNEL.x0) / (TUNEL.x1 - TUNEL.x0));
 
 // ---------------------------------------------------------------- que chão é cada ponto: carimbo de meio metro
-const RP = 2,
-  RL = (REP.x1 - REP.x0) * RP,
-  RA = (REP.z1 - REP.z0) * RP,
-  carimbo = new Uint8Array(RL * RA); // 0 = MATO
+const RP = 2;
+const RL = (REP.x1 - REP.x0) * RP;
+const RA = (REP.z1 - REP.z0) * RP;
+const carimbo = new Uint8Array(RL * RA); // 0 = MATO
 const enche = (t, x0, x1, z0, z1) => {
-  const i0 = max(0, Math.round((x0 - REP.x0) * RP)),
-    i1 = min(RL, Math.round((x1 - REP.x0) * RP));
+  const i0 = max(0, Math.round((x0 - REP.x0) * RP));
+  const i1 = min(RL, Math.round((x1 - REP.x0) * RP));
   for (let j = max(0, Math.round((z0 - REP.z0) * RP)), f = min(RA, Math.round((z1 - REP.z0) * RP)); j < f; j++)
     carimbo.fill(t, j * RL + i0, j * RL + i1);
 };
@@ -349,8 +349,8 @@ for (const d of DEQUES) enche(T.DECK, d.x0, d.x1, d.z0, d.z1);
 // ---------------------------------------------------------------- o que o mapa pergunta
 const ELEV = planta.ELEV;
 export function tipoNaRepresa(x, z) {
-  const i = floor((x - REP.x0) * RP),
-    j = floor((z - REP.z0) * RP);
+  const i = floor((x - REP.x0) * RP);
+  const j = floor((z - REP.z0) * RP);
   return i < 0 || j < 0 || i >= RL || j >= RA ? T.MATO : carimbo[j * RL + i];
 }
 export const relevoNaRepresa = (x, z, t) => (noTunel(x, z) ? pisoDoTunel(x) : le(H, x, z) + ELEV[t]);
@@ -368,9 +368,9 @@ export function ladeira(x, z) {
 }
 
 // ---------------------------------------------------------------- lugares
-export const ILHAS = ilhas.map(([x, z, r]) => [X(x), Z(z), r]),
-  POCO = { x: X(poco.x), z: Z(poco.z), r: poco.r },
-  TRILHA_POCO = trilhaPoco.map(([x, z]) => [X(x), Z(z)]);
+export const ILHAS = ilhas.map(([x, z, r]) => [X(x), Z(z), r]);
+export const POCO = { x: X(poco.x), z: Z(poco.z), r: poco.r };
+export const TRILHA_POCO = trilhaPoco.map(([x, z]) => [X(x), Z(z)]);
 /** O meio do cânion, da boca ao fundo: [x, z, meia largura]. */
 export const LINHA_DO_CANION = CANION.map(([x, z, r]) => [X(x), Z(z), r]);
 /** Quedas d'água: pé (x, z), de que altura cai, largura e para onde a água vem (dx, dz). */

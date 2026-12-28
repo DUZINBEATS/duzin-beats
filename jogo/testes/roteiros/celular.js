@@ -5,13 +5,13 @@ estado.missoes['pao-da-mae'] = { vezes: 1 };
 for (const id of ['mae', 'cida', 'zeca', 'ruan']) estado.celular.vistos['gente-' + id] = 1;
 document.getElementById('joga').click();
 await espera(500);
-const q = (i) => document.getElementById(i),
-  C = jogo.celular,
-  meio = (e) => {
-    const b = e.getBoundingClientRect();
-    return [b.left + b.width / 2, b.top + b.height / 2];
-  },
-  acha = (t, s = 'button') => [...q('cel-tela').querySelectorAll(s)].find((e) => e.textContent.includes(t));
+const q = (i) => document.getElementById(i);
+const C = jogo.celular;
+const meio = (e) => {
+  const b = e.getBoundingClientRect();
+  return [b.left + b.width / 2, b.top + b.height / 2];
+};
+const acha = (t, s = 'button') => [...q('cel-tela').querySelectorAll(s)].find((e) => e.textContent.includes(t));
 J.poe(...W(-14, 26), 1.571);
 jogo.camera.corta(1.571);
 robo.roda(0.8);
@@ -23,8 +23,8 @@ await retrato('inicio');
 confere(
   'os aplicativos cabem na tela',
   [...q('cel-tela').querySelectorAll('.app')].every((e) => {
-    const a = e.getBoundingClientRect(),
-      b = q('cel-tela').getBoundingClientRect();
+    const a = e.getBoundingClientRect();
+    const b = q('cel-tela').getBoundingClientRect();
     return a.left >= b.left && a.right <= b.right;
   }),
 );

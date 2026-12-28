@@ -9,10 +9,10 @@ import { TIPOS, tipoDe } from '../missoes/tipos.js';
 import { ICONE, QUAL } from './minimapa.js';
 import { $, cria, mostra } from './hud.js';
 
-const { PI, abs, min, max, round, hypot } = Math,
-  LARG = MUNDO.x1 - MUNDO.x0,
-  ALT = MUNDO.z1 - MUNDO.z0,
-  FIM = BEIRA_MAR; // FIM = linha da água
+const { PI, abs, min, max, round, hypot } = Math;
+const LARG = MUNDO.x1 - MUNDO.x0;
+const ALT = MUNDO.z1 - MUNDO.z0;
+const FIM = BEIRA_MAR; // FIM = linha da água
 const GRUPOS = {
   ...Object.fromEntries(Object.entries(TIPOS).map(([id, t]) => [id, { nome: t.curto, cor: t.cor }])),
   lugares: { nome: 'Lugares', cor: '#8a9099' },
@@ -69,24 +69,24 @@ export class Mapao {
     this._liga();
   }
   _liga() {
-    const t = this.tela,
-      D = this.dedos;
-    let anda = 0,
-      quando = 0,
-      dist = 0;
+    const t = this.tela;
+    const D = this.dedos;
+    let anda = 0;
+    let quando = 0;
+    let dist = 0;
     const meio = () => {
-        let x = 0,
-          y = 0;
-        for (const p of D.values()) {
-          x += p.x;
-          y += p.y;
-        }
-        return [x / D.size, y / D.size];
-      },
-      abre2 = () => {
-        const [a, b] = [...D.values()];
-        return hypot(a.x - b.x, a.y - b.y);
-      };
+      let x = 0;
+      let y = 0;
+      for (const p of D.values()) {
+        x += p.x;
+        y += p.y;
+      }
+      return [x / D.size, y / D.size];
+    };
+    const abre2 = () => {
+      const [a, b] = [...D.values()];
+      return hypot(a.x - b.x, a.y - b.y);
+    };
     t.addEventListener('pointerdown', (e) => {
       t.setPointerCapture(e.pointerId);
       D.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -157,8 +157,8 @@ export class Mapao {
   }
 
   abre(ponto) {
-    const J = this.jogo,
-      j = J.jogador;
+    const J = this.jogo;
+    const j = J.jogador;
     if (this.aberto || J.estadoJogo !== 'jogo' || J.dialogo.aberto || J.cartaoAberto || J.semTela || j.caidoPor > 0)
       return false;
     J.celular?.fecha();
@@ -189,9 +189,9 @@ export class Mapao {
     this.jogo.tRota = 0;
   }
   zoom(f, px = this.larg / 2, py = this.alto / 2) {
-    const k = limita(this.k * f, max(this.larg / LARG, this.alto / (FIM + 40 - MUNDO.z0)) * 0.9, 7),
-      a = this.x + (px - this.larg / 2) / this.k,
-      b = this.z + (py - this.alto / 2) / this.k;
+    const k = limita(this.k * f, max(this.larg / LARG, this.alto / (FIM + 40 - MUNDO.z0)) * 0.9, 7);
+    const a = this.x + (px - this.larg / 2) / this.k;
+    const b = this.z + (py - this.alto / 2) / this.k;
     this.k = k;
     this.x = a - (px - this.larg / 2) / k;
     this.z = b - (py - this.alto / 2) / k;
@@ -208,8 +208,8 @@ export class Mapao {
 
   // ---------------------------------------------------------------- o que tem no mapa
   _junta() {
-    const J = this.jogo,
-      l = (this.pinos = []);
+    const J = this.jogo;
+    const l = (this.pinos = []);
     for (const id in LOCAIS) {
       const p = LOCAIS[id];
       l.push({
@@ -302,8 +302,8 @@ export class Mapao {
     return !this.some.has(p.grupo) && (p.grupo !== 'lojas' || this.k > 1.25);
   }
   _rota() {
-    const D = estado.celular.destino,
-      j = this.jogo.jogador;
+    const D = estado.celular.destino;
+    const j = this.jogo.jogador;
     this.pontos = null;
     if (D) {
       const r = rota(j.x, j.z, D.x, D.z);
@@ -322,12 +322,12 @@ export class Mapao {
     this.pede();
   }
   _toca(px, py) {
-    let m = null,
-      md = 30;
+    let m = null;
+    let md = 30;
     for (const p of this.pinos) {
       if (!this._ve(p)) continue;
-      const [x, y] = this._tela(p),
-        d = hypot(x - px, y - py) - (p.missoes ? 7 : 0);
+      const [x, y] = this._tela(p);
+      const d = hypot(x - px, y - py) - (p.missoes ? 7 : 0);
       if (d < md) {
         md = d;
         m = p;
@@ -339,8 +339,8 @@ export class Mapao {
       this._cartao();
       return this.pede();
     }
-    const x = this.x + (px - this.larg / 2) / this.k,
-      z = this.z + (py - this.alto / 2) / this.k;
+    const x = this.x + (px - this.larg / 2) / this.k;
+    const z = this.z + (py - this.alto / 2) / this.k;
     if (x < MUNDO.x0 || x > MUNDO.x1 || z < MUNDO.z0 || z > FIM + 6) return;
     som.clique();
     this.sel = null;
@@ -358,15 +358,15 @@ export class Mapao {
           this.jogo.teste.vai({ nome: p.nome ?? 'Ponto marcado', x: p.x, z: p.z });
         },
       }); // só no modo teste
-    const c = $('mapao-cartao'),
-      D = estado.celular.destino,
-      s = this.sel,
-      j = this.jogo.jogador,
-      v = j.veiculo,
-      tempo = (d) => {
-        const t = d / (v?.motorizado ? 11 : v ? 5.2 : 3.6);
-        return `${metros(d)}, ${t < 50 ? 'menos de 1' : round(t / 60)} min ${v?.motorizado ? 'dirigindo' : v ? 'pedalando' : 'a pé'}`;
-      };
+    const c = $('mapao-cartao');
+    const D = estado.celular.destino;
+    const s = this.sel;
+    const j = this.jogo.jogador;
+    const v = j.veiculo;
+    const tempo = (d) => {
+      const t = d / (v?.motorizado ? 11 : v ? 5.2 : 3.6);
+      return `${metros(d)}, ${t < 50 ? 'menos de 1' : round(t / 60)} min ${v?.motorizado ? 'dirigindo' : v ? 'pedalando' : 'a pé'}`;
+    };
     if (!s && !D) {
       c.replaceChildren(
         cria('p.dica', 'Toque num desenho para ver o que é. Toque em qualquer rua para marcar no GPS.'),
@@ -388,14 +388,14 @@ export class Mapao {
       );
       return;
     }
-    const ali = D && dist2d(D.x, D.z, s.x, s.z) < 1,
-      d = rota(j.x, j.z, s.x, s.z).metros,
-      ir = cria(ali ? 'button.fraco' : 'button.forte', ali ? 'Tirar do GPS' : 'Marcar no GPS', {
-        onclick: () => {
-          som.clique();
-          this.marca(s);
-        },
-      });
+    const ali = D && dist2d(D.x, D.z, s.x, s.z) < 1;
+    const d = rota(j.x, j.z, s.x, s.z).metros;
+    const ir = cria(ali ? 'button.fraco' : 'button.forte', ali ? 'Tirar do GPS' : 'Marcar no GPS', {
+      onclick: () => {
+        som.clique();
+        this.marca(s);
+      },
+    });
     const quem = s.quem && this.jogo.hud.nome(s.quem);
     if (!s.missoes) {
       const tem = this.jogo.lojas.noMapa(s.x, s.z);
@@ -411,12 +411,12 @@ export class Mapao {
     }
     c.replaceChildren(
       ...s.missoes.slice(0, 4).map((m) => {
-        const t = TIPOS[tipoDe(m)],
-          q = cria('div.uma', [
-            cria('small', t.nome + (m.paga ? ' · ' + valor(m.paga) : '')),
-            cria('b', m.titulo),
-            m.convite && cria('p', m.convite),
-          ]);
+        const t = TIPOS[tipoDe(m)];
+        const q = cria('div.uma', [
+          cria('small', t.nome + (m.paga ? ' · ' + valor(m.paga) : '')),
+          cria('b', m.titulo),
+          m.convite && cria('p', m.convite),
+        ]);
         q.firstChild.style.color = t.cor;
         return q;
       }),
@@ -431,11 +431,11 @@ export class Mapao {
     return [(p.x - this.x) * this.k + this.larg / 2, (p.z - this.z) * this.k + this.alto / 2];
   }
   desenha() {
-    const g = this.g,
-      w = this.larg,
-      h = this.alto,
-      q = min(devicePixelRatio || 1, 2),
-      k = this.k;
+    const g = this.g;
+    const w = this.larg;
+    const h = this.alto;
+    const q = min(devicePixelRatio || 1, 2);
+    const k = this.k;
     if (this.tela.width !== round(w * q) || this.tela.height !== round(h * q)) {
       this.tela.width = round(w * q);
       this.tela.height = round(h * q);
@@ -506,8 +506,8 @@ export class Mapao {
       g.fill();
       g.stroke();
     }
-    const j = this.jogo.jogador,
-      [x, y] = this._tela(j);
+    const j = this.jogo.jogador;
+    const [x, y] = this._tela(j);
     g.save();
     g.translate(x, y);
     g.fillStyle = 'rgba(255,255,255,.22)';
@@ -529,8 +529,8 @@ export class Mapao {
     g.restore();
   }
   _pino(g, p, aceso) {
-    const [x, y] = this._tela(p),
-      t = p.tam * (p.missoes ? 1 : limita(0.72 + this.k * 0.12, 0.8, 1.25));
+    const [x, y] = this._tela(p);
+    const t = p.tam * (p.missoes ? 1 : limita(0.72 + this.k * 0.12, 0.8, 1.25));
     if (x < -20 || y < -20 || x > this.larg + 20 || y > this.alto + 20) return;
     g.save();
     g.translate(x, y);
@@ -572,9 +572,9 @@ export class Mapao {
       !(p === this.sel || (this.k > 3.2 && p.grupo !== 'meu') || (this.k > 2.1 && p.grupo === 'lugares'))
     )
       return;
-    const [x, y0] = this._tela(p),
-      y = y0 + p.tam * limita(0.72 + this.k * 0.12, 0.8, 1.25) + 9,
-      m = p.nome.length * 2.9 + 4;
+    const [x, y0] = this._tela(p);
+    const y = y0 + p.tam * limita(0.72 + this.k * 0.12, 0.8, 1.25) + 9;
+    const m = p.nome.length * 2.9 + 4;
     if (x < -60 || x > this.larg + 60 || y < 0 || y > this.alto + 20) return;
     if (this.ditos.some((d) => abs(d[0] - x) < d[2] + m && abs(d[1] - y) < 13)) return;
     this.ditos.push([x, y, m]);
@@ -600,8 +600,8 @@ export class Mapao {
       for (const r of RUAS)
         for (const m of r.x !== undefined ? [0, 1] : [1, 3, 5, 7, 9]) {
           const p =
-              r.x !== undefined ? { x: r.x, z: (ZS[m].c + ZS[m + 1].c) / 2 } : { x: (XS[m] + XS[m + 1]) / 2, z: r.z },
-            [x, y] = this._tela(p);
+            r.x !== undefined ? { x: r.x, z: (ZS[m].c + ZS[m + 1].c) / 2 } : { x: (XS[m] + XS[m + 1]) / 2, z: r.z };
+          const [x, y] = this._tela(p);
           if (x > -60 && y > -60 && x < w + 60 && y < h + 60)
             this._texto(
               g,

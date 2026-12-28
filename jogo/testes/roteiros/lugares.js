@@ -4,18 +4,18 @@ estado.missoes['pao-da-mae'] = 1;
 document.getElementById('joga').click();
 await espera(300);
 robo.roda(0.3);
-const { solido, livre, altura, pisoSolido, LOCAIS, ENTREGAS } = mundo,
-  dentro = [],
-  preso = [];
+const { solido, livre, altura, pisoSolido, LOCAIS, ENTREGAS } = mundo;
+const dentro = [];
+const preso = [];
 let n = 0;
 const ve = (nome, x, z, _r = 0.3, alcance = 1.3) => {
   n++;
-  const y = Math.max(altura(x, z), pisoSolido(x, z, altura(x, z) + 0.3)),
-    s = [0.4, 1.0, 1.6].some((h) => solido(x, y + h, z));
+  const y = Math.max(altura(x, z), pisoSolido(x, z, altura(x, z) + 0.3));
+  const s = [0.4, 1.0, 1.6].some((h) => solido(x, y + h, z));
   let perto = 0;
   for (let a = 0; a < 16; a++) {
-    const px = x + Math.sin((a * Math.PI) / 8) * alcance,
-      pz = z + Math.cos((a * Math.PI) / 8) * alcance;
+    const px = x + Math.sin((a * Math.PI) / 8) * alcance;
+    const pz = z + Math.cos((a * Math.PI) / 8) * alcance;
     if (livre(px, pz, 0.3, altura(px, pz))) perto++;
   }
   if (s) dentro.push(`${nome} ${x},${z}`);

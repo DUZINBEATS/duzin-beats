@@ -6,14 +6,14 @@ import { poeCaixa } from './colisao.js';
 import { GRAFO, ZS, FAIXAS, ESQUINA } from './mapa.js';
 import { MEIA, paraX, paraZ } from './medida.js';
 
-export const VERMELHO = 0,
-  AMARELO = 1,
-  VERDE = 2,
-  PISCA = 3;
-const TV = 12.5,
-  TA = 2.6,
-  TR = 1.6,
-  MEIO = TV + TA + TR;
+export const VERMELHO = 0;
+export const AMARELO = 1;
+export const VERDE = 2;
+export const PISCA = 3;
+const TV = 12.5;
+const TA = 2.6;
+const TR = 1.6;
+const MEIO = TV + TA + TR;
 /** Quanto dura a volta completa. */ export const CICLO = MEIO * 2;
 /** Cruzamentos com sinal. olho = tem câmera de fiscalização. */
 export const SINAIS = [
@@ -29,9 +29,9 @@ export const SINAIS = [
   [215, 90, 1],
 ].map(([px, pz, olho], k) => {
   // na medida da planta
-  const x = paraX(px, 20),
-    z = paraZ(pz),
-    s = ZS.find((q) => q.c === z);
+  const x = paraX(px, 20);
+  const z = paraZ(pz);
+  const s = ZS.find((q) => q.c === z);
   return {
     k,
     x,
@@ -67,18 +67,18 @@ export function podeAtravessar(k, carrosEmX, t, hora) {
 }
 
 // ---------------------------------------------------------------- postes, faixa de parada e lâmpadas
-const LENTES = [],
-  PRETO = '#1a1b1e',
-  FERRO = '#6c7177',
-  BR = '#e9e6de';
+const LENTES = [];
+const PRETO = '#1a1b1e';
+const FERRO = '#6c7177';
+const BR = '#e9e6de';
 const lente = (k, emX, tipo, x, y, z, yaw, r) => LENTES.push({ k, emX, tipo, x, y, z, yaw, r }); // tipo: 0 vermelho, 1 amarelo, 2 verde, 5 pare e 7 siga do pedestre
 
 /** Caixa preta com três lentes viradas para quem vem. ux,uz = para onde a caixa olha. */
 function foco(m, k, emX, x, y, z, ux, uz, anteparo) {
-  const L = uz !== 0,
-    D = m.det,
-    w = 0.36,
-    h = 1.08;
+  const L = uz !== 0;
+  const D = m.det;
+  const w = 0.36;
+  const h = 1.08;
   m.bloco(x, y, z, L ? w : 0.22, h, L ? 0.22 : w, PRETO);
   if (anteparo) m.bloco(x - ux * 0.09, y, z - uz * 0.09, L ? 0.62 : 0.03, 1.34, L ? 0.03 : 0.62, '#101113');
   for (let i = 0; i < 3; i++) {
@@ -105,22 +105,22 @@ export function poeSinais() {
       [0, -1],
     ]) {
       // quem anda em (dx,dz) tem a direita em (-dz, dx): o poste fica do outro lado do cruzamento, à direita
-      const rx = -dz,
-        rz = dx,
-        emX = dx !== 0,
-        meia = emX ? s.m : MEIA.rua,
-        cruza = emX ? MEIA.rua : s.m,
-        F = FAIXAS(meia).meio,
-        px = s.x + dx * (cruza + 0.8) + rx * (meia + 0.8),
-        pz = s.z + dz * (cruza + 0.8) + rz * (meia + 0.8),
-        m = em(px, pz),
-        braco = meia + 0.8 - F[0] + 0.25,
-        topo = Y + 5.75;
+      const rx = -dz;
+      const rz = dx;
+      const emX = dx !== 0;
+      const meia = emX ? s.m : MEIA.rua;
+      const cruza = emX ? MEIA.rua : s.m;
+      const F = FAIXAS(meia).meio;
+      const px = s.x + dx * (cruza + 0.8) + rx * (meia + 0.8);
+      const pz = s.z + dz * (cruza + 0.8) + rz * (meia + 0.8);
+      const m = em(px, pz);
+      const braco = meia + 0.8 - F[0] + 0.25;
+      const topo = Y + 5.75;
       m.cil(px, Y, pz, 0.1, 0.075, 5.75, 8, FERRO);
       m.cil(px, Y, pz, 0.17, 0.15, 0.3, 8, '#55595e');
       poeCaixa(px - 0.11, px + 0.11, pz - 0.11, pz + 0.11, topo).fina = true;
-      const ax = px - rx * braco,
-        az = pz - rz * braco;
+      const ax = px - rx * braco;
+      const az = pz - rz * braco;
       m.bloco((px + ax) / 2, topo - 0.06, (pz + az) / 2, emX ? 0.09 : braco, 0.09, emX ? braco : 0.09, FERRO);
       m.det.bloco(px - rx * 0.5, topo - 0.45, pz - rz * 0.5, emX ? 0.05 : 0.9, 0.05, emX ? 0.9 : 0.05, FERRO);
       // uma caixa em cima de cada faixa, e outra baixa no mastro
@@ -147,56 +147,56 @@ export function poeSinais() {
           );
       }
       // linha de parada, antes da faixa de pedestre
-      const b = ESQUINA(cruza).linha,
-        l0 = emX && s.canteiro ? s.canteiro : 0.2,
-        l1 = meia - 0.45;
+      const b = ESQUINA(cruza).linha;
+      const l0 = emX && s.canteiro ? s.canteiro : 0.2;
+      const l1 = meia - 0.45;
       if (emX) {
-        const a = s.x - dx * b,
-          c = s.x - dx * (b + 0.4),
-          e = s.z + rz * l0,
-          f = s.z + rz * l1;
+        const a = s.x - dx * b;
+        const c = s.x - dx * (b + 0.4);
+        const e = s.z + rz * l0;
+        const f = s.z + rz * l1;
         faixa(Math.min(a, c), Math.max(a, c), Math.min(e, f), Math.max(e, f), BR, 0.03);
       } else {
-        const a = s.z - dz * b,
-          c = s.z - dz * (b + 0.4),
-          e = s.x + rx * l0,
-          f = s.x + rx * l1;
+        const a = s.z - dz * b;
+        const c = s.z - dz * (b + 0.4);
+        const e = s.x + rx * l0;
+        const f = s.x + rx * l1;
         faixa(Math.min(e, f), Math.max(e, f), Math.min(a, c), Math.max(a, c), BR, 0.03);
       }
     }
 }
 
 const ACESA = {
-    0: [5.2, 0.3, 0.12],
-    1: [4.6, 2.5, 0.16],
-    2: [0.2, 3.7, 1.9],
-    5: [4.2, 0.34, 0.16],
-    7: [0.3, 3.4, 1.6],
-  },
-  APAGADA = {
-    0: [0.085, 0.018, 0.016],
-    1: [0.085, 0.055, 0.014],
-    2: [0.014, 0.065, 0.045],
-    5: [0.06, 0.014, 0.012],
-    7: [0.012, 0.05, 0.03],
-  };
+  0: [5.2, 0.3, 0.12],
+  1: [4.6, 2.5, 0.16],
+  2: [0.2, 3.7, 1.9],
+  5: [4.2, 0.34, 0.16],
+  7: [0.3, 3.4, 1.6],
+};
+const APAGADA = {
+  0: [0.085, 0.018, 0.016],
+  1: [0.085, 0.055, 0.014],
+  2: [0.014, 0.065, 0.045],
+  5: [0.06, 0.014, 0.012],
+  7: [0.012, 0.05, 0.03],
+};
 const BRILHO = { 0: '#ff2a18', 1: '#ffb21a', 2: '#22f0a0', 5: '#ff3a26', 7: '#3cf0a4' };
 
 /** As lâmpadas acendem e apagam; os postes já foram para a malha da rua. */
 export class Sinais {
   constructor(cena) {
     Object.assign(this, { SINAIS, CICLO, corDoSinal, haQuanto, podeAtravessar });
-    const g = new THREE.CircleGeometry(1, 12),
-      m = new THREE.MeshBasicMaterial(); // de longe a lente cresce um pouco, senão some
+    const g = new THREE.CircleGeometry(1, 12);
+    const m = new THREE.MeshBasicMaterial(); // de longe a lente cresce um pouco, senão some
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace(
         '#include <project_vertex>',
         'vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0., 0., 0., 1.); float longe = clamp((-mvPosition.z - 22.) * .012, 0., 1.4); mvPosition = modelViewMatrix * instanceMatrix * vec4(position * (1. + longe), 1.); gl_Position = projectionMatrix * mvPosition;',
       );
     };
-    const o = (this.o = new THREE.InstancedMesh(g, m, LENTES.length)),
-      M = new THREE.Matrix4(),
-      S = new THREE.Matrix4();
+    const o = (this.o = new THREE.InstancedMesh(g, m, LENTES.length));
+    const M = new THREE.Matrix4();
+    const S = new THREE.Matrix4();
     this.cor = new THREE.Color();
     this.aceso = new Int8Array(LENTES.length).fill(-1);
     LENTES.forEach((l, i) => {
@@ -215,8 +215,8 @@ export class Sinais {
     const c = corDoSinal(l.k, l.emX, t, hora);
     if (c === PISCA) return l.tipo === 1 && t % 1 < 0.55;
     if (l.tipo < 3) return c === l.tipo;
-    const u = haQuanto(l.k, l.emX, t),
-      pode = u > TR * 0.7;
+    const u = haQuanto(l.k, l.emX, t);
+    const pode = u > TR * 0.7;
     if (l.tipo === 5) return !pode || u > TR + 12;
     return pode && (u < TR + 3.6 || (u < TR + 12 && t % 0.7 < 0.4)); // o boneco verde pisca quando está acabando
   }
@@ -227,8 +227,8 @@ export class Sinais {
     this.tempo = 0.1;
     let mudou = false;
     for (let i = 0; i < LENTES.length; i++) {
-      const l = LENTES[i],
-        a = this._acesa(l, t, hora) ? 1 : 0;
+      const l = LENTES[i];
+      const a = this._acesa(l, t, hora) ? 1 : 0;
       if (a === this.aceso[i]) continue;
       this.aceso[i] = a;
       const c = (a ? ACESA : APAGADA)[l.tipo];
@@ -244,8 +244,8 @@ export class Sinais {
     for (let i = 0; i < LENTES.length; i++) {
       const l = LENTES[i];
       if (!this.aceso[i] || l.tipo > 3) continue;
-      const dx = l.x - j.x,
-        dz = l.z - j.z;
+      const dx = l.x - j.x;
+      const dz = l.z - j.z;
       if (dx * dx + dz * dz < 13000)
         cl.poe(l.x + Math.sin(l.yaw) * 0.05, l.y, l.z + Math.cos(l.yaw) * 0.05, 0.42, BRILHO[l.tipo], 0.75);
     }

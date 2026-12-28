@@ -44,28 +44,28 @@ export function casa(
   { laterais = [], andares = r.chance(0.45) ? 2 : 1, tinta = r.item(TINTAS), recado, fina = false } = {},
 ) {
   poeCaixa(x0, x1, z0, z1, 3.2 * andares + Y + 1);
-  const m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    recuo = !fina && andares === 1 && r.chance(0.5) ? 2.3 : 0,
-    muro = new Fachada(m, x0, x1, z0, z1, dir, Y);
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const recuo = !fina && andares === 1 && r.chance(0.5) ? 2.3 : 0;
+  const muro = new Fachada(m, x0, x1, z0, z1, dir, Y);
   if (recuo) {
     if (dir === 's') z1 -= recuo;
     if (dir === 'n') z0 += recuo;
     if (dir === 'l') x1 -= recuo;
     if (dir === 'o') x0 += recuo;
   }
-  const h = 3.0 * andares,
-    f = new Fachada(m, x0, x1, z0, z1, dir, Y),
-    L = f.larg / 2,
-    barra = escurece(tinta, 0.55),
-    lado = r.chance(0.5) ? 1 : -1;
+  const h = 3.0 * andares;
+  const f = new Fachada(m, x0, x1, z0, z1, dir, Y);
+  const L = f.larg / 2;
+  const barra = escurece(tinta, 0.55);
+  const lado = r.chance(0.5) ? 1 : -1;
   m.caixa(x0, Y, z0, x1, Y + h, z1, tinta, { ao: 0.8 });
   f.quad(-L, L, 0, 0.55, 0.02, barra);
   tralha(f, L);
   if (recuo) {
-    const w = muro.larg / 2,
-      mc = r.item(['#f2e8d5', tinta, '#d9cdb8']),
-      g = lado * (w - 1.7),
-      pt = r.item([FERRO, '#7b3f2f', '#2f6b57']);
+    const w = muro.larg / 2;
+    const mc = r.item(['#f2e8d5', tinta, '#d9cdb8']);
+    const g = lado * (w - 1.7);
+    const pt = r.item([FERRO, '#7b3f2f', '#2f6b57']);
     muro.caixa(-w, g - 1.3, 0, 1.55, -0.18, 0, mc);
     muro.caixa(g + 1.3, w, 0, 1.55, -0.18, 0, mc);
     for (const [a, b] of [
@@ -107,15 +107,15 @@ export function casa(
   }
   if (recado) K.placas.naFachada(f, recado, -lado * L * 0.35 - 0.7, -lado * L * 0.35 + 0.7, 0.32, 0.92, 0.09);
   for (const d of laterais) {
-    const s = new Fachada(m, x0, x1, z0, z1, d, Y),
-      w = s.larg / 2;
+    const s = new Fachada(m, x0, x1, z0, z1, d, Y);
+    const w = s.larg / 2;
     s.quad(-w, w, 0, 0.55, 0.02, barra);
     for (let a = 0; a < andares; a++)
       for (const u of [-w * 0.5, w * 0.4]) s.janela(u, 1.05 + a * 3, 1.1, 1.05, { grade: a === 0 });
   }
   if (r.chance(0.62)) {
-    const e = 0.35,
-      s = dir === 's' || dir === 'n';
+    const e = 0.35;
+    const s = dir === 's' || dir === 'n';
     m.telhado(
       s ? x0 - 0.05 : x0 - e,
       s ? x1 + 0.05 : x1 + e,
@@ -166,30 +166,30 @@ export function loja(
     tipo = 'mercado',
   },
 ) {
-  const m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    h = 3.7 + 2.9 * (andares - 1),
-    f = new Fachada(m, x0, x1, z0, z1, dir, Y),
-    L = f.larg / 2,
-    n = L > 5 ? 2 : 1,
-    W = Math.min(L - 0.2, 4.6);
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const h = 3.7 + 2.9 * (andares - 1);
+  const f = new Fachada(m, x0, x1, z0, z1, dir, Y);
+  const L = f.larg / 2;
+  const n = L > 5 ? 2 : 1;
+  const W = Math.min(L - 0.2, 4.6);
   const topo = 3.3 + 3 * (andares - 1) + 1;
   if (chique) {
     poeCaixa(x0, x1, z0, z1, topo);
     m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.82 });
     for (let k = 0; k < n; k++) {
-      const a = -L + 0.4 + ((2 * L - 0.8) * k) / n + 0.12,
-        b = -L + 0.4 + ((2 * L - 0.8) * (k + 1)) / n - 0.12;
+      const a = -L + 0.4 + ((2 * L - 0.8) * k) / n + 0.12;
+      const b = -L + 0.4 + ((2 * L - 0.8) * (k + 1)) / n - 0.12;
       vitrine(f, a, b, 2.5);
     }
     balcaoDaLoja(f, tipo, nome, 0, 1.2, 0.45);
   } else {
     // térreo aberto: paredes sem a frente de baixo, fundo sólido e o andar de cima apoiado no teto da loja
-    const a = -L + 0.45,
-      V = 2.55,
-      F = (d) => (d === dir ? f : new Fachada(m, x0, x1, z0, z1, d, Y));
+    const a = -L + 0.45;
+    const V = 2.55;
+    const F = (d) => (d === dir ? f : new Fachada(m, x0, x1, z0, z1, d, Y));
     for (const d of ['s', 'n', 'l', 'o']) {
-      const g = F(d),
-        w = g.larg / 2;
+      const g = F(d);
+      const w = g.larg / 2;
       g.quad(-w, w, d === dir ? V : 0, h, 0, parede, d === dir ? 0.92 : 0.82, 1);
     }
     m.quad([x0, Y + h, z1], [x1, Y + h, z1], [x1, Y + h, z0], [x0, Y + h, z0], parede);
@@ -218,8 +218,8 @@ export function loja(
   }
   if (toldo) f.toldo(-L + 0.2, L - 0.2, 2.8, 1.5, toldo[0], toldo[1]);
   for (let a = 1; a < andares; a++) {
-    const v = 4.75 + (a - 1) * 2.9,
-      q = Math.max(2, Math.round(L / 1.9));
+    const v = 4.75 + (a - 1) * 2.9;
+    const q = Math.max(2, Math.round(L / 1.9));
     for (let k = 0; k < q; k++) {
       const u = -L + (2 * L * (k + 0.5)) / q;
       f.janela(u, v, 1.2, 1.15);
@@ -227,8 +227,8 @@ export function loja(
     }
   }
   for (const d of laterais) {
-    const s = new Fachada(m, x0, x1, z0, z1, d, Y),
-      w = s.larg / 2;
+    const s = new Fachada(m, x0, x1, z0, z1, d, Y);
+    const w = s.larg / 2;
     for (let a = 1; a < andares; a++) for (const u of [-w * 0.5, w * 0.45]) s.janela(u, 4.75 + (a - 1) * 2.9, 1.1, 1.1);
     s.quad(-w, w, 0, 0.9, 0.02, escurece(parede, 0.55));
   }
@@ -253,9 +253,9 @@ export function predio(
 ) {
   const h = pe + 2.9 * (andares - 1);
   poeCaixa(x0, x1, z0, z1, h + 2);
-  const m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    f = new Fachada(m, x0, x1, z0, z1, dir, Y),
-    L = f.larg / 2;
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const f = new Fachada(m, x0, x1, z0, z1, dir, Y);
+  const L = f.larg / 2;
   m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.85 });
   f.quad(-L, L, 0, 1.1, 0.02, viva);
   f.porta(0, 1.8, 2.3, '#35505f');
@@ -269,8 +269,8 @@ export function predio(
   const q = Math.max(2, Math.round((2 * L) / 3.3));
   for (let a = 1; a < andares; a++)
     for (let k = 0; k < q; k++) {
-      const u = -L + (2 * L * (k + 0.5)) / q,
-        v = pe + (a - 1) * 2.9;
+      const u = -L + (2 * L * (k + 0.5)) / q;
+      const v = pe + (a - 1) * 2.9;
       if (k % 2 === 0) {
         f.quad(u - 0.95, u + 0.95, v + 0.05, v + 2.2, 0.05, VIDRO, 0.8, 1.25);
         f.quad(u - 0.03, u + 0.03, v + 0.05, v + 2.2, 0.07, '#ece4d4', 1, 1, f.d);
@@ -287,8 +287,8 @@ export function predio(
     }
   for (const d of ['s', 'n', 'l', 'o'])
     if (d !== dir) {
-      const s = new Fachada(m, x0, x1, z0, z1, d, Y),
-        w = s.larg / 2;
+      const s = new Fachada(m, x0, x1, z0, z1, d, Y);
+      const w = s.larg / 2;
       for (let a = laterais.includes(d) ? 0 : 1; a < andares; a++)
         for (const u of [-w * 0.5, w * 0.5]) {
           s.quad(u - 0.5, u + 0.5, 1.2 + a * 2.9, 2.3 + a * 2.9, 0.04, VIDRO, 0.8, 1.25);
@@ -301,12 +301,12 @@ export function predio(
 
 /** Torre de rico: lâmina de vidro e varanda, térreo recuado, cobertura. */
 export function torre(x0, x1, z0, z1, dir, { andares = 13, parede = '#f4f1ea', viva = '#8b8f92', nome } = {}) {
-  const pe = 4.6,
-    h = pe + 3 * (andares - 1);
+  const pe = 4.6;
+  const h = pe + 3 * (andares - 1);
   poeCaixa(x0, x1, z0, z1, h + 3);
-  const m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    f = new Fachada(m, x0, x1, z0, z1, dir, Y),
-    L = f.larg / 2;
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const f = new Fachada(m, x0, x1, z0, z1, dir, Y);
+  const L = f.larg / 2;
   m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.9 });
   vitrine(f, -L + 0.8, -1.8, 3.4, '#ffe2b0');
   vitrine(f, 1.8, L - 0.8, 3.4, '#ffe2b0');
@@ -319,15 +319,15 @@ export function torre(x0, x1, z0, z1, dir, { andares = 13, parede = '#f4f1ea', v
     luz(q[0], q[1], q[2], '#ffe9c8', 10, 1, 0.3);
   }
   for (const d of ['s', 'n', 'l', 'o']) {
-    const s = new Fachada(m, x0, x1, z0, z1, d, Y),
-      w = s.larg / 2,
-      frente = d === dir || (dir === 's' ? d === 'n' : d === 's'),
-      n = Math.max(2, Math.round((2 * w) / 3.6));
+    const s = new Fachada(m, x0, x1, z0, z1, d, Y);
+    const w = s.larg / 2;
+    const frente = d === dir || (dir === 's' ? d === 'n' : d === 's');
+    const n = Math.max(2, Math.round((2 * w) / 3.6));
     for (let a = 1; a < andares; a++)
       for (let k = 0; k < n; k++) {
-        const u = -w + (2 * w * (k + 0.5)) / n,
-          v = pe + (a - 1) * 3,
-          g = (2 * w) / n / 2 - 0.18;
+        const u = -w + (2 * w * (k + 0.5)) / n;
+        const v = pe + (a - 1) * 3;
+        const g = (2 * w) / n / 2 - 0.18;
         s.quad(u - g, u + g, v + 0.35, v + 2.6, 0.04, VIDRO, 0.8, 1.3);
         if (frente && k % 2 === (n > 3 ? 1 : 0)) {
           s.caixa(u - g, u + g, v + 0.1, v + 0.24, 0, 1.5, parede);
@@ -351,18 +351,18 @@ export function sobrado(
   { laterais = [], parede = r.item(CHIQUES), viva = r.item(['#7a573a', '#8b8f92', '#c9b897', '#a0713f']) } = {},
 ) {
   poeCaixa(x0, x1, z0, z1, 7.6);
-  const g = new Fachada(em((x0 + x1) / 2, (z0 + z1) / 2), x0, x1, z0, z1, dir, Y),
-    m = g.m,
-    W = g.larg / 2,
-    rec = 3;
+  const g = new Fachada(em((x0 + x1) / 2, (z0 + z1) / 2), x0, x1, z0, z1, dir, Y);
+  const m = g.m;
+  const W = g.larg / 2;
+  const rec = 3;
   if (dir === 's') z1 -= rec;
   if (dir === 'n') z0 += rec;
   if (dir === 'l') x1 -= rec;
   if (dir === 'o') x0 += rec;
-  const f = new Fachada(m, x0, x1, z0, z1, dir, Y),
-    L = f.larg / 2,
-    s = r.chance(0.5) ? 1 : -1,
-    h = 6.4;
+  const f = new Fachada(m, x0, x1, z0, z1, dir, Y);
+  const L = f.larg / 2;
+  const s = r.chance(0.5) ? 1 : -1;
+  const h = 6.4;
   m.caixa(x0, Y, z0, x1, Y + h, z1, parede, { ao: 0.88 });
   mureta(m, x0, x1, z0, z1, Y + h, 0.7, parede);
   f.quad(s * L * 0.1, s * (L - 0.4), 0, 2.4, 0.05, '#b9bcc0', 0.8, 1.05);
@@ -385,8 +385,8 @@ export function sobrado(
     luz(q[0], q[1], q[2], '#ffe0b0', 7, 0.9, 0.3);
   }
   for (const d of laterais) {
-    const t = new Fachada(m, x0, x1, z0, z1, d, Y),
-      w = t.larg / 2;
+    const t = new Fachada(m, x0, x1, z0, z1, d, Y);
+    const w = t.larg / 2;
     for (const v of [1, 4])
       for (const u of [-w * 0.45, w * 0.45]) t.quad(u - 0.7, u + 0.7, v, v + 1.4, 0.04, VIDRO, 0.8, 1.3);
   }
@@ -394,43 +394,43 @@ export function sobrado(
 
 /** Mansão do condomínio. op.venda = placa no gramado; op.estilo 0..2 muda o jeito da casa. */
 export function mansao(l, { venda = false, estilo = 0 } = {}) {
-  const { x0, x1, z0, z1, dir } = l,
-    sul = dir === 's',
-    cx = (x0 + x1) / 2,
-    m = em(cx, (z0 + z1) / 2),
-    W = x1 - x0,
-    k = sul ? 1 : -1,
-    fr = sul ? z1 : z0;
-  const Zp = (d) => fr - k * d,
-    zz = (a, b) => [Math.min(Zp(a), Zp(b)), Math.max(Zp(a), Zp(b))]; // d = metros para dentro do lote
-  const claro = ['#f7efe0', '#f4f1ea', '#e6dfd2'][estilo],
-    pedra = ['#c9b897', '#8b8f92', '#a99c88'][estilo],
-    ripa = ['#a0713f', '#6b4a30', '#d8b27a'][estilo],
-    e = estilo === 1 ? -1 : 1,
-    X = (u) => cx + e * u,
-    xx = (a, b) => [Math.min(X(a), X(b)), Math.max(X(a), X(b))];
+  const { x0, x1, z0, z1, dir } = l;
+  const sul = dir === 's';
+  const cx = (x0 + x1) / 2;
+  const m = em(cx, (z0 + z1) / 2);
+  const W = x1 - x0;
+  const k = sul ? 1 : -1;
+  const fr = sul ? z1 : z0;
+  const Zp = (d) => fr - k * d;
+  const zz = (a, b) => [Math.min(Zp(a), Zp(b)), Math.max(Zp(a), Zp(b))]; // d = metros para dentro do lote
+  const claro = ['#f7efe0', '#f4f1ea', '#e6dfd2'][estilo];
+  const pedra = ['#c9b897', '#8b8f92', '#a99c88'][estilo];
+  const ripa = ['#a0713f', '#6b4a30', '#d8b27a'][estilo];
+  const e = estilo === 1 ? -1 : 1;
+  const X = (u) => cx + e * u;
+  const xx = (a, b) => [Math.min(X(a), X(b)), Math.max(X(a), X(b))];
   const bloco = (ua, ub, da, db, ya, yb, hex, op) => {
-    const [a, b] = xx(ua, ub),
-      [c, d] = zz(da, db);
+    const [a, b] = xx(ua, ub);
+    const [c, d] = zz(da, db);
     m.caixa(a, Y + ya, c, b, Y + yb, d, hex, op);
     return [a, b, c, d];
   };
   const H = W / 2 - 1.2;
   // volume de baixo, volume de cima avançado, torre de pedra
-  const A = bloco(-H, H * 0.55, 5.5, 14.5, 0, 3.5, claro, { ao: 0.88 }),
-    B = bloco(-H * 0.55, H, 4, 13, 3.5, 6.9, claro, { fundo: true }),
-    C = bloco(H * 0.55, H * 0.86, 4.6, 13.5, 0, 8.1, pedra);
+  const A = bloco(-H, H * 0.55, 5.5, 14.5, 0, 3.5, claro, { ao: 0.88 });
+  const B = bloco(-H * 0.55, H, 4, 13, 3.5, 6.9, claro, { fundo: true });
+  const C = bloco(H * 0.55, H * 0.86, 4.6, 13.5, 0, 8.1, pedra);
   poeCaixa(...A, 7.2);
   poeCaixa(...C, 8);
   poeCaixa(...B, 7.2, 3.5);
   bloco(-H * 0.62, H * 1.03, 3.6, 13.4, 6.9, 7.25, '#d9d4ca', { fundo: true });
   bloco(-H * 1.03, H * 0.6, 5, 14.8, 3.5, 3.7, '#d9d4ca');
-  const f = new Fachada(m, ...A, dir, Y),
-    g = new Fachada(m, ...B, dir, Y),
-    LA = f.larg / 2,
-    LB = g.larg / 2,
-    sx = sul ? 1 : -1,
-    u = (v) => v * sx * e;
+  const f = new Fachada(m, ...A, dir, Y);
+  const g = new Fachada(m, ...B, dir, Y);
+  const LA = f.larg / 2;
+  const LB = g.larg / 2;
+  const sx = sul ? 1 : -1;
+  const u = (v) => v * sx * e;
   // vidro alto embaixo, painel de ripa e porta grande
   const par = (F, a, b, v0, v1, o, hex, f0 = 0.85, f1 = 1.25) =>
     F.quad(Math.min(u(a), u(b)), Math.max(u(a), u(b)), v0, v1, o, hex, f0, f1);
@@ -452,8 +452,8 @@ export function mansao(l, { venda = false, estilo = 0 } = {}) {
   }
   // caminho, garagem, gramado, luz de jardim
   const chao = (a, b, da, db, hex, o = 0.03) => {
-    const [p, q] = xx(a, b),
-      [c, d] = zz(da, db);
+    const [p, q] = xx(a, b);
+    const [c, d] = zz(da, db);
     K.dec.em(cx, fr).quad([p, Y + o, d], [q, Y + o, d], [q, Y + o, c], [p, Y + o, c], hex);
   };
   chao(H * 0.18, H * 0.55, -0.4, 5.5, '#d8d0c0');
@@ -464,8 +464,8 @@ export function mansao(l, { venda = false, estilo = 0 } = {}) {
   palmeira(X(-H * 0.42), Zp(2.4), Y, 0.8);
   for (let q = -H; q < -H * 0.1; q += 1.05) arbusto(X(q), Zp(5), Y, 0.8);
   for (const q of [-H * 0.6, -H * 0.12, H * 0.62]) {
-    const lx = X(q),
-      lz = Zp(0.9);
+    const lx = X(q);
+    const lz = Zp(0.9);
     m.det.bloco(lx, Y + 0.3, lz, 0.12, 0.6, 0.12, '#2f3a40');
     m.det.bloco(lx, Y + 0.64, lz, 0.16, 0.1, 0.16, '#fff3c4');
     luz(lx, Y + 0.7, lz, '#ffe2b0', 6, 0.6, 0.35);
@@ -475,10 +475,10 @@ export function mansao(l, { venda = false, estilo = 0 } = {}) {
     luz(q[0], q[1], q[2], '#ffe9c8', 8, 1, 0.35);
   }
   // piscina nos fundos (ou do lado, no lote raso)
-  const fundo = sul ? 21 : 19,
-    pz = [15.6, fundo - 1],
-    pX = xx(-H * 0.7, H * 0.35),
-    pZ = zz(...pz);
+  const fundo = sul ? 21 : 19;
+  const pz = [15.6, fundo - 1];
+  const pX = xx(-H * 0.7, H * 0.35);
+  const pZ = zz(...pz);
   if (pz[1] - pz[0] > 2) {
     const d = K.dec.em(cx, pZ[0]);
     d.quad(
@@ -498,15 +498,15 @@ export function mansao(l, { venda = false, estilo = 0 } = {}) {
     poeCaixa(pX[0], pX[1], pZ[0], pZ[1], Y + 0.7).fina = true;
     luz((pX[0] + pX[1]) / 2, Y + 0.4, (pZ[0] + pZ[1]) / 2, '#5fe0ee', 7, 0.8, 0);
     for (const q of [0.62, 0.8]) {
-      const x = X(H * q),
-        z = (pZ[0] + pZ[1]) / 2;
+      const x = X(H * q);
+      const z = (pZ[0] + pZ[1]) / 2;
       m.det.bloco(x, Y + 0.3, z, 0.7, 0.1, 1.9, '#f7f3ea');
       m.det.bloco(x, Y + 0.55, pZ[0] + 0.4, 0.7, 0.5, 0.1, '#f7f3ea');
     }
   }
   if (venda) {
-    const x = X(-H * 0.62),
-      z = Zp(1.2);
+    const x = X(-H * 0.62);
+    const z = Zp(1.2);
     for (const o of [-0.95, 0.95]) m.bloco(x + o, Y + 0.7, z, 0.07, 1.4, 0.07, '#7a573a');
     placa(
       { texto: 'VENDE-SE', sub: 'VISITA COM CORRETOR', fundo: '#d8433b', tinta: '#ffffff', borda: '#ffffff' },
@@ -524,9 +524,9 @@ export function mansao(l, { venda = false, estilo = 0 } = {}) {
 
 /** Enche uma fileira de lotes entre a e b. itens: [{ w, faz(x0,x1,z0,z1,dir,op) }]; sem w = casas sorteadas. */
 export function fileira(dir, a, b, f0, f1, itens = [], pontas = true, padrao = casa) {
-  const lotes = [],
-    livre = b - a - itens.reduce((s, i) => s + (i.w ?? 0), 0),
-    nAuto = itens.filter((i) => !i.w).length;
+  const lotes = [];
+  const livre = b - a - itens.reduce((s, i) => s + (i.w ?? 0), 0);
+  const nAuto = itens.filter((i) => !i.w).length;
   const quebra = (tam) => {
     const n = Math.max(1, Math.round(tam / r.entre(7, 8.8)));
     return Array.from({ length: n }, () => ({ w: tam / n }));
@@ -535,10 +535,10 @@ export function fileira(dir, a, b, f0, f1, itens = [], pontas = true, padrao = c
   if (!nAuto && livre > 3) lotes.push(...quebra(livre));
   let u = a;
   lotes.forEach((l, k) => {
-    const v = u + l.w,
-      h = dir === 's' || dir === 'n',
-      q = h ? [u, v, f0, f1] : [f0, f1, u, v],
-      lat = [];
+    const v = u + l.w;
+    const h = dir === 's' || dir === 'n';
+    const q = h ? [u, v, f0, f1] : [f0, f1, u, v];
+    const lat = [];
     if (pontas) {
       if (k === 0) lat.push(h ? 'o' : 'n');
       if (k === lotes.length - 1) lat.push(h ? 'l' : 's');

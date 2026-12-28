@@ -39,16 +39,16 @@ const fontes = [
 const codigo = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 mkdirSync(dirname(saida), { recursive: true });
 // malhas, mapas de relevo, rostos e vozes: cada arquivo de assets/ vira um texto no fim da página (ver nucleo/acervo.js)
-const pasta = join(aqui, 'assets'),
-  acervo = existsSync(pasta)
-    ? readdirSync(pasta)
-        .filter((a) => /\.(bin|webp|mp3)$/.test(a))
-        .map(
-          (a) =>
-            `<script type="text/plain" id="a-${a.replace(/\.\w+$/, '')}">${ler('assets/' + a).toString('base64')}</script>`,
-        )
-        .join('\n')
-    : '';
+const pasta = join(aqui, 'assets');
+const acervo = existsSync(pasta)
+  ? readdirSync(pasta)
+      .filter((a) => /\.(bin|webp|mp3)$/.test(a))
+      .map(
+        (a) =>
+          `<script type="text/plain" id="a-${a.replace(/\.\w+$/, '')}">${ler('assets/' + a).toString('base64')}</script>`,
+      )
+      .join('\n')
+  : '';
 const html = ler('src/index.html')
   .toString()
   .replace('/*FONTES*/', () => fontes)

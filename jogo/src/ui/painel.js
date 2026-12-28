@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { estado } from '../nucleo/estado.js';
 import { hora } from './hud.js';
 
-const W = 256,
-  H = 160,
-  GELO = '#dff3ff',
-  AZUL = '#4fc3ff',
-  AMBAR = '#ffb52e',
-  VERM = '#ff4636',
-  APAGADO = 'rgba(120,170,200,.13)';
+const W = 256;
+const H = 160;
+const GELO = '#dff3ff';
+const AZUL = '#4fc3ff';
+const AMBAR = '#ffb52e';
+const VERM = '#ff4636';
+const APAGADO = 'rgba(120,170,200,.13)';
 export class Painel {
   constructor(frota) {
     const c = document.createElement('canvas');
@@ -24,12 +24,12 @@ export class Painel {
     this.pinta({ no: '', nome: '' }, 0, 0, 'N', 1, 0);
   }
   atualiza(v) {
-    const k = Math.round(v.rapidez * 3.6),
-      r = Math.round((v.rpm ?? 0) * 18),
-      m = v.marcha === 0 || (k === 0 && !v.acelera) ? 'N' : v.marcha < 0 ? 'R' : String(v.marcha),
-      c = Math.round((v.combustivel ?? 1) * 6),
-      pisca = v.seta && Math.floor(performance.now() / 380) % 2 ? v.seta : 0,
-      chave = `${k}|${r}|${m}|${c}|${pisca}|${Math.floor(estado.tempo.hora * 12)}`;
+    const k = Math.round(v.rapidez * 3.6);
+    const r = Math.round((v.rpm ?? 0) * 18);
+    const m = v.marcha === 0 || (k === 0 && !v.acelera) ? 'N' : v.marcha < 0 ? 'R' : String(v.marcha);
+    const c = Math.round((v.combustivel ?? 1) * 6);
+    const pisca = v.seta && Math.floor(performance.now() / 380) % 2 ? v.seta : 0;
+    const chave = `${k}|${r}|${m}|${c}|${pisca}|${Math.floor(estado.tempo.hora * 12)}`;
     if (chave !== this.antes) {
       this.antes = chave;
       this.pinta(v, k, r, m, c, pisca);
@@ -45,8 +45,8 @@ export class Painel {
     g.fillStyle = bg;
     g.fillRect(4, 4, W - 8, H - 8);
     for (let i = 0; i < 18; i++) {
-      const x = 14 + i * 12.8,
-        h = 12 + i * 0.75;
+      const x = 14 + i * 12.8;
+      const h = 12 + i * 0.75;
       g.fillStyle = i < r ? (i > 14 ? VERM : i > 11 ? AMBAR : AZUL) : APAGADO;
       g.fillRect(x, 34 - h, 9.6, h);
     } // conta-giros

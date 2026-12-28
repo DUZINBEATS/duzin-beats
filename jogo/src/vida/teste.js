@@ -10,11 +10,11 @@ import { registra, linha, secao, nota, botao } from '../ui/celular.js';
 import { DESENHO } from '../ui/minimapa.js';
 import { cortina, cria } from '../ui/hud.js';
 
-const { PI, sin, cos, atan2, floor } = Math,
-  FORTUNA = 100000000,
-  LESTE = PI / 2;
-const MOTOS = ['ligeira125', 'ligeira', 'quebrada'],
-  CARROS = ['tatu', 'drible', 'chalana', 'curio', 'guara', 'tie', 'beijaflor'];
+const { PI, sin, cos, atan2, floor } = Math;
+const FORTUNA = 100000000;
+const LESTE = PI / 2;
+const MOTOS = ['ligeira125', 'ligeira', 'quebrada'];
+const CARROS = ['tatu', 'drible', 'chalana', 'curio', 'guara', 'tie', 'beijaflor'];
 const HORAS = [
   ['Manhã', 8],
   ['Tarde', 15],
@@ -41,9 +41,9 @@ const LUGARES = [
 
 /** O começo de uma vida de teste: tarde de sol, dinheiro no bolso e a garagem encostada na porta de casa. */
 export function semeia() {
-  const x = CASA.porta.x,
-    z = CASA.porta.z,
-    vaga = (dx, dz) => ({ x: x + dx, z: z + dz, yaw: LESTE });
+  const x = CASA.porta.x;
+  const z = CASA.porta.z;
+  const vaga = (dx, dz) => ({ x: x + dx, z: z + dz, yaw: LESTE });
   Object.assign(estado, {
     dinheiro: FORTUNA,
     usando: 'ligeira',
@@ -73,11 +73,11 @@ export class Teste {
 
   /** Traz a condução na hora. Quem já está dirigindo troca sem descer: a outra volta para a garagem. */
   pega(id) {
-    const J = this.jogo,
-      j = J.jogador,
-      M = MODELOS[id],
-      velho = j.veiculo,
-      a = M.artigo;
+    const J = this.jogo;
+    const j = J.jogador;
+    const M = MODELOS[id];
+    const velho = j.veiculo;
+    const a = M.artigo;
     J.celular.fecha();
     if (!j.veiculo && !j.livre) return;
     if (velho?.modelo === id) {
@@ -120,8 +120,8 @@ export class Teste {
   }
   _cabe(velho, v) {
     if (v.tipo !== 'carro') return true;
-    const s = sin(velho.yaw),
-      c = cos(velho.yaw);
+    const s = sin(velho.yaw);
+    const c = cos(velho.yaw);
     for (const o of [-1.5, 0, 1.5]) if (!livre(velho.x + s * o, velho.z + c * o, 0.95, velho.y)) return false;
     return true;
   }
@@ -138,8 +138,8 @@ export class Teste {
 
   /** Vai direto para um lugar { nome, x, z } ou { id } do mapa, com condução e tudo. */
   vai(p) {
-    const J = this.jogo,
-      j = J.jogador;
+    const J = this.jogo;
+    const j = J.jogador;
     if (cortina.fechada || j.caidoPor > 0 || J.dialogo.aberto) return;
     J.celular.fecha();
     J.mapao.fecha();
@@ -148,9 +148,9 @@ export class Teste {
     cortina(
       l.nome,
       () => {
-        const v = j.veiculo,
-          g = J._meioFio(l, false, v),
-          q = this._pe(l);
+        const v = j.veiculo;
+        const g = J._meioFio(l, false, v);
+        const q = this._pe(l);
         if (v) v.leva(v.x, v.z, v.yaw);
         j.poe(q.x, q.z, l.yaw ?? (g ? atan2(l.x - g.x, l.z - g.z) : 0));
         if (v && !v.barco) {
@@ -178,9 +178,9 @@ export class Teste {
     if (serve(p.x, p.z)) return p;
     for (let d = 1; d < 40; d += 1)
       for (let k = 0; k < 16; k++) {
-        const a = (k / 16) * 2 * PI,
-          x = p.x + sin(a) * d,
-          z = p.z + cos(a) * d;
+        const a = (k / 16) * 2 * PI;
+        const x = p.x + sin(a) * d;
+        const z = p.z + cos(a) * d;
         if (serve(x, z)) return { x, z };
       }
     return p;
@@ -222,11 +222,11 @@ registra({
   icone: `<path d="${DESENHO.raio}"/>`,
   some: () => !noTeste(),
   abre: (cel) => {
-    const J = cel.jogo,
-      T = J.teste,
-      aqui = J.jogador.veiculo?.modelo,
-      h = estado.tempo.hora,
-      C = estado.marcas;
+    const J = cel.jogo;
+    const T = J.teste;
+    const aqui = J.jogador.veiculo?.modelo;
+    const h = estado.tempo.hora;
+    const C = estado.marcas;
     const carro = (id) => {
       const M = MODELOS[id];
       return linha({

@@ -23,9 +23,9 @@ export const T = {
 export const ELEV = [0, 0, 0.14, 0.14, 0.14, 0, 0, 0, 0.14, 0, 0.14, 0, 0, 0, 0.14];
 
 export const MUNDO = { x0: -400, x1: 400, z0: -260, z1: 190 };
-export const NIVEL_MAR = -1.0,
-  NIVEL_ENCHENTE = -0.1,
-  NIVEL_LAGOA = -0.42;
+export const NIVEL_MAR = -1.0;
+export const NIVEL_ENCHENTE = -0.1;
+export const NIVEL_LAGOA = -0.42;
 
 // ---------------------------------------------------------------- ruas e quarteirões
 export const XS = [-350, -285, -215, -140, -70, 0, 70, 140, 215, 285, 350];
@@ -63,8 +63,8 @@ const USOS = {
 export const QUADRAS = [];
 for (let l = 0; l < 2; l++)
   for (let c = 0; c < 10; c++) {
-    const id = LETRAS[c] + (l + 1),
-      fim = id === 'F1' ? c + 2 : c + 1; // o condomínio ocupa dois quarteirões
+    const id = LETRAS[c] + (l + 1);
+    const fim = id === 'F1' ? c + 2 : c + 1; // o condomínio ocupa dois quarteirões
     if (USOS[id])
       QUADRAS.push({
         id,
@@ -121,23 +121,23 @@ export const ESCADAS = [
 ];
 
 /** Becos: { x0, x1, z0, z1, eixo, coberto }. Barracos: { x0, x1, z0, z1, frente: 'nslo' } (lados que dão para rua ou beco). */
-export const BECOS = [],
-  BARRACOS = [];
+export const BECOS = [];
+export const BARRACOS = [];
 /**
  * Enche um retângulo de barracos costurados por becos. As passagens de uma faixa nunca batem
  * com as da faixa seguinte: quem foge dobra a esquina e some da vista.
  */
 function favela(r, x0, x1, z0, z1, passo = 7) {
-  const D = z1 - z0,
-    k = Math.max(1, Math.round((D - passo) / (passo * 2 + 1.5))),
-    c = (D - k * 1.5) / (2 * k),
-    meio = (v) => Math.round(v * 2) / 2;
-  let z = z1,
-    antes = [];
+  const D = z1 - z0;
+  const k = Math.max(1, Math.round((D - passo) / (passo * 2 + 1.5)));
+  const c = (D - k * 1.5) / (2 * k);
+  const meio = (v) => Math.round(v * 2) / 2;
+  let z = z1;
+  let antes = [];
   for (let f = 0; f <= k; f++) {
-    const filas = f === 0 || f === k ? 1 : 2,
-      zb = meio(z),
-      za = f === k ? z0 : meio(z - filas * c);
+    const filas = f === 0 || f === k ? 1 : 2;
+    const zb = meio(z);
+    const za = f === k ? z0 : meio(z - filas * c);
     // passagens norte-sul desta faixa
     const pas = [];
     let x = x0 + r.entre(3.5, 9);
@@ -154,13 +154,13 @@ function favela(r, x0, x1, z0, z1, passo = 7) {
     antes = pas.map((p) => p[0]);
     const cortes = [x0, ...pas.flat(), x1];
     for (let i = 0; i < cortes.length; i += 2) {
-      const a = cortes[i],
-        b = cortes[i + 1],
-        n = Math.max(1, Math.round((b - a) / r.entre(4.8, 6.6)));
+      const a = cortes[i];
+      const b = cortes[i + 1];
+      const n = Math.max(1, Math.round((b - a) / r.entre(4.8, 6.6)));
       for (let q = 0; q < n; q++)
         for (let l = 0; l < filas; l++) {
-          const zs = zb - ((zb - za) * l) / filas,
-            zn = zb - ((zb - za) * (l + 1)) / filas;
+          const zs = zb - ((zb - za) * l) / filas;
+          const zn = zb - ((zb - za) * (l + 1)) / filas;
           BARRACOS.push({
             x0: a + ((b - a) * q) / n,
             x1: a + ((b - a) * (q + 1)) / n,
@@ -187,8 +187,8 @@ function favela(r, x0, x1, z0, z1, passo = 7) {
     [-187, -167, [-145, -24, 24, 145]],
   ])
     for (let i = 0; i < cortes.length; i += 2) {
-      const a = cortes[i],
-        b = cortes[i + 1];
+      const a = cortes[i];
+      const b = cortes[i + 1];
       if (a === -96 || b - a < 6) continue;
       favela(r, a, b, z0, z1);
     }
@@ -197,16 +197,16 @@ function favela(r, x0, x1, z0, z1, passo = 7) {
 }
 {
   // entre as duas ruas de nível as casas tinham avançado em cima da ladeira da ponta (x ±135 a ±145): recuam até o meio-fio
-  const B = 135,
-    faixa = (o) => o.z1 <= -99 && o.z0 >= -131,
-    vira = (o, l) => {
-      if (!o.frente.includes(l)) o.frente += l;
-    };
+  const B = 135;
+  const faixa = (o) => o.z1 <= -99 && o.z0 >= -131;
+  const vira = (o, l) => {
+    if (!o.frente.includes(l)) o.frente += l;
+  };
   for (let i = BARRACOS.length - 1; i >= 0; i--) {
     const o = BARRACOS[i];
     if (!faixa(o) || (o.x1 <= B && o.x0 >= -B)) continue;
-    const leste = o.x1 > B,
-      sobra = leste ? B - o.x0 : o.x1 + B;
+    const leste = o.x1 > B;
+    const sobra = leste ? B - o.x0 : o.x1 + B;
     if (sobra > 2.6) {
       if (leste) o.x1 = B;
       else o.x0 = -B;
@@ -307,11 +307,11 @@ export const RETANGULOS = [
 ];
 
 // ---------------------------------------------------------------- raster de meio metro
-const PASSO = 2,
-  RX = MUNDO.x0,
-  RZ = MUNDO.z0,
-  RW = (MUNDO.x1 - RX) * PASSO,
-  RH = (MUNDO.z1 - RZ) * PASSO;
+const PASSO = 2;
+const RX = MUNDO.x0;
+const RZ = MUNDO.z0;
+const RW = (MUNDO.x1 - RX) * PASSO;
+const RH = (MUNDO.z1 - RZ) * PASSO;
 export const RASTER = { x: RX, z: RZ, w: RW, h: RH, passo: PASSO };
 const raster = new Uint8Array(RW * RH);
 for (const [t, x0, x1, z0, z1] of RETANGULOS)
@@ -319,13 +319,13 @@ for (const [t, x0, x1, z0, z1] of RETANGULOS)
     raster.fill(t, j * RW + Math.round((x0 - RX) * PASSO), j * RW + Math.round((x1 - RX) * PASSO));
 // a trilha não é retangular: carimba bolinhas ao longo dela
 for (let i = 1; i < TRILHA.length; i++) {
-  const [ax, az] = TRILHA[i - 1],
-    [bx, bz] = TRILHA[i],
-    n = Math.ceil(Math.hypot(bx - ax, bz - az));
+  const [ax, az] = TRILHA[i - 1];
+  const [bx, bz] = TRILHA[i];
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az));
   for (let k = 0; k <= n; k++) {
-    const x = ax + ((bx - ax) * k) / n,
-      z = az + ((bz - az) * k) / n,
-      R = 2.1;
+    const x = ax + ((bx - ax) * k) / n;
+    const z = az + ((bz - az) * k) / n;
+    const R = 2.1;
     for (let u = -R; u <= R; u += 0.5)
       for (let v = -R; v <= R; v += 0.5)
         if (u * u + v * v < R * R) {
@@ -336,8 +336,8 @@ for (let i = 1; i < TRILHA.length; i++) {
 }
 
 export function tipoEm(x, z) {
-  const i = Math.floor((x - RX) * PASSO),
-    j = Math.floor((z - RZ) * PASSO);
+  const i = Math.floor((x - RX) * PASSO);
+  const j = Math.floor((z - RZ) * PASSO);
   return i < 0 || j < 0 || i >= RW || j >= RH ? T.MATO : raster[j * RW + i];
 }
 
@@ -355,8 +355,8 @@ const PERFIL = [
 function perfil(z) {
   if (z >= -62) return 0;
   for (let i = 1; i < PERFIL.length; i++) {
-    const [za, ha] = PERFIL[i - 1],
-      [zb, hb] = PERFIL[i];
+    const [za, ha] = PERFIL[i - 1];
+    const [zb, hb] = PERFIL[i];
     if (z >= zb) return ha + (hb - ha) * suave((za - z) / (za - zb));
   }
   return 25;
@@ -370,9 +370,9 @@ function mata(x, z) {
 }
 function lagoa(x, z) {
   if (x < 160 || z > -60) return 0;
-  const d = naLagoa(x, z),
-    fundo = d < 1.25 ? -1.7 * (1 - suave(d / 1.25)) : 0,
-    serra = suave((-158 - z) / 60) * 14;
+  const d = naLagoa(x, z);
+  const fundo = d < 1.25 ? -1.7 * (1 - suave(d / 1.25)) : 0;
+  const serra = suave((-158 - z) / 60) * 14;
   return fundo + serra;
 }
 

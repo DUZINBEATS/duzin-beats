@@ -5,40 +5,40 @@ import { CACHOEIRAS, REP, CORTE, distanciaDoCorte, antesDoCorte } from './repres
 
 /** u = os mesmos valores de luz e hora que a água usa. ceu = funções de céu, para a cor acompanhar o dia. */
 export function criaQuedas(cena, u, ceu) {
-  const p = [],
-    q = [],
-    s = [],
-    ind = [],
-    r = sorteador(77),
-    V = (x, y, z, a, b, c, d, e) => {
-      p.push(x, y, z);
-      q.push(a, b, c, d);
-      s.push(e);
-      return s.length - 1;
-    };
+  const p = [];
+  const q = [];
+  const s = [];
+  const ind = [];
+  const r = sorteador(77);
+  const V = (x, y, z, a, b, c, d, e) => {
+    p.push(x, y, z);
+    q.push(a, b, c, d);
+    s.push(e);
+    return s.length - 1;
+  };
   for (const c of CACHOEIRAS) {
     const em = (d) => [c.x - c.dx * d, c.z - c.dz * d];
     let d = -9;
     while (d < 16 && distanciaDoCorte(...em(d)) < CORTE) d += 0.25; // da água para dentro, até achar a pedra
-    const [bx, bz] = em(d),
-      topo = antesDoCorte(bx, bz) + 0.1,
-      queda = topo - REP.nivel,
-      lx = c.dz,
-      lz = -c.dx,
-      sem = r();
+    const [bx, bz] = em(d);
+    const topo = antesDoCorte(bx, bz) + 0.1;
+    const queda = topo - REP.nivel;
+    const lx = c.dz;
+    const lz = -c.dx;
+    const sem = r();
     for (const [tipo, fora, larg] of [
       [0, 0, 1],
       [1, 0.4, 0.82],
     ]) {
-      const N = 17,
-        M = 6;
+      const N = 17;
+      const M = 6;
       let antes = -1;
       for (let i = 0; i <= N; i++) {
-        const g = max0((i - 2) / (N - 2)),
-          o = i < 2 ? -2.4 + i * 2.1 : 1.9 + 2 * g + fora,
-          y = topo + (i < 2 ? 0.05 : 0) - queda * g * g,
-          w = (c.larg / 2) * larg * (0.8 + 0.3 * g),
-          base = s.length;
+        const g = max0((i - 2) / (N - 2));
+        const o = i < 2 ? -2.4 + i * 2.1 : 1.9 + 2 * g + fora;
+        const y = topo + (i < 2 ? 0.05 : 0) - queda * g * g;
+        const w = (c.larg / 2) * larg * (0.8 + 0.3 * g);
+        const base = s.length;
         for (let j = 0; j <= M; j++) {
           const a = (j / M) * 2 - 1;
           V(
@@ -58,10 +58,10 @@ export function criaQuedas(cena, u, ceu) {
         antes = base;
       }
     }
-    const px = bx + c.dx * 4.2,
-      pz = bz + c.dz * 4.2,
-      R = c.larg * 0.8 + 2,
-      b = s.length;
+    const px = bx + c.dx * 4.2;
+    const pz = bz + c.dz * 4.2;
+    const R = c.larg * 0.8 + 2;
+    const b = s.length;
     for (const [a, e] of [
       [-1, -1],
       [1, -1],
@@ -71,11 +71,11 @@ export function criaQuedas(cena, u, ceu) {
       V(px + a * R, REP.nivel + 0.04, pz + e * R, a, e, 2, R, sem);
     ind.push(b, b + 2, b + 1, b, b + 3, b + 2);
     for (let k = 0; k < 13; k++) {
-      const x = px + lx * r.entre(-0.7, 0.7) * c.larg + c.dx * r.entre(-1, 2.4),
-        z = pz + lz * r.entre(-0.7, 0.7) * c.larg + c.dz * r.entre(-1, 2.4),
-        t = r.entre(1.5, 2.9),
-        e = r(),
-        i = s.length;
+      const x = px + lx * r.entre(-0.7, 0.7) * c.larg + c.dx * r.entre(-1, 2.4);
+      const z = pz + lz * r.entre(-0.7, 0.7) * c.larg + c.dz * r.entre(-1, 2.4);
+      const t = r.entre(1.5, 2.9);
+      const e = r();
+      const i = s.length;
       for (const [a, h] of [
         [-1, -1],
         [1, -1],

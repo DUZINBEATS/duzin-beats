@@ -16,22 +16,22 @@ function roda({
   trava = null,
   toque = false,
 }) {
-  let q = 2,
-    d = 2,
-    mudou = 0,
-    agora = 0,
-    jogo = 0,
-    ult = 0,
-    livre = 0,
-    zero = null,
-    sorte = 7;
+  let q = 2;
+  let d = 2;
+  let mudou = 0;
+  let agora = 0;
+  let jogo = 0;
+  let ult = 0;
+  let livre = 0;
+  let zero = null;
+  let sorte = 7;
   const R = new Ritmo((a, b) => {
-      q = a;
-      d = b;
-      mudou++;
-    }),
-    rnd = () => (sorte = (sorte * 16807) % 2147483647) / 2147483647,
-    hist = [];
+    q = a;
+    d = b;
+    mudou++;
+  });
+  const rnd = () => (sorte = (sorte * 16807) % 2147483647) / 2147483647;
+  const hist = [];
   R.nitidezMax = 2;
   R.T = T;
   R._passo();
@@ -40,8 +40,8 @@ function roda({
   if (toque) R.toque?.();
   mudou = 0;
   while (agora < seg * 1000) {
-    const preso = trava && agora / 1000 >= trava[0] && agora / 1000 < trava[1],
-      tq = preso ? 1000 / 30 : tique;
+    const preso = trava && agora / 1000 >= trava[0] && agora / 1000 < trava[1];
+    const tq = preso ? 1000 / 30 : tique;
     agora = Math.ceil(Math.max(agora + (preso ? tq : minimo) - 0.01, livre) / tq - 1e-6) * tq;
     const s = agora / 1000;
     R.situa(quem(s));
@@ -74,11 +74,11 @@ function roda({
   };
 }
 const confere = (nome, ok, info) => {
-    if (!ok) falhas++;
-    console.log(`${ok ? 'ok   ' : 'FALHA'} ${nome}${info ? ' (' + info + ')' : ''}`);
-  },
-  n1 = (v) => v.toFixed(1),
-  PRO = { tique: 8.3333 };
+  if (!ok) falhas++;
+  console.log(`${ok ? 'ok   ' : 'FALHA'} ${nome}${info ? ' (' + info + ')' : ''}`);
+};
+const n1 = (v) => v.toFixed(1);
+const PRO = { tique: 8.3333 };
 {
   const r = roda({ peso: 9 });
   confere(
@@ -92,8 +92,8 @@ for (const [nome, op] of [
   ['tela de 120 do iPhone', PRO],
 ])
   for (const peso of [18, 24, 30]) {
-    const r = roda({ ...op, peso }),
-      f = r.fps(3, 40);
+    const r = roda({ ...op, peso });
+    const f = r.fps(3, 40);
     confere(
       `${nome}, placa ${peso} ms: em 3 s já está liso e continua`,
       f > 57.5,
@@ -129,10 +129,10 @@ for (const [nome, op] of [
   );
 }
 {
-  const quem = (s) => ((s > 5 && s < 20) || (s > 30 && s < 45) ? 'roda' : 'pe'),
-    r = roda({ ...PRO, peso: (s) => (quem(s) === 'roda' ? 18 : 8), quem, seg: 60 }),
-    a = r.em(25),
-    b = r.fps(30.2, 45);
+  const quem = (s) => ((s > 5 && s < 20) || (s > 30 && s < 45) ? 'roda' : 'pe');
+  const r = roda({ ...PRO, peso: (s) => (quem(s) === 'roda' ? 18 : 8), quem, seg: 60 });
+  const a = r.em(25);
+  const b = r.fps(30.2, 45);
   confere('desceu da bike: o gráfico bonito volta na hora', a[2] === 2 && a[3] === 2);
   confere('subiu de novo: já sabe o degrau, não engasga', b > 58, `${n1(b)} quadros`);
 }
@@ -160,9 +160,9 @@ for (const [nome, op] of [
     confere(`${nome}, capa segurada em 30 e placa ${peso} ms: depois do toque anda a 60`, f > 57.5, `${n1(f)} quadros`);
   }
 for (const peso of [8, 18, 24]) {
-  const r = roda({ ...PRO, peso, js: 6, trava: [10, 25], seg: 60 }),
-    a = r.fps(12, 25),
-    b = r.fps(27, 60);
+  const r = roda({ ...PRO, peso, js: 6, trava: [10, 25], seg: 60 });
+  const a = r.fps(12, 25);
+  const b = r.fps(27, 60);
   confere(
     `celular trava em 30 no meio do jogo e solta (placa ${peso} ms): volta aos 60`,
     a > 29 && b > 57.5,
@@ -170,8 +170,8 @@ for (const peso of [8, 18, 24]) {
   );
 }
 {
-  const r = roda({ ...PRO, peso: 24, js: 6, trava: [0, 40], seg: 90 }),
-    f = r.fps(52, 90);
+  const r = roda({ ...PRO, peso: 24, js: 6, trava: [0, 40], seg: 90 });
+  const f = r.fps(52, 90);
   confere(
     'travado desde a capa (Modo Pouca Energia) e desligado depois: percebe sozinho',
     f > 57.5 && !r.R.travada,
@@ -179,8 +179,8 @@ for (const peso of [8, 18, 24]) {
   );
 }
 {
-  const r = roda({ ...PRO, peso: (s) => (s < 10 ? 45 : 12), js: 6, seg: 60 }),
-    f = r.fps(16, 60);
+  const r = roda({ ...PRO, peso: (s) => (s < 10 ? 45 : 12), js: 6, seg: 60 });
+  const f = r.fps(16, 60);
   confere(
     'caiu para 30 firmes num aperto: volta aos 60 em poucos segundos',
     r.fps(4, 10) < 45 && f > 57.5,

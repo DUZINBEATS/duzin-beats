@@ -2,12 +2,12 @@
 // A folha tem as duas laterais: em cima o lado esquerdo (frente para a esquerda), embaixo o direito.
 import * as THREE from 'three';
 
-const L = 1024,
-  A = 512;
+const L = 1024;
+const A = 512;
 /** Desenha com x de 0 (traseira) a 1 (frente) e y de 0 (chão) a 1 (topo); texto sai sempre legível. */
 function lapis(g, lado) {
-  const X = (x) => (lado ? 1 - x : x) * L,
-    Y = (y) => (1 - y) * A;
+  const X = (x) => (lado ? 1 - x : x) * L;
+  const Y = (y) => (1 - y) * A;
   return {
     forma(cor, ...p) {
       g.fillStyle = cor;
@@ -59,9 +59,9 @@ function lapis(g, lado) {
     },
   };
 }
-const R = '#ff0000',
-  G = '#00ff00',
-  LIMPA = '#000000';
+const R = '#ff0000';
+const G = '#00ff00';
+const LIMPA = '#000000';
 export const KITS = {
   nenhum: null,
   ligeira: {
@@ -137,9 +137,9 @@ export const CAMADA_LETRAS = LETRAS.camada;
 
 /** Pinta todos os kits numa textura de duas cores. */
 export function pintaKits() {
-  const l = FOLHAS,
-    d = new Uint8Array(L * A * 2 * 2 * l.length),
-    c = document.createElement('canvas');
+  const l = FOLHAS;
+  const d = new Uint8Array(L * A * 2 * 2 * l.length);
+  const c = document.createElement('canvas');
   c.width = L;
   c.height = A * 2;
   const g = c.getContext('2d', { willReadFrequently: true });
@@ -158,12 +158,12 @@ export function pintaKits() {
         k.desenha(lapis(g, lado));
         g.restore();
       }
-    const p = g.getImageData(0, 0, L, A * 2).data,
-      o = q * L * A * 2 * 2;
+    const p = g.getImageData(0, 0, L, A * 2).data;
+    const o = q * L * A * 2 * 2;
     for (let y = 0; y < A * 2; y++)
       for (let x = 0; x < L; x++) {
-        const i = (y * L + x) * 4,
-          j = o + ((A * 2 - 1 - y) * L + x) * 2;
+        const i = (y * L + x) * 4;
+        const j = o + ((A * 2 - 1 - y) * L + x) * 2;
         d[j] = p[i];
         d[j + 1] = p[i + 1];
       }

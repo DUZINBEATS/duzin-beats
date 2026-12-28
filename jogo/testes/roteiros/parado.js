@@ -5,23 +5,23 @@ jogo.missoes.atual = null;
 jogo.comeca();
 await espera(200);
 jogo.manual = true;
-const C = jogo.camera,
-  E = jogo.elenco;
+const C = jogo.camera;
+const E = jogo.elenco;
 J.poe(...W(-40, 13.6), 0.4);
 C.corta(0.4);
 const pega = () => {
-    E.comeca();
-    let g;
-    const o = E.pessoa.bind(E);
-    E.pessoa = (m, v, p) => {
-      g = [p.omE, p.omD, p.cotE, p.cotD, p.cabY, p.cabX, p.giro, p.tE, p.tD];
-    };
-    J.desenha(E, C);
-    E.pessoa = o;
-    E.termina();
-    return g;
-  },
-  dif = (a, b) => Math.max(...a.map((x, i) => Math.abs(x - b[i])));
+  E.comeca();
+  let g;
+  const o = E.pessoa.bind(E);
+  E.pessoa = (m, v, p) => {
+    g = [p.omE, p.omD, p.cotE, p.cotD, p.cabY, p.cabX, p.giro, p.tE, p.tD];
+  };
+  J.desenha(E, C);
+  E.pessoa = o;
+  E.termina();
+  return g;
+};
+const dif = (a, b) => Math.max(...a.map((x, i) => Math.abs(x - b[i])));
 const roda = (seg, faz) => {
   for (let i = 0; i < seg * 60; i++) {
     jogo.passo(1 / 60);
@@ -29,11 +29,11 @@ const roda = (seg, faz) => {
     entrada.fimDoQuadro();
   }
 };
-let base = null,
-  cedo = 0,
-  mexe = 0,
-  salto = 0,
-  ult = null;
+let base = null;
+let cedo = 0;
+let mexe = 0;
+let salto = 0;
+let ult = null;
 roda(1.2, (g, s) => {
   if (s > 0.5) {
     base ??= g;
@@ -54,8 +54,8 @@ roda(0.5, () => {});
 confere('andou, o gesto acaba', J.toa === 0 && J.vel > 1);
 entrada._alav.y = 0;
 robo.solta();
-const nomeados = Object.values(jogo.pedestres.nomeados),
-  p = nomeados.find((n) => n.id === 'cida') ?? nomeados[0];
+const nomeados = Object.values(jogo.pedestres.nomeados);
+const p = nomeados.find((n) => n.id === 'cida') ?? nomeados[0];
 J.poe(p.x, p.z - 6.5, 0);
 C.corta(0);
 const var1 = new Set();

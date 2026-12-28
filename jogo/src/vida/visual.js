@@ -2,8 +2,8 @@
 // PATRÃO e CAPIVARA (roupa de cria), GARÇA FINA (grife do bairro rico), PÉ DE VENTO (tênis).
 import { estado } from '../nucleo/estado.js';
 
-export const PELE = '#b4866a',
-  CABELO = '#15100e';
+export const PELE = '#b4866a';
+export const CABELO = '#15100e';
 
 /** Barbearia. A chave é o desenho do couro (ferramentas/gente/cabeca.py) ou do cabelo comprido. */
 export const CORTES = {
@@ -34,10 +34,10 @@ export const TINTAS_CABELO = {
   },
 };
 
-const c = (peca, cor, o) => ({ cima: { peca, cor, ...o } }),
-  b = (peca, cor, o) => ({ baixo: { peca, cor, ...o } }),
-  p = (peca, cor, o) => ({ pe: { peca, cor, ...o } }),
-  m = (peca, cor, o) => ({ mais: { peca, cor, ...o } });
+const c = (peca, cor, o) => ({ cima: { peca, cor, ...o } });
+const b = (peca, cor, o) => ({ baixo: { peca, cor, ...o } });
+const p = (peca, cor, o) => ({ pe: { peca, cor, ...o } });
+const m = (peca, cor, o) => ({ mais: { peca, cor, ...o } });
 /** loja: moda (Garagem da Moda, no centro), grife (Garça Fina, bairro rico), camelo (feira). estilo soma no baile e na conquista. */
 export const ROUPAS = {
   'camiseta-velha': {
@@ -408,18 +408,18 @@ export const PARTES = {
 
 /** Traduz o que está salvo no visual que o Elenco desenha. `prova` troca peças sem comprar. */
 export function montaVisual(prova = {}) {
-  const e = { ...estado.visual, ...prova },
-    t = TINTAS_CABELO[e.tinta] ?? {},
-    v = {
-      rosto: 'caique',
-      pele: PELE,
-      corpo: 0,
-      cabelo: CABELO,
-      corte: e.corte,
-      tinta: t.cor,
-      estampa: t.estampa,
-      mais: [],
-    };
+  const e = { ...estado.visual, ...prova };
+  const t = TINTAS_CABELO[e.tinta] ?? {};
+  const v = {
+    rosto: 'caique',
+    pele: PELE,
+    corpo: 0,
+    cabelo: CABELO,
+    corte: e.corte,
+    tinta: t.cor,
+    estampa: t.estampa,
+    mais: [],
+  };
   for (const q in PARTES) {
     const r = ROUPAS[e[q]];
     if (!r) continue;

@@ -35,8 +35,8 @@ import { vendinha } from './comercio.js';
 import { BARRACOS, BECOS, VIELAS } from './planta.js';
 import { aquiCaixa } from './medida.js';
 
-const PE = 2.65,
-  PORTAS = ['#7b4a2e', '#2f6b8a', '#8f2f2a', '#e8e0cf', '#5b7f3b', '#8a6440'];
+const PE = 2.65;
+const PORTAS = ['#7b4a2e', '#2f6b8a', '#8f2f2a', '#e8e0cf', '#5b7f3b', '#8a6440'];
 const chaoEm = (x, z) => relevo(x, z, T.MORRO);
 
 // ---------------------------------------------------------------- pinturas de muro (todas inventadas)
@@ -82,9 +82,9 @@ const grafites = [
   },
   function pipas(g, w, h) {
     ['#e0524d', '#ffd23f', '#4aa3df', '#5cb85c'].forEach((c, i) => {
-      const x = w * (0.18 + i * 0.22),
-        y = h * (0.3 + (i % 2) * 0.25),
-        s = h * 0.17;
+      const x = w * (0.18 + i * 0.22);
+      const y = h * (0.3 + (i % 2) * 0.25);
+      const s = h * 0.17;
       g.fillStyle = c;
       g.beginPath();
       g.moveTo(x, y - s);
@@ -160,60 +160,60 @@ const VENDAS = [
   ['PENSÃO DA GRAÇA', 'PRATO FEITO R$ 15', '#d8622b', '#ffffff'],
   ['SOM DO MORRO', 'ALUGA CAIXA DE SOM', '#5b2a7a', '#ffd23f'],
 ];
-let iVenda = 0,
-  iMuro = 0;
+let iVenda = 0;
+let iMuro = 0;
 
 function barraco(b) {
-  const { x0, x1, z0, z1, frente } = b,
-    cx = (x0 + x1) / 2,
-    cz = (z0 + z1) / 2,
-    m = em(cx, cz),
-    D = m.det,
-    hN = chaoEm(cx, z0 + 0.05),
-    hS = chaoEm(cx, z1 - 0.05);
-  const q0 = r.entre(0, 1),
-    cru = q0 < 0.52,
-    c0 = cru ? r.item(TIJOLO) : q0 < 0.72 ? r.item(CRUS) : r.item(TINTAS),
-    n = r.chance(0.22) ? 1 : r.chance(0.62) ? 2 : 3,
-    y0 = hN - 0.02,
-    base = Math.min(hN, hS) - 0.35;
+  const { x0, x1, z0, z1, frente } = b;
+  const cx = (x0 + x1) / 2;
+  const cz = (z0 + z1) / 2;
+  const m = em(cx, cz);
+  const D = m.det;
+  const hN = chaoEm(cx, z0 + 0.05);
+  const hS = chaoEm(cx, z1 - 0.05);
+  const q0 = r.entre(0, 1);
+  const cru = q0 < 0.52;
+  const c0 = cru ? r.item(TIJOLO) : q0 < 0.72 ? r.item(CRUS) : r.item(TINTAS);
+  const n = r.chance(0.22) ? 1 : r.chance(0.62) ? 2 : 3;
+  const y0 = hN - 0.02;
+  const base = Math.min(hN, hS) - 0.35;
   m.caixa(x0, base, z0, x1, y0 + PE, z1, c0, { ao: 0.76 });
   const caixa = poeCaixa(x0, x1, z0, z1, y0 + PE * n);
   /** Viga e coluna de concreto aparente no tijolo cru; barra pintada no reboco. */
   const acaba = (f, y, h, c) => {
-    const w = f.larg / 2,
-      tij = TIJOLO.includes(c);
+    const w = f.larg / 2;
+    const tij = TIJOLO.includes(c);
     f.quad(-w, w, y + h - 0.2, y + h, 0.03, tij ? CONCRETO : escurece(c, 0.72));
     if (tij) for (const u of [-w, w - 0.24]) f.quad(u, u + 0.24, y, y + h - 0.2, 0.03, CONCRETO, 0.85, 1);
   };
 
   for (const d of frente) {
-    const f = new Fachada(m, x0, x1, z0, z1, d, 0),
-      w = f.larg / 2,
-      frentePt = f.p(0, 0, 1.6),
-      rua = tipoEm(frentePt[0], frentePt[2]) === T.VIELA,
-      solo = (u) => {
-        const p = f.p(u, 0, 0.3);
-        return chaoEm(p[0], p[2]);
-      };
+    const f = new Fachada(m, x0, x1, z0, z1, d, 0);
+    const w = f.larg / 2;
+    const frentePt = f.p(0, 0, 1.6);
+    const rua = tipoEm(frentePt[0], frentePt[2]) === T.VIELA;
+    const solo = (u) => {
+      const p = f.p(u, 0, 0.3);
+      return chaoEm(p[0], p[2]);
+    };
     acaba(f, y0, PE, c0);
-    const gm = solo(0),
-      alto = y0 + PE - gm; // altura de parede vista da rua
+    const gm = solo(0);
+    const alto = y0 + PE - gm; // altura de parede vista da rua
     if (!cru) f.quad(-w, w, gm, gm + 0.55, 0.02, escurece(c0, 0.55));
     // comércio de porta aberta nas ruas do morro
     if (rua && w > 2.3 && r.chance(0.24) && iVenda < VENDAS.length * 2) {
-      const [nome, sub, fundo, tinta] = VENDAS[iVenda++ % VENDAS.length],
-        q = new Fachada(m, x0, x1, z0, z1, d, gm);
+      const [nome, sub, fundo, tinta] = VENDAS[iVenda++ % VENDAS.length];
+      const q = new Fachada(m, x0, x1, z0, z1, d, gm);
       vendinha(q, -w + 0.3, w - 0.3, 2.3);
       K.placas.naFachada(q, { texto: nome, sub, fundo, tinta }, -w + 0.2, w - 0.2, 2.38, 3.05, 0.1);
       q.toldo(-w + 0.1, w - 0.1, 2.4, 1.0, fundo, '#fbf1dc', 0.35);
       const p = q.p(0, 2.2, 1);
       luz(p[0], p[1], p[2], '#ffdca8', 7, 0.9, 0.2);
     } else {
-      const up = limita(r.entre(-w, w), -w + 0.7, w - 0.7),
-        g = solo(up),
-        F = new Fachada(m, x0, x1, z0, z1, d, g),
-        uj = up > 0 ? Math.max(-w + 0.75, up - r.entre(1.5, 2.6)) : Math.min(w - 0.75, up + r.entre(1.5, 2.6));
+      const up = limita(r.entre(-w, w), -w + 0.7, w - 0.7);
+      const g = solo(up);
+      const F = new Fachada(m, x0, x1, z0, z1, d, g);
+      const uj = up > 0 ? Math.max(-w + 0.75, up - r.entre(1.5, 2.6)) : Math.min(w - 0.75, up + r.entre(1.5, 2.6));
       F.porta(up, 0.85, 2.02, r.item(PORTAS));
       if (Math.abs(uj - up) > 1.1) f.janela(uj, Math.max(solo(uj) + 0.95, gm + 0.9), 0.9, 0.95, { grade: true });
       if (alto > PE + 1.7)
@@ -229,11 +229,11 @@ function barraco(b) {
       }
       // muro pintado: só onde a parede é grande e lisa
       if (!cru && w > 2.4 && r.chance(rua ? 0.3 : 0.14)) {
-        const u = limita(uj + (uj > up ? 0.4 : -0.4), -w + 1.05, w - 1.05),
-          v = Math.max(gm, solo(u)) + 0.35;
+        const u = limita(uj + (uj > up ? 0.4 : -0.4), -w + 1.05, w - 1.05);
+        const v = Math.max(gm, solo(u)) + 0.35;
         if (Math.abs(u - up) > 1.6) {
-          const k = iMuro++,
-            o = 0.11;
+          const k = iMuro++;
+          const o = 0.11;
           if (k % 2) {
             const [t, c] = FRASES[(k >> 1) % FRASES.length];
             K.placas.naFachada(
@@ -267,16 +267,16 @@ function barraco(b) {
     const uc = (r.chance(0.5) ? 1 : -1) * (w - 0.16);
     f.quad(uc - 0.035, uc + 0.035, solo(uc), y0 + PE, 0.05, '#dfe1e2', 0.8, 1, D);
     if (r.chance(0.6)) {
-      const u = -uc * 0.86,
-        g = solo(u);
+      const u = -uc * 0.86;
+      const g = solo(u);
       f.caixa(u - 0.15, u + 0.15, g + 1.25, g + 1.65, 0.02, 0.15, '#8f9399', {}, D);
       f.quad(u - 0.015, u + 0.015, g + 1.65, y0 + PE - 0.1, 0.04, '#2b2a30', 1, 1, D);
     }
   }
 
   // andares de cima: uns avançam sobre o beco, outros recuam e viram varanda
-  let y = y0 + PE,
-    q = { x0, x1, z0, z1 };
+  let y = y0 + PE;
+  let q = { x0, x1, z0, z1 };
   for (let a = 1; a < n; a++) {
     const c = r.chance(0.4) ? (r.chance(0.62) ? r.item(TIJOLO) : r.chance(0.5) ? r.item(CRUS) : r.item(TINTAS)) : c0;
     let sai = false;
@@ -292,8 +292,8 @@ function barraco(b) {
     m.caixa(q.x0, y, q.z0, q.x1, y + PE, q.z1, c, { ao: 0.92, fundo: sai });
     if (sai) poeCaixa(q.x0, q.x1, q.z0, q.z1, y + PE, y);
     for (const d of frente) {
-      const f = new Fachada(m, q.x0, q.x1, q.z0, q.z1, d, 0),
-        w = f.larg / 2;
+      const f = new Fachada(m, q.x0, q.x1, q.z0, q.z1, d, 0);
+      const w = f.larg / 2;
       acaba(f, y, PE, c);
       const dois = w > 2.5;
       for (const u of dois ? [-w * 0.48, w * 0.48] : [r.entre(-0.4, 0.4)]) {
@@ -306,8 +306,8 @@ function barraco(b) {
       if (r.chance(0.16)) arCond(f, dois ? 0 : w - 0.6, y + 1.5);
       const re = { s: z1 - q.z1, n: q.z0 - z0, l: x1 - q.x1, o: q.x0 - x0 }[d];
       if (re > 0.4 && a === 1) {
-        const g = new Fachada(m, x0, x1, z0, z1, d, y),
-          L = g.larg / 2;
+        const g = new Fachada(m, x0, x1, z0, z1, d, y);
+        const L = g.larg / 2;
         g.quad(-L, L, 0.86, 0.92, 0, FERRO);
         g.quad(-L, L, 0.08, 0.12, 0, FERRO);
         for (let u = -L; u <= L; u += 0.24) {
@@ -342,24 +342,24 @@ function barraco(b) {
 
 /** O que atravessa o beco por cima: roupa, fio, bambu; e as passagens cobertas. */
 function beco(b) {
-  const z = b.eixo === 'z',
-    w = z ? b.x1 - b.x0 : b.z1 - b.z0,
-    L = z ? b.z1 - b.z0 : b.x1 - b.x0,
-    mx = (b.x0 + b.x1) / 2,
-    mz = (b.z0 + b.z1) / 2;
+  const z = b.eixo === 'z';
+  const w = z ? b.x1 - b.x0 : b.z1 - b.z0;
+  const L = z ? b.z1 - b.z0 : b.x1 - b.x0;
+  const mx = (b.x0 + b.x1) / 2;
+  const mz = (b.z0 + b.z1) / 2;
   const P = (d, o, h) => {
-    const x = z ? b.x0 + o : b.x0 + d,
-      k = z ? b.z1 - d : b.z0 + o;
+    const x = z ? b.x0 + o : b.x0 + d;
+    const k = z ? b.z1 - d : b.z0 + o;
     return [x, chaoEm(x, k) + h, k];
   }; // d = ao longo, o = de lado
   if (b.coberto && L > 7) {
-    const a = L / 2 - r.entre(1.6, 2.4),
-      c = a + r.entre(3.4, 4.8),
-      y = P(c, 0, 0)[1] + 2.42,
-      t = r.chance(0.7) ? r.item(TIJOLO) : r.item(TINTAS),
-      za = b.z1 - c,
-      zb = b.z1 - a,
-      m = em(mx, mz);
+    const a = L / 2 - r.entre(1.6, 2.4);
+    const c = a + r.entre(3.4, 4.8);
+    const y = P(c, 0, 0)[1] + 2.42;
+    const t = r.chance(0.7) ? r.item(TIJOLO) : r.item(TINTAS);
+    const za = b.z1 - c;
+    const zb = b.z1 - a;
+    const m = em(mx, mz);
     m.caixa(b.x0 - 0.06, y, za, b.x1 + 0.06, y + 2.5, zb, t, { ao: 0.9, fundo: true });
     poeCaixa(b.x0, b.x1, za, zb, y + 2.5, y);
     K.tetos.push(aquiCaixa(b.x0, b.x1, za, zb));
@@ -391,15 +391,15 @@ function beco(b) {
   let ant = null;
   const passo = 6.5;
   for (let d = 0.6; d < L; d += passo) {
-    const lado = Math.round(d / passo) % 2 ? 0.08 : w - 0.08,
-      p = P(d, lado, 3.0);
+    const lado = Math.round(d / passo) % 2 ? 0.08 : w - 0.08;
+    const p = P(d, lado, 3.0);
     if (ant) for (const o of [0, 0.18, 0.34]) catenaria([ant[0], ant[1] + o, ant[2]], [p[0], p[1] + o, p[2]], 0.3, 4);
     ant = p;
   }
   for (let d = r.entre(2, 6); d < L; d += r.entre(9, 14)) {
-    const p = P(d, w / 2, 2.75),
-      a = P(d, 0.02, 2.95),
-      c = P(d, w - 0.02, 2.95);
+    const p = P(d, w / 2, 2.75);
+    const a = P(d, 0.02, 2.95);
+    const c = P(d, w - 0.02, 2.95);
     fio(a, c);
     em(p[0], p[2]).det.bloco(p[0], p[1], p[2], 0.1, 0.15, 0.1, '#fff3c4');
     luz(p[0], p[1], p[2], r.item(['#ffc37a', '#ffd9a8', '#dfeaff']), 6, 0.95, 0.3);
@@ -410,8 +410,8 @@ function beco(b) {
   }
   if (!z && w >= 1.5)
     for (let d = r.entre(5, 14); d < L - 5; d += r.entre(12, 26)) {
-      const p = P(d, 0.24, 0),
-        m = em(p[0], p[2]).det;
+      const p = P(d, 0.24, 0);
+      const m = em(p[0], p[2]).det;
       if (r.chance(0.5)) vaso(m, p[0], p[1], p[2]);
       else {
         m.bloco(p[0], p[1] + 0.2, p[2], 0.42, 0.4, 0.36, '#c9a25c');
@@ -430,8 +430,8 @@ export function favela(parte, partes) {
 }
 
 export function mirante() {
-  const y = 25,
-    m = em(0, -178);
+  const y = 25;
+  const m = em(0, -178);
   for (let x = -24; x <= 24; x += 3) m.bloco(x, y + 0.55, -186.6, 0.16, 1.1, 0.16, '#f4e7cf');
   m.caixa(-24, y + 1.0, -186.7, 24, y + 1.12, -186.5, '#e67a58');
   m.caixa(-24, y + 0.5, -186.65, 24, y + 0.58, -186.55, '#e67a58');

@@ -8,11 +8,11 @@ import { reais } from '../nucleo/util.js';
 import { laco, come } from '../vida/corpo.js';
 import { EU } from '../atores/personagens.js';
 
-export const CONTA_DE_LUZ = 18700,
-  PRAZO_LUZ = 6;
-const NA_PADARIA = leva({ x: 21, z: 28.9, yaw: 0 }),
-  NA_COZINHA = leva({ x: -20.8, z: 30.4, yaw: 0 }),
-  MIRANTE = leva({ x: 0, z: -174.5, r: 6 });
+export const CONTA_DE_LUZ = 18700;
+export const PRAZO_LUZ = 6;
+const NA_PADARIA = leva({ x: 21, z: 28.9, yaw: 0 });
+const NA_COZINHA = leva({ x: -20.8, z: 30.4, yaw: 0 });
+const MIRANTE = leva({ x: 0, z: -174.5, r: 6 });
 
 const pao = {
   id: 'pao-da-mae',
@@ -344,9 +344,9 @@ const bico = {
   requer: (s) => s.missoes['bolo-da-lurdes'],
   convite: 'Pegue uma entrega com a Dona Cida',
   etapas(jogo, dados) {
-    const op = ENTREGAS.filter((e) => e !== ultimo && Math.hypot(e.x - LOCAIS.padaria.x, e.z - LOCAIS.padaria.z) < 285),
-      d = (ultimo = op[Math.floor(Math.random() * op.length)]),
-      { metros } = rota(LOCAIS.padaria.x, LOCAIS.padaria.z, d.x, d.z);
+    const op = ENTREGAS.filter((e) => e !== ultimo && Math.hypot(e.x - LOCAIS.padaria.x, e.z - LOCAIS.padaria.z) < 285);
+    const d = (ultimo = op[Math.floor(Math.random() * op.length)]);
+    const { metros } = rota(LOCAIS.padaria.x, LOCAIS.padaria.z, d.x, d.z);
     jogo.cliente(d);
     dados.metros = metros;
     return [

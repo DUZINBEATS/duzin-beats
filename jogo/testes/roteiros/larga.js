@@ -5,11 +5,11 @@ jogo.missoes.atual = null;
 jogo.comeca();
 await espera(200);
 estado.tempo.hora = 14;
-const { tipoEm, T, ZS, XS, FAIXAS } = mundo,
-  rua = (x, z) => {
-    const t = tipoEm(x, z);
-    return t === T.ASFALTO || t === T.PARALELO || t === T.VIELA;
-  }; // VIELA = a rua do morro
+const { tipoEm, T, ZS, XS, FAIXAS } = mundo;
+const rua = (x, z) => {
+  const t = tipoEm(x, z);
+  return t === T.ASFALTO || t === T.PARALELO || t === T.VIELA;
+}; // VIELA = a rua do morro
 
 // 1. largura no meio do quarteirão: asfalto de guia a guia, contando o canteiro, e a calçada
 const mede = (x, z, dx, dz) => {
@@ -24,11 +24,11 @@ const mede = (x, z, dx, dz) => {
   };
   return vai(1) + vai(-1);
 };
-const meioX = (XS[5] + XS[6]) / 2,
-  lr = mede(meioX, ZS[1].c, 0, 1),
-  ls = mede(meioX, ZS[0].c, 0, 1),
-  lp = mede(meioX, ZS[2].c, 0, 1),
-  ln = mede(XS[6], (ZS[1].c + ZS[2].c) / 2, 1, 0);
+const meioX = (XS[5] + XS[6]) / 2;
+const lr = mede(meioX, ZS[1].c, 0, 1);
+const ls = mede(meioX, ZS[0].c, 0, 1);
+const lp = mede(meioX, ZS[2].c, 0, 1);
+const ln = mede(XS[6], (ZS[1].c + ZS[2].c) / 2, 1, 0);
 confere(
   'rua comum com 15 m',
   Math.abs(lr - 15) < 0.3 && Math.abs(ln - 15) < 0.3,
@@ -45,15 +45,15 @@ confere(
 
 // 2. trânsito: todo carro com as rodas no asfalto, na faixa, na mão certa e sem entrar um no outro
 const TR = jogo.transito;
-let fora = 0,
-  ondeFora = '',
-  torto = 0,
-  batidos = 0,
-  ondeBate = '',
-  n = 0,
-  contra = 0;
-const tipos = new Set(),
-  duas = [0, 0];
+let fora = 0;
+let ondeFora = '';
+let torto = 0;
+let batidos = 0;
+let ondeBate = '';
+let n = 0;
+let contra = 0;
+const tipos = new Set();
+const duas = [0, 0];
 let trocas = 0;
 const faixaDe = new Map();
 for (const [px, pz] of [
@@ -72,10 +72,10 @@ for (const [px, pz] of [
     for (const c of TR.carros) {
       n++;
       tipos.add(c.modelo);
-      const sn = Math.sin(c.yaw),
-        cs = Math.cos(c.yaw),
-        l = c.tipo === 'moto' ? 0.3 : c.tam > 4 ? 1.1 : 0.78,
-        e = c.tam * 0.85;
+      const sn = Math.sin(c.yaw);
+      const cs = Math.cos(c.yaw);
+      const l = c.tipo === 'moto' ? 0.3 : c.tam > 4 ? 1.1 : 0.78;
+      const e = c.tam * 0.85;
       let ok = true;
       for (const a of [-1, 1])
         for (const b of [-1, 1]) if (!rua(c.x + sn * e * a + cs * l * b, c.z + cs * e * a - sn * l * b)) ok = false;
@@ -85,14 +85,14 @@ for (const [px, pz] of [
       }
       const f = c.f;
       if (f?.reta && !c.contorna && Math.abs(c.desvio) < 0.1 && Math.hypot(c.dx, c.dz) < 0.2 && f.i === f.o) {
-        const emX = Math.abs(sn) > 0.707,
-          r = emX ? ZS.find((q) => Math.abs(q.c - c.z) < 14) : null,
-          x = emX ? null : XS.find((q) => Math.abs(q - c.x) < 9),
-          lat = emX ? r && (c.z - r.c) * Math.sign(sn) : x !== undefined && (c.x - x) * -Math.sign(cs);
+        const emX = Math.abs(sn) > 0.707;
+        const r = emX ? ZS.find((q) => Math.abs(q.c - c.z) < 14) : null;
+        const x = emX ? null : XS.find((q) => Math.abs(q - c.x) < 9);
+        const lat = emX ? r && (c.z - r.c) * Math.sign(sn) : x !== undefined && (c.x - x) * -Math.sign(cs);
         if (lat !== false && lat !== undefined && c.z > -75) {
           if (lat < 0) contra++;
-          const m = FAIXAS(emX ? r.m : 7.5).meio,
-            d = Math.min(...m.map((q) => Math.abs(q - lat)));
+          const m = FAIXAS(emX ? r.m : 7.5).meio;
+          const d = Math.min(...m.map((q) => Math.abs(q - lat)));
           if (d > 0.35) torto++;
           if (m.length > 1) duas[lat > 5 ? 1 : 0]++;
         }
@@ -104,8 +104,8 @@ for (const [px, pz] of [
       }
       for (const o of TR.carros)
         if (o !== c && Math.hypot(o.x - c.x, o.z - c.z) < 5) {
-          const q = (o.x - c.x) * sn + (o.z - c.z) * cs,
-            w = Math.abs((o.x - c.x) * cs - (o.z - c.z) * sn);
+          const q = (o.x - c.x) * sn + (o.z - c.z) * cs;
+          const w = Math.abs((o.x - c.x) * cs - (o.z - c.z) * sn);
           if (
             Math.abs(q) < (c.tam + o.tam) * 0.8 &&
             w < (c.tipo === 'moto' ? 0.35 : 0.8) + (o.tipo === 'moto' ? 0.35 : 0.8) - 0.25 &&
@@ -144,8 +144,8 @@ const tenta = (modelo) => {
   jogo.tiraVeiculo(v);
   return z;
 };
-const zc = tenta('tatu'),
-  zm = tenta('ligeira');
+const zc = tenta('tatu');
+const zm = tenta('ligeira');
 confere(
   'na feira carro não entra, moto entra',
   zc > 6.5 && zm < 2,
@@ -153,11 +153,11 @@ confere(
 );
 
 // 4. GPS: a seta vai pela direita, no asfalto, fora do canteiro
-let pontos = 0,
-  ruins = 0,
-  pior = '';
-const L = Object.values(mundo.LOCAIS),
-  E = mundo.ENTREGAS;
+let pontos = 0;
+let ruins = 0;
+let pior = '';
+const L = Object.values(mundo.LOCAIS);
+const E = mundo.ENTREGAS;
 for (let i = 0; i < L.length; i++)
   for (const e of [E[i % E.length], L[(i * 7 + 3) % L.length]]) {
     estado.celular.destino = null;
@@ -168,12 +168,12 @@ for (let i = 0; i < L.length; i++)
     const t = jogo.trilho;
     if (!t) continue;
     for (let k = 1; k < t.length - 1; k++) {
-      const a = t[k - 1],
-        b = t[k],
-        l = Math.hypot(b.x - a.x, b.z - a.z);
+      const a = t[k - 1];
+      const b = t[k];
+      const l = Math.hypot(b.x - a.x, b.z - a.z);
       for (let s = 3; s < l - 3; s += 3) {
-        const x = a.x + ((b.x - a.x) * s) / l,
-          z = a.z + ((b.z - a.z) * s) / l;
+        const x = a.x + ((b.x - a.x) * s) / l;
+        const z = a.z + ((b.z - a.z) * s) / l;
         pontos++;
         if (tipoEm(x, z) === T.GRAMA || tipoEm(x, z) === T.CALCADA || tipoEm(x, z) === T.LOTE) {
           ruins++;
@@ -199,11 +199,11 @@ localStorage.setItem('vila-maracuja.v2', JSON.stringify(s));
 estado.garagem.magrela = {};
 Object.defineProperty(localStorage, 'setItem', { value() {} });
 // recarrega
-const [bx, bz] = W(-30, 25.4),
-  [dx, dz] = W(71, 88),
-  g = estado.garagem.magrela,
-  d = estado.celular.destino,
-  m = jogo.veiculo('magrela');
+const [bx, bz] = W(-30, 25.4);
+const [dx, dz] = W(71, 88);
+const g = estado.garagem.magrela;
+const d = estado.celular.destino;
+const m = jogo.veiculo('magrela');
 confere(
   'salvamento antigo vai para o lugar novo',
   estado.mapa === 2 &&

@@ -1,10 +1,10 @@
 // Nada do corpo pode entrar no corpo: mede, com os vértices de verdade, quanto o antebraço e a mão entram na camisa
 // em cada fase da passada, andando, trotando e correndo, em homem e em mulher.
-const E = jogo.elenco,
-  geo = (n) => E.pecas.get(n).g.attributes,
-  D = E.d,
-  NY = 40,
-  NA = 36;
+const E = jogo.elenco;
+const geo = (n) => E.pecas.get(n).g.attributes;
+const D = E.d;
+const NY = 40;
+const NA = 36;
 const vai = (o, x, y, z) => {
   const i = o * 12;
   return [
@@ -14,29 +14,29 @@ const vai = (o, x, y, z) => {
   ];
 };
 const volta = (o, p) => {
-  const i = o * 12,
-    a = p[0] - D[i + 3],
-    b = p[1] - D[i + 7],
-    c = p[2] - D[i + 11];
+  const i = o * 12;
+  const a = p[0] - D[i + 3];
+  const b = p[1] - D[i + 7];
+  const c = p[2] - D[i + 11];
   return [0, 1, 2].map(
     (q) =>
       (D[i + q] * a + D[i + 4 + q] * b + D[i + 8 + q] * c) / (D[i + q] ** 2 + D[i + 4 + q] ** 2 + D[i + 8 + q] ** 2),
   );
 };
-const linha = (y) => Math.floor((y - 0.8) / 0.02),
-  gomo = (x, z) => Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * NA) % NA;
+const linha = (y) => Math.floor((y - 0.8) / 0.02);
+const gomo = (x, z) => Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * NA) % NA;
 let barra = 9;
 const casca = (peca) => {
   // até onde a camisa vai, por altura e direção
   barra = 9;
-  const g = geo(peca),
-    p = g.position.array,
-    o = g.osso.array,
-    R = new Float32Array(NY * NA);
+  const g = geo(peca);
+  const p = g.position.array;
+  const o = g.osso.array;
+  const R = new Float32Array(NY * NA);
   for (let j = 0; j < p.length / 3; j++) {
-    const w = o[j * 4 + 2] / 255,
-      y = p[j * 3 + 1],
-      k = linha(y);
+    const w = o[j * 4 + 2] / 255;
+    const y = p[j * 3 + 1];
+    const k = linha(y);
     if ((o[j * 4] > 2 && w > 0.5) || (o[j * 4 + 1] > 2 && w < 0.5) || y > 1.36 || k < 0) continue;
     barra = Math.min(barra, y);
     const q = k * NA + gomo(p[j * 3], p[j * 3 + 2]);
@@ -60,10 +60,10 @@ for (const [quem, S, f] of [
   ['homem', 'H', 0],
   ['mulher', 'M', 1],
 ]) {
-  const R = casca(`camiseta${S}.0`),
-    g = geo(`bracos${S}.0`),
-    p = g.position.array,
-    o = g.osso.array;
+  const R = casca(`camiseta${S}.0`);
+  const g = geo(`bracos${S}.0`);
+  const p = g.position.array;
+  const o = g.osso.array;
   for (const [nome, v] of [
     ['andando', CFG.pe.andar],
     ['trotando', CFG.pe.trotar],
@@ -92,30 +92,30 @@ for (const [quem, S, f] of [
   }
   // parado, conversando e em cada gesto: a mão pode encostar na roupa, o braço não pode afundar nela
   const Q = [`bracos${S}.0`, `maos${S}.0`].map((n) => {
-      const a = geo(n);
-      return [a.position.array, a.osso.array];
-    }),
-    mede = (faz, ate) => {
-      let pior = -9;
-      for (let u = 0.1; u < ate; u += 0.2) {
-        E._ossos(0, raiz, faz(u), 1, f);
-        for (const [p, o] of Q)
-          for (let j = 0; j < p.length / 3; j++) {
-            const b = o[j * 4 + 2] >= 128 ? o[j * 4] : o[j * 4 + 1];
-            if (b !== 5 && b !== 6 && b !== 8 && b !== 9) continue;
-            const m = vai(b, p[j * 3], p[j * 3 + 1], p[j * 3 + 2]);
-            let c = volta(2, m);
-            if (c[1] < 1.19) c = volta(1, m);
-            if (c[1] < 1.06) c = volta(0, m);
-            const k = linha(c[1]);
-            if (k < 0 || k >= NY || c[1] > 1.34 || c[1] < barra + 0.015) continue;
-            pior = Math.max(pior, R[k * NA + gomo(c[0], c[2])] - Math.hypot(c[0], c[2]));
-          }
-      }
-      return pior;
-    };
-  let pg = -9,
-    qual = '';
+    const a = geo(n);
+    return [a.position.array, a.osso.array];
+  });
+  const mede = (faz, ate) => {
+    let pior = -9;
+    for (let u = 0.1; u < ate; u += 0.2) {
+      E._ossos(0, raiz, faz(u), 1, f);
+      for (const [p, o] of Q)
+        for (let j = 0; j < p.length / 3; j++) {
+          const b = o[j * 4 + 2] >= 128 ? o[j * 4] : o[j * 4 + 1];
+          if (b !== 5 && b !== 6 && b !== 8 && b !== 9) continue;
+          const m = vai(b, p[j * 3], p[j * 3 + 1], p[j * 3 + 2]);
+          let c = volta(2, m);
+          if (c[1] < 1.19) c = volta(1, m);
+          if (c[1] < 1.06) c = volta(0, m);
+          const k = linha(c[1]);
+          if (k < 0 || k >= NY || c[1] > 1.34 || c[1] < barra + 0.015) continue;
+          pior = Math.max(pior, R[k * NA + gomo(c[0], c[2])] - Math.hypot(c[0], c[2]));
+        }
+    }
+    return pior;
+  };
+  let pg = -9;
+  let qual = '';
   for (const n of poses.NOMES_GESTO)
     for (const l of [0, 1]) {
       const e = mede((u) => {

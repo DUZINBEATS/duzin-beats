@@ -7,27 +7,27 @@ import { lotes, planos, aparece, fatia } from './malha.js';
 import { VILA_X1 } from './mapa.js';
 import { limita } from '../nucleo/util.js';
 
-const X = new THREE.Vector3(),
-  Y = new THREE.Vector3(),
-  Z = new THREE.Vector3(),
-  O = new THREE.Vector3(),
-  M = new THREE.Matrix4(),
-  CIMA = new THREE.Vector3(0, 1, 0);
+const X = new THREE.Vector3();
+const Y = new THREE.Vector3();
+const Z = new THREE.Vector3();
+const O = new THREE.Vector3();
+const M = new THREE.Matrix4();
+const CIMA = new THREE.Vector3(0, 1, 0);
 /** O mapa de longe cobre um lado da serra por vez. O túnel está nos dois, então a troca acontece no escuro. */
-const VILA = { x0: -460, x1: 484, z0: -284, z1: 214 },
-  LESTE = { x0: 408, x1: 1000, z0: -262, z1: 150 },
-  DIVISA = 448;
+const VILA = { x0: -460, x1: 484, z0: -284, z1: 214 };
+const LESTE = { x0: 408, x1: 1000, z0: -262, z1: 150 };
+const DIVISA = 448;
 const MEIO = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
 function alvo(n) {
   const t = new THREE.WebGLRenderTarget(n, n, {
-      format: THREE.RedFormat,
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
-      generateMipmaps: false,
-      stencilBuffer: false,
-    }),
-    d = (t.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedShortType));
+    format: THREE.RedFormat,
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+    generateMipmaps: false,
+    stencilBuffer: false,
+  });
+  const d = (t.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedShortType));
   d.compareFunction = THREE.LessEqualCompare;
   d.minFilter = d.magFilter = THREE.LinearFilter;
   return { t, m: new THREE.Matrix4(), sol: new THREE.Vector3(), x: 1e9, z: 1e9 };
@@ -65,8 +65,8 @@ class Mapa {
   }
   /** Prepara o próximo: de onde o sol está agora, olhando para (x, y, z), com meia largura `larg` (ou o lado inteiro da serra em que x está). */
   comeca(x, y, z, larg, S) {
-    const c = this.cam,
-      q = this.b;
+    const c = this.cam;
+    const q = this.b;
     Z.copy(SOL);
     X.crossVectors(CIMA, Z).normalize();
     Y.crossVectors(Z, X);
@@ -77,8 +77,8 @@ class Mapa {
       // anda de texel em texel, senão a borda da sombra treme
       const px = (larg * 2) / this.n;
       O.set(x, y, z);
-      const a = O.dot(X),
-        b = O.dot(Y);
+      const a = O.dot(X);
+      const b = O.dot(Y);
       O.addScaledVector(X, Math.round(a / px) * px - a).addScaledVector(Y, Math.round(b / px) * px - b);
       O.addScaledVector(Z, 170);
       c.left = c.bottom = -larg;
@@ -89,15 +89,15 @@ class Mapa {
       const V = x > DIVISA ? LESTE : VILA;
       q.lado = V;
       O.set((V.x0 + V.x1) / 2, 0, (V.z0 + V.z1) / 2).addScaledVector(Z, 650);
-      let a = 1e9,
-        b = -1e9,
-        d = 1e9,
-        e = -1e9;
+      let a = 1e9;
+      let b = -1e9;
+      let d = 1e9;
+      let e = -1e9;
       for (const px of [V.x0, V.x1])
         for (const pz of [V.z0, V.z1])
           for (const py of [0, 40]) {
-            const u = (px - O.x) * X.x + (py - O.y) * X.y + (pz - O.z) * X.z,
-              v = (px - O.x) * Y.x + (py - O.y) * Y.y + (pz - O.z) * Y.z;
+            const u = (px - O.x) * X.x + (py - O.y) * X.y + (pz - O.z) * X.z;
+            const v = (px - O.x) * Y.x + (py - O.y) * Y.y + (pz - O.z) * Y.z;
             a = Math.min(a, u);
             b = Math.max(b, u);
             d = Math.min(d, v);
@@ -123,11 +123,11 @@ class Mapa {
   }
   /** Desenha até `tri` triângulos do próximo mapa. Devolve true quando ele ficou pronto e entrou em cena. */
   anda(r, S, tri) {
-    const F = this.fila,
-      nb = S.L.nb,
-      de = this.i;
-    let k = de,
-      soma = 0;
+    const F = this.fila;
+    const nb = S.L.nb;
+    const de = this.i;
+    let k = de;
+    let soma = 0;
     while (k < F.length && (k === de || soma + nb[F[k]] / 3 <= tri)) soma += nb[F[k++]] / 3;
     S.F = F;
     S.de = de;
@@ -170,9 +170,9 @@ export class Sombras {
       side: THREE.BackSide,
       colorWrite: false,
     });
-    const L = this.L,
-      g = new THREE.BufferGeometry(),
-      o = new THREE.Mesh(g, m);
+    const L = this.L;
+    const g = new THREE.BufferGeometry();
+    const o = new THREE.Mesh(g, m);
     g.setAttribute('position', L.o.geometry.attributes.position);
     g.setIndex(L.o.geometry.index); // a mesma malha do cenário, só com a posição
     o.matrixAutoUpdate = false;
@@ -228,8 +228,8 @@ export class Sombras {
   }
   /** O mapa de perto venceu? Quem dá um salto (acordar, viajar) refaz na hora. */
   _venceu(x, z) {
-    const a = this.perto.a,
-      d = Math.hypot(x - a.x, z - a.z);
+    const a = this.perto.a;
+    const d = Math.hypot(x - a.x, z - a.z);
     if (d > this.J.larg * 0.6) {
       if (d > 150 && this.longe.a.lado !== (x > DIVISA ? LESTE : VILA)) {
         this.refaz(x, z);

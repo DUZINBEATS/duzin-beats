@@ -87,15 +87,15 @@ export const entrada = {
 
 /** Volante na tela: o dedo gira o aro como num de verdade; quem pega no miolo só arrasta para o lado. Largou, volta sozinho. */
 function ligaVolante(caixa, aoTocar) {
-  const V = entrada._roda,
-    aro = caixa.querySelector('svg'),
-    GIRO = 2.2;
-  let cx = 0,
-    cy = 0,
-    R = 1,
-    px = 0,
-    py = 0,
-    miolo = false;
+  const V = entrada._roda;
+  const aro = caixa.querySelector('svg');
+  const GIRO = 2.2;
+  let cx = 0;
+  let cy = 0;
+  let R = 1;
+  let px = 0;
+  let py = 0;
+  let miolo = false;
   const mostra = () => {
     aro.style.transform = `rotate(${V.a.toFixed(3)}rad)`;
   };
@@ -125,11 +125,11 @@ function ligaVolante(caixa, aoTocar) {
   });
   caixa.addEventListener('pointermove', (e) => {
     if (e.pointerId !== V.id) return;
-    const ax = px - cx,
-      ay = py - cy,
-      bx = e.clientX - cx,
-      by = e.clientY - cy,
-      r = Math.hypot(bx, by) / R;
+    const ax = px - cx;
+    const ay = py - cy;
+    const bx = e.clientX - cx;
+    const by = e.clientY - cy;
+    const r = Math.hypot(bx, by) / R;
     let d;
     if (miolo) d = (e.clientX - px) / (R * 0.62);
     else d = Math.atan2(ax * by - ay * bx, ax * bx + ay * by) * limita(r / 0.4, 0, 1); // perto do centro um pixel viraria meia volta
@@ -196,8 +196,8 @@ export function ligaEntrada({ palco, alavanca, pino, botoes, volante, aoTocar })
   palco.addEventListener('pointermove', (e) => {
     const al = entrada._alav;
     if (e.pointerId === al.id) {
-      let dx = e.clientX - al.ox,
-        dy = e.clientY - al.oy;
+      let dx = e.clientX - al.ox;
+      let dy = e.clientY - al.oy;
       const d = Math.hypot(dx, dy);
       if (d > RAIO) {
         dx *= RAIO / d;

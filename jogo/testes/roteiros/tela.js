@@ -5,28 +5,28 @@ document.getElementById('joga').click();
 await espera(400);
 const q = (i) => document.getElementById(i);
 const sobra = () => {
-  const r = [],
-    ok = (e) => {
-      const c = getComputedStyle(e);
-      return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05;
-    },
-    l = [
-      ...document.querySelectorAll(
-        '#hud button, #hud .bt, #painel, #objetivo, #obj-texto, #radio, #dinheiro, #relogio, #corpo, #contexto, #alavanca, #volante, #mapa',
-      ),
-    ]
-      .filter((e) => e.offsetParent && ok(e))
-      .map((e) => [e, e.getBoundingClientRect()])
-      .filter(([, b]) => b.width > 3);
+  const r = [];
+  const ok = (e) => {
+    const c = getComputedStyle(e);
+    return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05;
+  };
+  const l = [
+    ...document.querySelectorAll(
+      '#hud button, #hud .bt, #painel, #objetivo, #obj-texto, #radio, #dinheiro, #relogio, #corpo, #contexto, #alavanca, #volante, #mapa',
+    ),
+  ]
+    .filter((e) => e.offsetParent && ok(e))
+    .map((e) => [e, e.getBoundingClientRect()])
+    .filter(([, b]) => b.width > 3);
   for (const [e, b] of l)
     if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1)
       r.push('fora: ' + (e.id || e.className));
   for (let i = 0; i < l.length; i++)
     for (let k = i + 1; k < l.length; k++) {
-      const [A, a] = l[i],
-        [B, b] = l[k],
-        w = Math.min(a.right, b.right) - Math.max(a.left, b.left),
-        h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      const [A, a] = l[i];
+      const [B, b] = l[k];
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       if (w > 4 && h > 4 && !A.contains(B) && !B.contains(A)) r.push(`${A.id || A.className} x ${B.id || B.className}`);
     }
   return r.join('; ');

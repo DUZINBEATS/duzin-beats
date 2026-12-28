@@ -33,10 +33,10 @@ import { aqui } from './medida.js';
 import { anotaBalcao } from './comercio.js';
 
 // ---------------------------------------------------------------- quarteirões de casas e comércio
-const L = (w, op) => ({ w, op, faz: loja }),
-  P = (w, op) => ({ w, op, faz: predio }),
-  auto = (peso) => ({ peso }),
-  vazio = (w) => ({ w, faz: () => {} });
+const L = (w, op) => ({ w, op, faz: loja });
+const P = (w, op) => ({ w, op, faz: predio });
+const auto = (peso) => ({ peso });
+const vazio = (w) => ({ w, faz: () => {} });
 const recado = (texto, w = 8) => ({ op: { recado: { texto, fundo: '#d8b483', tinta: '#4a2f1c', estilo: 'mao' } }, w });
 const LOJAS = {
   C2n: [
@@ -195,8 +195,8 @@ const LOJAS = {
 export function quarteiroes() {
   for (const q of QUADRAS)
     if (q.uso === 'casas') {
-      const pf = 11,
-        { x0, x1, z0, z1 } = q;
+      const pf = 11;
+      const { x0, x1, z0, z1 } = q;
       fileira('n', x0, x1, z0, z0 + pf, LOJAS[q.id + 'n']);
       fileira('s', x0, x1, z1 - pf, z1, LOJAS[q.id + 's']);
       fileira('o', z0 + pf, z1 - pf, x0, x0 + pf, [], false);
@@ -208,9 +208,9 @@ export function quarteiroes() {
 // ---------------------------------------------------------------- feira livre (rua x = 0)
 export function patioDaOficina() {
   vaga(37.3, 29.7, Math.PI / 2 + 0.12, 'moto', '#2f6fa8'); // moto no conserto, em cima da mancha de óleo
-  const x = 33.1,
-    z = 26.3,
-    m = em(x, z);
+  const x = 33.1;
+  const z = 26.3;
+  const m = em(x, z);
   for (const s of [-1, 1])
     for (const q of [-1, 1]) m.det.bloco(x + s * 0.53, Y + 0.62, z + q * 0.05, 0.05, 1.24, 0.05, '#7c5a34'); // cavalete de anúncio
   placa(
@@ -237,12 +237,12 @@ export function patioDaOficina() {
 }
 /** Camiseta pendurada de frente para o corredor (plano z–y), vista dos dois lados. */
 function cabide(m, x, y, z, hex, faixa) {
-  const d = m.det,
-    q = (a, b, c, e, k) => {
-      d.quad(a, b, c, e, k);
-      d.quad(b, a, e, c, k, 0.85);
-    },
-    p = (w, v, o = 0) => [x + o, y - v, z + w];
+  const d = m.det;
+  const q = (a, b, c, e, k) => {
+    d.quad(a, b, c, e, k);
+    d.quad(b, a, e, c, k, 0.85);
+  };
+  const p = (w, v, o = 0) => [x + o, y - v, z + w];
   q(p(-0.21, 0.62), p(0.21, 0.62), p(0.22, 0.08), p(-0.22, 0.08), hex);
   q(p(-0.22, 0.08), p(0.22, 0.08), p(0.08, 0), p(-0.08, 0), hex);
   for (const s of [-1, 1]) q(p(s * 0.21, 0.24), p(s * 0.33, 0.3), p(s * 0.38, 0.2), p(s * 0.21, 0.07), hex);
@@ -280,9 +280,9 @@ function camelo(m, xi, s, z, z1) {
         );
     }
   for (let i = 0; i < 9; i++) {
-    const q = z + 0.4 + i * 0.36,
-      x = xi + s * 1.4,
-      k = ['#1d4a96', '#17181c', '#e4e1d9', '#8c1a1f'][i % 4];
+    const q = z + 0.4 + i * 0.36;
+    const x = xi + s * 1.4;
+    const k = ['#1d4a96', '#17181c', '#e4e1d9', '#8c1a1f'][i % 4];
     m.bolota(x, 0.76, q, 0.105, 0.1, 0.095, k, { det: 1, irreg: 0 });
     m.det.caixa(x - s * 0.1 - 0.08, 0.745, q - 0.075, x - s * 0.1 + 0.08, 0.76, q + 0.075, k);
   }
@@ -324,27 +324,27 @@ export function feira() {
   for (let z = -40.5; z < 3.5; z += 4.9, k++)
     for (const s of [-1, 1]) {
       if (s > 0 && k === 4) continue; // vão para atravessar
-      const m = em(s, z),
-        xi = s * 2.9,
-        xf = s * 5.05,
-        a = Math.min(xi, xf),
-        b = Math.max(xi, xf),
-        z1 = z + 3.7,
-        L2 = LONA[(k + (s > 0 ? 2 : 0)) % 5];
+      const m = em(s, z);
+      const xi = s * 2.9;
+      const xf = s * 5.05;
+      const a = Math.min(xi, xf);
+      const b = Math.max(xi, xf);
+      const z1 = z + 3.7;
+      const L2 = LONA[(k + (s > 0 ? 2 : 0)) % 5];
       for (const x of [a + 0.05, b - 0.05])
         for (const q of [z + 0.05, z1 - 0.05]) m.bloco(x, 1.2, q, 0.06, 2.4, 0.06, '#8b8b90');
       m.caixa(a + 0.1, 0.62, z + 0.1, b - 0.1, 0.72, z1 - 0.1, '#c98d52', { fundo: true });
-      const za = z + 0.1,
-        zb = z1 - 0.1;
+      const za = z + 0.1;
+      const zb = z1 - 0.1;
       m.quad([xi, 0.05, zb], [xi, 0.05, za], [xi, 0.7, za], [xi, 0.7, zb], L2[0], 0.85, 1);
       m.quad([xi, 0.05, za], [xi, 0.05, zb], [xi, 0.7, zb], [xi, 0.7, za], L2[0], 0.85, 1);
       const n = 6;
       for (let i = 0; i < n; i++) {
-        const q0 = z + (3.7 * i) / n,
-          q1 = z + (3.7 * (i + 1)) / n,
-          c = L2[i % 2],
-          mx = (a + b) / 2,
-          e = [a - 0.35, b + 0.35];
+        const q0 = z + (3.7 * i) / n;
+        const q1 = z + (3.7 * (i + 1)) / n;
+        const c = L2[i % 2];
+        const mx = (a + b) / 2;
+        const e = [a - 0.35, b + 0.35];
         m.quad([e[0], 2.25, q0], [e[0], 2.25, q1], [mx, 2.75, q1], [mx, 2.75, q0], c, 0.92, 1);
         m.quad([e[1], 2.25, q1], [e[1], 2.25, q0], [mx, 2.75, q0], [mx, 2.75, q1], c, 0.92, 1);
         m.quad([e[0], 2.24, q1], [e[0], 2.24, q0], [mx, 2.74, q0], [mx, 2.74, q1], c, 0.55);
@@ -352,14 +352,14 @@ export function feira() {
         m.det.quad([e[0], 2.05, q0], [e[0], 2.05, q1], [e[0], 2.25, q1], [e[0], 2.25, q0], c, 0.8);
         m.det.quad([e[1], 2.05, q1], [e[1], 2.05, q0], [e[1], 2.25, q0], [e[1], 2.25, q1], c, 0.8);
       }
-      const F = FRUTA[(k * 2 + (s > 0 ? 1 : 0)) % 4],
-        roupa = k === 8 && s < 0;
+      const F = FRUTA[(k * 2 + (s > 0 ? 1 : 0)) % 4];
+      const roupa = k === 8 && s < 0;
       if (roupa) camelo(m, xi, s, z, z1);
       else
         for (let i = 0; i < 3; i++)
           for (const o of [0.55, 1.45]) {
-            const q = z + 0.75 + i * 1.1,
-              x = xi + s * o;
+            const q = z + 0.75 + i * 1.1;
+            const x = xi + s * o;
             m.caixa(x - 0.38, 0.72, q - 0.42, x + 0.38, 0.86, q + 0.42, '#a9763f');
             m.bolota(x, 0.84, q, 0.37, 0.24, 0.41, F[(i + (o > 1 ? 1 : 0)) % 3], {
               irreg: 0.08,
@@ -393,8 +393,8 @@ export function feira() {
         [0.64, 3.9],
         [4.1, 7.35],
       ]) {
-        const a = s > 0 ? p : -q,
-          b = s > 0 ? q : -p;
+        const a = s > 0 ? p : -q;
+        const b = s > 0 ? q : -p;
         for (let i = 0; i < 5; i++)
           m.bloco(a + ((b - a) * (i + 0.5)) / 5, 0.85, z, (b - a) / 5, 0.22, 0.06, i % 2 ? '#fbf1dc' : '#e0622f');
         for (const x of [a + 0.3, b - 0.3]) m.bloco(x, 0.45, z, 0.08, 0.9, 0.5, '#e0622f');
@@ -434,16 +434,16 @@ const mar = function mural(g, w, h) {
   });
 };
 export function campo() {
-  const { x0, x1, z0, z1 } = quadra('C1'),
-    m = em(35, -15),
-    BR = '#efe6d3',
-    gx0 = x0 + 6,
-    gx1 = x1 - 6,
-    gz0 = z0 + 11,
-    gz1 = z1 - 7,
-    cz = (gz0 + gz1) / 2,
-    cx = (gx0 + gx1) / 2,
-    li = (a, b, c, d) => faixa(a, b, c, d, BR, 0.02);
+  const { x0, x1, z0, z1 } = quadra('C1');
+  const m = em(35, -15);
+  const BR = '#efe6d3';
+  const gx0 = x0 + 6;
+  const gx1 = x1 - 6;
+  const gz0 = z0 + 11;
+  const gz1 = z1 - 7;
+  const cz = (gz0 + gz1) / 2;
+  const cx = (gx0 + gx1) / 2;
+  const li = (a, b, c, d) => faixa(a, b, c, d, BR, 0.02);
   li(gx0, gx1, gz0, gz0 + 0.14);
   li(gx0, gx1, gz1 - 0.14, gz1);
   li(gx0, gx0 + 0.14, gz0, gz1);
@@ -451,9 +451,9 @@ export function campo() {
   li(cx - 0.07, cx + 0.07, gz0, gz1);
   const dec = K.dec.em(cx, cz);
   for (let k = 0; k < 20; k++) {
-    const a = (k / 20) * 6.283,
-      b = ((k + 1) / 20) * 6.283,
-      p = (g, d) => [cx + Math.cos(g) * d, Y + 0.02, cz - Math.sin(g) * d];
+    const a = (k / 20) * 6.283;
+    const b = ((k + 1) / 20) * 6.283;
+    const p = (g, d) => [cx + Math.cos(g) * d, Y + 0.02, cz - Math.sin(g) * d];
     dec.quad(p(a, 4.6), p(b, 4.6), p(b, 4.46), p(a, 4.46), BR);
   }
   for (const [gx, s] of [
@@ -526,15 +526,15 @@ export function campo() {
 
 // ---------------------------------------------------------------- praça e capela (B1)
 export function praca() {
-  const q = quadra('B1'),
-    m = em(-35, -15),
-    cx = -35,
-    cz = -10;
+  const q = quadra('B1');
+  const m = em(-35, -15);
+  const cx = -35;
+  const cz = -10;
   faixa(q.x0, q.x1, cz - 1.6, cz + 1.6, '#cbbfa9', 0.02);
   faixa(cx - 1.8, cx + 1.8, -26, q.z1, '#cbbfa9', 0.024);
   for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * 6.283,
-      b = ((k + 1) / 16) * 6.283;
+    const a = (k / 16) * 6.283;
+    const b = ((k + 1) / 16) * 6.283;
     K.dec
       .em(cx, cz)
       .tri(
@@ -624,9 +624,9 @@ export function orla() {
       [104.4, '#5f9f8f'],
     ]) {
       if (x > 294 && x < 307) continue;
-      const w = 1.5,
-        d = 0.8,
-        y = Y + 0.02;
+      const w = 1.5;
+      const d = 0.8;
+      const y = Y + 0.02;
       K.dec.em(x, z).quad([x, y, z + d], [x + w, y, z], [x, y, z - d], [x - w, y, z], h);
     }
   for (let x = -361; x <= 361; x += 19) if (Math.abs(x - 300) > 8) coqueiro(x + r.entre(-2, 2), 104.6, Y);
@@ -643,8 +643,8 @@ export function orla() {
     [206, 'SOL E SAL', '#22304f'],
     [336, 'COCO DA GARÇA', '#1f7a6d'],
   ]) {
-    const m = em(x, 103),
-      z = 104.4;
+    const m = em(x, 103);
+    const z = 104.4;
     m.caixa(x - 2, Y, z - 1.4, x + 2, 1.15, z + 1.4, c, { topo: '#f1e2c4' });
     m.caixa(x - 1.2, 1.15, z - 0.8, x + 1.2, 2.5, z + 0.8, '#fbf1dc');
     m.cil(x, 2.4, z, 3.3, 0.15, 1.6, 10, '#c9a25c', { f0: 0.75 });
@@ -661,12 +661,12 @@ export function orla() {
   // guarda-sóis e esteiras
   const C = ['#e0524d', '#f4c542', '#2f86c4', '#5cb85c', '#f08c4a', '#d8647a'];
   for (let k = 0; k < 62; k++) {
-    const x = -330 + k * 10.6 + r.entre(-2.5, 2.5),
-      z = r.entre(116, 129);
+    const x = -330 + k * 10.6 + r.entre(-2.5, 2.5);
+    const z = r.entre(116, 129);
     if ((x > 24 && x < 44 && z < 122) || (x > -222 && x < -200 && z < 122) || Math.abs(x - 300) < 7) continue;
-    const y = relevo(x, z),
-      c = C[k % 6],
-      s = r.chance(0.5) ? 1 : -1;
+    const y = relevo(x, z);
+    const c = C[k % 6];
+    const s = r.chance(0.5) ? 1 : -1;
     guardaSol(x, z, y, c);
     poeCaixa(x - 0.1, x + 0.1, z - 0.1, z + 0.1, y + 1.5).fina = true;
     em(x, z).quad(
@@ -688,16 +688,16 @@ export function orla() {
     [-260, 124, '#2f9a63', 'BOA MARÉ'],
     [-268, 127, '#d8433b', 'TIA MARLI'],
   ]) {
-    const m = em(x, z),
-      y = relevo(x, z);
+    const m = em(x, z);
+    const y = relevo(x, z);
     m.tronco(x, y + 0.05, z - 1.8, z + 2.4, 0.35, y + 0.95, z - 2.6, z + 3.6, 0.95, c, '#e9dfcc');
     m.caixa(x - 0.9, y + 0.8, z - 1.8, x + 0.9, y + 0.98, z + 2.6, '#e0524d');
     poeCaixa(x - 1, x + 1, z - 2.6, z + 3.6, y + 1.2);
     placa({ texto: nome, fundo: c, tinta: '#ffffff' }, x + 0.8, y + 0.42, z + 0.4, 1.8, 0.36, Math.PI / 2);
   }
   for (const x of [-80, 160]) {
-    const m = em(x, 121),
-      y = relevo(x, 121);
+    const m = em(x, 121);
+    const y = relevo(x, 121);
     for (const z of [116.5, 125.5]) {
       m.bloco(x, y + 1.2, z, 0.1, 2.6, 0.1, '#e9b13b');
       poeCaixa(x - 0.1, x + 0.1, z - 0.1, z + 0.1).fina = true;
@@ -756,8 +756,8 @@ export function postes() {
     );
   const ajusta = ([x, z], ex) => {
     for (let k = 0; k < 24; k++) {
-      const d = Math.ceil(k / 2) * (k % 2 ? 1 : -1),
-        q = ex ? [x + d, z] : [x, z + d];
+      const d = Math.ceil(k / 2) * (k % 2 ? 1 : -1);
+      const q = ex ? [x + d, z] : [x, z + d];
       if (!atrapalha(...q)) return q;
     }
     return null;
@@ -768,8 +768,8 @@ export function postes() {
     for (const par of pts) {
       const q = ajusta(par, ao);
       if (!q) continue;
-      const [x, z] = q,
-        y = relevo(x, z);
+      const [x, z] = q;
+      const y = relevo(x, z);
       poste(x, z, y, ao ? 0 : lado, ao ? lado : 0);
       if (ant)
         for (const [o, h] of [
@@ -845,20 +845,20 @@ export function postes() {
   );
   // gatos de luz do morro
   for (let k = 0; k < 110; k++) {
-    const x = r.entre(-138, 138),
-      z = r.item([-95, -135]) + 3.6,
-      x2 = x + r.entre(-9, 9),
-      z2 = z + r.entre(6, 22),
-      y = relevo(x, z),
-      y2 = relevo(x2, z2, T.MORRO);
+    const x = r.entre(-138, 138);
+    const z = r.item([-95, -135]) + 3.6;
+    const x2 = x + r.entre(-9, 9);
+    const z2 = z + r.entre(6, 22);
+    const y = relevo(x, z);
+    const y2 = relevo(x2, z2, T.MORRO);
     catenaria([x, y + r.entre(5, 7), z], [x2, y2 + r.entre(5.4, 8), z2], r.entre(0.3, 1));
   }
 }
 
 // ---------------------------------------------------------------- carros e motos parados, buraco avisado, mesas do bar, caixas eletrônicos
 export function miudezas() {
-  const CORES = ['#c0392b', '#e9e6df', '#2f5f8a', '#3a3a42', '#7f8a3a', '#d9a441', '#8a8f96'],
-    H = Math.PI / 2;
+  const CORES = ['#c0392b', '#e9e6df', '#2f5f8a', '#3a3a42', '#7f8a3a', '#d9a441', '#8a8f96'];
+  const H = Math.PI / 2;
   for (const [x, z, yaw, t] of [
     [-100, 16.2, -H, 'hatch'],
     [-88, 16.2, -H, 'seda'],
@@ -941,10 +941,10 @@ export function miudezas() {
     [-300, 27.7, Math.PI],
     [68 - 6.4, 11.6, 0],
   ]) {
-    const s = Math.sin(yaw),
-      c = Math.cos(yaw),
-      m = em(x, z),
-      zf = z + c * 0.36;
+    const s = Math.sin(yaw);
+    const c = Math.cos(yaw);
+    const m = em(x, z);
+    const zf = z + c * 0.36;
     m.caixa(x - 0.5, Y, z - 0.34, x + 0.5, Y + 2.2, z + 0.34, '#22304f');
     m.quad(
       ...(c > 0

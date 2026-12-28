@@ -26,8 +26,8 @@ import {
   emenda,
 } from './poses.js';
 
-const r = sorteador(404),
-  { sin, cos, abs, hypot, atan2, max, min, sign } = Math;
+const r = sorteador(404);
+const { sin, cos, abs, hypot, atan2, max, min, sign } = Math;
 const QUEM = {
   morro: ['cria', 'cria', 'trabalhador', 'moca', 'senhora', 'igreja', 'tiozinho', 'estudante', 'irmao', 'torcedor'],
   centro: ['trabalhador', 'senhora', 'estudante', 'moca', 'cria', 'tiozinho', 'igreja', 'irmao', 'trabalhador'],
@@ -121,17 +121,17 @@ const FALAS = {
 // ---------------------------------------------------------------- por onde se anda
 // `P` = ponto escrito na planta, levado para o mundo
 const P = (x, z) => {
-    const m = W(x, z);
-    return [m.x, m.z];
-  },
-  BEIRA = 1.8,
-  CAMPO = W(35, -13);
-const ROTAS = [],
-  zona = (X, Z) => {
-    const z = daZ(Z),
-      x = daX(X, z);
-    return z > 97 ? 'praia' : z < -58 && abs(x) < 150 ? 'morro' : x > 145 ? 'rico' : x < -145 ? 'baixada' : 'centro';
-  };
+  const m = W(x, z);
+  return [m.x, m.z];
+};
+const BEIRA = 1.8;
+const CAMPO = W(35, -13);
+const ROTAS = [];
+const zona = (X, Z) => {
+  const z = daZ(Z);
+  const x = daX(X, z);
+  return z > 97 ? 'praia' : z < -58 && abs(x) < 150 ? 'morro' : x > 145 ? 'rico' : x < -145 ? 'baixada' : 'centro';
+};
 for (const q of QUADRAS) {
   if (q.id === 'F1') continue;
   const e = BEIRA;
@@ -174,9 +174,9 @@ for (const [x, z0, z1] of [
   ROTAS.push({ p: [P(x, z0), P(x, z1)] });
 for (const s of [-1, 1]) ROTAS.push({ p: [P(s * 143, -128), P(s * 143, -60)] }); // a ladeira da lateral do morro
 for (const b of BECOS) {
-  const mx = (b.x0 + b.x1) / 2,
-    mz = (b.z0 + b.z1) / 2,
-    l = b.eixo === 'x' ? b.x1 - b.x0 : b.z1 - b.z0;
+  const mx = (b.x0 + b.x1) / 2;
+  const mz = (b.z0 + b.z1) / 2;
+  const l = b.eixo === 'x' ? b.x1 - b.x0 : b.z1 - b.z0;
   if (l > 7)
     ROTAS.push({
       p:
@@ -193,21 +193,21 @@ for (const b of BECOS) {
       larg: b.eixo === 'x' ? b.z1 - b.z0 : b.x1 - b.x0,
     });
 }
-const CELA = 40,
-  grade = new Map(),
-  chave = (x, z) => Math.floor(x / CELA) * 512 + Math.floor(z / CELA);
+const CELA = 40;
+const grade = new Map();
+const chave = (x, z) => Math.floor(x / CELA) * 512 + Math.floor(z / CELA);
 ROTAS.forEach((o, i) => {
   const n = o.p.length;
   for (let k = 0; k < (o.roda ? n : n - 1); k++) {
-    const a = o.p[k],
-      b = o.p[(k + 1) % n],
-      l = hypot(b[0] - a[0], b[1] - a[1]),
-      q = max(1, Math.round(l / 9));
+    const a = o.p[k];
+    const b = o.p[(k + 1) % n];
+    const l = hypot(b[0] - a[0], b[1] - a[1]);
+    const q = max(1, Math.round(l / 9));
     for (let j = 0; j < q; j++) {
-      const t = (j + 0.5) / q,
-        x = a[0] + (b[0] - a[0]) * t,
-        z = a[1] + (b[1] - a[1]) * t,
-        c = chave(x, z);
+      const t = (j + 0.5) / q;
+      const x = a[0] + (b[0] - a[0]) * t;
+      const z = a[1] + (b[1] - a[1]) * t;
+      const c = chave(x, z);
       if (!grade.has(c)) grade.set(c, []);
       grade.get(c).push([i, k, x, z]);
     }
@@ -217,8 +217,8 @@ ROTAS.forEach((o, i) => {
 // esquina com sinal: de cada canto de quarteirão, para que outro canto dá para atravessar na faixa
 {
   const canto = (x, z) => {
-    let m = null,
-      md = 3;
+    let m = null;
+    let md = 3;
     ROTAS.forEach((o, i) => {
       if (o.roda)
         o.p.forEach((q, j) => {
@@ -258,8 +258,8 @@ function desvia(p, ux, uz, dt, raio = 0.3) {
     if (p.lado && (p.tLado -= dt) < 0) p.lado = 0;
     return;
   }
-  const nx = s.nx,
-    nz = s.nz;
+  const nx = s.nx;
+  const nz = s.nz;
   p.tLado = 0.35;
   if (!p.lado) {
     // procura dos dois lados o passo mais curto de onde já dá para seguir em frente
@@ -267,8 +267,8 @@ function desvia(p, ux, uz, dt, raio = 0.3) {
     p.lado = -nz * ux + nx * uz >= 0 ? 1 : -1;
     for (let i = 0, g = p.lado; i < 2; i++, g = -g)
       for (let q = 0.35; q < min(m, 3.2); q += 0.45) {
-        const x = p.x - nz * g * q,
-          z = p.z + nx * g * q;
+        const x = p.x - nz * g * q;
+        const z = p.z + nx * g * q;
         if (!livre(x, z, raio, p.y)) break;
         if (livre(x + ux * 0.9, z + uz * 0.9, raio, p.y)) {
           m = q;
@@ -277,9 +277,9 @@ function desvia(p, ux, uz, dt, raio = 0.3) {
         }
       }
   }
-  const a = -nz * p.lado + ux * 0.3 + nx * 0.12,
-    b = nx * p.lado + uz * 0.3 + nz * 0.12,
-    l = hypot(a, b) || 1;
+  const a = -nz * p.lado + ux * 0.3 + nx * 0.12;
+  const b = nx * p.lado + uz * 0.3 + nz * 0.12;
+  const l = hypot(a, b) || 1;
   D.x = a / l;
   D.z = b / l;
 }
@@ -346,8 +346,8 @@ export class Pedestres {
             v: sorteia('feirante', 60 + k * 2 + s),
           });
     for (let k = 0; k < 7; k++) {
-      const x = (k % 2 ? 1 : -1) * r.entre(1.7, 2.3),
-        z = -39.5 + k * 6;
+      const x = (k % 2 ? 1 : -1) * r.entre(1.7, 2.3);
+      const z = -39.5 + k * 6;
       poe({
         tipo: 'anda',
         rota: {
@@ -424,8 +424,8 @@ export class Pedestres {
     this.bola = { ...CAMPO, y: 0.25, vx: 0, vz: 0, vy: 0, rx: 0, ry: 0 };
     this.jogo = [];
     for (let k = 0; k < 8; k++) {
-      const t = k % 2,
-        casa = [CAMPO.x - 15 + (k >> 1) * 5 + (t ? 13 : 0), CAMPO.z - 12 + (((k >> 1) * 8 + t * 4) % 28)];
+      const t = k % 2;
+      const casa = [CAMPO.x - 15 + (k >> 1) * 5 + (t ? 13 : 0), CAMPO.z - 12 + (((k >> 1) * 8 + t * 4) % 28)];
       this.jogo.push(
         poe({
           tipo: 'bola',
@@ -445,8 +445,8 @@ export class Pedestres {
       ['#23201f', -40, -97.6, [-60, -12, -98.4, -97.2]],
       ['#c9b592', -232, 26.6, [-262, -226, 25.8, 27]],
     ].map(([pelo, a, b, l]) => {
-      const { x, z } = W(a, b),
-        c = levaCaixa({ x0: l[0], x1: l[1], z0: l[2], z1: l[3] });
+      const { x, z } = W(a, b);
+      const c = levaCaixa({ x0: l[0], x1: l[1], z0: l[2], z1: l[3] });
       return {
         pelo,
         x,
@@ -488,20 +488,20 @@ export class Pedestres {
     for (let k = 0; k < 14; k++) {
       const l = grade.get(chave(j.x + r.entre(-80, 80), j.z + r.entre(-80, 80)));
       if (!l) continue;
-      const [i, seg, x, z] = r.item(l),
-        d = dist2d(x, z, j.x, j.z);
+      const [i, seg, x, z] = r.item(l);
+      const d = dist2d(x, z, j.x, j.z);
       if (d > 88 || d < (inicio ? 9 : 26)) continue;
       if (!inicio && d < 62 && ((x - cam.position.x) * sin(cam.yaw) + (z - cam.position.z) * cos(cam.yaw)) / d > 0.2)
         continue;
-      const rota = ROTAS[i],
-        zn = zona(x, z),
-        noite = hora < 5.5 || hora > 21.5;
+      const rota = ROTAS[i];
+      const zn = zona(x, z);
+      const noite = hora < 5.5 || hora > 21.5;
       if (rota.beco && zn === 'morro' && r() < 0.35) continue;
       if (this.soltos.some((p) => dist2d(p.x, p.z, x, z) < 2.4)) continue;
-      const n = rota.p.length,
-        vai = r() < 0.5,
-        jeito = r() < (rota.beco ? 0.4 : 0.2) ? r.item(['celular', 'bracos', 'celular', 'escuta']) : 'anda',
-        o = rota.beco ? (rota.larg > 1.7 ? 0.25 : 0) : r.entre(-0.45, 0.45);
+      const n = rota.p.length;
+      const vai = r() < 0.5;
+      const jeito = r() < (rota.beco ? 0.4 : 0.2) ? r.item(['celular', 'bracos', 'celular', 'escuta']) : 'anda';
+      const o = rota.beco ? (rota.larg > 1.7 ? 0.25 : 0) : r.entre(-0.45, 0.45);
       if (!livre(x + o, z + o, 0.32, altura(x + o, z + o))) continue;
       const v = figurante(
         noite && zn !== 'rico' ? r.item(['cria', 'moca', 'torcedor', 'trabalhador']) : r.item(QUEM[zn]),
@@ -534,12 +534,12 @@ export class Pedestres {
     this.t = t;
     this.hora = hora;
     this.naRua.length = 0;
-    const jv = jogador.veiculo,
-      jx = jogador.x,
-      jz = jogador.z,
-      rapido = jv ? jv.rapidez : 0,
-      noite = hora < 5.5 || hora > 21.5,
-      quer = Math.round(this.quantos * (noite ? 0.45 : 1));
+    const jv = jogador.veiculo;
+    const jx = jogador.x;
+    const jz = jogador.z;
+    const rapido = jv ? jv.rapidez : 0;
+    const noite = hora < 5.5 || hora > 21.5;
+    const quer = Math.round(this.quantos * (noite ? 0.45 : 1));
     if (this.soltos.length < quer) for (let k = this.cheio ? 1 : 4; k--;) this._nasce(jogador, cam, hora, !this.cheio);
     else this.cheio = true;
     for (let i = this.soltos.length - 1; i >= 0; i--) {
@@ -573,16 +573,16 @@ export class Pedestres {
 
       // atropelamento e susto
       if (jv && p.tipo !== 'fixo' && d < 26) {
-        const s = sin(jv.yaw),
-          c = cos(jv.yaw),
-          dx = p.x - jv.x,
-          dz = p.z - jv.z,
-          f = dx * s + dz * c,
-          l = dx * c - dz * s,
-          dir = sign(jv.v) || 1,
-          moto = jv.tipo === 'moto',
-          meio = moto ? 0.95 : 2.15,
-          larg = moto ? 0.6 : 1.12;
+        const s = sin(jv.yaw);
+        const c = cos(jv.yaw);
+        const dx = p.x - jv.x;
+        const dz = p.z - jv.z;
+        const f = dx * s + dz * c;
+        const l = dx * c - dz * s;
+        const dir = sign(jv.v) || 1;
+        const moto = jv.tipo === 'moto';
+        const meio = moto ? 0.95 : 2.15;
+        const larg = moto ? 0.6 : 1.12;
         if (abs(f) < meio && abs(l) < larg && abs(p.y - jv.y) < 1.4) {
           if (rapido > 4.2) {
             this.derruba(p, s * sign(jv.v) * rapido, c * sign(jv.v) * rapido);
@@ -647,24 +647,24 @@ export class Pedestres {
     }
     for (let i = 0; i < l.length; i++)
       for (let k = i + 1; k < l.length; k++) {
-        const a = l[i],
-          b = l[k],
-          dx = b.x - a.x,
-          dz = b.z - a.z,
-          q = dx * dx + dz * dz;
+        const a = l[i];
+        const b = l[k];
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const q = dx * dx + dz * dz;
         if (q > 0.27 || q < 1e-6) continue;
-        const d = Math.sqrt(q),
-          e = (0.52 - d) / d,
-          ma = a.vel > 0.2,
-          mb = b.vel > 0.2;
+        const d = Math.sqrt(q);
+        const e = (0.52 - d) / d;
+        const ma = a.vel > 0.2;
+        const mb = b.vel > 0.2;
         if (ma) this._poe(a, a.x - dx * e * (mb ? 0.5 : 1), a.z - dz * e * (mb ? 0.5 : 1));
         if (mb) this._poe(b, b.x + dx * e * (ma ? 0.5 : 1), b.z + dz * e * (ma ? 0.5 : 1));
       }
   }
   /** Vai ao chão levando o embalo da batida: devagar, tomba; rápido, sai rolando. */
   derruba(p, vx = 0, vz = 0) {
-    const v = hypot(vx, vz),
-      k = v > 0.1 ? min(1, 7 / v) * 0.6 : 0;
+    const v = hypot(vx, vz);
+    const k = v > 0.1 ? min(1, 7 / v) * 0.6 : 0;
     p.caido = 3.2;
     if (v > 0.5) p.yaw = atan2(vx, vz);
     p.voo = v > 5.5 ? 1 : 0;
@@ -689,8 +689,8 @@ export class Pedestres {
   }
   _passo(p, ux, uz, v, dt, gira = 7) {
     p.vel = amortece(p.vel, v, 6, dt);
-    const x = p.x,
-      z = p.z;
+    const x = p.x;
+    const z = p.z;
     this._poe(p, x + ux * p.vel * dt, z + uz * p.vel * dt);
     p.yaw = amorteceAng(p.yaw, atan2(ux, uz), gira, dt);
     const a = hypot(p.x - x, p.z - z) / (dt || 1);
@@ -706,13 +706,13 @@ export class Pedestres {
       this._atravessa(p, dt);
       return;
     }
-    const n = p.rota.p.length,
-      a = p.rota.p[p.alvo],
-      ax = a[0] + (p.desvio ?? 0),
-      az = a[1] + (p.desvio ?? 0),
-      dx = ax - p.x,
-      dz = az - p.z,
-      l = hypot(dx, dz);
+    const n = p.rota.p.length;
+    const a = p.rota.p[p.alvo];
+    const ax = a[0] + (p.desvio ?? 0);
+    const az = a[1] + (p.desvio ?? 0);
+    const dx = ax - p.x;
+    const dz = az - p.z;
+    const l = hypot(dx, dz);
     if (l < 0.5) {
       const e = p.rota.esquinas?.[p.alvo];
       if (e && r() < 0.45) {
@@ -735,15 +735,15 @@ export class Pedestres {
       p.yaw = amorteceAng(p.yaw, p.x > 0 ? 1.57 : -1.57, 5, dt);
       return;
     }
-    let ox = 0,
-      oz = 0;
+    let ox = 0;
+    let oz = 0;
     if (d < 1.4 && !jogador.veiculo) {
       ox = ((p.x - jogador.x) / (d || 1)) * 1.3;
       oz = ((p.z - jogador.z) / (d || 1)) * 1.3;
     }
-    const ux = dx / (l || 1) + ox,
-      uz = dz / (l || 1) + oz,
-      k = hypot(ux, uz) || 1;
+    const ux = dx / (l || 1) + ox;
+    const uz = dz / (l || 1) + oz;
+    const k = hypot(ux, uz) || 1;
     desvia(p, ux / k, uz / k, dt);
     // vira o corpo antes de andar para o lado; se empacou, desiste e volta por onde veio
     p.rx = amortece(p.rx ?? D.x, D.x, 9, dt);
@@ -766,12 +766,12 @@ export class Pedestres {
 
   /** Espera o boneco verde na beira da calçada, atravessa na faixa e segue pelo outro quarteirão. */
   _atravessa(p, dt) {
-    const c = p.cruza,
-      x = c.x + (p.desvio ?? 0),
-      z = c.z + (p.desvio ?? 0),
-      dx = x - p.x,
-      dz = z - p.z,
-      l = hypot(dx, dz) || 1;
+    const c = p.cruza;
+    const x = c.x + (p.desvio ?? 0);
+    const z = c.z + (p.desvio ?? 0);
+    const dx = x - p.x;
+    const dz = z - p.z;
+    const l = hypot(dx, dz) || 1;
     if (!c.indo) {
       p.vel = amortece(p.vel, 0, 8, dt);
       p.yaw = amorteceAng(p.yaw, atan2(dx, dz), 6, dt);
@@ -783,8 +783,8 @@ export class Pedestres {
       this._passo(p, dx / l, dz / l, max(p.ritmo, 2), dt);
       return;
     }
-    const o = ROTAS[c.rota],
-      n = o.p.length;
+    const o = ROTAS[c.rota];
+    const n = o.p.length;
     p.rota = o;
     p.passo ??= 1;
     p.alvo = (c.canto + p.passo + n) % n;
@@ -792,18 +792,18 @@ export class Pedestres {
   }
 
   _pelada(p, dt) {
-    const b = this.bola,
-      golX = CAMPO.x + (p.time ? -21 : 21),
-      perto =
-        this.jogo
-          .filter((o) => o.time === p.time && o.caido <= 0)
-          .reduce((m, o) => (dist2d(o.x, o.z, b.x, b.z) < dist2d(m.x, m.z, b.x, b.z) ? o : m), p) === p;
-    const ax = perto ? b.x : p.casa[0] + (b.x - CAMPO.x) * 0.45,
-      az = perto ? b.z : p.casa[1] + (b.z - CAMPO.z) * 0.3,
-      dx = ax - p.x,
-      dz = az - p.z,
-      l = hypot(dx, dz),
-      v = l < 0.6 && !perto ? 0 : perto ? 4.6 : 2.8;
+    const b = this.bola;
+    const golX = CAMPO.x + (p.time ? -21 : 21);
+    const perto =
+      this.jogo
+        .filter((o) => o.time === p.time && o.caido <= 0)
+        .reduce((m, o) => (dist2d(o.x, o.z, b.x, b.z) < dist2d(m.x, m.z, b.x, b.z) ? o : m), p) === p;
+    const ax = perto ? b.x : p.casa[0] + (b.x - CAMPO.x) * 0.45;
+    const az = perto ? b.z : p.casa[1] + (b.z - CAMPO.z) * 0.3;
+    const dx = ax - p.x;
+    const dz = az - p.z;
+    const l = hypot(dx, dz);
+    const v = l < 0.6 && !perto ? 0 : perto ? 4.6 : 2.8;
     p.vel = amortece(p.vel, v, 5, dt);
     if (l > 0.05) {
       p.x += (dx / l) * p.vel * dt;
@@ -815,10 +815,10 @@ export class Pedestres {
     p.chute = (p.chute ?? 0) - dt;
     if (perto && l < 0.75 && b.y < 0.9 && p.chute <= 0) {
       p.chute = 0.7;
-      const gx = golX - b.x,
-        gz = CAMPO.z + 2 - b.z + r.entre(-7, 7),
-        g = hypot(gx, gz),
-        f = r.chance(0.25) ? 13 : r.entre(5, 8);
+      const gx = golX - b.x;
+      const gz = CAMPO.z + 2 - b.z + r.entre(-7, 7);
+      const g = hypot(gx, gz);
+      const f = r.chance(0.25) ? 13 : r.entre(5, 8);
       b.vx = (gx / g) * f;
       b.vz = (gz / g) * f;
       b.vy = r.entre(0.5, f * 0.35);
@@ -826,8 +826,8 @@ export class Pedestres {
     }
   }
   _bola(dt, j) {
-    const b = this.bola,
-      d = dist2d(b.x, b.z, j.x, j.z);
+    const b = this.bola;
+    const d = dist2d(b.x, b.z, j.x, j.z);
     if (d < 0.7 && b.y < 1.2 && abs(j.y) < 2) {
       const f = max(4, j.rapidez * 1.5);
       b.vx = ((b.x - j.x) / (d || 1)) * f;
@@ -874,9 +874,9 @@ export class Pedestres {
     const d = dist2d(c.x, c.z, j.x, j.z);
     c.amigo -= dt;
     c.espera -= dt;
-    let ax,
-      az,
-      v = 0;
+    let ax;
+    let az;
+    let v = 0;
     const [x0, x1, z0, z1] = c.area;
     if (c.amigo > 0 && d < 40) {
       ax = j.x;
@@ -919,29 +919,29 @@ export class Pedestres {
     if (p.kT > 0.01) aToa(p.nP, p.sem, p.kT * p.kT * (3 - 2 * p.kT), lista);
   }
   desenha(elenco, cam, t, falandoId) {
-    const cx = cam.position.x,
-      cz = cam.position.z,
-      fx = sin(cam.dirYaw),
-      fz = cos(cam.dirYaw),
-      ate = this.ve,
-      ve = (x, z) => {
-        const dx = x - cx,
-          dz = z - cz,
-          d2 = dx * dx + dz * dz;
-        return d2 < ate * ate && (d2 < 25 || dx * fx + dz * fz > -1) ? Math.sqrt(d2) : -1;
-      };
+    const cx = cam.position.x;
+    const cz = cam.position.z;
+    const fx = sin(cam.dirYaw);
+    const fz = cos(cam.dirYaw);
+    const ate = this.ve;
+    const ve = (x, z) => {
+      const dx = x - cx;
+      const dz = z - cz;
+      const d2 = dx * dx + dz * dz;
+      return d2 < ate * ate && (d2 < 25 || dx * fx + dz * fz > -1) ? Math.sqrt(d2) : -1;
+    };
     // quem passa entre a câmera e o jogador não é desenhado: as costas dele tomavam a tela toda
     const meio = cam.cena?.limpa
-        ? cam.cena.limpa.limpa - 0.35
-        : cam.modo === 'terceira' && !cam.cena
-          ? cam.dJogador - 0.55
-          : 0,
-      tapa = (x, z) => {
-        const dx = x - cx,
-          dz = z - cz,
-          a = dx * fx + dz * fz;
-        return a > -0.3 && a < meio && Math.abs(dx * fz - dz * fx) < 0.85 - (0.4 * a) / meio;
-      };
+      ? cam.cena.limpa.limpa - 0.35
+      : cam.modo === 'terceira' && !cam.cena
+        ? cam.dJogador - 0.55
+        : 0;
+    const tapa = (x, z) => {
+      const dx = x - cx;
+      const dz = z - cz;
+      const a = dx * fx + dz * fz;
+      return a > -0.3 && a < meio && Math.abs(dx * fz - dz * fx) < 0.85 - (0.4 * a) / meio;
+    };
     for (const c of this.caes) {
       const d = ve(c.x, c.z);
       if (d >= 0) {
@@ -949,8 +949,8 @@ export class Pedestres {
         elenco.cachorro(c.x, c.y, c.z, c.yaw, c.fase, c.vel, t, c.pelo, c.deita);
       }
     }
-    const b = this.bola,
-      db = ve(b.x, b.z);
+    const b = this.bola;
+    const db = ve(b.x, b.z);
     if (db >= 0) {
       elenco.dono(b, b.x, b.z, db).mancha(b.x, 0.14, b.z, 0.3, 0.3);
       elenco.bola(b.x, b.y, b.z, b.rx, b.ry);
@@ -972,8 +972,8 @@ export class Pedestres {
         longe = true;
         elenco.daquiPraLonge();
       }
-      const h = p.y,
-        tt = t + p.t0;
+      const h = p.y;
+      const tt = t + p.t0;
       elenco.dono(p, p.x, p.z, p.dc);
       if (p.dc < 45) elenco.mancha(p.x, h, p.z, 0.6, 0.6);
       if (p.caido > 0) {
@@ -987,8 +987,8 @@ export class Pedestres {
       }
       const m = elenco.emPe(p.x, h + (p.alto ?? 0), p.z, p.yaw);
       let pose;
-      const dt = limita(tt - (p.tA ?? tt), 0, 0.1),
-        vivo = p.dc < 28;
+      const dt = limita(tt - (p.tA ?? tt), 0, 0.1);
+      const vivo = p.dc < 28;
       p.tA = tt;
       if (p.pose) pose = p.pose(tt);
       else if (p.id) {

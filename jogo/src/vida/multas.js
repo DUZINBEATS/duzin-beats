@@ -12,8 +12,8 @@ export const INFRACOES = { sinal: { nome: 'Avançou o sinal vermelho', valor: 29
 
 /** Anota a multa no nome do jogador. Devolve o que foi anotado. */
 export function multa(tipo) {
-  const i = INFRACOES[tipo],
-    m = { tipo, valor: i.valor, dia: estado.tempo.dia, vence: estado.tempo.dia + 5, paga: false };
+  const i = INFRACOES[tipo];
+  const m = { tipo, valor: i.valor, dia: estado.tempo.dia, vence: estado.tempo.dia + 5, paga: false };
   estado.multas.push(m);
   estado.docs.pontos += i.pontos;
   salva();
@@ -45,11 +45,11 @@ export class Fiscal {
       return;
     }
     // passou da faixa de pedestre para dentro do cruzamento com o sinal fechado para ele?
-    const emX = abs(sin(v.yaw)) > 0.707,
-      a = emX ? v.x - s.x : v.z - s.z,
-      vel = emX ? v.vx : v.vz,
-      l = abs(emX ? v.z - s.z : v.x - s.x),
-      fora = abs(a) > (emX ? MEIA.rua : s.m) + 1.2;
+    const emX = abs(sin(v.yaw)) > 0.707;
+    const a = emX ? v.x - s.x : v.z - s.z;
+    const vel = emX ? v.vx : v.vz;
+    const l = abs(emX ? v.z - s.z : v.x - s.x);
+    const fora = abs(a) > (emX ? MEIA.rua : s.m) + 1.2;
     if (
       this.k === s.k &&
       this.emX === emX &&

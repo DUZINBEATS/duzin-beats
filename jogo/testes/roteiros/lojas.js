@@ -8,32 +8,32 @@ J.acao = null;
 jogo.camera.solta(J);
 jogo.trava(false);
 jogo.semTela = false;
-const L = jogo.lojas,
-  pega = (raiz, t) => {
-    const l = [...document.querySelectorAll(raiz + ' button')];
-    return l.find((q) => q.textContent.trim() === t) ?? l.find((q) => q.textContent.includes(t));
-  },
-  clica = (t, raiz = '#tela') => {
-    const b = pega(raiz, t);
-    if (!b) throw new Error(`sem botão ${t}`);
-    b.click();
-  },
-  bola = (n) => document.querySelectorAll('#tela .cores button')[n].click();
+const L = jogo.lojas;
+const pega = (raiz, t) => {
+  const l = [...document.querySelectorAll(raiz + ' button')];
+  return l.find((q) => q.textContent.trim() === t) ?? l.find((q) => q.textContent.includes(t));
+};
+const clica = (t, raiz = '#tela') => {
+  const b = pega(raiz, t);
+  if (!b) throw new Error(`sem botão ${t}`);
+  b.click();
+};
+const bola = (n) => document.querySelectorAll('#tela .cores button')[n].click();
 const encosta = (tipo) => {
-    const b = L.de(tipo);
-    J.poe(b.x, b.z, b.yaw);
-    robo.roda(0.4);
-    return b;
-  },
-  sai = () => {
-    document.querySelector('#tela .fecha').click();
-    robo.roda(0.2);
-  },
-  hora = (h) => {
-    estado.tempo.hora = h;
-    jogo.corpo.hInt = h;
-    robo.roda(0.3);
-  };
+  const b = L.de(tipo);
+  J.poe(b.x, b.z, b.yaw);
+  robo.roda(0.4);
+  return b;
+};
+const sai = () => {
+  document.querySelector('#tela .fecha').click();
+  robo.roda(0.2);
+};
+const hora = (h) => {
+  estado.tempo.hora = h;
+  jogo.corpo.hInt = h;
+  robo.roda(0.3);
+};
 estado.corpo.fome = 90;
 estado.corpo.aperto = 5;
 hora(14);
@@ -112,8 +112,8 @@ clica('Carnê');
 await retrato('carne');
 clica('Assinar');
 robo.roda(0.3);
-const v = jogo.veiculo('ligeira125'),
-  c = estado.carnes[0];
+const v = jogo.veiculo('ligeira125');
+const c = estado.carnes[0];
 confere(
   'a moto é dele, na cor escolhida',
   v?.dono === 'meu' && v.visual.cor === estado.garagem.ligeira125.cor,
@@ -188,8 +188,8 @@ sai();
 estado.garagem.ligeira = {};
 estado.tanque.ligeira = 0.1;
 jogo.meus();
-const m = jogo.veiculo('ligeira'),
-  b = L.bombas[0];
+const m = jogo.veiculo('ligeira');
+const b = L.bombas[0];
 m.leva(b.x - 2.4, b.z, 0);
 J.poe(b.x - 4, b.z, 1.57);
 J.monta(m);

@@ -12,24 +12,24 @@ export function bytes(id) {
   const t = e.textContent;
   e.remove();
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t);
-  const s = atob(t),
-    b = new Uint8Array(s.length);
+  const s = atob(t);
+  const b = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
   return b;
 }
 /** Abre um pacote: { meta, v: { nome: vetor } }, cada vetor linha a linha. */
 export function pacote(id) {
-  const r = inflateSync(bytes(id)),
-    n = new DataView(r.buffer, r.byteOffset).getUint32(0, true),
-    cab = JSON.parse(new TextDecoder().decode(r.subarray(4, 4 + n))),
-    v = {};
+  const r = inflateSync(bytes(id));
+  const n = new DataView(r.buffer, r.byteOffset).getUint32(0, true);
+  const cab = JSON.parse(new TextDecoder().decode(r.subarray(4, 4 + n)));
+  const v = {};
   for (const [nome, [t, linhas, col, o]] of Object.entries(cab.v)) {
-    const T = TIPO[t],
-      a = new T(linhas * col),
-      casa = T.BYTES_PER_ELEMENT,
-      N = linhas * col,
-      q = new Uint8Array(a.buffer),
-      p = 4 + n + o;
+    const T = TIPO[t];
+    const a = new T(linhas * col);
+    const casa = T.BYTES_PER_ELEMENT;
+    const N = linhas * col;
+    const q = new Uint8Array(a.buffer);
+    const p = 4 + n + o;
     for (let b = 0; b < casa; b++)
       for (let c = 0, k = p + b * N; c < col; c++)
         for (let l = 0; l < linhas; l++) q[(l * col + c) * casa + b] = r[k++];
@@ -41,10 +41,10 @@ export function pacote(id) {
 /** Imagem embutida → pixels. Vem sem transparência; máscara é guardada como outro pedaço da mesma folha. */
 export async function pixels(id, w, h) {
   const img = await createImageBitmap(new Blob([bytes(id)]), {
-      colorSpaceConversion: 'none',
-      premultiplyAlpha: 'none',
-    }),
-    c = document.createElement('canvas');
+    colorSpaceConversion: 'none',
+    premultiplyAlpha: 'none',
+  });
+  const c = document.createElement('canvas');
   c.width = w ?? img.width;
   c.height = h ?? img.height;
   const g = c.getContext('2d', { willReadFrequently: true });

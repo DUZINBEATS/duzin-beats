@@ -8,10 +8,10 @@ import { resolve } from '../mundo/colisao.js';
 import { REP } from '../mundo/represa.js';
 import { noSol } from '../mundo/luz.js';
 
-const { sin, cos, abs, sign, min, max, hypot, atan2, exp } = Math,
-  G = 9.8,
-  SOLO = [0, 0.5],
-  PARADO = { acel: 0, freio: 0, dir: 0 };
+const { sin, cos, abs, sign, min, max, hypot, atan2, exp } = Math;
+const G = 9.8;
+const SOLO = [0, 0.5];
+const PARADO = { acel: 0, freio: 0, dir: 0 };
 
 /** Marola da represa: quanto a água está acima ou abaixo do nível, ali e agora. */
 export const onda = (x, z, t) =>
@@ -37,16 +37,16 @@ export class Barco extends Veiculo {
   }
 
   atualiza(dt, c = PARADO) {
-    const P = this.p,
-      u = limita(abs(this.v) / P.vmax, 0, 1);
+    const P = this.p;
+    const u = limita(abs(this.v) / P.vmax, 0, 1);
     this.tt += dt;
     this.molhada = 0;
     this._volante(dt, c.dir, u);
-    const v = this.v,
-      av = abs(v),
-      gas = this.combustivel > 0 ? c.acel : 0,
-      solta = this.jet && c.mao && av > 2,
-      noAr = this.noAr;
+    const v = this.v;
+    const av = abs(v);
+    const gas = this.combustivel > 0 ? c.acel : 0;
+    const solta = this.jet && c.mao && av > 2;
+    const noAr = this.noAr;
     this.gas = amortece(this.gas, gas, 7, dt);
     let ax = 0;
     if (!noAr) {
@@ -60,8 +60,8 @@ export class Barco extends Veiculo {
     }
     // quem vira o jet é o jato d'água: sem gás ele quase não obedece
     const pega =
-        min(1, av / 4.5 + this.gas * 0.45) * mistura(1.25, 0.82, u) * mistura(0.5, 1, this.gas) * (solta ? 1.9 : 1),
-      quer = -this.dir * P.gira * pega * (v < -0.2 ? -1 : 1);
+      min(1, av / 4.5 + this.gas * 0.45) * mistura(1.25, 0.82, u) * mistura(0.5, 1, this.gas) * (solta ? 1.9 : 1);
+    const quer = -this.dir * P.gira * pega * (v < -0.2 ? -1 : 1);
     this.giro = noAr ? this.giro * exp(-0.35 * dt) : amortece(this.giro, quer, P.responde, dt);
     this.esterco = -this.dir * (this.jet ? 0.5 : 0.34);
     this.lat += (-v * this.giro * P.escorrega - (noAr ? 0 : this.lat * P.gruda * (solta ? 0.3 : 1))) * dt;
@@ -83,20 +83,20 @@ export class Barco extends Veiculo {
 
   /** Empuxo, bico que levanta para planar, balanço da marola e pulo quando a onda acaba embaixo dele. */
   _boia(dt) {
-    const P = this.p,
-      s = sin(this.yaw),
-      c = cos(this.yaw),
-      L = P.comprimento,
-      av = abs(this.v),
-      t = this.tt,
-      h = (a, b) => REP.nivel + onda(this.x + s * a + c * b, this.z + c * a - s * b, t),
-      k = av / P.plana;
-    const nivel = h(0, 0) + P.sobe * suave(limita(k, 0, 1)),
-      vs = limita((nivel - this.alvoAnt) / dt, -4, 4),
-      D = P.fundo;
+    const P = this.p;
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
+    const L = P.comprimento;
+    const av = abs(this.v);
+    const t = this.tt;
+    const h = (a, b) => REP.nivel + onda(this.x + s * a + c * b, this.z + c * a - s * b, t);
+    const k = av / P.plana;
+    const nivel = h(0, 0) + P.sobe * suave(limita(k, 0, 1));
+    const vs = limita((nivel - this.alvoAnt) / dt, -4, 4);
+    const D = P.fundo;
     this.alvoAnt = nivel;
-    const antes = this.vy,
-      fora = this.noAr;
+    const antes = this.vy;
+    const fora = this.noAr;
     const toca = this.y < nivel + D;
     this.vy += (-G + G * limita((nivel + D - this.y) / D, 0, 3.2) - (toca ? (this.vy - vs) * 5.5 : 0)) * dt;
     this.y += this.vy * dt;
@@ -106,9 +106,9 @@ export class Barco extends Veiculo {
       this.vPitch += 0.6;
       eventos.emite('caiunagua', { veiculo: this, v: -antes });
     }
-    const bico = P.bico * (k < 1 ? k * k * (3 - 2 * k) : 1 / (1 + (k - 1) * 0.9)) * (0.45 + 0.55 * this.gas),
-      rampa = this.noAr ? 0 : atan2(h(L, 0) - h(-L, 0), L * 2) * 0.8,
-      lado = this.noAr ? 0 : atan2(h(0, 0.6) - h(0, -0.6), 1.2) * 0.7;
+    const bico = P.bico * (k < 1 ? k * k * (3 - 2 * k) : 1 / (1 + (k - 1) * 0.9)) * (0.45 + 0.55 * this.gas);
+    const rampa = this.noAr ? 0 : atan2(h(L, 0) - h(-L, 0), L * 2) * 0.8;
+    const lado = this.noAr ? 0 : atan2(h(0, 0.6) - h(0, -0.6), 1.2) * 0.7;
     const mola = (x, vx, alvo, w, z) => {
       vx += ((alvo - x) * w * w - vx * 2 * z * w) * dt;
       return [x + vx * dt, vx];
@@ -133,32 +133,32 @@ export class Barco extends Veiculo {
   /** Deque, boia e pedra empurram de volta; no raso o casco encosta e para. */
   _colide(sn, cs) {
     const P = this.p;
-    let pior = 0,
-      bx = 0,
-      bz = 0,
-      mole = false;
+    let pior = 0;
+    let bx = 0;
+    let bz = 0;
+    let mole = false;
     const bate = (o, nx, nz, volta, atrito) => {
-      const vx = this.vx + this.giro * cs * o,
-        vz = this.vz - this.giro * sn * o,
-        vn = vx * nx + vz * nz;
+      const vx = this.vx + this.giro * cs * o;
+      const vz = this.vz - this.giro * sn * o;
+      const vn = vx * nx + vz * nz;
       if (vn >= -0.03) return 0;
-      const braco = o * (cs * nx - sn * nz),
-        j = (-(1 + volta) * vn) / (1 + (braco * braco) / P.inercia),
-        tx = -nz,
-        tz = nx,
-        vt = vx * tx + vz * tz,
-        a = limita(-vt, -j * atrito, j * atrito);
+      const braco = o * (cs * nx - sn * nz);
+      const j = (-(1 + volta) * vn) / (1 + (braco * braco) / P.inercia);
+      const tx = -nz;
+      const tz = nx;
+      const vt = vx * tx + vz * tz;
+      const a = limita(-vt, -j * atrito, j * atrito);
       this.poeVel(this.vx + nx * j + tx * a, this.vz + nz * j + tz * a);
       this.giro += limita(((braco * j) / P.inercia) * 0.7, -1.6, 1.6);
       return -vn;
     };
     for (const o of [P.comprimento, 0, -P.comprimento]) {
-      const px = this.x + sn * o,
-        pz = this.z + cs * o,
-        s = resolve(px, pz, P.raio, this.y + 0.05, this);
+      const px = this.x + sn * o;
+      const pz = this.z + cs * o;
+      const s = resolve(px, pz, P.raio, this.y + 0.05, this);
       if (s.bateu) {
-        const nx = s.nx,
-          nz = s.nz;
+        const nx = s.nx;
+        const nz = s.nz;
         this.x += s.x - px;
         this.z += s.z - pz;
         const f = bate(o, nx, nz, 0.25, 0.25);
@@ -169,13 +169,13 @@ export class Barco extends Veiculo {
           mole = false;
         }
       }
-      const qx = this.x + sn * o,
-        qz = this.z + cs * o,
-        d = agua(qx, qz);
+      const qx = this.x + sn * o;
+      const qz = this.z + cs * o;
+      const d = agua(qx, qz);
       if (d >= P.calado) continue;
-      let nx = agua(qx + 0.9, qz) - agua(qx - 0.9, qz),
-        nz = agua(qx, qz + 0.9) - agua(qx, qz - 0.9),
-        n = hypot(nx, nz);
+      let nx = agua(qx + 0.9, qz) - agua(qx - 0.9, qz);
+      let nz = agua(qx, qz + 0.9) - agua(qx, qz - 0.9);
+      let n = hypot(nx, nz);
       if (n < 0.02) {
         nx = this.x0 - this.x;
         nz = this.z0 - this.z;
@@ -207,12 +207,12 @@ export class Barco extends Veiculo {
   }
   /** Metros da borda do casco até este ponto (0 = encostado). */
   perto(x, z) {
-    const s = sin(this.yaw),
-      c = cos(this.yaw),
-      dx = x - this.x,
-      dz = z - this.z,
-      f = abs(dx * s + dz * c) - this.p.comprimento - this.p.raio * 0.6,
-      l = abs(dx * c - dz * s) - (this.jet ? 0.5 : 1.1);
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
+    const dx = x - this.x;
+    const dz = z - this.z;
+    const f = abs(dx * s + dz * c) - this.p.comprimento - this.p.raio * 0.6;
+    const l = abs(dx * c - dz * s) - (this.jet ? 0.5 : 1.1);
     return hypot(max(0, f), max(0, l));
   }
   /** O jet não vira: ele joga você na água e fica boiando. */
@@ -224,12 +224,12 @@ export class Barco extends Veiculo {
 
   desenha(fr, elenco, d, op = {}) {
     if (d > 260) return -1;
-    const v = this.visual,
-      e = (this.e ??= {});
+    const v = this.visual;
+    const e = (this.e ??= {});
     let chao = null;
     if (d < 70) {
-      const c = (chao = this.chao ??= [0, 0, 0, -1]),
-        k = (this.solK = (this.solK ?? 0) + 1);
+      const c = (chao = this.chao ??= [0, 0, 0, -1]);
+      const k = (this.solK = (this.solK ?? 0) + 1);
       if (c[3] < 0 || k % 8 === 0) this.solAlvo = noSol(this.x, REP.nivel, this.z);
       c[0] = REP.nivel + 0.01;
       c[1] = 0;

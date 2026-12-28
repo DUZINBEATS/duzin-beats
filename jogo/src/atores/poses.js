@@ -3,8 +3,8 @@
 // jl = joelho (+ dobra), lE e lD = uma perna só abrindo para o lado, pe = tornozelo (sem valor: pé plano), g = braço torcendo para dentro, t = punho girando (+ palma para baixo), d = punho dobrando para a palma.
 import { alcanca, mede, perna, sola, O, P } from './passo.js';
 export { passada } from './passo.js';
-const { sin, cos, max, min, abs, PI, hypot, atan2, acos, sqrt } = Math,
-  VOLTA = PI * 2;
+const { sin, cos, max, min, abs, PI, hypot, atan2, acos, sqrt } = Math;
+const VOLTA = PI * 2;
 
 export const NEUTRA = {
   tronco: 0,
@@ -50,26 +50,26 @@ export const NEUTRA = {
   inteiro: 0, // inteiro: 1 = altura do molde (banco, cama, muro e parede foram medidos nela); folga: quanto quem é mais largo abre o braço para não encostar no corpo
 };
 const pose = { ...NEUTRA };
-const limpa = () => Object.assign(pose, NEUTRA),
-  medido = () => {
-    limpa();
-    pose.inteiro = 1;
-  };
-const mist = (a, b, t) => a + (b - a) * t,
-  lim = (v, a, b) => max(a, min(b, v));
+const limpa = () => Object.assign(pose, NEUTRA);
+const medido = () => {
+  limpa();
+  pose.inteiro = 1;
+};
+const mist = (a, b, t) => a + (b - a) * t;
+const lim = (v, a, b) => max(a, min(b, v));
 
 const assenta = (extra = 0) => {
-  const wE = pose.peE === undefined ? 0 : pose.cxE + pose.jlE + pose.peE,
-    wD = pose.peD === undefined ? 0 : pose.cxD + pose.jlD + pose.peD;
+  const wE = pose.peE === undefined ? 0 : pose.cxE + pose.jlE + pose.peE;
+  const wD = pose.peD === undefined ? 0 : pose.cxD + pose.jlD + pose.peD;
   pose.desce = 0.95 + min(sola(pose.cxE, pose.jlE, wE), sola(pose.cxD, pose.jlD, wD)) - extra;
 };
 
 /** Parado: respira, troca o peso de perna, olha em volta. */
 function parado(t, cansado = 0, ar = t * 1.7) {
   limpa();
-  const s = sin(ar),
-    k = sin(t * 0.23) > 0 ? 1 : -1,
-    q = min(1, abs(sin(t * 0.23)) * 3.5) * k;
+  const s = sin(ar);
+  const k = sin(t * 0.23) > 0 ? 1 : -1;
+  const q = min(1, abs(sin(t * 0.23)) * 3.5) * k;
   pose.tronco = 0.015 + 0.012 * s + cansado * (0.14 + 0.035 * s);
   pose.quadZ = 0.035 * q;
   pose.lado = 0.018 * q;
@@ -98,18 +98,18 @@ function parado(t, cansado = 0, ar = t * 1.7) {
     pose.abD += 0.05 * cansado * (1 + s);
   }
 }
-const PADRAO = {},
-  quieto = { ...NEUTRA },
-  pesa = (u, s) => min(1, u / (0.16 * s), (s - u) / (0.16 * s));
+const PADRAO = {};
+const quieto = { ...NEUTRA };
+const pesa = (u, s) => min(1, u / (0.16 * s), (s - u) / (0.16 * s));
 /**
  * Andar, trotar e correr, conforme a velocidade. fase: 0 quando o pé esquerdo encosta, π quando é o direito.
  * op: ginga (quadril solto), manco (0 a 1), agacha (0 a 1, absorve queda e freada), cansado (0 a 1) e ar (fase da respiração).
  */
 export function andando(fase, vel, t = 0, op = PADRAO) {
-  const ginga = op.ginga ?? 1,
-    manco = op.manco ?? 0,
-    ag = op.agacha ?? 0,
-    passo = vel <= 0.05 ? 0 : vel > 0.8 ? 1 : lim(vel / 0.8, 0, 1) ** 0.6;
+  const ginga = op.ginga ?? 1;
+  const manco = op.manco ?? 0;
+  const ag = op.agacha ?? 0;
+  const passo = vel <= 0.05 ? 0 : vel > 0.8 ? 1 : lim(vel / 0.8, 0, 1) ** 0.6;
   if (passo < 1) {
     parado(t, op.cansado, op.ar);
     if (!passo) {
@@ -120,14 +120,14 @@ export function andando(fase, vel, t = 0, op = PADRAO) {
     Object.assign(quieto, pose);
   }
   limpa();
-  const m = mede(vel),
-    f = fase % VOLTA,
-    u = (((f / VOLTA) % 1) + 1) % 1,
-    u2 = (u + 0.5) % 1,
-    c = cos(f),
-    s = sin(f),
-    { a, b, c: q, r } = m,
-    k = m.k * a;
+  const m = mede(vel);
+  const f = fase % VOLTA;
+  const u = (((f / VOLTA) % 1) + 1) % 1;
+  const u2 = (u + 0.5) % 1;
+  const c = cos(f);
+  const s = sin(f);
+  const { a, b, c: q, r } = m;
+  const k = m.k * a;
   const cE = perna(u);
   pose.cxE = O[0];
   pose.jlE = O[1];
@@ -142,10 +142,10 @@ export function andando(fase, vel, t = 0, op = PADRAO) {
   // altura do quadril: quem manda é o pé que está no chão; no ar, a curva de quem saltou
   let H;
   if (cE || cD) {
-    const hE = cE ? -sola(pose.cxE, pose.jlE, wE) : 0,
-      hD = cD ? -sola(pose.cxD, pose.jlD, wD) : 0,
-      pE = cE ? pesa(u, m.s) + 0.001 : 0,
-      pD = cD ? pesa(u2, m.s) + 0.001 : 0;
+    const hE = cE ? -sola(pose.cxE, pose.jlE, wE) : 0;
+    const hD = cD ? -sola(pose.cxD, pose.jlD, wD) : 0;
+    const pE = cE ? pesa(u, m.s) + 0.001 : 0;
+    const pD = cD ? pesa(u2, m.s) + 0.001 : 0;
     H = (hE * pE + hD * pD) / (pE + pD);
   } else {
     const g = ((u % 0.5) - m.s) / (0.5 - m.s);
@@ -163,15 +163,15 @@ export function andando(fase, vel, t = 0, op = PADRAO) {
   pose.tronco = 0.03 * a + 0.11 * b + 0.2 * q;
   pose.quadX = 0.03 * b + 0.05 * q;
   pose.abre = 0.02 * a - 0.012 * r;
-  const x = cos(f - 0.18),
-    A = 0.36 * k + 0.5 * b + 0.84 * q,
-    base = 0.05 * a + 0.17 * b + 0.1 * q,
-    cot = 0.27 * a + 1.55 * b + 1.56 * q,
-    mola = 0.09 * k + 0.14 * b + 0.3 * q;
-  const ab = 0.155 * a + 0.27 * b + 0.24 * q,
-    ab1 = 0.03 * k + 0.05 * b + 0.05 * q,
-    g = 0.2 * a + 0.2 * b + 0.2 * q,
-    g1 = 0.06 * k + 0.15 * b + 0.15 * q; // braço para trás abre e destorce: a mão passa por fora da camisa
+  const x = cos(f - 0.18);
+  const A = 0.36 * k + 0.5 * b + 0.84 * q;
+  const base = 0.05 * a + 0.17 * b + 0.1 * q;
+  const cot = 0.27 * a + 1.55 * b + 1.56 * q;
+  const mola = 0.09 * k + 0.14 * b + 0.3 * q;
+  const ab = 0.155 * a + 0.27 * b + 0.24 * q;
+  const ab1 = 0.03 * k + 0.05 * b + 0.05 * q;
+  const g = 0.2 * a + 0.2 * b + 0.2 * q;
+  const g1 = 0.06 * k + 0.15 * b + 0.15 * q; // braço para trás abre e destorce: a mão passa por fora da camisa
   pose.omE = base + A * x;
   pose.omD = base - A * x;
   pose.cotE = -cot + mola * x;
@@ -213,23 +213,23 @@ function agacha(k) {
  * cai: quanto o corpo cai para a frente (arrancada) ou para trás (freada); rampa: inclinação do chão no sentido do passo.
  */
 export function pisa(offE, offD, cai = 0, rampa = 0) {
-  const c1 = pose.cxE,
-    j1 = pose.jlE,
-    c2 = pose.cxD,
-    j2 = pose.jlD,
-    w1 = c1 + j1 + (pose.peE ?? -(c1 + j1)),
-    w2 = c2 + j2 + (pose.peD ?? -(c2 + j2)),
-    H = 0.95 - pose.desce,
-    volta = cai * H,
-    desce = min(0, offE, offD);
+  const c1 = pose.cxE;
+  const j1 = pose.jlE;
+  const c2 = pose.cxD;
+  const j2 = pose.jlD;
+  const w1 = c1 + j1 + (pose.peE ?? -(c1 + j1));
+  const w2 = c2 + j2 + (pose.peD ?? -(c2 + j2));
+  const H = 0.95 - pose.desce;
+  const volta = cai * H;
+  const desce = min(0, offE, offD);
   if (!volta && !offE && !offD && !rampa) return pose;
-  const y1 = -0.432 * cos(c1) - 0.443 * cos(c1 + j1) + offE - desce,
-    z1 = -0.432 * sin(c1) - 0.443 * sin(c1 + j1) - volta,
-    y2 = -0.432 * cos(c2) - 0.443 * cos(c2 + j2) + offD - desce,
-    z2 = -0.432 * sin(c2) - 0.443 * sin(c2 + j2) - volta;
+  const y1 = -0.432 * cos(c1) - 0.443 * cos(c1 + j1) + offE - desce;
+  const z1 = -0.432 * sin(c1) - 0.443 * sin(c1 + j1) - volta;
+  const y2 = -0.432 * cos(c2) - 0.443 * cos(c2 + j2) + offD - desce;
+  const z2 = -0.432 * sin(c2) - 0.443 * sin(c2 + j2) - volta;
   // a perna de trás não estica além do que tem: o quadril desce o que faltar
-  const L = 0.868,
-    falta = max(0, -y1 - sqrt(max(0.05, L * L - z1 * z1)), -y2 - sqrt(max(0.05, L * L - z2 * z2))) * 0.8;
+  const L = 0.868;
+  const falta = max(0, -y1 - sqrt(max(0.05, L * L - z1 * z1)), -y2 - sqrt(max(0.05, L * L - z2 * z2))) * 0.8;
   pose.desce -= desce - falta;
   alcanca(y1 + falta, z1);
   pose.cxE = P[0];
@@ -270,10 +270,10 @@ export function puxa(velha, k) {
 
 /** Braço até um ponto (y, z) medido do ombro, cotovelo para fora e para baixo. */
 function pega(dy, dz, tronco) {
-  const a = 0.262,
-    b = 0.33,
-    d = min(a + b - 0.006, hypot(dy, dz)),
-    base = atan2(dz, -dy);
+  const a = 0.262;
+  const b = 0.33;
+  const d = min(a + b - 0.006, hypot(dy, dz));
+  const base = atan2(dz, -dy);
   return [
     -(base - acos(lim((a * a + d * d - b * b) / (2 * a * d), -1, 1))) - tronco,
     -(PI - acos(lim((a * a + b * b - d * d) / (2 * a * b), -1, 1))),
@@ -306,9 +306,9 @@ export function pilotando(dir, grau = 0) {
 export function pedalando(dir, grau = 0, giro = 0, forca = 0) {
   medido();
   pose.punho = true;
-  const L = 0.17,
-    cy = 0.3 + 0.045 - 0.95 + 0.075 - 0.045,
-    cz = 0.18;
+  const L = 0.17;
+  const cy = 0.3 + 0.045 - 0.95 + 0.075 - 0.045;
+  const cz = 0.18;
   for (const s of [1, -1]) {
     const [c, j] = alcanca(cy + cos(giro) * L * s, cz + sin(giro) * L * s - 0.05);
     if (s > 0) {
@@ -409,10 +409,10 @@ export function dormindo(t = 0) {
 }
 export function dancando(t, jeito = 0) {
   limpa();
-  const w = t * (jeito % 2 ? 5.6 : 4.8),
-    s = sin(w),
-    c = cos(w),
-    k = abs(s);
+  const w = t * (jeito % 2 ? 5.6 : 4.8);
+  const s = sin(w);
+  const c = cos(w);
+  const k = abs(s);
   pose.cxE = -0.18 - max(0, s) * 0.42;
   pose.jlE = 0.32 + max(0, s) * 0.62;
   pose.cxD = -0.18 - max(0, -s) * 0.42;
@@ -451,10 +451,10 @@ export function maosAoAlto(t = 0) {
 /** De copo na mão: conversa, balança e de vez em quando dá um gole. */
 export function comCopo(t, jeito = 0) {
   andando(0, 0, t);
-  const u = (t / 7.3) % 1,
-    g = sv(lim(u / 0.06, 0, 1)) * (1 - sv(lim((u - 0.16) / 0.07, 0, 1))),
-    b = sin(t * (jeito % 2 ? 4.4 : 2.1)),
-    s = sin(t * 0.9);
+  const u = (t / 7.3) % 1;
+  const g = sv(lim(u / 0.06, 0, 1)) * (1 - sv(lim((u - 0.16) / 0.07, 0, 1)));
+  const b = sin(t * (jeito % 2 ? 4.4 : 2.1));
+  const s = sin(t * 0.9);
   pose.copo = true;
   pose.punho = true;
   pose.omD = -0.42 - g * 0.62;
@@ -505,8 +505,8 @@ export function posando(t, jeito = 0) {
 /** DJ: uma mão no disco, a outra no botão, cabeça no compasso. */
 export function noDj(t) {
   andando(0, 0, t);
-  const b = sin(t * 6.9),
-    l = sin(t * 0.5);
+  const b = sin(t * 6.9);
+  const l = sin(t * 0.5);
   pose.tronco = 0.16 + 0.02 * b;
   pose.omE = -0.72 + 0.1 * sin(t * 3.4) * (l > 0 ? 1 : 0.2);
   pose.cotE = -0.95;
@@ -550,9 +550,9 @@ export function sentado(t = 0) {
 }
 export function falando(t) {
   limpa();
-  const s = sin(t * 1.9),
-    g = sin(t * 2.7),
-    k = max(0, sin(t * 1.1));
+  const s = sin(t * 1.9);
+  const g = sin(t * 2.7);
+  const k = max(0, sin(t * 1.1));
   pose.tronco = 0.03 + 0.02 * s;
   pose.quadZ = 0.03;
   pose.lado = 0.015;
@@ -656,21 +656,21 @@ export function caido(t) {
 /** No ar. vy = velocidade para cima; corre = 0 (pulo parado) a 1 (pulo correndo); lado = perna que vai na frente; t conta para a queda longa. */
 export function pulando(vy = 0, corre = 0, lado = 1, t = 0) {
   limpa();
-  const s = lim(vy / 4.6, -1, 1),
-    sobe = max(0, s),
-    cai = max(0, -s),
-    longe = lim((-vy - 6.5) / 4, 0, 1),
-    w = t * 9;
+  const s = lim(vy / 4.6, -1, 1);
+  const sobe = max(0, s);
+  const cai = max(0, -s);
+  const longe = lim((-vy - 6.5) / 4, 0, 1);
+  const w = t * 9;
   // parado: estica para sair, encolhe no alto, estica a perna para pousar. Correndo: uma perna puxa e a outra empurra
   const cx = [
     mist(-0.12 - 0.5 * (1 - abs(s)) - 0.22 * cai, -0.95 - 0.2 * sobe + 0.42 * cai, corre),
     mist(-0.04 - 0.42 * (1 - abs(s)) - 0.1 * cai, 0.5 * sobe + 0.18 * (1 - sobe) - 0.2 * cai, corre),
   ];
   const jl = [
-      mist(0.14 + 1.0 * (1 - abs(s)) + 0.3 * cai, 1.05 + 0.25 * sobe - 0.75 * cai, corre),
-      mist(0.1 + 1.15 * (1 - abs(s)) + 0.35 * cai, 0.3 * sobe + 1.25 * (1 - sobe) - 0.6 * cai, corre),
-    ],
-    pe = [mist(0.7 * sobe + 0.2, 0.15, corre), 0.75 * sobe + 0.3];
+    mist(0.14 + 1.0 * (1 - abs(s)) + 0.3 * cai, 1.05 + 0.25 * sobe - 0.75 * cai, corre),
+    mist(0.1 + 1.15 * (1 - abs(s)) + 0.35 * cai, 0.3 * sobe + 1.25 * (1 - sobe) - 0.6 * cai, corre),
+  ];
+  const pe = [mist(0.7 * sobe + 0.2, 0.15, corre), 0.75 * sobe + 0.3];
   const [a, b] = lado > 0 ? [0, 1] : [1, 0];
   pose.cxE = cx[a];
   pose.cxD = cx[b];
@@ -679,8 +679,8 @@ export function pulando(vy = 0, corre = 0, lado = 1, t = 0) {
   pose.peE = pe[a];
   pose.peD = pe[b];
   pose.abre = 0.05 + 0.05 * cai;
-  const f = mist(-0.85 * sobe - 0.45, -0.15, corre),
-    x = 0.85 * corre * (0.4 + 0.6 * sobe) * lado;
+  const f = mist(-0.85 * sobe - 0.45, -0.15, corre);
+  const x = 0.85 * corre * (0.4 + 0.6 * sobe) * lado;
   pose.omE = f + x;
   pose.omD = f - x;
   pose.abE = pose.abD = 0.3 + 0.4 * cai + 0.15 * corre;
@@ -789,19 +789,19 @@ const sv = (x) => {
 };
 /** Gira o corpo em volta de um ponto (altura cy, frente cz do corpo) que fica à altura r do chão. */
 export function gira(a, cy, cz, r) {
-  const c = cos(a),
-    s = sin(a);
+  const c = cos(a);
+  const s = sin(a);
   RAIZ.inclina = a;
   RAIZ.y = r - (cy * c - cz * s);
   RAIZ.z = -(cy * s + cz * c);
 }
 /** Cambalhota de quem pousa correndo: k de 0 a 1. */
 export function rolando(k, t = 0) {
-  const e = sv(k / 0.16),
-    f = sv((k - 0.76) / 0.24),
-    a = 2 * PI * sv((k - 0.04) / 0.8),
-    cy = mist(0.9, 1.0, e),
-    cz = 0.1;
+  const e = sv(k / 0.16);
+  const f = sv((k - 0.76) / 0.24);
+  const a = 2 * PI * sv((k - 0.04) / 0.8);
+  const cy = mist(0.9, 1.0, e);
+  const cz = 0.1;
   gira(a, cy, cz, mist(mist(cy, 0.36 + 0.08 * cos(a) + 0.13 * sin(a), e), cy, f));
   RAIZ.z += cz;
   if (k >= 0.84) RAIZ.inclina = 0;
@@ -830,8 +830,8 @@ export function tombado(u, falta, t, voo = 0) {
   if (voo > 0.3) {
     const d = 0.75;
     if (u < d) {
-      const k = u / d,
-        a = 1.5 + 2 * PI * (k * (2 - k)) - 2 * PI;
+      const k = u / d;
+      const a = 1.5 + 2 * PI * (k * (2 - k)) - 2 * PI;
       gira(a + 2 * PI, 0.95, 0.1, 0.42 - 0.2 * k);
       RAIZ.z += 0.1;
       return mescla(embolado, () => bruco(t), sv((k - 0.55) / 0.45));
@@ -868,11 +868,11 @@ export const passandoMuro = (k, alto, v = 4) =>
   );
 export function saltando(k, alto = 1) {
   limpa();
-  const s = sin(lim(k, 0, 1) * PI),
-    e = sv(k / 0.3),
-    f = sv((k - 0.72) / 0.28),
-    m = e * (1 - f),
-    h = lim(alto, 0.5, 1.4);
+  const s = sin(lim(k, 0, 1) * PI);
+  const e = sv(k / 0.3);
+  const f = sv((k - 0.72) / 0.28);
+  const m = e * (1 - f);
+  const h = lim(alto, 0.5, 1.4);
   pose.inteiro = m;
   pose.quadZ = -0.75 * m;
   pose.cxE = -1.55 * m - 0.25 * (1 - m);
@@ -896,8 +896,8 @@ export function saltando(k, alto = 1) {
 }
 /** Passa a perna por cima da moto ou da bicicleta: k de 0 (em pé do lado) a 1 (sentado). lado = de onde ele vem (1 = esquerda). */
 export function montando(k, M, lado = 1, giroP = 0) {
-  const m = sin(lim((k - 0.06) / 0.8, 0, 1) * PI),
-    f = sv((k - 0.3) / 0.66);
+  const m = sin(lim((k - 0.06) / 0.8, 0, 1) * PI);
+  const f = sv((k - 0.3) / 0.66);
   mescla(
     () => andando(0, 0, 0),
     () => montado(M, M.pedal ? undefined : { giroP }),
@@ -919,8 +919,8 @@ export function montando(k, M, lado = 1, giroP = 0) {
 }
 /** Abaixa a cabeça e entra no carro: k de 0 (em pé na porta) a 1 (ao volante). */
 export function entrando(k, lado = 1) {
-  const m = sin(lim(k / 0.7, 0, 1) * PI),
-    f = sv((k - 0.28) / 0.6);
+  const m = sin(lim(k / 0.7, 0, 1) * PI);
+  const f = sv((k - 0.28) / 0.6);
   mescla(
     () => {
       andando(0, 0, 0);
@@ -945,10 +945,10 @@ export function entrando(k, lado = 1) {
 /** Sobe num muro: alto > 1.5 pendura e puxa; menor apoia a mão e põe o joelho. */
 export function subindo(k, alto = 1.2) {
   limpa();
-  const q = lim((alto - 1.1) / 0.9, 0, 1),
-    e = sv(k / 0.28),
-    p = sv((k - 0.3) / 0.38),
-    f = sv((k - 0.7) / 0.3);
+  const q = lim((alto - 1.1) / 0.9, 0, 1);
+  const e = sv(k / 0.28);
+  const p = sv((k - 0.3) / 0.38);
+  const f = sv((k - 0.7) / 0.3);
   pose.inteiro = e * (1 - f);
   pose.omE = mist(mist(-0.6, -2.75 * q - 1.5 * (1 - q), e), mist(-0.1, 0.25, p), p);
   pose.omD = pose.omE - 0.12 * (1 - p);
@@ -970,8 +970,8 @@ export function subindo(k, alto = 1.2) {
 /** Boiando em pé, só a cabeça de fora. */
 export function boiando(t) {
   limpa();
-  const s = sin(t * 2.6),
-    c = cos(t * 2.6);
+  const s = sin(t * 2.6);
+  const c = cos(t * 2.6);
   pose.omE = pose.omD = -0.75;
   pose.abE = 0.85 + 0.25 * s;
   pose.abD = 0.85 + 0.25 * s;
@@ -996,13 +996,13 @@ export function boiando(t) {
 /** Nado de braço (crawl): fase anda com a braçada; forte = 0 a 1. */
 export function nadando(fase, forte = 0) {
   limpa();
-  const c = cos(fase),
-    s = sin(fase),
-    ch = sin(fase * 3),
-    A = (f) => {
-      const v = ((f % VOLTA) + VOLTA) % VOLTA;
-      return v;
-    }; // o braço dá a volta inteira: entra na frente, puxa por baixo, volta por cima
+  const c = cos(fase);
+  const s = sin(fase);
+  const ch = sin(fase * 3);
+  const A = (f) => {
+    const v = ((f % VOLTA) + VOLTA) % VOLTA;
+    return v;
+  }; // o braço dá a volta inteira: entra na frente, puxa por baixo, volta por cima
   pose.omE = -PI + 0.15 + A(fase);
   if (pose.omE > PI * 0.35) pose.omE = -PI + 0.15 + A(fase);
   pose.omD = -PI + 0.15 + A(fase + PI);
@@ -1114,12 +1114,12 @@ const ombro = (tr, q) => {
 export function montado(m, { esterco = 0, grau = 0, roll = 0, forca = 0, giroP = null, dir = 0 } = {}) {
   medido();
   pose.punho = true;
-  const Y = m.piloto.y,
-    Z = m.piloto.z,
-    g = m.guidao,
-    tr = (m.tronco ?? 0.3) + forca * 0.05 + (grau > 0 ? grau * 0.13 : grau * 0.34),
-    q = tr * 0.38,
-    t = tr - q;
+  const Y = m.piloto.y;
+  const Z = m.piloto.z;
+  const g = m.guidao;
+  const tr = (m.tronco ?? 0.3) + forca * 0.05 + (grau > 0 ? grau * 0.13 : grau * 0.34);
+  const q = tr * 0.38;
+  const t = tr - q;
   pose.quadX = q;
   pose.tronco = t;
   pose.quadZ = -roll * 0.12;
@@ -1142,15 +1142,15 @@ export function montado(m, { esterco = 0, grau = 0, roll = 0, forca = 0, giroP =
   pose.maoE = pose.maoD = -0.1;
   if (giroP !== null) {
     // pedal
-    const L = 0.17,
-      cy = 0.3 - Y - 0.95 + 0.075,
-      cz = -0.09 - Z;
+    const L = 0.17;
+    const cy = 0.3 - Y - 0.95 + 0.075;
+    const cz = -0.09 - Z;
     pose.abre = 0.05;
     pose.lado = cos(giroP) * 0.012;
     pose.quadZ += cos(giroP) * 0.035 * (0.4 + forca);
     for (const s of [1, -1]) {
-      const [c, j] = alcanca(cy + cos(giroP) * L * s, cz + sin(giroP) * L * s - 0.05),
-        pe = lim(0.12 - (c + j), -0.5, 0.6);
+      const [c, j] = alcanca(cy + cos(giroP) * L * s, cz + sin(giroP) * L * s - 0.05);
+      const pe = lim(0.12 - (c + j), -0.5, 0.6);
       if (s > 0) {
         pose.cxE = c;
         pose.jlE = j;
@@ -1173,12 +1173,12 @@ export function montado(m, { esterco = 0, grau = 0, roll = 0, forca = 0, giroP =
 /** Sentado num barco. b = { y, z, pe: [y, z], volante: [y, z] } na medida do casco; sem volante, vai de passageiro olhando a paisagem. */
 export function noBanco(b, { dir = 0, roll = 0, t = 0, fala = false } = {}) {
   medido();
-  const guia = !!b.volante,
-    tr = (guia ? 0.1 : -0.1) + sin(t * 1.3) * 0.012,
-    q = tr * 0.38,
-    [c, j] = alcanca((b.pe?.[0] ?? 0.21) + 0.075 - b.y - 0.95, (b.pe?.[1] ?? b.z + 0.5) - b.z - 0.04),
-    e = sin(t * 0.41),
-    g = sin(t * 2.7);
+  const guia = !!b.volante;
+  const tr = (guia ? 0.1 : -0.1) + sin(t * 1.3) * 0.012;
+  const q = tr * 0.38;
+  const [c, j] = alcanca((b.pe?.[0] ?? 0.21) + 0.075 - b.y - 0.95, (b.pe?.[1] ?? b.z + 0.5) - b.z - 0.04);
+  const e = sin(t * 0.41);
+  const g = sin(t * 2.7);
   pose.quadX = q;
   pose.tronco = tr - q;
   pose.cxE = pose.cxD = c;
@@ -1188,8 +1188,8 @@ export function noBanco(b, { dir = 0, roll = 0, t = 0, fala = false } = {}) {
   pose.quadZ = -roll * 0.35;
   pose.cabZ = -roll * 0.3;
   if (guia) {
-    const [sy, sz] = ombro(tr, q),
-      [vy, vz] = b.volante;
+    const [sy, sz] = ombro(tr, q);
+    const [vy, vz] = b.volante;
     pose.punho = true;
     for (const s of [1, -1]) {
       const [o, k] = pega(vy + s * dir * 0.13 - b.y - sy, vz - b.z - sz, 0);
@@ -1245,8 +1245,8 @@ export function mescla(a, b, k) {
 /** Sentado na beira da cama, cotovelo no joelho, mão esfregando a cara. */
 export function sonolento(t = 0) {
   medido();
-  const s = sin(t * 1.3),
-    e = sin(t * 7) * 0.05;
+  const s = sin(t * 1.3);
+  const e = sin(t * 7) * 0.05;
   pose.cxE = -1.22;
   pose.cxD = -1.3;
   pose.jlE = 1.02;
@@ -1318,8 +1318,8 @@ const vai = (n, v, k) => {
 };
 /** Leva um braço (l: 0 = esquerdo, 1 = direito) até uma posição A = [ombro, abre, torce, cotovelo, gira o punho, dobra o punho, quanto abre no caminho]. A torção chega por último e o braço abre no meio, para a mão não passar por dentro do corpo. */
 const braco = (l, A, k) => {
-  const q = k * k,
-    v = A[6] ? A[6] * sin(PI * k) : 0;
+  const q = k * k;
+  const v = A[6] ? A[6] * sin(PI * k) : 0;
   if (l) {
     vai('omD', A[0], k);
     vai('abD', A[1], k);
@@ -1376,9 +1376,9 @@ const GESTOS = {
   olha: [
     4.8,
     (k, u, l, m) => {
-      const a = sv(u / 0.55) - sv((u - 1.8) / 0.7),
-        b = sv((u - 2.1) / 0.7) - sv((u - 4) / 0.6),
-        v = (a * 0.95 - b * 0.8) * m;
+      const a = sv(u / 0.55) - sv((u - 1.8) / 0.7);
+      const b = sv((u - 2.1) / 0.7) - sv((u - 4) / 0.6);
+      const v = (a * 0.95 - b * 0.8) * m;
       vai('cabY', v, k);
       vai('giro', v * 0.28, k);
       vai('cabX', -0.03 + 0.05 * b, k);
@@ -1486,9 +1486,9 @@ const GESTOS = {
   bracos: [
     4.4,
     (k, u) => {
-      const s = sin((u - 0.2) * 3.2),
-        f = max(0, s),
-        a = max(0, -s);
+      const s = sin((u - 0.2) * 3.2);
+      const f = max(0, s);
+      const a = max(0, -s);
       braco(0, [0.05 - 0.85 * f + 0.6 * a, 0.12 + 0.1 * a, 0.2 + 0.25 * f, -0.2 - 0.5 * f - 0.1 * a, 0, 0.1], k);
       braco(1, [0.05 - 0.8 * f + 0.62 * a, 0.12 + 0.1 * a, 0.2 + 0.2 * f, -0.2 - 0.45 * f - 0.1 * a, 0, 0.1], k);
       pose.tronco += (0.05 * f - 0.05 * a) * k;
@@ -1554,9 +1554,9 @@ const GESTOS = {
   chuta: [
     2.6,
     (k, u, l, m) => {
-      const s = sin((u - 0.5) * 7) * sv((u - 0.5) / 0.2) * (1 - sv((u - 1.8) / 0.3)),
-        c = (0.16 + 0.2 * s) * k,
-        j = (0.34 - 0.24 * s) * k;
+      const s = sin((u - 0.5) * 7) * sv((u - 0.5) / 0.2) * (1 - sv((u - 1.8) / 0.3));
+      const c = (0.16 + 0.2 * s) * k;
+      const j = (0.34 - 0.24 * s) * k;
       if (l) {
         pose.cxD -= c;
         pose.jlD += j;
@@ -1598,22 +1598,22 @@ const LISTAS = {
   espera: ['olha', 'relogio', 'bracos', 'olha', 'cintura', 'pescoco', 'chuta', 'cruza', 'calor', 'boceja'],
   senta: ['olha', 'nariz', 'cabeca', 'olha', 'nuca', 'boceja', 'palma'],
 };
-const TEMPO = 6.8,
-  dado = (n, s) => {
-    const v = sin(n * 127.1 + s * 311.7) * 43758.5453;
-    return v - Math.floor(v);
-  },
-  qual = (n, s, t) => Math.floor(dado(n, s) * t);
+const TEMPO = 6.8;
+const dado = (n, s) => {
+  const v = sin(n * 127.1 + s * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+const qual = (n, s, t) => Math.floor(dado(n, s) * t);
 /** Soma um gesto na pose que já está pronta. t: há quanto tempo está parado; sem: número da pessoa (cada uma tem o seu ritmo); peso: 0 desliga. */
 export function aToa(t, sem = 0, peso = 1, lista = 'solto') {
   if (peso < 0.01 || t < 0) return pose;
-  const L = LISTAS[lista],
-    n = Math.floor(t / TEMPO),
-    v = t - n * TEMPO - 0.3 - dado(n, sem + 3) * 0.5;
+  const L = LISTAS[lista];
+  const n = Math.floor(t / TEMPO);
+  const v = t - n * TEMPO - 0.3 - dado(n, sem + 3) * 0.5;
   let i = qual(n, sem, L.length);
   if (n && L[i] === L[qual(n - 1, sem, L.length)]) i = (i + 1) % L.length;
-  const G = GESTOS[L[i]],
-    dur = G[0];
+  const G = GESTOS[L[i]];
+  const dur = G[0];
   if (v <= 0 || v >= dur) return pose;
   const l = dado(n, sem + 9) > 0.35 ? 1 : 0;
   G[1](sv(v / 0.6) * (1 - sv((v - dur + 0.6) / 0.6)) * peso, v, l, l ? 1 : -1);
@@ -1642,5 +1642,5 @@ export function gesto(nome, u, l = 1, k = 1) {
   G[1](sv(u / 0.6) * (1 - sv((u - G[0] + 0.6) / 0.6)) * k, u, l, l ? 1 : -1);
   return pose;
 }
-export const NOMES_GESTO = Object.keys(GESTOS),
-  duraGesto = (n) => GESTOS[n][0];
+export const NOMES_GESTO = Object.keys(GESTOS);
+export const duraGesto = (n) => GESTOS[n][0];

@@ -91,8 +91,8 @@ function entregaFios(cena) {
       '#include <fog_fragment>\ngl_FragColor.a *= smoothstep(150., 25., vFogDepth);',
     );
   };
-  const P = new Float32Array(n),
-    B = [];
+  const P = new Float32Array(n);
+  const B = [];
   let k = 0;
   for (const l of partes.values()) {
     const c = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
@@ -120,8 +120,8 @@ function entregaFios(cena) {
 
 /** Constrói a vila inteira. aoAndar(fração) é chamado entre um passo e outro. */
 export async function constroiBairro(cena, aoAndar = () => {}) {
-  const respira = () => new Promise((r) => setTimeout(r, 0)),
-    N = PASSOS.length + 4;
+  const respira = () => new Promise((r) => setTimeout(r, 0));
+  const N = PASSOS.length + 4;
   let feito = 0;
   const anda = async () => {
     aoAndar(++feito / N);
@@ -135,8 +135,8 @@ export async function constroiBairro(cena, aoAndar = () => {}) {
   }
   pintaMapasDeLuz(K.luzes, K.tetos);
   await anda();
-  const mat = materialCenario(),
-    dec = materialCenario({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const mat = materialCenario();
+  const dec = materialCenario({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   K.obra.entrega(cena, mat, { sombra: true });
   K.dec.entrega(cena, dec, { sombra: false, base: 260 });
   K.longe.entrega(cena, mat, { sombra: false, base: 1e9 });

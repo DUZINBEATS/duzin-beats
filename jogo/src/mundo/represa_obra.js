@@ -7,11 +7,22 @@ import { MEIO_FIO } from './chao.js';
 import { mistura, suave } from '../nucleo/util.js';
 import * as R from './represa.js';
 
-const { sin, cos, abs, min, max, hypot, floor, PI } = Math,
-  { REP, TUNEL, ESTRADA, PISTA, CORTE, terra, praLonge, antesDoCorte, distanciaDoCorte, quantoRocha, tipoNaRepresa } =
-    R;
-const ROCHA = ['#c2965f', '#b5854f', '#9a8d7e', '#a86a44', '#d0b78f', '#85796c'],
-  PALHA = ['#c2a269', '#ad8d57', '#93774a'];
+const { sin, cos, abs, min, max, hypot, floor, PI } = Math;
+const {
+  REP,
+  TUNEL,
+  ESTRADA,
+  PISTA,
+  CORTE,
+  terra,
+  praLonge,
+  antesDoCorte,
+  distanciaDoCorte,
+  quantoRocha,
+  tipoNaRepresa,
+} = R;
+const ROCHA = ['#c2965f', '#b5854f', '#9a8d7e', '#a86a44', '#d0b78f', '#85796c'];
+const PALHA = ['#c2a269', '#ad8d57', '#93774a'];
 material(TX.ROCHA, ROCHA, '#dcccaa', '#5f554b');
 material(TX.PALHA, PALHA);
 material(TX.GRAMA, '#7a9a48', '#8c9a50', '#5f8a3c', '#97a257');
@@ -26,12 +37,12 @@ const embaralha = (i, j, s) => {
 };
 /** Ruído macio de 0 a 1. */
 const nuvem = (x, z, s) => {
-  const i = floor(x),
-    j = floor(z),
-    f = x - i,
-    g = z - j,
-    a = f * f * (3 - 2 * f),
-    b = g * g * (3 - 2 * g);
+  const i = floor(x);
+  const j = floor(z);
+  const f = x - i;
+  const g = z - j;
+  const a = f * f * (3 - 2 * f);
+  const b = g * g * (3 - 2 * g);
   return (
     (embaralha(i, j, s) * (1 - a) + embaralha(i + 1, j, s) * a) * (1 - b) +
     (embaralha(i, j + 1, s) * (1 - a) + embaralha(i + 1, j + 1, s) * a) * b
@@ -46,9 +57,9 @@ const passo = (a, b, v) => {
 function linhas(cortes, passo) {
   const f = [cortes[0]];
   for (let i = 1; i < cortes.length; i++) {
-    const a = cortes[i - 1],
-      b = cortes[i],
-      n = max(1, Math.round((b - a) / passo((a + b) / 2)));
+    const a = cortes[i - 1];
+    const b = cortes[i];
+    const n = max(1, Math.round((b - a) / passo((a + b) / 2)));
     for (let k = 1; k <= n; k++) f.push(a + ((b - a) * k) / n);
   }
   return f;
@@ -93,8 +104,8 @@ material(TX.GRAMA, '#4f7a38');
 material(TX.ROCHA, '#b39468', '#9a8d7e');
 /** De que é feito um retalho do chão. */
 function materia(cx, cz, h, inclina) {
-  const m = praLonge(cx, cz),
-    t = tipoNaRepresa(cx, cz);
+  const m = praLonge(cx, cz);
+  const t = tipoNaRepresa(cx, cz);
   if (h < REP.nivel - 0.1 && m < 2) return TX.AREIA;
   if (t === T.AREIA) return TX.AREIA;
   if (t === T.TERRA || (m < 3.4 && h < 0.5)) return TX.TERRA;
@@ -102,11 +113,13 @@ function materia(cx, cz, h, inclina) {
 }
 /** Cor de cada ponta, contínua de um retalho para o outro. */
 function tinta(x, z, h, tx) {
-  const m = praLonge(x, z),
-    n = nuvem(x * 0.045, z * 0.045, 3),
-    f = nuvem(x * 0.23, z * 0.23, 4),
-    S = SOLO;
-  let a, b, t;
+  const m = praLonge(x, z);
+  const n = nuvem(x * 0.045, z * 0.045, 3);
+  const f = nuvem(x * 0.23, z * 0.23, 4);
+  const S = SOLO;
+  let a;
+  let b;
+  let t;
   if (tx === TX.AREIA) {
     if (h < REP.nivel - 0.1) {
       a = S.molhada;
@@ -144,10 +157,10 @@ function tinta(x, z, h, tx) {
 }
 const N3 = [0, 0, 0];
 function normal(x, z, cx, cz) {
-  const e = 1.6,
-    a = alto(x + e, z, cx, cz) - alto(x - e, z, cx, cz),
-    b = alto(x, z + e, cx, cz) - alto(x, z - e, cx, cz),
-    l = hypot(a, 2 * e, b);
+  const e = 1.6;
+  const a = alto(x + e, z, cx, cz) - alto(x - e, z, cx, cz);
+  const b = alto(x, z + e, cx, cz) - alto(x, z - e, cx, cz);
+  const l = hypot(a, 2 * e, b);
   N3[0] = -a / l;
   N3[1] = (2 * e) / l;
   N3[2] = -b / l;
@@ -157,15 +170,15 @@ function normal(x, z, cx, cz) {
 function placaDeChao(P, cx, cz, fundo = false) {
   let h = 0;
   const H = P.map(([x, z]) => {
-      const a =
-        (fundo ? min(0.55, terra(x, z) + 0.1) : alto(x, z, cx, cz)) - (!naBoca(cx, cz) && pisado(x, z) ? 0.09 : 0);
-      h += a / P.length;
-      return a;
-    }),
-    g = normal(cx, cz, cx, cz),
-    inc = hypot(g[0], g[2]) / g[1],
-    tx = fundo ? TX.TERRA : materia(cx, cz, h, inc),
-    m = em(cx, cz);
+    const a =
+      (fundo ? min(0.55, terra(x, z) + 0.1) : alto(x, z, cx, cz)) - (!naBoca(cx, cz) && pisado(x, z) ? 0.09 : 0);
+    h += a / P.length;
+    return a;
+  });
+  const g = normal(cx, cz, cx, cz);
+  const inc = hypot(g[0], g[2]) / g[1];
+  const tx = fundo ? TX.TERRA : materia(cx, cz, h, inc);
+  const m = em(cx, cz);
   const b = P.map(([x, z], i) => {
     const q = normal(x, z, cx, cz);
     return m.vert(x, H[i], z, q[0], q[1], q[2], tinta(x, z, H[i], tx), 0.9 + 0.2 * nuvem(x * 0.21, z * 0.21, 5));
@@ -178,16 +191,16 @@ const cruza = (a, b, fa, fb) => {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 };
 function celula(x0, x1, z0, z1, inteira) {
-  const cx = (x0 + x1) / 2,
-    cz = (z0 + z1) / 2,
-    P = [
-      [x0, z1],
-      [x1, z1],
-      [x1, z0],
-      [x0, z0],
-    ],
-    F = P.map(([x, z]) => distanciaDoCorte(x, z)),
-    dentro = F.filter((f) => f > CORTE).length;
+  const cx = (x0 + x1) / 2;
+  const cz = (z0 + z1) / 2;
+  const P = [
+    [x0, z1],
+    [x1, z1],
+    [x1, z0],
+    [x0, z0],
+  ];
+  const F = P.map(([x, z]) => distanciaDoCorte(x, z));
+  const dentro = F.filter((f) => f > CORTE).length;
   if (dentro > 0 && dentro < 4 && P.some(([x, z], i) => F[i] > CORTE && quantoRocha(x, z) > 0.12) && !naBoca(cx, cz)) {
     // o paredão passa por aqui
     if (!inteira) {
@@ -197,8 +210,8 @@ function celula(x0, x1, z0, z1, inteira) {
       celula(cx, x1, cz, z1, true);
       return;
     }
-    const Q = [],
-      C = [];
+    const Q = [];
+    const C = [];
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
       if (F[i] > CORTE) Q.push(P[i]);
@@ -211,8 +224,8 @@ function celula(x0, x1, z0, z1, inteira) {
     if (Q.length > 2)
       placaDeChao(Q, Q.reduce((s, p) => s + p[0], 0) / Q.length, Q.reduce((s, p) => s + p[1], 0) / Q.length);
     for (let i = 0; i + 1 < C.length; i += 2) {
-      const sai = C[i][1] ? C[i] : C[i + 1],
-        entra = C[i][1] ? C[i + 1] : C[i];
+      const sai = C[i][1] ? C[i] : C[i + 1];
+      const entra = C[i][1] ? C[i + 1] : C[i];
       paredao(sai[0], entra[0]);
     }
     return;
@@ -224,8 +237,8 @@ function celula(x0, x1, z0, z1, inteira) {
   placaDeChao(P, cx, cz);
 }
 function terreno() {
-  const xs = linhas([REP.x0, TUNEL.x0, TUNEL.x1, 988.5, REP.x1], (x) => (x > TUNEL.x1 && x < 988 ? 4 : 8)),
-    zs = linhas([REP.z0, -124.5, -76.5, -44.5, 91.5, REP.z1], (z) => (z > -124.5 && z < 91.5 ? 4 : 8));
+  const xs = linhas([REP.x0, TUNEL.x0, TUNEL.x1, 988.5, REP.x1], (x) => (x > TUNEL.x1 && x < 988 ? 4 : 8));
+  const zs = linhas([REP.z0, -124.5, -76.5, -44.5, 91.5, REP.z1], (z) => (z > -124.5 && z < 91.5 ? 4 : 8));
   for (let j = 1; j < zs.length; j++)
     for (let i = 1; i < xs.length; i++) {
       if (zs[j] > 176) continue;
@@ -233,9 +246,9 @@ function terreno() {
     }
   for (let z = -143; z < -106; z += 1.5)
     for (let x = 598; x < 632; x += 1.5) {
-      const u = x + 0.75,
-        v = z + 0.75,
-        h = terra(u, v);
+      const u = x + 0.75;
+      const v = z + 0.75;
+      const h = terra(u, v);
       if (distanciaDoCorte(u, v) < CORTE + 1.2 && h > -1.9 && h < 6)
         placaDeChao(
           [
@@ -259,23 +272,23 @@ const CAMADAS = (() => {
   return l;
 })();
 const jeitoDaCamada = CAMADAS.map((_, k) => ({ sai: embaralha(k, 1, 73), esc: 7 + 12 * embaralha(k, 2, 74) }));
-const LAVADA = cor('#dccfb4'),
-  CREME = cor('#cbb189'),
-  OCRE = cor('#b58c5b'),
-  CINZA = cor('#9b9083'),
-  FERRUGEM = cor('#a5673d'),
-  MUSGO = cor('#76854a'),
-  FUNDA = cor('#5f6a52');
+const LAVADA = cor('#dccfb4');
+const CREME = cor('#cbb189');
+const OCRE = cor('#b58c5b');
+const CINZA = cor('#9b9083');
+const FERRUGEM = cor('#a5673d');
+const MUSGO = cor('#76854a');
+const FUNDA = cor('#5f6a52');
 /** Cor da pedra num ponto: faixas deitadas, mancha grande de ferrugem, escorrido em pé e a marca clara do nível da água. */
 function tom(x, y, z, h, o) {
-  const s = x + z * 0.8,
-    faixa1 = nuvem(s * 0.024, y * 0.36, 90),
-    cz = passo(0.42, 0.74, nuvem(x * 0.043, z * 0.043 + y * 0.03, 91)),
-    fe = passo(0.56, 0.84, nuvem((x - z) * 0.052, y * 0.06, 92)) * 0.75,
-    veio = nuvem(s * 0.5, y * 0.035, 93),
-    mu = passo(2.2, 0.2, h - y) * passo(0.35, 0.6, nuvem(s * 0.3, 1, 94)) * 0.8,
-    ag = 1 - passo(0.35, 1.5, y),
-    fd = passo(-0.5, -1.6, y);
+  const s = x + z * 0.8;
+  const faixa1 = nuvem(s * 0.024, y * 0.36, 90);
+  const cz = passo(0.42, 0.74, nuvem(x * 0.043, z * 0.043 + y * 0.03, 91));
+  const fe = passo(0.56, 0.84, nuvem((x - z) * 0.052, y * 0.06, 92)) * 0.75;
+  const veio = nuvem(s * 0.5, y * 0.035, 93);
+  const mu = passo(2.2, 0.2, h - y) * passo(0.35, 0.6, nuvem(s * 0.3, 1, 94)) * 0.8;
+  const ag = 1 - passo(0.35, 1.5, y);
+  const fd = passo(-0.5, -1.6, y);
   const f =
     (veio > 0.6 ? 1 - 0.3 * passo(0.6, 0.78, veio) * passo(0.6, 2, y) : 1) *
     (0.93 + 0.14 * nuvem(s * 0.9, y * 1.9, 95));
@@ -291,21 +304,21 @@ function tom(x, y, z, h, o) {
   o.tx = TX.ROCHA;
   return o;
 }
-const TA = [0, 0, 0],
-  TB = [0, 0, 0],
-  TC = [0, 0, 0],
-  TD = [0, 0, 0];
+const TA = [0, 0, 0];
+const TB = [0, 0, 0];
+const TC = [0, 0, 0];
+const TD = [0, 0, 0];
 /** Quadro com uma cor em cada ponta. f0 escurece a e b, f1 escurece c e d. */
 function quadro(m, a, b, c, d, h, f0, f1) {
-  const ux = c[0] - a[0],
-    uy = c[1] - a[1],
-    uz = c[2] - a[2],
-    vx = d[0] - b[0],
-    vy = d[1] - b[1],
-    vz = d[2] - b[2];
-  let nx = uy * vz - uz * vy,
-    ny = uz * vx - ux * vz,
-    nz = ux * vy - uy * vx;
+  const ux = c[0] - a[0];
+  const uy = c[1] - a[1];
+  const uz = c[2] - a[2];
+  const vx = d[0] - b[0];
+  const vy = d[1] - b[1];
+  const vz = d[2] - b[2];
+  let nx = uy * vz - uz * vy;
+  let ny = uz * vx - ux * vz;
+  let nz = ux * vy - uy * vx;
   const l = hypot(nx, ny, nz);
   if (l < 1e-5) return;
   nx /= l;
@@ -321,20 +334,20 @@ function quadro(m, a, b, c, d, h, f0, f1) {
 const rumo = [0, 0];
 /** Para onde a pedra olha: do morro para a água. */
 function praAgua(x, z) {
-  const e = 0.8,
-    a = distanciaDoCorte(x - e, z) - distanciaDoCorte(x + e, z),
-    b = distanciaDoCorte(x, z - e) - distanciaDoCorte(x, z + e),
-    l = hypot(a, b) || 1;
+  const e = 0.8;
+  const a = distanciaDoCorte(x - e, z) - distanciaDoCorte(x + e, z);
+  const b = distanciaDoCorte(x, z - e) - distanciaDoCorte(x, z + e);
+  const l = hypot(a, b) || 1;
   rumo[0] = a / l;
   rumo[1] = b / l;
   return rumo;
 }
 /** Quanto a camada k avança para a água num ponto da borda. */
 function avanca(k, y, x, z, alt) {
-  const q = jeitoDaCamada[k],
-    sobe = limita((y + 1) / max(6, alt), 0, 1),
-    bloco = embaralha(floor(x / q.esc + nuvem(z * 0.1, 0, k)), floor(z / q.esc), 80 + k),
-    macio = nuvem(x * 0.11 + k * 3.7, z * 0.11, 75);
+  const q = jeitoDaCamada[k];
+  const sobe = limita((y + 1) / max(6, alt), 0, 1);
+  const bloco = embaralha(floor(x / q.esc + nuvem(z * 0.1, 0, k)), floor(z / q.esc), 80 + k);
+  const macio = nuvem(x * 0.11 + k * 3.7, z * 0.11, 75);
   const s = mistura(1.5, 0.1, sobe ** 0.8) + (q.sai - 0.45) * 0.9 + (bloco - 0.5) * 1.15 + (macio - 0.5) * 1.5;
   return y < 0.6 ? max(0.95, s) : min(2.9, s);
 }
@@ -342,44 +355,44 @@ let borda = null; // pontos da beira do paredão, para plantar em cima
 function paredao(a, b) {
   const L = hypot(b[0] - a[0], b[1] - a[1]);
   if (L < 0.05) return;
-  const n = L > 2.6 ? 2 : 1,
-    col = [];
+  const n = L > 2.6 ? 2 : 1;
+  const col = [];
   for (let i = 0; i <= n; i++) {
     // o ponto do meio volta para cima da curva
-    let x = a[0] + ((b[0] - a[0]) * i) / n,
-      z = a[1] + ((b[1] - a[1]) * i) / n;
+    let x = a[0] + ((b[0] - a[0]) * i) / n;
+    let z = a[1] + ((b[1] - a[1]) * i) / n;
     if (i && i < n)
       for (let v = 0; v < 2; v++) {
-        const g = praAgua(x, z),
-          f = distanciaDoCorte(x, z) - CORTE;
+        const g = praAgua(x, z);
+        const f = distanciaDoCorte(x, z) - CORTE;
         x += g[0] * f;
         z += g[1] * f;
       }
-    const g = praAgua(x, z),
-      torto = 1.4 * sin(x * 0.021 + z * 0.017) + 0.5 * sin(x * 0.09 - z * 0.06);
+    const g = praAgua(x, z);
+    const torto = 1.4 * sin(x * 0.021 + z * 0.017) + 0.5 * sin(x * 0.09 - z * 0.06);
     col.push({ x, z, nx: g[0], nz: g[1], h: antesDoCorte(x, z), torto });
   }
   const m = em((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
   for (let i = 1; i <= n; i++) {
-    const p = col[i - 1],
-      q = col[i],
-      mx = (p.x + q.x) / 2,
-      mz = (p.z + q.z) / 2,
-      alt = max(p.h, q.h),
-      P = (c, o, y) => [c.x + c.nx * o, y, c.z + c.nz * o];
-    let dp = null,
-      dq = null;
+    const p = col[i - 1];
+    const q = col[i];
+    const mx = (p.x + q.x) / 2;
+    const mz = (p.z + q.z) / 2;
+    const alt = max(p.h, q.h);
+    const P = (c, o, y) => [c.x + c.nx * o, y, c.z + c.nz * o];
+    let dp = null;
+    let dq = null;
     for (let k = 0; k + 1 < CAMADAS.length; k++) {
-      const y0 = CAMADAS[k],
-        y1 = CAMADAS[k + 1],
-        e0 = passo(0.6, 6.5, y0),
-        e1 = passo(0.6, 6.5, y1),
-        pa = min(p.h, y0 + e0 * p.torto),
-        pb = min(p.h, y1 + e1 * p.torto),
-        qa = min(q.h, y0 + e0 * q.torto),
-        qb = min(q.h, y1 + e1 * q.torto);
-      const op = avanca(k, y0, p.x, p.z, alt),
-        oq = avanca(k, y0, q.x, q.z, alt);
+      const y0 = CAMADAS[k];
+      const y1 = CAMADAS[k + 1];
+      const e0 = passo(0.6, 6.5, y0);
+      const e1 = passo(0.6, 6.5, y1);
+      const pa = min(p.h, y0 + e0 * p.torto);
+      const pb = min(p.h, y1 + e1 * p.torto);
+      const qa = min(q.h, y0 + e0 * q.torto);
+      const qb = min(q.h, y1 + e1 * q.torto);
+      const op = avanca(k, y0, p.x, p.z, alt);
+      const oq = avanca(k, y0, q.x, q.z, alt);
       quadro(m, P(p, op, pa), P(q, oq, qa), P(q, oq, qb), P(p, op, pb), alt, 0.86, 1);
       if (dp !== null) {
         // degrau entre uma camada e a outra: em cima é chão, embaixo é sombra
@@ -468,22 +481,22 @@ function fita(a, b, hex, sobe, { de = 0, ate = 1e9, traco = 0, vao = 0, dec = fa
   let s = 0;
   const N = ESTRADA.length;
   for (let i = 1; i < N; i++) {
-    const p = ESTRADA[i - 1],
-      q = ESTRADA[i],
-      L = hypot(q[0] - p[0], q[1] - p[1]),
-      s0 = s;
+    const p = ESTRADA[i - 1];
+    const q = ESTRADA[i];
+    const L = hypot(q[0] - p[0], q[1] - p[1]);
+    const s0 = s;
     s += L;
     if (p[0] < TUNEL.x1 - 0.1 || s0 < de || s0 > ate || p[0] > R.PEDRA_VERDE.x0 - 0.5) continue;
     if (traco && s0 % (traco + vao) > traco) continue;
     const t = (k) => {
-        const u = ESTRADA[max(0, k - 1)],
-          v = ESTRADA[min(N - 1, k + 1)],
-          l = hypot(v[0] - u[0], v[1] - u[1]) || 1;
-        return [(v[0] - u[0]) / l, (v[1] - u[1]) / l];
-      },
-      [ax, az] = t(i - 1),
-      [bx, bz] = t(i),
-      P = (c, dx, dz, o) => [c[0] - dz * o, c[2] + sobe, c[1] + dx * o];
+      const u = ESTRADA[max(0, k - 1)];
+      const v = ESTRADA[min(N - 1, k + 1)];
+      const l = hypot(v[0] - u[0], v[1] - u[1]) || 1;
+      return [(v[0] - u[0]) / l, (v[1] - u[1]) / l];
+    };
+    const [ax, az] = t(i - 1);
+    const [bx, bz] = t(i);
+    const P = (c, dx, dz, o) => [c[0] - dz * o, c[2] + sobe, c[1] + dx * o];
     (m ?? (dec ? K.dec : K.obra).em(p[0], p[1])).quad(
       P(p, ax, az, b),
       P(q, bx, bz, b),
@@ -503,15 +516,15 @@ function estrada() {
   fita(-0.06, 0.06, '#e8b73b', 0.035, { dec: true, de: 175, traco: 3, vao: 4 });
   // guarda-corpo do lado do barranco, na descida
   for (let i = 1; i < ESTRADA.length - 1; i++) {
-    const [x, z, h] = ESTRADA[i],
-      [x2, z2, h2] = ESTRADA[i + 1];
+    const [x, z, h] = ESTRADA[i];
+    const [x2, z2, h2] = ESTRADA[i + 1];
     if (x < TUNEL.x1 + 2 || h < 1.2) continue;
-    const l = hypot(x2 - x, z2 - z) || 1,
-      ox = ((z2 - z) / l) * (PISTA + 0.8),
-      oz = (-(x2 - x) / l) * (PISTA + 0.8),
-      a = [x + ox, z + oz],
-      b = [x2 + ox, z2 + oz],
-      m = em(...a);
+    const l = hypot(x2 - x, z2 - z) || 1;
+    const ox = ((z2 - z) / l) * (PISTA + 0.8);
+    const oz = (-(x2 - x) / l) * (PISTA + 0.8);
+    const a = [x + ox, z + oz];
+    const b = [x2 + ox, z2 + oz];
+    const m = em(...a);
     if (terra(a[0] + ox * 0.6, a[1] + oz * 0.6) > h + 0.8) continue;
     m.bloco(a[0], h + 0.35, a[1], 0.1, 0.9, 0.1, '#8b8b90');
     m.quad(
@@ -550,9 +563,9 @@ const ARCO = (() => {
   return [...l, [TUNEL.meia, 3.2], [TUNEL.meia, 1.5], [TUNEL.meia, 0]];
 })();
 function tunel() {
-  const { x0, x1, z } = TUNEL,
-    n = 8,
-    CIM = '#a9a499';
+  const { x0, x1, z } = TUNEL;
+  const n = 8;
+  const CIM = '#a9a499';
   em(x0 - 4, z).quad(
     [REP.x0, 0.02, z + PISTA + 0.2],
     [x0, 0.02, z + PISTA + 0.2],
@@ -561,15 +574,15 @@ function tunel() {
     '#5d5b63',
   );
   for (let k = 0; k < n; k++) {
-    const a = x0 + ((x1 - x0) * k) / n,
-      b = x0 + ((x1 - x0) * (k + 1)) / n,
-      ya = pisoTunel(a),
-      yb = pisoTunel(b),
-      m = em((a + b) / 2, z);
+    const a = x0 + ((x1 - x0) * k) / n;
+    const b = x0 + ((x1 - x0) * (k + 1)) / n;
+    const ya = pisoTunel(a);
+    const yb = pisoTunel(b);
+    const m = em((a + b) / 2, z);
     for (let i = 1; i < ARCO.length; i++) {
-      const [p, h] = ARCO[i - 1],
-        [q, g] = ARCO[i],
-        azul = i === 1 || i === ARCO.length - 1;
+      const [p, h] = ARCO[i - 1];
+      const [q, g] = ARCO[i];
+      const azul = i === 1 || i === ARCO.length - 1;
       m.quad(
         [a, ya + h, z + p],
         [b, yb + h, z + p],
@@ -608,8 +621,8 @@ function tunel() {
           [a, ya + 0.035, z + o],
           '#e8b73b',
         );
-    const c = (a + b) / 2,
-      yc = pisoTunel(c);
+    const c = (a + b) / 2;
+    const yc = pisoTunel(c);
     for (const s of [-1, 1]) m.bloco(c, yc + 5.35, z + s * 3.9, 1.7, 0.1, 0.34, '#fff3c4');
     luz(c, yc + 5, z, '#ffc37a', 11, 1.15, 0.35, true);
     // paredes e teto para corpo e câmera
@@ -623,36 +636,36 @@ function tunel() {
     [x0, -1],
     [x1, 1],
   ]) {
-    const y = pisoTunel(x),
-      P = (d, h) => [x + s * 0.02, h, z + d],
-      q = (d0, a0, b0, d1, a1, b1, hex, f = 1) =>
-        em(x + s, z).quad(
-          ...(s > 0 ? [P(d1, a1), P(d0, a0), P(d0, b0), P(d1, b1)] : [P(d0, a0), P(d1, a1), P(d1, b1), P(d0, b0)]),
-          hex,
-          f * 0.86,
-          f,
-        );
-    const topo = (d) => max(y + 8.6 - abs(d) * 0.06, antesDoCorte(x - s * 0.5, z + d) + 0.7),
-      chao = (d) => min(y, terra(x + s * 1.2, z + d)) - 0.6,
-      ds = [];
+    const y = pisoTunel(x);
+    const P = (d, h) => [x + s * 0.02, h, z + d];
+    const q = (d0, a0, b0, d1, a1, b1, hex, f = 1) =>
+      em(x + s, z).quad(
+        ...(s > 0 ? [P(d1, a1), P(d0, a0), P(d0, b0), P(d1, b1)] : [P(d0, a0), P(d1, a1), P(d1, b1), P(d0, b0)]),
+        hex,
+        f * 0.86,
+        f,
+      );
+    const topo = (d) => max(y + 8.6 - abs(d) * 0.06, antesDoCorte(x - s * 0.5, z + d) + 0.7);
+    const chao = (d) => min(y, terra(x + s * 1.2, z + d)) - 0.6;
+    const ds = [];
     for (let d = -17; d <= 17.01; d += 1.7) ds.push(d);
     for (const [d] of ARCO) ds.push(d);
     ds.sort((a, b) => a - b);
     const teto = (d) => {
       if (abs(d) >= TUNEL.meia) return null;
       for (let i = 1; i < ARCO.length; i++) {
-        const [p, h] = ARCO[i - 1],
-          [e, g] = ARCO[i];
+        const [p, h] = ARCO[i - 1];
+        const [e, g] = ARCO[i];
         if (e - p > 1e-6 && d >= p - 1e-6 && d <= e + 1e-6) return y + h + ((g - h) * (d - p)) / (e - p);
       }
       return y + 3.2;
     };
     for (let i = 1; i < ds.length; i++) {
-      const d0 = ds[i - 1],
-        d1 = ds[i];
+      const d0 = ds[i - 1];
+      const d1 = ds[i];
       if (d1 - d0 < 1e-4) continue;
-      const meio = (d0 + d1) / 2,
-        vao = abs(meio) < TUNEL.meia;
+      const meio = (d0 + d1) / 2;
+      const vao = abs(meio) < TUNEL.meia;
       q(
         d0,
         vao ? (teto(d0) ?? y + 3.2) : chao(d0),
@@ -697,13 +710,13 @@ function tunel() {
       );
     }
     for (let i = 1; i < ARCO.length; i++) {
-      const [p, h] = ARCO[i - 1],
-        [e, g] = ARCO[i],
-        L = 1.16;
-      const A = [x + s * 0.12, y + h, z + p],
-        B = [x + s * 0.12, y + g, z + e],
-        C = [x + s * 0.12, y + (g > 3.1 ? 3.2 + (g - 3.2) * L + 0.25 : g), z + e * 1.09],
-        D = [x + s * 0.12, y + (h > 3.1 ? 3.2 + (h - 3.2) * L + 0.25 : h), z + p * 1.09];
+      const [p, h] = ARCO[i - 1];
+      const [e, g] = ARCO[i];
+      const L = 1.16;
+      const A = [x + s * 0.12, y + h, z + p];
+      const B = [x + s * 0.12, y + g, z + e];
+      const C = [x + s * 0.12, y + (g > 3.1 ? 3.2 + (g - 3.2) * L + 0.25 : g), z + e * 1.09];
+      const D = [x + s * 0.12, y + (h > 3.1 ? 3.2 + (h - 3.2) * L + 0.25 : h), z + p * 1.09];
       em(x + s, z).quad(...(s > 0 ? [A, B, C, D].reverse() : [A, B, C, D]), '#e6dcc6');
     }
     for (const e of [-1, 1])
@@ -727,41 +740,41 @@ function tunel() {
 }
 
 // ---------------------------------------------------------------- pátios planos
-const CORES = { [T.CALCADA]: '#cbbfa9', [T.CALCADAO]: '#e6dcc6', [T.PARALELO]: '#978e82', [T.GRAMA]: '#7db04c' },
-  SOBE = { [T.CALCADA]: 0.14, [T.CALCADAO]: 0.14, [T.GRAMA]: 0.14, [T.PARALELO]: 0.02 };
+const CORES = { [T.CALCADA]: '#cbbfa9', [T.CALCADAO]: '#e6dcc6', [T.PARALELO]: '#978e82', [T.GRAMA]: '#7db04c' };
+const SOBE = { [T.CALCADA]: 0.14, [T.CALCADAO]: 0.14, [T.GRAMA]: 0.14, [T.PARALELO]: 0.02 };
 function patios() {
   const L = R.RETALHOS;
   L.forEach(([t, x0, x1, z0, z1], i) => {
-    const xs = [x0, x1],
-      zs = [z0, z1];
+    const xs = [x0, x1];
+    const zs = [z0, z1];
     for (const [, a, b, c, d] of L) {
       for (const v of [a, b]) if (v > x0 && v < x1) xs.push(v);
       for (const v of [c, d]) if (v > z0 && v < z1) zs.push(v);
     }
     const X = linhas(
-        [...new Set(xs)].sort((a, b) => a - b),
-        () => 11,
-      ),
-      Z = linhas(
-        [...new Set(zs)].sort((a, b) => a - b),
-        () => 11,
-      ),
-      y = SOBE[t];
+      [...new Set(xs)].sort((a, b) => a - b),
+      () => 11,
+    );
+    const Z = linhas(
+      [...new Set(zs)].sort((a, b) => a - b),
+      () => 11,
+    );
+    const y = SOBE[t];
     for (let j = 1; j < Z.length; j++)
       for (let k = 1; k < X.length; k++) {
-        const a = X[k - 1],
-          b = X[k],
-          c = Z[j - 1],
-          d = Z[j],
-          cx = (a + b) / 2,
-          cz = (c + d) / 2;
+        const a = X[k - 1];
+        const b = X[k];
+        const c = Z[j - 1];
+        const d = Z[j];
+        const cx = (a + b) / 2;
+        const cz = (c + d) / 2;
         if (
           tipoNaRepresa(cx, cz) !== t ||
           L.findLastIndex(([, p, q, u, v]) => cx > p && cx < q && cz > u && cz < v) !== i
         )
           continue;
-        const m = em(cx, cz),
-          h = cor(CORES[t]);
+        const m = em(cx, cz);
+        const h = cor(CORES[t]);
         const v = [
           [a, d],
           [b, d],
@@ -776,8 +789,8 @@ function patios() {
           [[b, d], [b, c], b + 0.3, cz],
           [[a, c], [a, d], a - 0.3, cz],
         ]) {
-          const viz = tipoNaRepresa(vx, vz),
-            e = viz === T.DECK ? 0 : (SOBE[viz] ?? terra(vx, vz));
+          const viz = tipoNaRepresa(vx, vz);
+          const e = viz === T.DECK ? 0 : (SOBE[viz] ?? terra(vx, vz));
           if (y - e < 0.05) continue;
           m.quad(
             [p[0], min(e, 0) - 0.4, p[1]],
@@ -797,8 +810,8 @@ function patios() {
 function mata() {
   const poe = (n, x0, x1, z0, z1, s0, s1, chance = 1) => {
     for (let k = 0; k < n; k++) {
-      const x = r.entre(x0, x1),
-        z = r.entre(z0, z1);
+      const x = r.entre(x0, x1);
+      const z = r.entre(z0, z1);
       if (
         tipoNaRepresa(x, z) !== T.MATO ||
         pisado(x, z) ||
@@ -809,8 +822,8 @@ function mata() {
         nuvem(x * 0.05, z * 0.05, 8) > chance
       )
         continue;
-      const h = terra(x, z),
-        s = r.entre(s0, s1);
+      const h = terra(x, z);
+      const s = r.entre(s0, s1);
       if (hypot(x - 520, z + 20) < 22 || h < -0.5 || (x > 524 && x < 584 && z < 36) || (x < 540 && z < -62)) continue;
       arvoreLonge(x, z, h, s);
       if (h < 6) poeCaixa(x - 0.3, x + 0.3, z - 0.3, z + 0.3, h + 4).fina = true;

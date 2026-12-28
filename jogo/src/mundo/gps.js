@@ -8,15 +8,15 @@ const comp = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 function projeta(x, z) {
   let m = null;
   for (const [a, b, peso] of arestas) {
-    const A = nos[a],
-      B = nos[b],
-      dx = B.x - A.x,
-      dz = B.z - A.z,
-      l2 = dx * dx + dz * dz;
-    const t = Math.max(0, Math.min(1, ((x - A.x) * dx + (z - A.z) * dz) / l2)),
-      px = A.x + dx * t,
-      pz = A.z + dz * t,
-      d = Math.hypot(x - px, z - pz);
+    const A = nos[a];
+    const B = nos[b];
+    const dx = B.x - A.x;
+    const dz = B.z - A.z;
+    const l2 = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - A.x) * dx + (z - A.z) * dz) / l2));
+    const px = A.x + dx * t;
+    const pz = A.z + dz * t;
+    const d = Math.hypot(x - px, z - pz);
     if (!m || d < m.d) m = { a, b, peso, x: px, z: pz, d };
   }
   return m;
@@ -24,15 +24,15 @@ function projeta(x, z) {
 
 /** Devolve { pontos: [{x,z}], metros }. */
 export function rota(ox, oz, dx, dz) {
-  const o = projeta(ox, oz),
-    f = projeta(dx, dz),
-    fim = { x: dx, z: dz };
+  const o = projeta(ox, oz);
+  const f = projeta(dx, dz);
+  const fim = { x: dx, z: dz };
   let pontos;
   if (o.a === f.a && o.b === f.b) pontos = [o, f, fim];
   else {
-    const custo = nos.map(() => Infinity),
-      veio = nos.map(() => -1),
-      feito = new Set();
+    const custo = nos.map(() => Infinity);
+    const veio = nos.map(() => -1);
+    const feito = new Set();
     custo[o.a] = comp(o, nos[o.a]) * o.peso;
     custo[o.b] = comp(o, nos[o.b]) * o.peso;
     for (;;) {
@@ -51,8 +51,8 @@ export function rota(ox, oz, dx, dz) {
         }
       }
     }
-    const ca = custo[f.a] + comp(f, nos[f.a]) * f.peso,
-      cb = custo[f.b] + comp(f, nos[f.b]) * f.peso;
+    const ca = custo[f.a] + comp(f, nos[f.a]) * f.peso;
+    const cb = custo[f.b] + comp(f, nos[f.b]) * f.peso;
     const meio = [];
     for (let u = ca < cb ? f.a : f.b; u >= 0; u = veio[u]) meio.unshift(nos[u]);
     pontos = [o, ...meio, f, fim];
@@ -64,17 +64,17 @@ export function rota(ox, oz, dx, dz) {
 
 /** A rota como a seta do chão desenha: pela mão direita, e na avenida já na faixa certa para a próxima curva. */
 export function naMao(pontos) {
-  const fim = pontos.at(-1),
-    P = pontos.slice(0, -1).filter((p, i) => !i || comp(p, pontos[i - 1]) > 0.05);
+  const fim = pontos.at(-1);
+  const P = pontos.slice(0, -1).filter((p, i) => !i || comp(p, pontos[i - 1]) > 0.05);
   if (P.length < 2) return pontos;
   const S = [];
   for (let i = 1; i < P.length; i++) {
-    const a = P[i - 1],
-      b = P[i],
-      l = comp(a, b) || 1,
-      ux = (b.x - a.x) / l,
-      uz = (b.z - a.z) / l,
-      no = a.mx ? a : b.mx ? b : nos[a.a];
+    const a = P[i - 1];
+    const b = P[i];
+    const l = comp(a, b) || 1;
+    const ux = (b.x - a.x) / l;
+    const uz = (b.z - a.z) / l;
+    const no = a.mx ? a : b.mx ? b : nos[a.a];
     S.push({
       a,
       b,
@@ -86,18 +86,18 @@ export function naMao(pontos) {
     });
   }
   S.forEach((s, i) => {
-    const q = S[i + 1],
-      v = q ? s.ux * q.uz - s.uz * q.ux : s.ux * (fim.z - s.b.z) - s.uz * (fim.x - s.b.x),
-      o = v > 0.3 ? s.m.at(-1) : s.m[0];
+    const q = S[i + 1];
+    const v = q ? s.ux * q.uz - s.uz * q.ux : s.ux * (fim.z - s.b.z) - s.uz * (fim.x - s.b.x);
+    const o = v > 0.3 ? s.m.at(-1) : s.m[0];
     s.nx = -s.uz * o;
     s.nz = s.ux * o;
   });
   const l = [{ x: S[0].a.x + S[0].nx, z: S[0].a.z + S[0].nz }];
   for (let i = 1; i < S.length; i++) {
-    const p = S[i - 1],
-      s = S[i],
-      c = p.ux * s.ux + p.uz * s.uz,
-      { x, z } = s.a;
+    const p = S[i - 1];
+    const s = S[i];
+    const c = p.ux * s.ux + p.uz * s.uz;
+    const { x, z } = s.a;
     if (Math.abs(c) < 0.5) l.push({ x: x + p.nx + s.nx, z: z + p.nz + s.nz });
     else {
       l.push({ x: x + p.nx, z: z + p.nz });
@@ -109,8 +109,8 @@ export function naMao(pontos) {
   return l;
 }
 
-const MAX = 16,
-  PASSO = 5.5;
+const MAX = 16;
+const PASSO = 5.5;
 export class Setas {
   constructor(cena) {
     const f = new THREE.Shape(
@@ -147,20 +147,20 @@ export class Setas {
     this.m.count = 0;
     this.m.visible = false;
     if (!pontos) return;
-    let falta = 6 + ((t * 5) % PASSO),
-      n = 0;
+    let falta = 6 + ((t * 5) % PASSO);
+    let n = 0;
     for (let i = 1; i < pontos.length && n < MAX; i++) {
-      const a = pontos[i - 1],
-        b = pontos[i],
-        l = comp(a, b);
+      const a = pontos[i - 1];
+      const b = pontos[i];
+      const l = comp(a, b);
       if (l < 0.01) continue;
-      const ux = (b.x - a.x) / l,
-        uz = (b.z - a.z) / l;
+      const ux = (b.x - a.x) / l;
+      const uz = (b.z - a.z) / l;
       while (falta < l && n < MAX) {
-        const x = a.x + ux * falta,
-          z = a.z + uz * falta,
-          h = altura(x, z),
-          h2 = altura(x + ux, z + uz);
+        const x = a.x + ux * falta;
+        const z = a.z + uz * falta;
+        const h = altura(x, z);
+        const h2 = altura(x + ux, z + uz);
         const k = Math.min(1, n / 2 + 0.3) * (n > MAX - 4 ? (MAX - n) / 4 : 1);
         this.o.position.set(x, h + 0.1, z);
         this.o.rotation.set(-Math.atan2(h2 - h, 1), Math.atan2(ux, uz), 0);

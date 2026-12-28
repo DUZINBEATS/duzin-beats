@@ -6,15 +6,15 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { spawn } from 'node:child_process';
-const eu = fileURLToPath(import.meta.url),
-  aqui = dirname(eu),
-  pedidas = process.argv.slice(2),
-  todas = readdirSync(join(aqui, 'roteiros'))
-    .map((f) => f.replace('.js', ''))
-    .sort();
+const eu = fileURLToPath(import.meta.url);
+const aqui = dirname(eu);
+const pedidas = process.argv.slice(2);
+const todas = readdirSync(join(aqui, 'roteiros'))
+  .map((f) => f.replace('.js', ''))
+  .sort();
 if (pedidas.length !== 1) {
-  const fila = pedidas.length ? pedidas : todas,
-    res = [];
+  const fila = pedidas.length ? pedidas : todas;
+  const res = [];
   const roda = async () => {
     for (let n; (n = fila.shift());)
       await new Promise((ok) => {
@@ -42,21 +42,21 @@ for (const base of [process.env.PW, import.meta.url, '/']) {
     /* tenta o próximo */
   }
 }
-const parte = pedidas[0],
-  codigo = readFileSync(join(aqui, 'roteiros', parte + '.js'), 'utf8'),
-  op = JSON.parse(/^\/\/ tela: (.*)$/m.exec(codigo)?.[1] ?? '{}'),
-  fotos = join(aqui, 'saida');
+const parte = pedidas[0];
+const codigo = readFileSync(join(aqui, 'roteiros', parte + '.js'), 'utf8');
+const op = JSON.parse(/^\/\/ tela: (.*)$/m.exec(codigo)?.[1] ?? '{}');
+const fotos = join(aqui, 'saida');
 mkdirSync(fotos, { recursive: true });
 const b = await pw.chromium.launch({
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  }),
-  p = await (
-    await b.newContext({
-      viewport: { width: op.w ?? 960, height: op.h ?? 480 },
-      hasTouch: !!op.toque,
-      isMobile: !!op.toque,
-    })
-  ).newPage();
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+const p = await (
+  await b.newContext({
+    viewport: { width: op.w ?? 960, height: op.h ?? 480 },
+    hasTouch: !!op.toque,
+    isMobile: !!op.toque,
+  })
+).newPage();
 const erros = new Set();
 let falhas = 0;
 p.on('pageerror', (e) => erros.add('ERRO ' + e.message + ' ' + (e.stack ?? '').split('\n')[1]));
@@ -85,26 +85,26 @@ await p.exposeFunction('confere', (nome, ok, info = '') => {
 });
 const roda = (c) =>
   p.evaluate(async (c) => {
-    const espera = (ms) => new Promise((r) => setTimeout(r, ms)),
-      ate = async (fn, ms = 15000) => {
-        for (const t = performance.now(); !fn(); await espera(40)) if (performance.now() - t > ms) return false;
-        return true;
-      },
-      /* máquina cheia anda devagar: espere a coisa acontecer, nunca um tempo fixo */ clareou = async () => {
-        await espera(60);
-        return ate(() => !document.getElementById('cortina').classList.contains('fecha'));
-      },
-      /* a tela escura já abriu */ retrato = async (n) => {
-        jogo.desenha(0.033);
-        jogo.desenha(0.033);
-        await foto(n);
-      },
-      J = jogo.jogador,
-      tem = (id) => document.getElementById(id).textContent.replace(/\s+/g, ' ').trim(),
-      W = (x, z) => {
-        const p = mundo.W(x, z);
-        return [p.x, p.z];
-      };
+    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    const ate = async (fn, ms = 15000) => {
+      for (const t = performance.now(); !fn(); await espera(40)) if (performance.now() - t > ms) return false;
+      return true;
+    };
+    /* máquina cheia anda devagar: espere a coisa acontecer, nunca um tempo fixo */ const clareou = async () => {
+      await espera(60);
+      return ate(() => !document.getElementById('cortina').classList.contains('fecha'));
+    };
+    /* a tela escura já abriu */ const retrato = async (n) => {
+      jogo.desenha(0.033);
+      jogo.desenha(0.033);
+      await foto(n);
+    };
+    const J = jogo.jogador;
+    const tem = (id) => document.getElementById(id).textContent.replace(/\s+/g, ' ').trim();
+    const W = (x, z) => {
+      const p = mundo.W(x, z);
+      return [p.x, p.z];
+    };
     /* W: da planta para o mundo */ await new (Object.getPrototypeOf(async function () {}).constructor)(
       'J',
       'espera',

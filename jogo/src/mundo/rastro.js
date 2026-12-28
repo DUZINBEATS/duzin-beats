@@ -5,9 +5,9 @@ import { LUZ } from './luz.js';
 import { altura, tipoEm, T } from './mapa.js';
 
 const { min, max, sin, cos, hypot, abs, random, exp } = Math;
-const RISCOS = 640,
-  GRAOS = 170,
-  D = 9; // D = números guardados por grão: vx vy vz peso arrasto cresce vida dura alfa
+const RISCOS = 640;
+const GRAOS = 170;
+const D = 9; // D = números guardados por grão: vx vy vz peso arrasto cresce vida dura alfa
 const COR_CHAO = {
   [T.TERRA]: [0.42, 0.29, 0.18],
   [T.MORRO]: [0.42, 0.29, 0.18],
@@ -57,8 +57,8 @@ export class Rastro {
     this.gc = new Float32Array(GRAOS * 3);
     this.k = 0;
     this.vivos = 0;
-    const h = new THREE.BufferGeometry(),
-      dyn = (a, n) => new THREE.BufferAttribute(a, n).setUsage(THREE.DynamicDrawUsage);
+    const h = new THREE.BufferGeometry();
+    const dyn = (a, n) => new THREE.BufferAttribute(a, n).setUsage(THREE.DynamicDrawUsage);
     this.bP = dyn(this.gp, 3);
     this.bD = dyn(this.gd, 4);
     this.bC = dyn(this.gc, 3);
@@ -93,8 +93,8 @@ export class Rastro {
   solta(x, y, z, vx, vy, vz, tam, cresce, dura, alfa, r, g, b, { peso = 0, arrasto = 1.6, duro = 0 } = {}) {
     const k = this.k;
     this.k = (k + 1) % GRAOS;
-    const o = k * D,
-      G = this.g;
+    const o = k * D;
+    const G = this.g;
     if (G[o + 6] <= 0) this.vivos++;
     G[o] = vx;
     G[o + 1] = vy;
@@ -136,13 +136,13 @@ export class Rastro {
   }
   /** Respingo da cor da água dali: limpa no mar e na lagoa, barrenta na enchente. */
   gotas(x, y, z, n, f, vx = 0, vz = 0) {
-    const barro = z < 40 && z > -76 && x < 60,
-      r = barro ? 0.55 : 0.84,
-      g = barro ? 0.48 : 0.93,
-      b = barro ? 0.37 : 0.94;
+    const barro = z < 40 && z > -76 && x < 60;
+    const r = barro ? 0.55 : 0.84;
+    const g = barro ? 0.48 : 0.93;
+    const b = barro ? 0.37 : 0.94;
     for (let i = 0; i < n * 2; i++) {
-      const a = random() * 6.28,
-        v = (0.4 + random()) * f;
+      const a = random() * 6.28;
+      const v = (0.4 + random()) * f;
       this.solta(
         x + cos(a) * 0.12,
         y,
@@ -166,8 +166,8 @@ export class Rastro {
   }
   faiscas(x, y, z, n, vx = 0, vz = 0) {
     for (let i = 0; i < n; i++) {
-      const a = random() * 6.28,
-        v = 1 + random() * 3;
+      const a = random() * 6.28;
+      const v = 1 + random() * 3;
       this.solta(
         x,
         y,
@@ -194,17 +194,17 @@ export class Rastro {
       return;
     }
     if (q.vivo && hypot(x - q.x, z - q.z) < 0.22) return;
-    const ax = x + nx * meia,
-      az = z + nz * meia,
-      bx = x - nx * meia,
-      bz = z - nz * meia,
-      ay = altura(ax, az) + 0.012,
-      by = altura(bx, bz) + 0.012,
-      a = min(1, f) * 165;
+    const ax = x + nx * meia;
+    const az = z + nz * meia;
+    const bx = x - nx * meia;
+    const bz = z - nz * meia;
+    const ay = altura(ax, az) + 0.012;
+    const by = altura(bx, bz) + 0.012;
+    const a = min(1, f) * 165;
     if (q.vivo && hypot(x - q.x, z - q.z) < 2.5) {
-      const i = this.n,
-        o = i * 12,
-        p = this.p;
+      const i = this.n;
+      const o = i * 12;
+      const p = this.p;
       this.n = (i + 1) % RISCOS;
       p[o] = q.ax;
       p[o + 1] = q.ay;
@@ -243,12 +243,12 @@ export class Rastro {
   _barco(v, dt) {
     const av = abs(v.v);
     if (v.noAr || av < 1.8) return;
-    const s = sin(v.yaw),
-      c = cos(v.yaw),
-      k = min(1, av / 14),
-      L = v.jet ? 0.55 : 1.1,
-      W = v.jet ? 0.52 : 1.05,
-      vira = v.dir * k;
+    const s = sin(v.yaw);
+    const c = cos(v.yaw);
+    const k = min(1, av / 14);
+    const L = v.jet ? 0.55 : 1.1;
+    const W = v.jet ? 0.52 : 1.05;
+    const vira = v.dir * k;
     for (const l of [1, -1]) {
       // quem vira joga mais água para fora da curva
       const f = max(0, k * (1 + l * vira * 1.3));
@@ -326,29 +326,29 @@ export class Rastro {
       else if (v.tombada && v.rapidez > 2.5 && random() < dt * 9 * v.rapidez)
         this.faiscas(v.x + (random() - 0.5) * 0.8, v.y + 0.05, v.z + (random() - 0.5) * 0.8, 2, v.vx, v.vz);
     }
-    const R = (v._rodas ??= [roda(), roda(), roda(), roda()]),
-      av = abs(v.v),
-      rF = v.rF ?? 0,
-      rT = v.rT ?? 0;
+    const R = (v._rodas ??= [roda(), roda(), roda(), roda()]);
+    const av = abs(v.v);
+    const rF = v.rF ?? 0;
+    const rT = v.rT ?? 0;
     if (v.noAr || (av < 0.6 && rT < 0.1)) {
       for (const q of R) q.vivo = false;
       if (v.noAr) return;
     }
-    const carro = v.tipo === 'carro',
-      s = sin(v.yaw),
-      c = cos(v.yaw),
-      e = v.p.entreEixos / 2,
-      t = carro ? v.p.bitola : 0,
-      meia = carro ? 0.085 : v.bike ? 0.02 : 0.045,
-      duro = (v.solo?.[0] ?? 0) < 0.1,
-      seco = v.molhada < 0.04;
+    const carro = v.tipo === 'carro';
+    const s = sin(v.yaw);
+    const c = cos(v.yaw);
+    const e = v.p.entreEixos / 2;
+    const t = carro ? v.p.bitola : 0;
+    const meia = carro ? 0.085 : v.bike ? 0.02 : 0.045;
+    const duro = (v.solo?.[0] ?? 0) < 0.1;
+    const seco = v.molhada < 0.04;
     for (let i = 0; i < 4; i++) {
       if (!carro && i & 1) continue;
-      const f = i < 2 ? e : -e,
-        l = (i & 1 ? -1 : 1) * t,
-        x = v.x + s * f + c * l,
-        z = v.z + c * f - s * l,
-        r = i < 2 ? rF : rT;
+      const f = i < 2 ? e : -e;
+      const l = (i & 1 ? -1 : 1) * t;
+      const x = v.x + s * f + c * l;
+      const z = v.z + c * f - s * l;
+      const r = i < 2 ? rF : rT;
       this._risca(R[i], x, z, c, -s, meia, duro && seco ? r * 3 : 0);
       if (duro && seco && r > 0.13 && !v.bike && random() < dt * (v.queima ? 24 : 20 + r * 70))
         this.solta(
@@ -382,9 +382,9 @@ export class Rastro {
   }
   passo(dt) {
     if (!this.vivos) return;
-    const G = this.g,
-      P = this.gp,
-      Q = this.gd;
+    const G = this.g;
+    const P = this.gp;
+    const Q = this.gd;
     let n = 0;
     for (let k = 0; k < GRAOS; k++) {
       const o = k * D;

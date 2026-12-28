@@ -4,13 +4,13 @@ import { caixas } from '../mundo/colisao.js';
 import { REP, ESTRADA, PISTA, TUNEL, VILA_X1, DEQUES, terra, praLonge, tipoNaRepresa } from '../mundo/represa.js';
 import { sorteador } from '../nucleo/util.js';
 
-const E = 2,
-  X0 = MUNDO.x0,
-  Z0 = MUNDO.z0,
-  W = MUNDO.x1 - X0,
-  H = MUNDO.z1 - Z0,
-  FIM_AREIA = BEIRA_MAR,
-  { sin, cos, abs, min } = Math;
+const E = 2;
+const X0 = MUNDO.x0;
+const Z0 = MUNDO.z0;
+const W = MUNDO.x1 - X0;
+const H = MUNDO.z1 - Z0;
+const FIM_AREIA = BEIRA_MAR;
+const { sin, cos, abs, min } = Math;
 const COR = {
   [T.MATO]: '#4b5f35',
   [T.ASFALTO]: '#54565a',
@@ -30,28 +30,28 @@ const COR = {
 };
 /** A represa não cabe em retângulo: a foto dela sai do terreno, ponto a ponto, com a luz vindo do noroeste. */
 function fotoDaRepresa() {
-  const w = REP.x1 - REP.x0,
-    h = (FIM_AREIA - REP.z0) | 0,
-    c = document.createElement('canvas');
+  const w = REP.x1 - REP.x0;
+  const h = (FIM_AREIA - REP.z0) | 0;
+  const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  const g = c.getContext('2d'),
-    im = g.createImageData(w, h),
-    d = im.data,
-    cor = Object.fromEntries(
-      Object.entries(COR).map(([k, v]) => [k, [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))]),
-    ),
-    areia = cor[T.AREIA];
+  const g = c.getContext('2d');
+  const im = g.createImageData(w, h);
+  const d = im.data;
+  const cor = Object.fromEntries(
+    Object.entries(COR).map(([k, v]) => [k, [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))]),
+  );
+  const areia = cor[T.AREIA];
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
-      const x = REP.x0 + i + 0.5,
-        z = REP.z0 + j + 0.5,
-        o = (j * w + i) * 4,
-        m = praLonge(x, z),
-        a = terra(x, z),
-        t = tipoNaRepresa(x, z);
-      let k = cor[t] ?? cor[0],
-        f = 1;
+      const x = REP.x0 + i + 0.5;
+      const z = REP.z0 + j + 0.5;
+      const o = (j * w + i) * 4;
+      const m = praLonge(x, z);
+      const a = terra(x, z);
+      const t = tipoNaRepresa(x, z);
+      let k = cor[t] ?? cor[0];
+      let f = 1;
       if (m < 0 && a < REP.nivel) {
         const q = min(1, (REP.nivel - a) / 4.5);
         d[o] = 88 - 62 * q;
@@ -147,8 +147,8 @@ export class Minimapa {
     const f = document.createElement('canvas');
     f.width = W * E;
     f.height = H * E;
-    const g = f.getContext('2d', { alpha: false }),
-      r = sorteador(9);
+    const g = f.getContext('2d', { alpha: false });
+    const r = sorteador(9);
     g.scale(E, E);
     g.translate(-X0, -Z0);
     g.fillStyle = '#2d6f7c';
@@ -186,8 +186,8 @@ export class Minimapa {
     g.fillStyle = 'rgba(255,255,255,.28)';
     g.fillRect(X0, FIM_AREIA - 1, W, 2.2); // espuma
     for (let k = 0; k < 5200; k++) {
-      const x = X0 + r() * W,
-        z = Z0 + r() * (FIM_AREIA - Z0);
+      const x = X0 + r() * W;
+      const z = Z0 + r() * (FIM_AREIA - Z0);
       g.fillStyle = r() < 0.5 ? 'rgba(0,0,0,.09)' : 'rgba(255,255,255,.06)';
       const s = r.entre(0.6, 3.4);
       g.fillRect(x, z, s, s);
@@ -199,9 +199,9 @@ export class Minimapa {
     g.fillStyle = 'rgba(0,0,0,.42)';
     for (const c of l) g.fillRect(c.x0 + 0.9, c.z0 + 1, c.x1 - c.x0, c.z1 - c.z0);
     for (const c of l) {
-      const morro = c.z1 < -75,
-        w = c.x1 - c.x0,
-        d = c.z1 - c.z0;
+      const morro = c.z1 < -75;
+      const w = c.x1 - c.x0;
+      const d = c.z1 - c.z0;
       g.fillStyle = r.item(
         morro
           ? ['#a6694b', '#8f8a84', '#9b958d', '#b0704f', '#77828a', '#a89f94']
@@ -221,15 +221,15 @@ export class Minimapa {
   }
   /** alvo = objetivo; marcas = [{x, z, cor, icone, tam, longe}]: missões abertas e o que se mexe (polícia, encontro, corrida). */
   desenha(j, yaw, alvo, pontos, noite = 0, rapido = 0) {
-    const g = this.g,
-      w = this.w,
-      h = this.h,
-      z = w / (150 + min(90, rapido * 5)),
-      cx = w / 2,
-      cy = h * 0.62,
-      a = yaw - Math.PI,
-      ca = cos(a),
-      sa = sin(a);
+    const g = this.g;
+    const w = this.w;
+    const h = this.h;
+    const z = w / (150 + min(90, rapido * 5));
+    const cx = w / 2;
+    const cy = h * 0.62;
+    const a = yaw - Math.PI;
+    const ca = cos(a);
+    const sa = sin(a);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#2d6f7c';
     g.fillRect(0, 0, w, h);
@@ -261,12 +261,12 @@ export class Minimapa {
       }
     }
     const marca = (p, cor, icone, tam, preso) => {
-      const dx = (p.x - j.x) * z,
-        dz = (p.z - j.z) * z;
-      let x = dx * ca - dz * sa,
-        y = dx * sa + dz * ca;
-      const m = tam + 3,
-        k = min(1, x ? (cx - m) / abs(x) : 1, y ? (y < 0 ? cy - m : h - cy - m) / abs(y) : 1);
+      const dx = (p.x - j.x) * z;
+      const dz = (p.z - j.z) * z;
+      let x = dx * ca - dz * sa;
+      let y = dx * sa + dz * ca;
+      const m = tam + 3;
+      const k = min(1, x ? (cx - m) / abs(x) : 1, y ? (y < 0 ? cy - m : h - cy - m) / abs(y) : 1);
       if (k < 1 && !preso) return;
       x = cx + x * k;
       y = cy + y * k;

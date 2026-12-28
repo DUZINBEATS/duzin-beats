@@ -1,8 +1,8 @@
 // Todo veículo que existe na Vila: nome, preço e jeito de andar. Marcas e modelos são inventados.
 // malha = peça da Frota. fisica = o que muda da base do tipo (config.js). preco em centavos.
 // tracao: 'd' dianteira, 't' traseira, '4' nas quatro. marchas = até que fração da velocidade máxima cada uma vai.
-const M5 = [0.24, 0.42, 0.62, 0.82, 1],
-  M6 = [0.22, 0.38, 0.54, 0.7, 0.86, 1];
+const M5 = [0.24, 0.42, 0.62, 0.82, 1];
+const M6 = [0.22, 0.38, 0.54, 0.7, 0.86, 1];
 const carro = (nome, artigo, malha, o) => ({
   tipo: 'carro',
   nome,

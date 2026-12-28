@@ -4,14 +4,14 @@ import { Fachada } from './malha.js';
 import { K, Y, em, placa, luz, vaso, arvore, varal, caixaDagua, antena, poeCaixa, escurece } from './pecas.js';
 import { W, leva, levaCaixa, aquiCaixa } from './medida.js';
 
-const AZUL = '#7cb5d6',
-  SALA = '#f3e3b8',
-  QUARTO = '#a9d3c4',
-  ROSA = '#f0cfc4',
-  LADRILHO = '#e4efee',
-  PISO = '#cdb08a',
-  PISO2 = '#dfe5e2',
-  TETO = '#f6f2e7';
+const AZUL = '#7cb5d6';
+const SALA = '#f3e3b8';
+const QUARTO = '#a9d3c4';
+const ROSA = '#f0cfc4';
+const LADRILHO = '#e4efee';
+const PISO = '#cdb08a';
+const PISO2 = '#dfe5e2';
+const TETO = '#f6f2e7';
 material(TX.LISO, SALA, QUARTO, ROSA);
 material(TX.CALCADA, LADRILHO, PISO, PISO2);
 
@@ -43,24 +43,24 @@ export const naCasa = (x, z) => x > CASA.x0 && x < CASA.x1 && z > CASA.z0 && z <
 
 /** Parede com vãos. eixo 'x' corre em x, de a até b; c0..c1 é a espessura. vaos: [a, b, embaixo, em cima]. fora/dentro = cor de cada face. */
 function parede(m, eixo, a, b, c0, c1, h, dentro, fora = dentro, vaos = []) {
-  const meio = (c0 + c1) / 2,
-    peca = (u0, u1, v0, v1) => {
-      if (u1 - u0 < 0.01 || v1 - v0 < 0.01) return;
-      for (const [p, q, k] of dentro === fora
-        ? [[c0, c1, dentro]]
-        : [
-            [c0, meio, fora],
-            [meio, c1, dentro],
-          ])
-        eixo === 'x'
-          ? m.caixa(u0, Y + v0, p, u1, Y + v1, q, k, { fundo: v0 > 0 })
-          : m.caixa(p, Y + v0, u0, q, Y + v1, u1, k, { fundo: v0 > 0 });
-      const c =
-        eixo === 'x'
-          ? poeCaixa(u0, u1, c0, c1, Y + v1, v0 > 0 ? Y + v0 : -99)
-          : poeCaixa(c0, c1, u0, u1, Y + v1, v0 > 0 ? Y + v0 : -99);
-      c.fina = true;
-    };
+  const meio = (c0 + c1) / 2;
+  const peca = (u0, u1, v0, v1) => {
+    if (u1 - u0 < 0.01 || v1 - v0 < 0.01) return;
+    for (const [p, q, k] of dentro === fora
+      ? [[c0, c1, dentro]]
+      : [
+          [c0, meio, fora],
+          [meio, c1, dentro],
+        ])
+      eixo === 'x'
+        ? m.caixa(u0, Y + v0, p, u1, Y + v1, q, k, { fundo: v0 > 0 })
+        : m.caixa(p, Y + v0, u0, q, Y + v1, u1, k, { fundo: v0 > 0 });
+    const c =
+      eixo === 'x'
+        ? poeCaixa(u0, u1, c0, c1, Y + v1, v0 > 0 ? Y + v0 : -99)
+        : poeCaixa(c0, c1, u0, u1, Y + v1, v0 > 0 ? Y + v0 : -99);
+    c.fina = true;
+  };
   let u = a;
   for (const [p, q, v0, v1] of vaos) {
     peca(u, p, 0, h);
@@ -75,11 +75,11 @@ const solto = (x0, x1, z0, z1, h) => {
 };
 
 export function casaDaMae() {
-  const { x0, x1, z0, z1, teto: H } = PLANTA,
-    m = em(-21.5, 33.5),
-    D = m.det,
-    e = 0.16,
-    P = z0 + 5.4; // P = parede que separa a sala dos quartos
+  const { x0, x1, z0, z1, teto: H } = PLANTA;
+  const m = em(-21.5, 33.5);
+  const D = m.det;
+  const e = 0.16;
+  const P = z0 + 5.4; // P = parede que separa a sala dos quartos
   const bx = (a, b, c, d, y0, y1, hex, op) => D.caixa(a, Y + y0, c, b, Y + y1, d, hex, { fundo: y0 > 0, ...op });
   // piso e teto
   const chao = (a, b, c, d, k) => D.quad([a, Y + 0.004, d], [b, Y + 0.004, d], [b, Y + 0.004, c], [a, Y + 0.004, c], k);
@@ -138,17 +138,17 @@ export function casaDaMae() {
     D.caixa(a, Y, z0 + e, b, Y + 0.1, z0 + e + 0.03, '#a0713f');
   {
     // frente da rua: janelas com grade, barra, número, vasos
-    const f = new Fachada(m, x0, x1, z0, z1, 'n', Y),
-      L = 4.5,
-      u = (x) => -(x + 21.5);
+    const f = new Fachada(m, x0, x1, z0, z1, 'n', Y);
+    const L = 4.5;
+    const u = (x) => -(x + 21.5);
     f.quad(-L, u(-22) - 1.0, 0, 0.55, 0.02, escurece(AZUL, 0.55));
     f.quad(u(-22), L, 0, 0.55, 0.02, escurece(AZUL, 0.55));
     for (const [a, b, c, d] of [
       [-25.1, -23.6, 1, 2.1],
       [-19.4, -18, 1.05, 2.1],
     ]) {
-      const p = u(b),
-        q = u(a);
+      const p = u(b);
+      const q = u(a);
       for (let k = 0; k <= 6; k++)
         f.caixa(p + ((q - p) * k) / 6 - 0.015, p + ((q - p) * k) / 6 + 0.015, c, d, 0.02, 0.05, '#e8e4da', {}, D);
       for (const v of [c, (c + d) / 2, d]) f.caixa(p, q, v - 0.015, v + 0.015, 0.02, 0.05, '#e8e4da', {}, D);

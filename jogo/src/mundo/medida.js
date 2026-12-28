@@ -9,9 +9,9 @@ class Regua {
   constructor(de, ate, trechos, [p0, m0], base = 1) {
     this.de = de;
     this.ate = ate;
-    const n = (this.n = ate - de),
-      T = (this.T = new Float64Array(n + 1)),
-      passo = new Float64Array(n).fill(base);
+    const n = (this.n = ate - de);
+    const T = (this.T = new Float64Array(n + 1));
+    const passo = new Float64Array(n).fill(base);
     for (const [a, b, k] of trechos) passo.fill(k, a - de, b - de);
     for (let i = 0; i < n; i++) T[i + 1] = T[i] + passo[i];
     const o = m0 - (T[Math.floor(p0) - de] + (passo[Math.floor(p0) - de] ?? 0) * (p0 - Math.floor(p0)));
@@ -24,8 +24,8 @@ class Regua {
   }
   /** Da planta para o mundo. */
   vai(v) {
-    const T = this.T,
-      q = v - this.de;
+    const T = this.T;
+    const q = v - this.de;
     if (q <= 0) return T[0] + q;
     if (q >= this.n) return T[this.n] + q - this.n;
     const i = Math.floor(q);
@@ -33,8 +33,8 @@ class Regua {
   }
   /** Do mundo para a planta. */
   volta(V) {
-    const T = this.T,
-      q = V - T[0];
+    const T = this.T;
+    const q = V - T[0];
     if (q <= 0) return this.de + q;
     if (V >= T[this.n]) return this.ate + V - T[this.n];
     let i = this.pista[Math.floor(q * 2)];
@@ -80,33 +80,33 @@ const CIDADE = new Regua(
   RUAS_X.flatMap((c) => [[c - 1, c + 1, 3.5], ...calcadas(c, 5)]),
   [0, 0],
 );
-const FORA = 1.0924,
-  MORRO = new Regua(
-    -400,
-    400,
-    [
-      [1, 139],
-      [-139, -1],
-    ]
-      .map((t) => [...t, FORA])
-      .concat([
-        [-1, 1, 1.75],
-        [139, 141, 1.5],
-        [-141, -139, 1.5],
-        [141, 148, 1.07],
-        [-148, -141, 1.07],
-        [148, 400, (CIDADE.vai(400) - 163.03) / 252],
-        [-400, -148, (CIDADE.vai(400) - 163.03) / 252],
-      ]),
-    [0, 0],
-  );
+const FORA = 1.0924;
+const MORRO = new Regua(
+  -400,
+  400,
+  [
+    [1, 139],
+    [-139, -1],
+  ]
+    .map((t) => [...t, FORA])
+    .concat([
+      [-1, 1, 1.75],
+      [139, 141, 1.5],
+      [-141, -139, 1.5],
+      [141, 148, 1.07],
+      [-148, -141, 1.07],
+      [148, 400, (CIDADE.vai(400) - 163.03) / 252],
+      [-400, -148, (CIDADE.vai(400) - 163.03) / 252],
+    ]),
+  [0, 0],
+);
 const ORLA = new Regua(-400, 400, [[-400, 400, CIDADE.vai(400) / 400]], [0, 0]);
 // dentro do condomínio não passa rua larga: ele estica por igual, do muro ao muro
-const CX0 = 221.5,
-  CX1 = 343.5,
-  WX0 = CIDADE.vai(CX0),
-  WX1 = CIDADE.vai(CX1),
-  KC = (WX1 - WX0) / (CX1 - CX0);
+const CX0 = 221.5;
+const CX1 = 343.5;
+const WX0 = CIDADE.vai(CX0);
+const WX1 = CIDADE.vai(CX1);
+const KC = (WX1 - WX0) / (CX1 - CX0);
 const CONDO = { vai: (x) => WX0 + (x - CX0) * KC, volta: (X) => CX0 + (X - WX0) / KC };
 
 const B = { regua: null, k: 0 }; // com quem a régua da cidade se mistura nesta altura, e quanto
@@ -124,8 +124,8 @@ function mistura(z, noCondo) {
   }
   return B.k;
 }
-export const paraZ = (z) => REGUA_Z.vai(z),
-  daZ = (Z) => REGUA_Z.volta(Z);
+export const paraZ = (z) => REGUA_Z.vai(z);
+export const daZ = (Z) => REGUA_Z.volta(Z);
 /** x da planta → x do mundo, na altura z (da planta). */
 export function paraX(x, z) {
   const k = mistura(z, x > CX0 && x < CX1);
@@ -139,14 +139,14 @@ export function daX(X, z) {
   const k = mistura(z, X > WX0 && X < WX1);
   if (k === 0) return CIDADE.volta(X);
   if (k === 1) return B.regua.volta(X);
-  const R = B.regua,
-    a = CIDADE.volta(X),
-    b = R.volta(X);
-  let p = Math.min(a, b),
-    q = Math.max(a, b); // na emenda das duas réguas: a resposta está entre elas
+  const R = B.regua;
+  const a = CIDADE.volta(X);
+  const b = R.volta(X);
+  let p = Math.min(a, b);
+  let q = Math.max(a, b); // na emenda das duas réguas: a resposta está entre elas
   for (let i = 0; i < 16; i++) {
-    const m = (p + q) / 2,
-      u = CIDADE.vai(m);
+    const m = (p + q) / 2;
+    const u = CIDADE.vai(m);
     if (u + (R.vai(m) - u) * k < X) p = m;
     else q = m;
   }
@@ -211,8 +211,8 @@ export const aqui = (x, z) => (M.modo === 1 ? [paraX(x, z), paraZ(z)] : M.modo =
 /** Caixa [x0, x1, z0, z1] na medida de agora → no mundo. */
 export const aquiCaixa = (x0, x1, z0, z1) => {
   if (M.modo === 0) return [x0, x1, z0, z1];
-  const mx = (x0 + x1) / 2,
-    mz = (z0 + z1) / 2;
+  const mx = (x0 + x1) / 2;
+  const mz = (z0 + z1) / 2;
   return [aqui(x0, mz)[0], aqui(x1, mz)[0], aqui(mx, z0)[1], aqui(mx, z1)[1]];
 };
 export const dentroDe = (v, a, b) => limita(v, a, b);

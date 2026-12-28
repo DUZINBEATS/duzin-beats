@@ -12,8 +12,8 @@ const chegou = (m, p, vel = 4) => {
 };
 /** Tempo, avisos no rádio e prazo: serve para qualquer etapa com `tempo`. */
 function corre(e, m, dt) {
-  const d = m.dados,
-    j = m.jogo.jogador;
+  const d = m.dados;
+  const j = m.jogo.jogador;
   if (e.tempo) d.resta -= dt;
   d.passou += dt;
   e.radio?.forEach((r, i) => {
@@ -106,8 +106,8 @@ export const ETAPAS = {
       return { ...p, raio: Math.min(2, p.r ?? 2) };
     },
     acao(e, m) {
-      const p = valor(e.em, m),
-        j = m.jogo.jogador;
+      const p = valor(e.em, m);
+      const j = m.jogo.jogador;
       return !m.ocupada && dist2d(j.x, j.z, p.x, p.z) < (p.r ?? 2.2) && j.rapidez < 1.5 && (!e.apé || !j.veiculo)
         ? {
             rotulo: valor(e.rotulo, m),
@@ -195,9 +195,9 @@ export class Missoes {
       if (m.quieta && !noTeste()) continue;
       const p = valor(m.onde, this.jogo) ?? this.jogo.pessoa(m.quem);
       if (!p) continue;
-      const k = m.quem ?? `${Math.round(p.x)},${Math.round(p.z)}`,
-        t = tipoDe(m),
-        q = l.get(k);
+      const k = m.quem ?? `${Math.round(p.x)},${Math.round(p.z)}`;
+      const t = tipoDe(m);
+      const q = l.get(k);
       if (!q) l.set(k, { x: p.x, z: p.z, y: p.y ?? 0, tipo: t, quem: m.quem, lista: [m] });
       else {
         if (TIPOS[t].peso > TIPOS[q.tipo].peso) {
@@ -239,15 +239,15 @@ export class Missoes {
   }
   conversa(e) {
     if (this.jogo.dialogo.aberto || this.jogo.cartaoAberto) return;
-    const a = this.atual,
-      falas = typeof e.falas === 'function' ? e.falas(this.dados, this.jogo) : e.falas;
+    const a = this.atual;
+    const falas = typeof e.falas === 'function' ? e.falas(this.dados, this.jogo) : e.falas;
     this.jogo.conversa(e.com, falas, () => {
       if (this.atual === a) this.proxima();
     });
   }
   pertoDe(id, r) {
-    const p = this.jogo.pessoa(id),
-      j = this.jogo.jogador;
+    const p = this.jogo.pessoa(id);
+    const j = this.jogo.jogador;
     return !!p && dist2d(p.x, p.z, j.x, j.z) < r;
   }
 
@@ -316,9 +316,9 @@ export class Missoes {
   _conclui() {
     const { m, dados } = this.atual;
     this.atual = null;
-    const linhas = m.recompensa?.(dados, this.jogo) ?? [],
-      total = linhas.reduce((s, l) => s + (typeof l[1] === 'number' ? l[1] : 0), 0),
-      reg = (estado.missoes[m.id] ??= { vezes: 0, melhor: 0 });
+    const linhas = m.recompensa?.(dados, this.jogo) ?? [];
+    const total = linhas.reduce((s, l) => s + (typeof l[1] === 'number' ? l[1] : 0), 0);
+    const reg = (estado.missoes[m.id] ??= { vezes: 0, melhor: 0 });
     reg.vezes++;
     reg.melhor = Math.max(reg.melhor, total);
     reg.dia = estado.tempo.dia;

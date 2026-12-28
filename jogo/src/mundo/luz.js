@@ -35,10 +35,10 @@ export const LUZ = {
   luzDentro: { value: new THREE.Vector3() }, // cômodo onde o jogador está
 };
 
-const INICIO = THREE.ShaderChunk.lights_fragment_begin,
-  A = INICIO.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'),
-  B = INICIO.indexOf('#pragma unroll_loop_end', A),
-  FIM = INICIO.indexOf('#endif', B) + 6;
+const INICIO = THREE.ShaderChunk.lights_fragment_begin;
+const A = INICIO.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )');
+const B = INICIO.indexOf('#pragma unroll_loop_end', A);
+const FIM = INICIO.indexOf('#endif', B) + 6;
 const LUZES =
   INICIO.slice(0, A) +
   `
@@ -132,24 +132,24 @@ export function ilumina(m, { compacta = false, vertice, fragmento, uniforms, cha
 
 /** Desenha os mapas de luz a partir das caixas de colisão (quem tapa o céu) e da lista de postes. */
 export function pintaMapasDeLuz(luzes, tetos = []) {
-  const L = MUNDO.x1 - MUNDO.x0,
-    C = MUNDO.z1 - MUNDO.z0,
-    n = L * C,
-    X0 = MUNDO.x0,
-    Z0 = MUNDO.z0;
+  const L = MUNDO.x1 - MUNDO.x0;
+  const C = MUNDO.z1 - MUNDO.z0;
+  const n = L * C;
+  const X0 = MUNDO.x0;
+  const Z0 = MUNDO.z0;
   // onde existe casa: a vila inteira e a beira da represa. No resto (serra, lago, chapada) não há o que borrar
   const JANELAS = [
     [0, VILA_X1 - 0.5 - X0, 0, C],
     [VILA_X1 - 0.5 - X0, L - 60, -100 - Z0, 100 - Z0],
   ].map((j) => j.map(Math.round));
   // altura do chão, a cada 2 m
-  const aw = L / 2,
-    ah = C / 2,
-    al = new Uint8Array(aw * ah);
+  const aw = L / 2;
+  const ah = C / 2;
+  const al = new Uint8Array(aw * ah);
   for (let j = 0; j < ah; j++)
     for (let i = 0; i < aw; i++) {
-      const x = X0 + i * 2 + 1,
-        z = Z0 + j * 2 + 1;
+      const x = X0 + i * 2 + 1;
+      const z = Z0 + j * 2 + 1;
       al[j * aw + i] = Math.max(0, Math.min(255, ((relevo(x, z) + 6) / 40) * 255 + 0.5));
     }
   const ta = new THREE.DataTexture(al, aw, ah, THREE.RedFormat);
@@ -161,16 +161,16 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
   // o que tapa o céu
   let o = new Float32Array(n);
   for (const c of caixas) {
-    const w = c.x1 - c.x0,
-      d = c.z1 - c.z0;
+    const w = c.x1 - c.x0;
+    const d = c.z1 - c.z0;
     if (w < 1.6 || d < 1.6 || w > 130 || d > 130 || c.base > 0 || c.fina) continue;
-    const y = Math.max(0, relevo((c.x0 + c.x1) / 2, c.z1)),
-      f = Math.min(1, (Math.min(c.topo, y + 9) - y) / 4.5);
+    const y = Math.max(0, relevo((c.x0 + c.x1) / 2, c.z1));
+    const f = Math.min(1, (Math.min(c.topo, y + 9) - y) / 4.5);
     if (f < 0.25) continue;
-    const i0 = Math.max(0, Math.round(c.x0 - X0)),
-      i1 = Math.min(L, Math.round(c.x1 - X0)),
-      j0 = Math.max(0, Math.round(c.z0 - Z0)),
-      j1 = Math.min(C, Math.round(c.z1 - Z0));
+    const i0 = Math.max(0, Math.round(c.x0 - X0));
+    const i1 = Math.min(L, Math.round(c.x1 - X0));
+    const j0 = Math.max(0, Math.round(c.z0 - Z0));
+    const j1 = Math.min(C, Math.round(c.z1 - Z0));
     for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) if (o[j * L + i] < f) o[j * L + i] = f;
   }
   const cheio = o.slice();
@@ -179,9 +179,9 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
       for (let i = Math.round(x0 - X0); i < Math.round(x1 - X0); i++) o[j * L + i] = 1.1; // debaixo de teto não entra céu
   const borra = (a, R) => {
     // caixa separável com soma corrida
-    const b = new Float32Array(n),
-      c = new Float32Array(n),
-      q = 1 / (2 * R + 1);
+    const b = new Float32Array(n);
+    const c = new Float32Array(n);
+    const q = 1 / (2 * R + 1);
     for (const [i0, i1, j0, j1] of JANELAS) {
       for (let j = j0; j < j1; j++) {
         let s = 0;
@@ -205,19 +205,19 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
   o = borra(borra(o, 2), 1);
   const largo = borra(borra(cheio, 5), 4);
 
-  const luz = new Float32Array(n * 3),
-    k = new THREE.Color();
+  const luz = new Float32Array(n * 3);
+  const k = new THREE.Color();
   for (const l of luzes) {
     k.set(l.cor);
-    const R = Math.ceil(l.raio * 1.6),
-      cx = l.x - X0,
-      cz = l.z - Z0,
-      f = l.forca ?? 1;
+    const R = Math.ceil(l.raio * 1.6);
+    const cx = l.x - X0;
+    const cz = l.z - Z0;
+    const f = l.forca ?? 1;
     for (let j = Math.max(0, Math.floor(cz - R)); j < Math.min(C, cz + R); j++)
       for (let i = Math.max(0, Math.floor(cx - R)); i < Math.min(L, cx + R); i++) {
-        const dx = i + 0.5 - cx,
-          dz = j + 0.5 - cz,
-          d = Math.hypot(dx, dz);
+        const dx = i + 0.5 - cx;
+        const dz = j + 0.5 - cz;
+        const d = Math.hypot(dx, dz);
         if (d > R) continue;
         let a = (f / (1 + (d / (l.raio * 0.42)) ** 2) ** 1.5) * (1 - (d / R) ** 4);
         if (a < 0.012) continue;
@@ -247,14 +247,14 @@ export function pintaMapasDeLuz(luzes, tetos = []) {
 // ---------------------------------------------------------------- lataria
 /** Céu e rua de mentira, desenhados uma vez, para tudo que brilha refletir. */
 export function mapaDeReflexo(r) {
-  const c = new THREE.Scene(),
-    g = new THREE.SphereGeometry(50, 24, 16),
-    p = g.attributes.position,
-    cor = [],
-    k = new THREE.Color();
-  const A = new THREE.Color('#4aa6dc'),
-    M = new THREE.Color('#ffeccc'),
-    T = new THREE.Color('#5b5148');
+  const c = new THREE.Scene();
+  const g = new THREE.SphereGeometry(50, 24, 16);
+  const p = g.attributes.position;
+  const cor = [];
+  const k = new THREE.Color();
+  const A = new THREE.Color('#4aa6dc');
+  const M = new THREE.Color('#ffeccc');
+  const T = new THREE.Color('#5b5148');
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i) / 50;
     y > 0 ? k.copy(M).lerp(A, Math.min(1, y * 1.8)) : k.copy(M).lerp(T, Math.min(1, -y * 14));
@@ -264,9 +264,9 @@ export function mapaDeReflexo(r) {
   c.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const m = new Malha();
   for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * 6.283,
-      x = Math.sin(a) * 30,
-      z = Math.cos(a) * 30;
+    const a = (i / 16) * 6.283;
+    const x = Math.sin(a) * 30;
+    const z = Math.cos(a) * 30;
     m.bloco(x, 3 + (i % 3) * 1.5, z, 7, 9 + (i % 4) * 2, 7, ['#8a5a44', '#c9a26a', '#5b7f86', '#a55f52'][i % 4]);
   }
   c.add(new THREE.Mesh(m.geo(), new THREE.MeshBasicMaterial({ vertexColors: true })));
@@ -276,8 +276,8 @@ export function mapaDeReflexo(r) {
   );
   sol.position.copy(SOL).multiplyScalar(42);
   c.add(sol);
-  const gera = new THREE.PMREMGenerator(r),
-    envMap = gera.fromScene(c, 0.02).texture;
+  const gera = new THREE.PMREMGenerator(r);
+  const envMap = gera.fromScene(c, 0.02).texture;
   gera.dispose();
   return envMap;
 }
@@ -320,8 +320,8 @@ export function noSol(x, y, z) {
 }
 /** Plano do chão em volta de um ponto: [altura em z0, inclinação em z, z0, força da sombra]. */
 export function planoDoChao(out, i, x, z, forca) {
-  const t = tipoEm(x, z),
-    h = relevo(x, z, t);
+  const t = tipoEm(x, z);
+  const h = relevo(x, z, t);
   out[i] = h;
   out[i + 1] = z > -75 ? 0 : (relevo(x, z + 1, t) - relevo(x, z - 1, t)) / 2;
   out[i + 2] = z;
@@ -330,8 +330,8 @@ export function planoDoChao(out, i, x, z, forca) {
 
 /** Guarda em dono.chao onde a sombra dele cai. O teste de sol é caro: um a cada 8 quadros. */
 export function pisa(dono, x, z) {
-  const c = (dono.chao ??= [0, 0, 0, -1]),
-    k = (dono.solK = (dono.solK ?? (Math.abs(x * 7 + z * 3) | 0) % 8) + 1);
+  const c = (dono.chao ??= [0, 0, 0, -1]);
+  const k = (dono.solK = (dono.solK ?? (Math.abs(x * 7 + z * 3) | 0) % 8) + 1);
   if (c[3] < 0 || k % 8 === 0) dono.solAlvo = noSol(x, relevo(x, z, tipoEm(x, z)), z);
   planoDoChao(c, 0, x, z, c[3] < 0 ? dono.solAlvo : c[3] + (dono.solAlvo - c[3]) * 0.2);
   return c;

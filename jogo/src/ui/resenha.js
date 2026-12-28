@@ -71,18 +71,18 @@ const PAPO = {
     ['Sobrou bolo?', 'Sobrou farelo e saudade.'],
   ],
 };
-const LACO = { mae: 'mae', cida: 'chefe', ruan: 'amigos', zeca: 'amigos' },
-  ACOES = [];
+const LACO = { mae: 'mae', cida: 'chefe', ruan: 'amigos', zeca: 'amigos' };
+const ACOES = [];
 export const somaAcao = (fn) => ACOES.push(fn);
 export const conhece = (id) => !!estado.celular.vistos['gente-' + id];
 let digita = null;
 const contatos = () => {
-  const C = estado.celular.conversas,
-    l = new Set([...Object.keys(C), ...Object.keys(PAPO).filter(conhece)]),
-    q = (id) => {
-      const m = C[id]?.at(-1);
-      return m ? m.dia * 24 + m.hora : -1;
-    };
+  const C = estado.celular.conversas;
+  const l = new Set([...Object.keys(C), ...Object.keys(PAPO).filter(conhece)]);
+  const q = (id) => {
+    const m = C[id]?.at(-1);
+    return m ? m.dia * 24 + m.hora : -1;
+  };
   return [...l].sort((a, b) => q(b) - q(a));
 };
 const escreve = (id, m) => {
@@ -143,11 +143,11 @@ registra({
 function conversa(cel, id) {
   cel.vai(() => {
     cel.leu(id);
-    const l = estado.celular.conversas[id] ?? [],
-      P = PAPO[id] ?? [],
-      n = l.filter((m) => m.eu).length,
-      ops = P.length ? [P[n % P.length], P[(n + 1) % P.length]].filter((x, i, a) => a.indexOf(x) === i) : [],
-      mais = ACOES.flatMap((f) => f(id, cel) ?? []);
+    const l = estado.celular.conversas[id] ?? [];
+    const P = PAPO[id] ?? [];
+    const n = l.filter((m) => m.eu).length;
+    const ops = P.length ? [P[n % P.length], P[(n + 1) % P.length]].filter((x, i, a) => a.indexOf(x) === i) : [];
+    const mais = ACOES.flatMap((f) => f(id, cel) ?? []);
     let dia = 0;
     const corpo = l.flatMap((m) => {
       const b = cria('p.fala' + (m.eu ? '.eu' : ''), [m.t, cria('small', hora(m.hora))]);
@@ -160,8 +160,8 @@ function conversa(cel, id) {
         eu,
         () =>
           manda(cel, id, eu, volta, () => {
-            const q = (estado.gente[id] ??= { nivel: 0, xp: 0 }),
-              agora = estado.tempo.dia * 24 + estado.tempo.hora;
+            const q = (estado.gente[id] ??= { nivel: 0, xp: 0 });
+            const agora = estado.tempo.dia * 24 + estado.tempo.hora;
             if (agora - (q.zap ?? -99) < 6) return;
             q.zap = agora;
             q.xp = (q.xp ?? 0) + 2;
@@ -204,11 +204,11 @@ registra({
   icone:
     '<path d="M4 5h3V3h2v2h6V3h2v2h3v16H4zm2 5v9h12v-9zm2 2h3v3H8zm5 0h3v1.5h-3zm0 3h3v1.5h-3z" fill-rule="evenodd"/>',
   abre: (cel) => {
-    const J = cel.jogo,
-      M = J.missoes,
-      j = J.jogador,
-      D = estado.celular.destino,
-      bloco = [];
+    const J = cel.jogo;
+    const M = J.missoes;
+    const j = J.jogador;
+    const D = estado.celular.destino;
+    const bloco = [];
     if (M.atual)
       bloco.push(
         secao(
@@ -227,8 +227,8 @@ registra({
               ),
         ),
       );
-    const p = M.pontos(),
-      por = {};
+    const p = M.pontos();
+    const por = {};
     for (const q of p) for (const m of q.lista) (por[tipoDe(m)] ??= []).push([m, q]);
     for (const [t, T] of Object.entries(TIPOS))
       if (por[t])

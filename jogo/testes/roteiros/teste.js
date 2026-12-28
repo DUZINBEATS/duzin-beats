@@ -4,19 +4,19 @@ estado.marcas.acordou = true;
 estado.missoes['pao-da-mae'] = { vezes: 1 };
 estado.dinheiro = 7750;
 const vivo = (i) => {
-    const e = document.getElementById(i);
-    return !e.hidden && !!e.offsetParent;
-  },
-  meus = () =>
-    jogo.veiculos
-      .filter((v) => v.dono === 'meu')
-      .map((v) => v.id)
-      .sort()
-      .join(' '),
-  chega = async () => {
-    await clareou();
-    robo.roda(0.3);
-  };
+  const e = document.getElementById(i);
+  return !e.hidden && !!e.offsetParent;
+};
+const meus = () =>
+  jogo.veiculos
+    .filter((v) => v.dono === 'meu')
+    .map((v) => v.id)
+    .sort()
+    .join(' ');
+const chega = async () => {
+  await clareou();
+  robo.roda(0.3);
+};
 confere('a capa tem os dois caminhos', vivo('joga') && vivo('testa'), tem('joga') + ' | ' + tem('testa'));
 await retrato('capa');
 document.getElementById('testa').click();
@@ -40,8 +40,8 @@ const limpa = () => {
 };
 J.monta(jogo.veiculo('ligeira'));
 J.veiculo.leva(-300, 101.2, 1.571);
-const T = jogo.teste,
-  foram = [];
+const T = jogo.teste;
+const foram = [];
 for (const id of [
   'ligeira125',
   'quebrada',
@@ -89,12 +89,12 @@ T.pega('drible');
 robo.roda(0.1);
 for (let i = 0; i < 3; i++) jogo.desenha(0.03);
 confere('no carro, volante', vivo('volante') && !vivo('setas'));
-const V = document.getElementById('volante'),
-  q = V.getBoundingClientRect(),
-  cx = q.left + q.width / 2,
-  cy = q.top + q.height / 2,
-  v = J.veiculo,
-  y0 = v.yaw;
+const V = document.getElementById('volante');
+const q = V.getBoundingClientRect();
+const cx = q.left + q.width / 2;
+const cy = q.top + q.height / 2;
+const v = J.veiculo;
+const y0 = v.yaw;
 v.v = 8;
 const X = [];
 {

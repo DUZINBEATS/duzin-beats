@@ -9,14 +9,14 @@ import { solido, afasta, alcance } from './mundo/colisao.js';
 import { naCasa } from './mundo/casa.js';
 import { estado } from './nucleo/estado.js';
 
-const alvo = new THREE.Vector3(),
-  olho = new THREE.Vector3(),
-  mira = new THREE.Vector3(),
-  Q = new THREE.Quaternion(),
-  P = new THREE.Vector3(),
-  S = new THREE.Vector3(),
-  Ev = new THREE.Euler(0, 0, 0, 'YXZ'),
-  { sin, cos, min, max, hypot, abs, exp } = Math;
+const alvo = new THREE.Vector3();
+const olho = new THREE.Vector3();
+const mira = new THREE.Vector3();
+const Q = new THREE.Quaternion();
+const P = new THREE.Vector3();
+const S = new THREE.Vector3();
+const Ev = new THREE.Euler(0, 0, 0, 'YXZ');
+const { sin, cos, min, max, hypot, abs, exp } = Math;
 /** Distância de cada vista: a pé, bicicleta, moto e carro; ombro = quanto ele fica fora do centro. */
 export const VISTAS = [
   { nome: 'Câmera perto', pe: 1.95, bike: 2.7, moto: 3.0, carro: 4.4, ombro: 0.46 },
@@ -38,9 +38,9 @@ const PRESSA = {
   barco: { ref: 19, tras: 0.22, puxa: 0.085, abre: 17, abre1: 13 },
 };
 const mola = (o, n, nv, alvo, w, dt) => {
-  const d = o[n] - alvo,
-    e = exp(-w * dt),
-    t = (o[nv] + w * d) * dt;
+  const d = o[n] - alvo;
+  const e = exp(-w * dt);
+  const t = (o[nv] + w * d) * dt;
   o[n] = alvo + (d + t) * e;
   o[nv] = (o[nv] - w * t) * e;
 };
@@ -116,19 +116,19 @@ export class Camera {
 
   /** Conversa: câmera por cima do ombro, com o rosto de quem fala em destaque. */
   enquadra(j, n, baixo = 0) {
-    const dx = n.x - j.x,
-      dz = n.z - j.z,
-      d = hypot(dx, dz) || 1,
-      ux = dx / d,
-      uz = dz / d;
+    const dx = n.x - j.x;
+    const dz = n.z - j.z;
+    const d = hypot(dx, dz) || 1;
+    const ux = dx / d;
+    const uz = dz / d;
     let melhor = null;
     for (const s of [1, -1])
       for (const lado of [0.72, 0.5])
         for (const tras of [0.75, 0.35, 0]) {
-          const b = max(tras, 1.55 - d),
-            x = j.x - ux * b + uz * s * lado,
-            z = j.z - uz * b - ux * s * lado,
-            y = max(altura(x, z), n.y ?? 0) + 1.56 - baixo;
+          const b = max(tras, 1.55 - d);
+          const x = j.x - ux * b + uz * s * lado;
+          const z = j.z - uz * b - ux * s * lado;
+          const y = max(altura(x, z), n.y ?? 0) + 1.56 - baixo;
           let ok = 0;
           for (let k = 1; k <= 30; k++) if (!solido(mistura(n.x, x, k / 30), y - 0.1, mistura(n.z, z, k / 30))) ok++;
           const nota = ok / 5 + b * 0.4 + lado;
@@ -150,22 +150,22 @@ export class Camera {
    * centro(): ponto olhado [x, y, z] | alto, largo: metros que precisam caber | folha: elemento que cobre a tela. Devolve { yaw, sobe, perto }, que o dono gira com o dedo.
    */
   estudio({ centro, alto = 1.95, largo = 1.1, yaw = 0, sobe = 0.12, fov = 40, longe = 99, folha = null }) {
-    const E = { yaw, sobe, perto: 1, limpa: 3 },
-      livre = { w: 0, h: 0, x1: 1, y1: 1 };
+    const E = { yaw, sobe, perto: 1, limpa: 3 };
+    const livre = { w: 0, h: 0, x1: 1, y1: 1 };
     this.planta([0, 2, 0], [0, 2, 1], fov, (c, pos, mira, tc) => {
-      const w = innerWidth,
-        h = innerHeight;
+      const w = innerWidth;
+      const h = innerHeight;
       if (w !== livre.w || h !== livre.h) {
-        const r = folha?.getBoundingClientRect(),
-          lado = r && r.left > w * 0.25;
+        const r = folha?.getBoundingClientRect();
+        const lado = r && r.left > w * 0.25;
         Object.assign(livre, { w, h, x1: lado ? r.left / w : 1, y1: r && !lado ? r.top / h : 1 });
       }
-      const asp = w / h,
-        t = Math.tan((fov * Math.PI) / 360) / (asp < 1 ? Math.sqrt(asp) : 1),
-        quer =
-          min(longe, max(valor(alto) / (1.86 * t * livre.y1), valor(largo) / (1.9 * t * asp * livre.x1))) * E.perto,
-        d = (E.d = E.d === undefined ? quer : quer + (E.d - quer) * exp(-7 * max(0, tc - E.t))),
-        [x, y, z] = centro();
+      const asp = w / h;
+      const t = Math.tan((fov * Math.PI) / 360) / (asp < 1 ? Math.sqrt(asp) : 1);
+      const quer =
+        min(longe, max(valor(alto) / (1.86 * t * livre.y1), valor(largo) / (1.9 * t * asp * livre.x1))) * E.perto;
+      const d = (E.d = E.d === undefined ? quer : quer + (E.d - quer) * exp(-7 * max(0, tc - E.t)));
+      const [x, y, z] = centro();
       E.t = tc; // troca de moto para carro: a câmera recua macio
       E.limpa = d;
       pos.set(x + sin(E.yaw) * d, y + E.sobe * d, z + cos(E.yaw) * d);
@@ -184,10 +184,10 @@ export class Camera {
   }
 
   atualiza(dt, j, ent, aspecto) {
-    const cam = this.c,
-      v = j.veiculo,
-      sens = 0.0052 * estado.opcoes.sensibilidade,
-      C = CFG.camera;
+    const cam = this.c;
+    const v = j.veiculo;
+    const sens = 0.0052 * estado.opcoes.sensibilidade;
+    const C = CFG.camera;
     this.t += dt;
     this.dentro = !v && naCasa(j.x, j.z);
     if (this.cena) {
@@ -207,11 +207,11 @@ export class Camera {
       this.dJogador = cam.position.distanceTo(P.set(j.x, j.y + 1.2, j.z));
       return;
     }
-    const mexeu = abs(ent.olharX) + abs(ent.olharY) > 0,
-      L = VISTAS[this.vista];
+    const mexeu = abs(ent.olharX) + abs(ent.olharY) > 0;
+    const L = VISTAS[this.vista];
     this.livre = mexeu ? 0 : this.livre + dt;
-    const primeira = this.modo === 'primeira',
-      vel = j.rapidez;
+    const primeira = this.modo === 'primeira';
+    const vel = j.rapidez;
     if (v) {
       const q = PRESSA[v.bike ? 'bike' : v.tipo];
       mola(this, 'corre', 'correV', min(1.1, vel / q.ref), 3.4, dt);
@@ -240,9 +240,9 @@ export class Camera {
       // o dedo treme, a câmera não: o arrasto entra em uns 3 quadros
       this.resto += ent.olharX * sens;
       this.restoP += ent.olharY * sens;
-      const q = 1 - exp(-32 * dt),
-        gx = this.resto * q,
-        gy = this.restoP * q;
+      const q = 1 - exp(-32 * dt);
+      const gx = this.resto * q;
+      const gy = this.restoP * q;
       this.resto -= gx;
       this.restoP -= gy;
       this.yaw -= gx;
@@ -258,18 +258,18 @@ export class Camera {
       this.yaw += this.curva * dt;
       if (!primeira && this.livre > 2.5 && j.vel > 1) this.pitch = amortece(this.pitch, 0.16, 1.2, dt);
     }
-    const s = sin(this.yaw),
-      c = cos(this.yaw);
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
     if (primeira && j.caidoPor <= 0 && !j.acao) return this._primeira(dt, j, v, vel, s, c, aspecto);
 
-    const moto = v?.tipo === 'moto',
-      o = j.onde,
-      alt = v
-        ? (v.barco ? (v.jet ? 1.3 : 2.05) : moto ? 1.2 : 1.3 + (v.p.raio - 0.8) * 1.2) - this.corre * 0.1
-        : this.dentro
-          ? 1.5
-          : 1.46,
-      pr = v && PRESSA[v.bike ? 'bike' : v.tipo];
+    const moto = v?.tipo === 'moto';
+    const o = j.onde;
+    const alt = v
+      ? (v.barco ? (v.jet ? 1.3 : 2.05) : moto ? 1.2 : 1.3 + (v.p.raio - 0.8) * 1.2) - this.corre * 0.1
+      : this.dentro
+        ? 1.5
+        : 1.46;
+    const pr = v && PRESSA[v.bike ? 'bike' : v.tipo];
     let dist = v
       ? (v.bike ? L.bike : moto ? L.moto : v.jet ? L.moto + 1 : L.carro + (v.p.comprimento - 1.2) * 2.2) *
         (1 + pr.tras * this.corre + this.recuo * 0.25)
@@ -304,21 +304,21 @@ export class Camera {
     this.ombro = amortece(this.ombro, om, om < this.ombro ? 14 : 4, dt);
     alvo.set(this.px - c * this.ombro, this.alturaVis + alt, this.pz + s * this.ombro);
     if (!v) afasta(alvo, 0.2);
-    const p = this.pitch + (v ? (v.pitchChao ?? 0) * 0.55 : 0),
-      cp = cos(p),
-      sp = sin(p);
+    const p = this.pitch + (v ? (v.pitchChao ?? 0) * 0.55 : 0);
+    const cp = cos(p);
+    const sp = sin(p);
     // parede empurra a câmera; poste, fio e galho passam na frente sem ela dar pulo. Olha também onde ela vai estar daqui a pouco:
     // na esquina do beco ela chega perto antes de a parede entrar na frente, e não depois
     const corte = this.yAntes === null;
     this.gy = corte ? 0 : amortece(this.gy, limita(difAng(this.yAntes, this.yaw) / dt, -4, 4), 14, dt);
     this.yAntes = this.yaw;
-    const vx = v ? v.vx : j.mx,
-      vz = v ? v.vz : j.mz;
+    const vx = v ? v.vx : j.mx;
+    const vz = v ? v.vz : j.mz;
     const ate = (h) => {
-        const y = this.yaw + this.gy * h;
-        return alcance(alvo.x + vx * h, alvo.y, alvo.z + vz * h, -sin(y) * cp, sp, -cos(y) * cp, dist, 0.2);
-      },
-      q0 = max(0.35, ate(0));
+      const y = this.yaw + this.gy * h;
+      return alcance(alvo.x + vx * h, alvo.y, alvo.z + vz * h, -sin(y) * cp, sp, -cos(y) * cp, dist, 0.2);
+    };
+    const q0 = max(0.35, ate(0));
     let q = q0;
     if (vel > 0.5 || abs(this.gy) > 0.3) q = max(0.35, min(q0, ate(0.13) + 0.1, ate(0.28) + 0.4));
     if (corte) {
@@ -343,9 +343,9 @@ export class Camera {
     this.fz = amortece(this.fz, cam.position.z - P.z, 20, dt);
     cam.position.x = P.x + this.fx;
     cam.position.z = P.z + this.fz;
-    const chao = altura(cam.position.x, cam.position.z),
-      mar = agua(cam.position.x, cam.position.z),
-      piso = chao + max(0.28, mar > 0.15 ? mar + 0.3 : 0);
+    const chao = altura(cam.position.x, cam.position.z);
+    const mar = agua(cam.position.x, cam.position.z);
+    const piso = chao + max(0.28, mar > 0.15 ? mar + 0.3 : 0);
     if (cam.position.y < piso) cam.position.y = piso;
     mira.set(alvo.x + s * 4, alvo.y - (sp * 4) / max(0.3, cp) + (v ? 0.32 : 0.1), alvo.z + c * 4);
     cam.lookAt(mira);
@@ -368,15 +368,15 @@ export class Camera {
   }
 
   _primeira(dt, j, v, vel, s, c, aspecto) {
-    const cam = this.c,
-      pr = v && PRESSA[v.bike ? 'bike' : v.tipo],
-      rec = v ? this.recuo : 0;
-    let pit = this.pitch,
-      rol = 0;
+    const cam = this.c;
+    const pr = v && PRESSA[v.bike ? 'bike' : v.tipo];
+    const rec = v ? this.recuo : 0;
+    let pit = this.pitch;
+    let rol = 0;
     this.dJogador = 0.5;
     if (v) {
-      const moto = v.tipo === 'moto',
-        m = v.M;
+      const moto = v.tipo === 'moto';
+      const m = v.M;
       if (moto) {
         const g = v.grau;
         olho.set(0, v.bike ? 1.56 : 1.53, (m.piloto.z ?? -0.4) + (v.bike ? 0.1 : -0.06) - g * 0.1);
@@ -391,9 +391,9 @@ export class Camera {
       olho.applyMatrix4(v.raiz);
       if (moto) {
         // deitado na curva a cabeça sai do lugar: em beco ela não passa da parede
-        const hx = olho.x - v.x,
-          hz = olho.z - v.z,
-          h = hypot(hx, hz);
+        const hx = olho.x - v.x;
+        const hz = olho.z - v.z;
+        const h = hypot(hx, hz);
         if (h > 0.02) {
           const q = alcance(v.x, olho.y, v.z, hx / h, 0, hz / h, h, 0.14);
           if (q < h) {

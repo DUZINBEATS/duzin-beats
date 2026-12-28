@@ -46,11 +46,11 @@ import { TIPOS } from './missoes/tipos.js';
 import { Painel } from './ui/painel.js';
 import { Hud, Dialogo, cartao, cortina, folha, $, mostra } from './ui/hud.js';
 
-const olhar = new THREE.Vector3(),
-  Z = new THREE.Vector3(),
-  foco = { x: 0, z: 0, vx: 0, vz: 0 },
-  nasce = (op) => new (MODELOS[op.modelo ?? op.id].tipo === 'barco' ? Barco : Veiculo)(op),
-  { sin, cos, hypot, max, min, abs } = Math;
+const olhar = new THREE.Vector3();
+const Z = new THREE.Vector3();
+const foco = { x: 0, z: 0, vx: 0, vz: 0 };
+const nasce = (op) => new (MODELOS[op.modelo ?? op.id].tipo === 'barco' ? Barco : Veiculo)(op);
+const { sin, cos, hypot, max, min, abs } = Math;
 
 export class Jogo {
   /** Monta tudo aos poucos, contando o andamento (0 a 1) para a barra da capa. */
@@ -82,8 +82,8 @@ export class Jogo {
     this.ritmo = new Ritmo((q, dpr) => this.qualidade(q, dpr));
   }
   async _monta(anda) {
-    const { cena, r } = this,
-      respira = () => new Promise((f) => setTimeout(f, 0));
+    const { cena, r } = this;
+    const respira = () => new Promise((f) => setTimeout(f, 0));
     const mundo = (this.mundo = await constroiBairro(cena, (f) => anda(f * 0.55)));
     this.ambiente = criaAmbiente(cena, r);
     const envMap = mapaDeReflexo(r);
@@ -151,10 +151,10 @@ export class Jogo {
   }
   /** Desenha tudo uma vez, pequenininho, atrás da capa: shader, textura e malha sobem agora e não no meio da rua. */
   async _esquenta(anda) {
-    const { r, cena } = this,
-      c = this.camera.c,
-      T = [],
-      S = r.getDrawingBufferSize(new THREE.Vector2());
+    const { r, cena } = this;
+    const c = this.camera.c;
+    const T = [];
+    const S = r.getDrawingBufferSize(new THREE.Vector2());
     this.voo();
     c.updateMatrixWorld();
     cena.traverse((o) => {
@@ -197,11 +197,11 @@ export class Jogo {
   }
   /** Mede o aparelho com a rua cheia na tela e escolhe o gráfico antes de o jogo aparecer. */
   async _calibra() {
-    const R = this.ritmo,
-      fixo = /q([0-2])/.exec(location.hash),
-      gl = this.r.getContext(),
-      px = new Uint8Array(4),
-      c = this.camera.c;
+    const R = this.ritmo;
+    const fixo = /q([0-2])/.exec(location.hash);
+    const gl = this.r.getContext();
+    const px = new Uint8Array(4);
+    const c = this.camera.c;
     await R.mede();
     R.prende(estado.opcoes.grafico);
     if (fixo) {
@@ -254,8 +254,8 @@ export class Jogo {
     let k = 0;
     for (const id in estado.garagem) {
       if (this.veiculo(id) || estado.garagem[id].patio) continue;
-      const g = estado.garagem[id],
-        p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: CASA.porta.z - 2, yaw: Math.PI / 2 };
+      const g = estado.garagem[id];
+      const p = g.x !== undefined ? g : { x: CASA.porta.x - 2.6 - k * 1.6, z: CASA.porta.z - 2, yaw: Math.PI / 2 };
       k++;
       const v = nasce({
         id,
@@ -286,14 +286,14 @@ export class Jogo {
   }
   /** Missão precisa do veículo: se ele ficou longe, alguém traz para perto. */
   garanteVeiculo(id) {
-    const j = this.jogador,
-      v = id ? this.veiculo(id) : null;
+    const j = this.jogador;
+    const v = id ? this.veiculo(id) : null;
     if (v && j.veiculo !== v && dist2d(v.x, v.z, j.x, j.z) > 25) this.traz(v);
   }
   /** Deixa o veículo perto do jogador: encostado no meio-fio e no sentido da mão; se não houver rua, no primeiro canto livre. */
   traz(v) {
-    const j = this.jogador,
-      carro = v.tipo === 'carro';
+    const j = this.jogador;
+    const carro = v.tipo === 'carro';
     v.tombada = false;
     const g = this._meioFio(j, carro, v);
     if (g) {
@@ -302,9 +302,9 @@ export class Jogo {
     }
     for (const d of [1.7, 2.4, 3.2, 4.4])
       for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * 6.283 + 0.4,
-          x = j.x + sin(a) * d,
-          z = j.z + cos(a) * d;
+        const a = (k / 8) * 6.283 + 0.4;
+        const x = j.x + sin(a) * d;
+        const z = j.z + cos(a) * d;
         if (!naCasa(x, z) && livre(x, z, carro ? 1.5 : 0.7, j.y) && abs(altura(x, z) - altura(j.x, j.z)) < 0.5) {
           v.leva(x, z, j.yaw);
           return true;
@@ -320,35 +320,35 @@ export class Jogo {
     let P = null;
     for (let d = 1; d < 17 && !P; d += 0.8)
       for (let k = 0; k < 16; k++) {
-        const a = (k / 16) * 6.2832,
-          x = j.x + sin(a) * d,
-          z = j.z + cos(a) * d;
+        const a = (k / 16) * 6.2832;
+        const x = j.x + sin(a) * d;
+        const z = j.z + cos(a) * d;
         if (rua(x, z) && abs(altura(x, z) - altura(j.x, j.z)) < 1) {
           P = { x, z };
           break;
         }
       }
     if (!P) return null;
-    let nx = 0,
-      nz = 0;
+    let nx = 0;
+    let nz = 0;
     for (let k = 1; k < 12; k++) {
       nx += rua(P.x + k, P.z) + rua(P.x - k, P.z);
       nz += rua(P.x, P.z + k) + rua(P.x, P.z - k);
     }
-    const emX = nx >= nz,
-      lado = (emX ? j.z - P.z : j.x - P.x) >= 0 ? 1 : -1,
-      off = carro ? 1.05 : 0.75;
+    const emX = nx >= nz;
+    const lado = (emX ? j.z - P.z : j.x - P.x) >= 0 ? 1 : -1;
+    const off = carro ? 1.05 : 0.75;
     for (const s of [0, 1.6, -1.6, 3.2, -3.2, 5, -5, 7, -7, 9.5, -9.5, 12, -12]) {
-      const px = emX ? P.x + s : P.x,
-        pz = emX ? P.z : P.z + s;
+      const px = emX ? P.x + s : P.x;
+      const pz = emX ? P.z : P.z + s;
       if (!rua(px, pz)) continue;
       let q = 0;
       while (q < 12.5 && rua(px + (emX ? 0 : lado * q), pz + (emX ? lado * q : 0))) q += 0.1;
       if (q >= 12.5) continue; // cruzamento: não tem calçada deste lado
-      const x = emX ? px : px + lado * (q - off),
-        z = emX ? pz + lado * (q - off) : pz,
-        e = carro ? 1.7 : 0.7,
-        r = carro ? 0.9 : 0.4;
+      const x = emX ? px : px + lado * (q - off);
+      const z = emX ? pz + lado * (q - off) : pz;
+      const e = carro ? 1.7 : 0.7;
+      const r = carro ? 0.9 : 0.4;
       let ok = true;
       for (const o of [-e, 0, e]) if (!livre(x + (emX ? o : 0), z + (emX ? 0 : o), r, altura(x, z))) ok = false;
       for (const o of this.veiculos) if (o !== v && dist2d(o.x, o.z, x, z) < (carro ? 4 : 2)) ok = false;
@@ -388,9 +388,9 @@ export class Jogo {
 
   // ---------------------------------------------------------------- reações
   _ouve() {
-    const longe = (e) => dist2d(e.x, e.z, this.jogador.x, this.jogador.z),
-      hud = this.hud,
-      eu = (e) => e.veiculo === this.jogador.veiculo;
+    const longe = (e) => dist2d(e.x, e.z, this.jogador.x, this.jogador.z);
+    const hud = this.hud;
+    const eu = (e) => e.veiculo === this.jogador.veiculo;
     eventos.em('solavanco', (e) => {
       if (!eu(e)) return;
       som.tranco(e.forca);
@@ -527,8 +527,8 @@ export class Jogo {
   }
 
   conversa(com, falas, aoFim) {
-    const n = typeof com === 'object' ? com : this.pessoa(com),
-      j = this.jogador;
+    const n = typeof com === 'object' ? com : this.pessoa(com);
+    const j = this.jogador;
     if (!n || this.dialogo.aberto) return;
     if (!j.veiculo) j.yaw = Math.atan2(n.x - j.x, n.z - j.z);
     n.yaw = Math.atan2(j.x - n.x, j.z - n.z);
@@ -610,15 +610,15 @@ export class Jogo {
     }
   }
   lembra() {
-    const j = this.jogador,
-      v = j.veiculo;
+    const j = this.jogador;
+    const v = j.veiculo;
     estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) };
     if (v) this.guarda(v);
     salva();
   }
   chama(qual) {
-    const j = this.jogador,
-      v = qual ?? this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu' && !q.barco);
+    const j = this.jogador;
+    const v = qual ?? this.veiculo(estado.usando) ?? this.veiculos.find((q) => q.dono === 'meu' && !q.barco);
     if (!v) return 'Você não tem condução nenhuma.';
     if (j.veiculo) return 'Você já está dirigindo.';
     if (naCasa(j.x, j.z)) return 'Sai de casa primeiro.';
@@ -744,8 +744,8 @@ export class Jogo {
     if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto();
     if (entrada.pulso('objetivo')) this.hud.lembra();
     // passos curtos: a física é a mesma a 30 ou a 120 quadros por segundo
-    const n = max(1, Math.ceil(dt / (1 / 60) - 0.05)),
-      h = dt / n;
+    const n = max(1, Math.ceil(dt / (1 / 60) - 0.05));
+    const h = dt / n;
     for (let k = 0; k < n; k++) {
       j.atualiza(h, entrada, this.camera);
       for (const v of this.veiculos)
@@ -799,8 +799,8 @@ export class Jogo {
     this.tRota -= dt;
     if (this.tRota <= 0) {
       this.tRota = 0.5;
-      const a = this.alvo,
-        vale = a && (this.missoes.etapa || estado.celular.destino);
+      const a = this.alvo;
+      const vale = a && (this.missoes.etapa || estado.celular.destino);
       this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null;
       this.trilho = this.rota && naMao(this.rota);
       if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) {
@@ -810,8 +810,8 @@ export class Jogo {
     }
     // solto na vila: o convite aparece um pouco e some; quem quer escolher abre o mapa ou a agenda
     if (!this.missoes.atual && !this.dialogo.aberto) {
-      const s = this.missoes.sugestao(),
-        id = s?.id ?? '';
+      const s = this.missoes.sugestao();
+      const id = s?.id ?? '';
       if (id !== this.sug) {
         this.sug = id;
         this.tSug = 11;
@@ -834,10 +834,10 @@ export class Jogo {
   }
   /** O que aparece no mapinha e em cima da cabeça de quem tem assunto com você. */
   _marcas() {
-    const j = this.jogador,
-      D = estado.celular.destino,
-      l = [],
-      perto = [];
+    const j = this.jogador;
+    const D = estado.celular.destino;
+    const l = [];
+    const perto = [];
     for (const v of this.veiculos)
       if (v.dono === 'meu' && v !== j.veiculo && !v.escondido)
         l.push({
@@ -848,8 +848,8 @@ export class Jogo {
           tam: 8,
         });
     for (const p of this.missoes.pontos()) {
-      const T = TIPOS[p.tipo],
-        d = dist2d(p.x, p.z, j.x, j.z);
+      const T = TIPOS[p.tipo];
+      const d = dist2d(p.x, p.z, j.x, j.z);
       l.push({ x: p.x, z: p.z, cor: T.cor, icone: T.icone, tam: 12 });
       if (d < 55 && !(D && dist2d(D.x, D.z, p.x, p.z) < 2))
         perto.push({ x: p.x, y: altura(p.x, p.z) + (p.quem ? 2.25 : 1.7), z: p.z, d, cor: T.cor, svg: T.svg });
@@ -860,9 +860,9 @@ export class Jogo {
   }
   /** Cada passada: som do chão, poeira na terra e na areia, respingo na água rasa. */
   _pisou(j) {
-    const w = agua(j.x, j.z),
-      t = tipoEm(j.x, j.z),
-      fofo = t === T.AREIA || t === T.TERRA || t === T.GRAMA || t === T.MORRO;
+    const w = agua(j.x, j.z);
+    const t = tipoEm(j.x, j.z);
+    const fofo = t === T.AREIA || t === T.TERRA || t === T.GRAMA || t === T.MORRO;
     if (w > 0.03) {
       som.respinga(0.3 + j.vel * 0.05);
       if (this.rastro && j.vel > 1)
@@ -895,13 +895,13 @@ export class Jogo {
   }
   _revela() {
     this._clique = false;
-    const c = (this._cFoto ??= Object.assign(document.createElement('canvas'), { width: 400, height: 225 })),
-      g = c.getContext('2d'),
-      W = this.tela.width,
-      H = this.tela.height,
-      r = min(W / 16, H / 9),
-      w = r * 16,
-      h = r * 9;
+    const c = (this._cFoto ??= Object.assign(document.createElement('canvas'), { width: 400, height: 225 }));
+    const g = c.getContext('2d');
+    const W = this.tela.width;
+    const H = this.tela.height;
+    const r = min(W / 16, H / 9);
+    const w = r * 16;
+    const h = r * 9;
     try {
       g.drawImage(this.tela, (W - w) / 2, (H - h) / 2, w, h, 0, 0, 400, 225);
       const f = estado.celular.fotos;
@@ -942,18 +942,18 @@ export class Jogo {
     }
   }
   redimensiona() {
-    const w = innerWidth,
-      h = innerHeight;
+    const w = innerWidth;
+    const h = innerHeight;
     this.w = w;
     this.h = h;
     this.r.setPixelRatio(this.dpr);
     this.r.setSize(w, h, false);
   }
   voo() {
-    const a = this.t * 0.045 + 0.5,
-      c = this.camera.c,
-      x = sin(a) * 82,
-      z = 38 + cos(a) * 74;
+    const a = this.t * 0.045 + 0.5;
+    const c = this.camera.c;
+    const x = sin(a) * 82;
+    const z = 38 + cos(a) * 74;
     c.position.set(x, 21 + sin(a * 1.7) * 6, z);
     c.lookAt(-x * 0.2, 7, -84);
     this.camera.yaw = Math.atan2(-x, -84 - z);
@@ -962,29 +962,29 @@ export class Jogo {
 
   /** Farol, lanterna e giroflex: mancha de luz no chão para os 4 mais importantes e clarão para todos por perto. */
   _farois(q) {
-    const P = LUZ.farolP.value,
-      D = LUZ.farolD.value;
+    const P = LUZ.farolP.value;
+    const D = LUZ.farolD.value;
     let n = 0;
-    const noite = LUZ.noite.value,
-      poe = (v, forca) => {
-        if (n > 3) return;
-        const e = v.raiz.elements;
-        Z.set(e[8], e[9], e[10]).normalize();
-        const f = v.M.tipo === 'carro' ? (v.M.fisica.comprimento ?? 1.2) : 0.62;
-        P[n].set(e[12] + Z.x * f, e[13] + (v.M.tipo === 'carro' ? 0.7 : 0.92), e[14] + Z.z * f, forca);
-        D[n].set(Z.x, Z.y - 0.13, Z.z).normalize();
-        n++;
-      },
-      j = this.jogador;
+    const noite = LUZ.noite.value;
+    const poe = (v, forca) => {
+      if (n > 3) return;
+      const e = v.raiz.elements;
+      Z.set(e[8], e[9], e[10]).normalize();
+      const f = v.M.tipo === 'carro' ? (v.M.fisica.comprimento ?? 1.2) : 0.62;
+      P[n].set(e[12] + Z.x * f, e[13] + (v.M.tipo === 'carro' ? 0.7 : 0.92), e[14] + Z.z * f, forca);
+      D[n].set(Z.x, Z.y - 0.13, Z.z).normalize();
+      n++;
+    };
+    const j = this.jogador;
     if (noite > 0.2) {
       if (j.veiculo?.motorizado) poe(j.veiculo, noite);
       for (let k = n, ja = -1; k < 4; k++) {
-        let m = null,
-          md = 3600;
+        let m = null;
+        let md = 3600;
         for (const c of this.transito.carros) {
-          const dx = c.x - j.x,
-            dz = c.z - j.z,
-            d = dx * dx + dz * dz;
+          const dx = c.x - j.x;
+          const dz = c.z - j.z;
+          const d = dx * dx + dz * dz;
           if (d > ja && d < md) {
             md = d;
             m = c;
@@ -999,10 +999,10 @@ export class Jogo {
     const cl = this.claroes;
     cl.zera();
     const luz = (v, freio, farol) => {
-      const e = v.raiz.elements,
-        carro = v.M.tipo === 'carro',
-        f = (carro ? (v.M.fisica.comprimento ?? 1.2) : 0.62) + (carro ? 0.72 : 0.05),
-        y = carro ? 0.66 : 0.86;
+      const e = v.raiz.elements;
+      const carro = v.M.tipo === 'carro';
+      const f = (carro ? (v.M.fisica.comprimento ?? 1.2) : 0.62) + (carro ? 0.72 : 0.05);
+      const y = carro ? 0.66 : 0.86;
       for (const s of carro ? [-0.55, 0.55] : [0]) {
         if (farol) cl.poe(e[12] + e[0] * s + e[8] * f, e[13] + y, e[14] + e[2] * s + e[10] * f, 0.34, '#fff0cc', 0.9);
         cl.poe(
@@ -1028,20 +1028,20 @@ export class Jogo {
   }
 
   desenha(dt) {
-    const cam = this.camera,
-      j = this.jogador,
-      capa = this.estadoJogo === 'capa',
-      v = j.veiculo,
-      E = this.elenco,
-      F = this.frota;
+    const cam = this.camera;
+    const j = this.jogador;
+    const capa = this.estadoJogo === 'capa';
+    const v = j.veiculo;
+    const E = this.elenco;
+    const F = this.frota;
     if (capa) this.voo();
     else cam.atualiza(dt, j, entrada, this.w / this.h);
     cam.c.updateMatrixWorld();
     cam.c.getWorldDirection(olhar);
     cam.dirYaw = Math.atan2(olhar.x, olhar.z);
-    const eu = cam.modo === 'primeira' && !cam.cena && !capa,
-      noite = LUZ.noite.value > 0.2,
-      q = { elenco: E, frota: F, cam, noite, t: this.t };
+    const eu = cam.modo === 'primeira' && !cam.cena && !capa;
+    const noite = LUZ.noite.value > 0.2;
+    const q = { elenco: E, frota: F, cam, noite, t: this.t };
     E.comeca();
     F.comeca(cam.c);
     if (!capa) {
@@ -1104,15 +1104,15 @@ export class Jogo {
     this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null);
   }
   _tela(dt, v, cam) {
-    const viv = !this.dialogo.aberto && !cortina.fechada,
-      a = this.alvo,
-      j = this.jogador;
+    const viv = !this.dialogo.aberto && !cortina.fechada;
+    const a = this.alvo;
+    const j = this.jogador;
     $('hud').classList.toggle('conversa', !viv || !!this.semTela);
     this.marco.poe(viv && !this.semTela ? a : null, a?.raio);
     this.marco.atualiza(this.t, cam.c);
     this.setas.atualiza(viv ? this.trilho : null, this.t);
-    const k = (this.nTela = (this.nTela ?? -1) + 1) % 3,
-      fora = v?.grau > 0.12 || v?.rl > 0.12;
+    const k = (this.nTela = (this.nTela ?? -1) + 1) % 3;
+    const fora = v?.grau > 0.12 || v?.rl > 0.12;
     this.hud.atualiza(dt, cam.c, this.w, this.h);
     if (fora || this._grau) this.hud.grau(viv ? v : null);
     this._grau = fora;

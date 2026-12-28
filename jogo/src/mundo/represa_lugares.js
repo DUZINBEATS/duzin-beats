@@ -27,19 +27,19 @@ import { mansao } from './predios.js';
 import { TX, material, LAMPADA, VITRINE } from './texturas.js';
 import * as R from './represa.js';
 
-const { sin, cos, abs, min, max, hypot, floor, round, PI } = Math,
-  { REP, BAR, DEQUES, PEDRA_VERDE, terra } = R;
-const TABUA = ['#a0713f', '#93663a', '#ab7c48', '#8f6338'],
-  PALHA = ['#c2a269', '#ad8d57', '#93774a'],
-  CORDA = '#cdb98e',
-  OURO = '#d9a93a',
-  BRANCO = '#f4f1ea',
-  AGUA = REP.nivel;
+const { sin, cos, abs, min, max, hypot, floor, round, PI } = Math;
+const { REP, BAR, DEQUES, PEDRA_VERDE, terra } = R;
+const TABUA = ['#a0713f', '#93663a', '#ab7c48', '#8f6338'];
+const PALHA = ['#c2a269', '#ad8d57', '#93774a'];
+const CORDA = '#cdb98e';
+const OURO = '#d9a93a';
+const BRANCO = '#f4f1ea';
+const AGUA = REP.nivel;
 /** Cores que acendem à noite. */
-const LAMPA = '#fff0c9',
-  ROSA = '#ff7fb8',
-  TURQUESA = '#49e0d0',
-  ROXO = '#9a7bff';
+const LAMPA = '#fff0c9';
+const ROSA = '#ff7fb8';
+const TURQUESA = '#49e0d0';
+const ROXO = '#9a7bff';
 material(TX.MADEIRA, TABUA, '#7d5a34', '#8a6238');
 material(TX.PALHA, PALHA, '#7d6138');
 material(LAMPADA, LAMPA);
@@ -50,15 +50,15 @@ const P = (K.pontos.represa = { balcao: [], mesa: [], danca: [], sol: [], vip: [
 // ---------------------------------------------------------------- peças
 /** Vara reta entre dois pontos: corda, corrimão, mão-francesa. */
 function tubo(m, a, b, q, hex, n = 4) {
-  const dx = b[0] - a[0],
-    dy = b[1] - a[1],
-    dz = b[2] - a[2],
-    l = hypot(dx, dy, dz) || 1,
-    ux = dx / l,
-    uy = dy / l,
-    uz = dz / l;
-  let px = -uz,
-    pz = ux;
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const dz = b[2] - a[2];
+  const l = hypot(dx, dy, dz) || 1;
+  const ux = dx / l;
+  const uy = dy / l;
+  const uz = dz / l;
+  let px = -uz;
+  let pz = ux;
   const k = hypot(px, pz);
   if (k < 0.01) {
     px = 1;
@@ -67,51 +67,51 @@ function tubo(m, a, b, q, hex, n = 4) {
     px /= k;
     pz /= k;
   }
-  const qx = uy * pz,
-    qy = uz * px - ux * pz,
-    qz = -uy * px,
-    V = (c, g) => [
-      c[0] + (px * cos(g) + qx * sin(g)) * q,
-      c[1] + qy * sin(g) * q,
-      c[2] + (pz * cos(g) + qz * sin(g)) * q,
-    ];
+  const qx = uy * pz;
+  const qy = uz * px - ux * pz;
+  const qz = -uy * px;
+  const V = (c, g) => [
+    c[0] + (px * cos(g) + qx * sin(g)) * q,
+    c[1] + qy * sin(g) * q,
+    c[2] + (pz * cos(g) + qz * sin(g)) * q,
+  ];
   for (let i = 0; i < n; i++) {
-    const g = (i / n) * 2 * PI + PI / n,
-      h = ((i + 1) / n) * 2 * PI + PI / n;
+    const g = (i / n) * 2 * PI + PI / n;
+    const h = ((i + 1) / n) * 2 * PI + PI / n;
     m.quad(V(a, g), V(a, h), V(b, h), V(b, g), hex);
   }
 }
 /** Deque de tábua, com tambor azul boiando na beira ou estaca fincada no fundo. */
 function deque(d, tabua = 0.9) {
-  const { x0, x1, z0, z1, y } = d,
-    y1 = d.y1 ?? y,
-    noZ = z1 - z0 >= x1 - x0,
-    H = (z) => y + ((y1 - y) * (z - z0)) / (z1 - z0),
-    A = noZ ? z0 : x0,
-    B = noZ ? z1 : x1,
-    n = max(1, round((B - A) / tabua)),
-    e = 0.34;
+  const { x0, x1, z0, z1, y } = d;
+  const y1 = d.y1 ?? y;
+  const noZ = z1 - z0 >= x1 - x0;
+  const H = (z) => y + ((y1 - y) * (z - z0)) / (z1 - z0);
+  const A = noZ ? z0 : x0;
+  const B = noZ ? z1 : x1;
+  const n = max(1, round((B - A) / tabua));
+  const e = 0.34;
   for (let k = 0; k < n; k++) {
-    const a = A + ((B - A) * k) / n,
-      b = A + ((B - A) * (k + 1)) / n,
-      hex = TABUA[floor(r() * 4)],
-      f = r.entre(0.9, 1.06);
+    const a = A + ((B - A) * k) / n;
+    const b = A + ((B - A) * (k + 1)) / n;
+    const hex = TABUA[floor(r() * 4)];
+    const f = r.entre(0.9, 1.06);
     noZ
       ? em((x0 + x1) / 2, (a + b) / 2).quad([x0, H(b), b], [x1, H(b), b], [x1, H(a), a], [x0, H(a), a], hex, f)
       : em((a + b) / 2, (z0 + z1) / 2).quad([a, y, z1], [b, y, z1], [b, y, z0], [a, y, z0], hex, f);
   }
-  const m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    S = '#7d5a34',
-    q = (p, u) =>
-      m.quad(
-        [p[0], H(p[1]) - e, p[1]],
-        [u[0], H(u[1]) - e, u[1]],
-        [u[0], H(u[1]), u[1]],
-        [p[0], H(p[1]), p[1]],
-        S,
-        0.6,
-        0.9,
-      );
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const S = '#7d5a34';
+  const q = (p, u) =>
+    m.quad(
+      [p[0], H(p[1]) - e, p[1]],
+      [u[0], H(u[1]) - e, u[1]],
+      [u[0], H(u[1]), u[1]],
+      [p[0], H(p[1]), p[1]],
+      S,
+      0.6,
+      0.9,
+    );
   q([x0, z1], [x1, z1]);
   q([x1, z0], [x0, z0]);
   q([x1, z1], [x1, z0]);
@@ -133,15 +133,15 @@ function deque(d, tabua = 0.9) {
   } else if (y < 1)
     beira(A, B, 4, (t) => {
       for (const s of [0.15, 0.85]) {
-        const x = noZ ? x0 + (x1 - x0) * s : t,
-          z = noZ ? t : z0 + (z1 - z0) * s;
+        const x = noZ ? x0 + (x1 - x0) * s : t;
+        const z = noZ ? t : z0 + (z1 - z0) * s;
         em(x, z).det.cil(x, -3.6, z, 0.12, 0.12, H(z) + 3.55, 6, '#7d5a34', { tampas: false });
       }
     });
   const N = max(1, floor((B - A) / 13));
   for (let k = 0; k < N; k++) {
-    const a = A + ((B - A) * k) / N,
-      b = A + ((B - A) * (k + 1)) / N;
+    const a = A + ((B - A) * k) / N;
+    const b = A + ((B - A) * (k + 1)) / N;
     noZ ? poeCaixa(x0, x1, a, b, min(H(a), H(b)), -4) : poeCaixa(a, b, z0, z1, y, -4);
   } // parede para barco e para quem nada
 }
@@ -153,17 +153,17 @@ function corda(
 ) {
   const H = typeof y === 'function' ? y : () => y;
   for (let i = 1; i < L.length; i++) {
-    const [ax, az] = L[i - 1],
-      [bx, bz] = L[i],
-      n = max(1, round(hypot(bx - ax, bz - az) / passo)),
-      p = (k) => {
-        const x = ax + ((bx - ax) * k) / n,
-          z = az + ((bz - az) * k) / n;
-        return [x, H(z), z];
-      };
+    const [ax, az] = L[i - 1];
+    const [bx, bz] = L[i];
+    const n = max(1, round(hypot(bx - ax, bz - az) / passo));
+    const p = (k) => {
+      const x = ax + ((bx - ax) * k) / n;
+      const z = az + ((bz - az) * k) / n;
+      return [x, H(z), z];
+    };
     for (let k = 0; k <= n; k++) {
-      const a = p(k),
-        m = em(a[0], a[2]);
+      const a = p(k);
+      const m = em(a[0], a[2]);
       if (k < n || i === L.length - 1) m.cil(a[0], a[1], a[2], q, q * 0.85, h, 5, hex);
       if (k === n) break;
       const b = p(k + 1);
@@ -186,17 +186,17 @@ function corda(
 }
 /** Telhado de palha de quatro águas, em camadas, com franja. y = altura do beiral, h = quanto sobe. */
 function palhoca(x0, x1, z0, z1, y, h, { beiral = 1, camadas = 3, postes = [], piso = 0, forca = 1.1 } = {}) {
-  const X0 = x0 - beiral,
-    X1 = x1 + beiral,
-    Z0 = z0 - beiral,
-    Z1 = z1 + beiral,
-    meio = min(X1 - X0, Z1 - Z0) / 2,
-    cx = (x0 + x1) / 2,
-    cz = (z0 + z1) / 2,
-    m = em(cx, cz);
+  const X0 = x0 - beiral;
+  const X1 = x1 + beiral;
+  const Z0 = z0 - beiral;
+  const Z1 = z1 + beiral;
+  const meio = min(X1 - X0, Z1 - Z0) / 2;
+  const cx = (x0 + x1) / 2;
+  const cz = (z0 + z1) / 2;
+  const m = em(cx, cz);
   const anel = (t, fora, sobe) => {
-    const q = t * meio - fora,
-      v = y + h * t + sobe;
+    const q = t * meio - fora;
+    const v = y + h * t + sobe;
     return [
       [X0 + q, v, Z1 - q],
       [X1 - q, v, Z1 - q],
@@ -205,32 +205,32 @@ function palhoca(x0, x1, z0, z1, y, h, { beiral = 1, camadas = 3, postes = [], p
     ];
   };
   for (let k = 0; k < camadas; k++) {
-    const a = anel(k / camadas, 0.12, 0),
-      b = anel(min(1, (k + 1) / camadas + (k + 1 < camadas ? 0.03 : 0)), 0, 0),
-      c = anel(k / camadas, 0.02, -0.2);
+    const a = anel(k / camadas, 0.12, 0);
+    const b = anel(min(1, (k + 1) / camadas + (k + 1 < camadas ? 0.03 : 0)), 0, 0);
+    const c = anel(k / camadas, 0.02, -0.2);
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
       m.quad(a[i], a[j], b[j], b[i], PALHA[(k + i) % 2], 0.82, 1.06);
       m.quad(c[i], c[j], a[j], a[i], PALHA[2], 0.55, 0.85);
     }
   }
-  const a = anel(0, 0.1, -0.03),
-    b = anel(1, 0, -0.12);
+  const a = anel(0, 0.1, -0.03);
+  const b = anel(1, 0, -0.12);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
     m.quad(a[j], a[i], b[i], b[j], '#7d6138', 0.62, 0.42);
   }
   const c = anel(0, 0.1, -0.16);
   for (let i = 0; i < 4; i++) {
-    const p = c[i],
-      q = c[(i + 1) % 4],
-      n = round(hypot(q[0] - p[0], q[2] - p[2]) / 0.34),
-      V = (t, d) => [p[0] + (q[0] - p[0]) * t, p[1] - d, p[2] + (q[2] - p[2]) * t];
+    const p = c[i];
+    const q = c[(i + 1) % 4];
+    const n = round(hypot(q[0] - p[0], q[2] - p[2]) / 0.34);
+    const V = (t, d) => [p[0] + (q[0] - p[0]) * t, p[1] - d, p[2] + (q[2] - p[2]) * t];
     for (let k = 0; k < n; k++) {
-      const A = V(k / n, 0),
-        B = V((k + 1) / n, 0),
-        C = V((k + r.entre(0.3, 0.7)) / n, r.entre(0.12, 0.3)),
-        hex = PALHA[k % 3];
+      const A = V(k / n, 0);
+      const B = V((k + 1) / n, 0);
+      const C = V((k + r.entre(0.3, 0.7)) / n, r.entre(0.12, 0.3));
+      const hex = PALHA[k % 3];
       m.det.tri(C, B, A, hex, 0.9);
       m.det.tri(C, A, B, hex, 0.6);
     }
@@ -246,12 +246,12 @@ function palhoca(x0, x1, z0, z1, y, h, { beiral = 1, camadas = 3, postes = [], p
 }
 /** Fio de lâmpadas entre dois pontos. */
 function varalDeLuz(a, b, q = 0.6, passo = 1.1) {
-  const L = hypot(b[0] - a[0], b[2] - a[2]),
-    n = max(3, round(L / passo)),
-    V = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - q * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
+  const L = hypot(b[0] - a[0], b[2] - a[2]);
+  const n = max(3, round(L / passo));
+  const V = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - q * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
   for (let k = 0; k < n; k++) {
-    const p = V(k / n),
-      u = V((k + 1) / n);
+    const p = V(k / n);
+    const u = V((k + 1) / n);
     K.fios.push([...p, ...u]);
     if (k) {
       em(p[0], p[2]).det.bloco(p[0], p[1] - 0.09, p[2], 0.07, 0.1, 0.07, LAMPA);
@@ -270,13 +270,13 @@ const copo = (m, x, y, z, hex) => {
 };
 /** Sofá de costas para `costas` ('n','s','l','o'), com almofada colorida. */
 function sofa(x, z, L, costas, y, hex = BRANCO, almofada = ROSA) {
-  const m = em(x, z),
-    noX = costas === 'n' || costas === 's',
-    s = costas === 'n' || costas === 'o' ? -1 : 1,
-    B = (u, v, o, su, sv, so, c) =>
-      noX
-        ? m.bloco(x + u, y + v, z + o * s, su, sv, so, c, { ao: 0.8 })
-        : m.bloco(x + o * s, y + v, z + u, so, sv, su, c, { ao: 0.8 });
+  const m = em(x, z);
+  const noX = costas === 'n' || costas === 's';
+  const s = costas === 'n' || costas === 'o' ? -1 : 1;
+  const B = (u, v, o, su, sv, so, c) =>
+    noX
+      ? m.bloco(x + u, y + v, z + o * s, su, sv, so, c, { ao: 0.8 })
+      : m.bloco(x + o * s, y + v, z + u, so, sv, su, c, { ao: 0.8 });
   B(0, 0.23, 0, L, 0.42, 0.86, hex);
   B(0, 0.58, 0.34, L, 0.44, 0.24, hex);
   for (const e of [-1, 1]) B(e * (L / 2 - 0.1), 0.36, -0.04, 0.2, 0.66, 0.86, hex);
@@ -293,8 +293,8 @@ function sofa(x, z, L, costas, y, hex = BRANCO, almofada = ROSA) {
 }
 /** Mesa baixa com o balde do combo. */
 function mesaBaixa(x, z, y, cheia = true) {
-  const m = em(x, z),
-    D = m.det;
+  const m = em(x, z);
+  const D = m.det;
   m.bloco(x, y + 0.4, z, 1, 0.06, 0.62, '#f7f3ea');
   for (const a of [-0.42, 0.42]) for (const b of [-0.24, 0.24]) D.bloco(x + a, y + 0.19, z + b, 0.04, 0.38, 0.04, OURO);
   poeCaixa(x - 0.5, x + 0.5, z - 0.31, z + 0.31, y + 0.45);
@@ -313,24 +313,24 @@ function mesaBaixa(x, z, y, cheia = true) {
 }
 /** Mesa de quatro com sombreiro de palha. */
 function mesaDePalha(x, z, y, cadeiras = 4) {
-  const m = em(x, z),
-    D = m.det;
+  const m = em(x, z);
+  const D = m.det;
   m.cil(x, y, z, 0.05, 0.05, 2.45, 6, '#8a6238', { tampas: false });
   m.cil(x, y + 0.72, z, 0.5, 0.5, 0.05, 12, '#ab7c48');
   poeCaixa(x - 0.42, x + 0.42, z - 0.42, z + 0.42, y + 0.8);
   for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * 2 * PI,
-      b = ((i + 1) / 9) * 2 * PI,
-      p = (g, q, v) => [x + sin(g) * q, y + v, z + cos(g) * q];
+    const a = (i / 9) * 2 * PI;
+    const b = ((i + 1) / 9) * 2 * PI;
+    const p = (g, q, v) => [x + sin(g) * q, y + v, z + cos(g) * q];
     m.tri([x, y + 2.75, z], p(a, 1.45, 2.05), p(b, 1.45, 2.05), PALHA[i % 2], 1.05, 0.85);
     m.tri([x, y + 2.7, z], p(b, 1.45, 2.03), p(a, 1.45, 2.03), '#7d6138', 0.6);
     D.tri(p((a + b) / 2, 1.5, 1.86), p(b, 1.46, 2.05), p(a, 1.46, 2.05), PALHA[2], 0.85);
   }
   for (let k = 0; k < cadeiras; k++) {
-    const a = (k / cadeiras) * 2 * PI + 0.6,
-      cx = x + sin(a) * 0.98,
-      cz = z + cos(a) * 0.98,
-      nx = abs(sin(a)) > abs(cos(a));
+    const a = (k / cadeiras) * 2 * PI + 0.6;
+    const cx = x + sin(a) * 0.98;
+    const cz = z + cos(a) * 0.98;
+    const nx = abs(sin(a)) > abs(cos(a));
     D.bloco(cx, y + 0.44, cz, 0.42, 0.05, 0.42, BRANCO);
     D.bloco(
       cx + (nx ? Math.sign(sin(a)) * 0.2 : 0),
@@ -350,26 +350,26 @@ function mesaDePalha(x, z, y, cadeiras = 4) {
 }
 /** Espreguiçadeira com a cabeceira para o norte (s = 1) ou para o sul (s = -1). */
 function espreguicadeira(x, z, y, s, toalha) {
-  const m = em(x, z).det,
-    q = (z0, y0, z1, y1, hex, o) => {
-      const a = z + z0 * s,
-        b = z + z1 * s,
-        L = 0.33 - o * 0.4,
-        A = [x - L, y + y0 + o, a],
-        B = [x + L, y + y0 + o, a],
-        C = [x + L, y + y1 + o, b],
-        E = [x - L, y + y1 + o, b];
-      s > 0 ? m.quad(A, B, C, E, hex) : m.quad(B, A, E, C, hex);
-    };
+  const m = em(x, z).det;
+  const q = (z0, y0, z1, y1, hex, o) => {
+    const a = z + z0 * s;
+    const b = z + z1 * s;
+    const L = 0.33 - o * 0.4;
+    const A = [x - L, y + y0 + o, a];
+    const B = [x + L, y + y0 + o, a];
+    const C = [x + L, y + y1 + o, b];
+    const E = [x - L, y + y1 + o, b];
+    s > 0 ? m.quad(A, B, C, E, hex) : m.quad(B, A, E, C, hex);
+  };
   m.bloco(x, y + 0.27, z + 0.3 * s, 0.66, 0.08, 1.3, BRANCO);
   q(-0.32, 0.31, -0.95, 0.78, BRANCO, 0);
   {
-    const a = z - 0.32 * s,
-      b = z - 0.95 * s,
-      A = [x - 0.33, y + 0.23, a],
-      B = [x + 0.33, y + 0.23, a],
-      C = [x + 0.33, y + 0.72, b],
-      E = [x - 0.33, y + 0.72, b];
+    const a = z - 0.32 * s;
+    const b = z - 0.95 * s;
+    const A = [x - 0.33, y + 0.23, a];
+    const B = [x + 0.33, y + 0.23, a];
+    const C = [x + 0.33, y + 0.72, b];
+    const E = [x - 0.33, y + 0.72, b];
     s > 0 ? m.quad(B, A, E, C, BRANCO, 0.7) : m.quad(A, B, C, E, BRANCO, 0.7);
   }
   for (const a of [-0.28, 0.28])
@@ -383,22 +383,22 @@ function espreguicadeira(x, z, y, s, toalha) {
 }
 /** Boia de piscina em rosca, de duas cores. */
 function rosca(x, z, y, q, g, A, B, n = 12) {
-  const m = em(x, z).det,
-    V = (i, j) => {
-      const a = (i / n) * 2 * PI,
-        b = (j / 6) * 2 * PI,
-        d = q + cos(b) * g;
-      return [x + sin(a) * d, y + sin(b) * g, z + cos(a) * d];
-    };
+  const m = em(x, z).det;
+  const V = (i, j) => {
+    const a = (i / n) * 2 * PI;
+    const b = (j / 6) * 2 * PI;
+    const d = q + cos(b) * g;
+    return [x + sin(a) * d, y + sin(b) * g, z + cos(a) * d];
+  };
   for (let i = 0; i < n; i++)
     for (let j = 0; j < 6; j++) m.quad(V(i, j), V(i + 1, j), V(i + 1, j + 1), V(i, j + 1), i % 4 < 2 ? A : B, 0.92);
 }
 /** O tucano da entrada: 2,4 m de cimento pintado, olhando para o sul. */
 function tucano(x, z, y) {
-  const m = em(x, z),
-    k = '#26252b',
-    b = (dx, dy, dz, rx, ry, rz, hex, det = 2) =>
-      m.bolota(x + dx, y + dy, z + dz, rx, ry, rz, hex, { det, irreg: 0, sombra: 0.25 });
+  const m = em(x, z);
+  const k = '#26252b';
+  const b = (dx, dy, dz, rx, ry, rz, hex, det = 2) =>
+    m.bolota(x + dx, y + dy, z + dz, rx, ry, rz, hex, { det, irreg: 0, sombra: 0.25 });
   m.cil(x, y - 0.4, z, 1.25, 1.1, 1, 12, '#b39468');
   m.cil(x - 1.1, y + 0.75, z, 0.17, 0.15, 2.2, 8, '#8a6238', { eixo: 'x' });
   poeCaixa(x - 1.1, x + 1.1, z - 1.1, z + 1.1, y + 3);
@@ -421,8 +421,8 @@ function tucano(x, z, y) {
 
 // ---------------------------------------------------------------- mirante
 function mirante() {
-  const d = DEQUES.find((q) => q.nome === 'mirante'),
-    y = d.y;
+  const d = DEQUES.find((q) => q.nome === 'mirante');
+  const y = d.y;
   deque(d);
   corda(
     [
@@ -469,15 +469,15 @@ function mirante() {
       [521.9, -80.8],
     ];
     for (let i = 1; i < L.length; i++) {
-      const [ax, az] = L[i - 1],
-        [bx, bz] = L[i],
-        l = hypot(bx - ax, bz - az),
-        n = round(l / 0.95);
+      const [ax, az] = L[i - 1];
+      const [bx, bz] = L[i];
+      const l = hypot(bx - ax, bz - az);
+      const n = round(l / 0.95);
       for (let k = 0; k < n; k++) {
-        const t = (k + 0.5) / n,
-          x = ax + (bx - ax) * t + r.entre(-0.12, 0.12),
-          z = az + (bz - az) * t,
-          s = r.entre(0.36, 0.5);
+        const t = (k + 0.5) / n;
+        const x = ax + (bx - ax) * t + r.entre(-0.12, 0.12);
+        const z = az + (bz - az) * t;
+        const s = r.entre(0.36, 0.5);
         em(x, z).cil(x, terra(x, z) - 0.1, z, s, s * 0.94, 0.15, 7, r.item(['#b3a48f', '#a39683', '#c2b49d']));
       }
     }
@@ -531,14 +531,14 @@ function marina() {
   }
   for (let x = A.x0 + 4; x < A.x1; x += 11) lampiao(x, A.z1 - 0.25, A.y, '#ffe0b0', 3.2);
   // quiosque de dois balcões: passeio e jet
-  const x0 = 528,
-    x1 = 537.6,
-    z0 = -13.2,
-    z1 = -9,
-    xm = (x0 + x1) / 2,
-    m = em(xm, z1),
-    D = m.det,
-    H = 3;
+  const x0 = 528;
+  const x1 = 537.6;
+  const z0 = -13.2;
+  const z1 = -9;
+  const xm = (x0 + x1) / 2;
+  const m = em(xm, z1);
+  const D = m.det;
+  const H = 3;
   m.caixa(x0, Y, z0, x1, H, z0 + 0.2, '#f7efe0');
   for (const x of [x0, xm - 0.1, x1 - 0.2]) m.caixa(x, Y, z0, x + 0.2, H, z1, '#f7efe0', { ao: 0.85 });
   m.quad([x0, Y + 0.02, z1], [x1, Y + 0.02, z1], [x1, Y + 0.02, z0], [x0, Y + 0.02, z0], '#b9b4aa');
@@ -663,11 +663,11 @@ function marina() {
 
 // ---------------------------------------------------------------- prainha
 function quiosque(x, z, nome, sub, cor1, cardapio) {
-  const y = terra(x, z) + Y,
-    a = x - 3.2,
-    b = x + 3.2,
-    m = em(x, z),
-    D = m.det;
+  const y = terra(x, z) + Y;
+  const a = x - 3.2;
+  const b = x + 3.2;
+  const m = em(x, z);
+  const D = m.det;
   palhoca(a, b, z - 2.2, z + 2.2, y + 2.7, 1.9, {
     postes: [
       [a + 0.1, z - 2.1],
@@ -751,18 +751,18 @@ function prainha() {
   });
   const C = ['#e0524d', '#f4c542', '#4aa3df', '#2f9a63', '#c2457e', '#f08a24'];
   for (let k = 0; k < 13; k++) {
-    const x = 583 + k * 7.3 + r.entre(-1.4, 1.4),
-      z = min(seco(x) + r.entre(1.4, 7.5), abs(x - 604) < 6.5 || abs(x - 650) < 6.5 ? 21.6 : 25);
+    const x = 583 + k * 7.3 + r.entre(-1.4, 1.4);
+    const z = min(seco(x) + r.entre(1.4, 7.5), abs(x - 604) < 6.5 || abs(x - 650) < 6.5 ? 21.6 : 25);
     if (abs(x - 628) < 10) continue;
-    const y = terra(x, z),
-      m = em(x, z),
-      c = C[k % 6];
+    const y = terra(x, z);
+    const m = em(x, z);
+    const c = C[k % 6];
     m.cil(x, y - 0.2, z, 0.03, 0.03, 2.4, 5, BRANCO, { tampas: false });
     for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * 2 * PI,
-        b = ((i + 1) / 8) * 2 * PI,
-        p = (g) => [x + sin(g) * 1.3, y + 1.8, z + cos(g) * 1.3],
-        q = i % 2 ? c : '#fbf6ea';
+      const a = (i / 8) * 2 * PI;
+      const b = ((i + 1) / 8) * 2 * PI;
+      const p = (g) => [x + sin(g) * 1.3, y + 1.8, z + cos(g) * 1.3];
+      const q = i % 2 ? c : '#fbf6ea';
       m.tri([x, y + 2.25, z], p(a), p(b), q);
       m.tri([x, y + 2.23, z], p(b), p(a), q, 0.6);
     }
@@ -775,8 +775,8 @@ function prainha() {
   }
   // vôlei: deitado na faixa de areia seca, com a rede no sentido da água
   {
-    const y = terra(628, 23),
-      m = em(628, 23);
+    const y = terra(628, 23);
+    const m = em(628, 23);
     for (const z of [18.5, 27.5]) {
       m.cil(628, y - 0.2, z, 0.06, 0.05, 2.7, 6, '#8a6238');
       poeCaixa(627.9, 628.1, z - 0.1, z + 0.1, y + 2.4).fina = true;
@@ -816,10 +816,10 @@ function prainha() {
   for (const o of [-2.8, 2.8]) em(628, 36.4).bloco(628 + o, 0.7, 36.36, 0.12, 1.2, 0.12, '#7d5a34');
   poeCaixa(624.8, 631.2, 36.2, 36.5, 2.4).fina = true;
   {
-    const x = 598,
-      z = seco(598) + 0.7,
-      y = terra(x, z),
-      m = em(x, z);
+    const x = 598;
+    const z = seco(598) + 0.7;
+    const y = terra(x, z);
+    const m = em(x, z);
     for (const a of [-0.6, 0.6])
       for (const b of [-0.6, 0.6]) tubo(m, [x + a, y - 0.2, z + b], [x + a * 0.7, y + 1.9, z + b * 0.7], 0.05, BRANCO);
     m.bloco(x, y + 1.95, z, 1.1, 0.08, 1.1, '#e0524d');
@@ -849,9 +849,9 @@ function prainha() {
 
 // ---------------------------------------------------------------- largo, passarela e o bar que boia
 function passarela() {
-  const w = BAR.passarela,
-    d = DEQUES.find((q) => q.nome === 'passarela'),
-    H = (z) => d.y + ((d.y1 - d.y) * (z - d.z0)) / (d.z1 - d.z0);
+  const w = BAR.passarela;
+  const d = DEQUES.find((q) => q.nome === 'passarela');
+  const H = (z) => d.y + ((d.y1 - d.y) * (z - d.z0)) / (d.z1 - d.z0);
   deque(d, 0.75);
   for (const s of [-1, 1])
     corda(
@@ -862,16 +862,16 @@ function passarela() {
       H,
     );
   for (let z = w.z0 + 6, k = 0; z < w.z1; z += 9.4, k++) {
-    const x = w.x + (k % 2 ? 1 : -1) * (w.meia - 0.02),
-      m = em(x, z);
+    const x = w.x + (k % 2 ? 1 : -1) * (w.meia - 0.02);
+    const m = em(x, z);
     m.cil(x, H(z), z, 0.06, 0.05, 2.6, 6, '#8a6238');
     m.bloco(x, H(z) + 2.72, z, 0.24, 0.26, 0.24, LAMPA);
     luz(x, H(z) + 2.6, z, '#ffd89a', 8, 0.95, 0.4, true);
   }
   // largo: portal, cabine da pulseira, corda dourada, carro bom na porta
-  const X = w.x,
-    z = 16.6,
-    m = em(X, z);
+  const X = w.x;
+  const z = 16.6;
+  const m = em(X, z);
   for (const o of [-2.6, 2.6]) {
     m.cil(X + o, Y - 0.2, z, 0.2, 0.15, 4.6, 8, '#8a6238');
     poeCaixa(X + o - 0.2, X + o + 0.2, z - 0.2, z + 0.2, 4.4).fina = true;
@@ -897,11 +897,11 @@ function passarela() {
   );
   luz(X, 3, z + 1.4, '#ff9fc8', 8, 1, 0.25);
   {
-    const a = 692.6,
-      b = 695.2,
-      c = 16.4,
-      e = 18.6,
-      q = em(a, c);
+    const a = 692.6;
+    const b = 695.2;
+    const c = 16.4;
+    const e = 18.6;
+    const q = em(a, c);
     for (const [u, v, s, t] of [
       [a, b, e - 0.14, e],
       [a, b, c, c + 0.14],
@@ -980,9 +980,9 @@ function passarela() {
   banco(691, 34.6, Y);
 }
 function bar() {
-  const { x0, x1, z0, z1, y } = BAR,
-    X = BAR.x,
-    C = (x, z) => em(x, z);
+  const { x0, x1, z0, z1, y } = BAR;
+  const X = BAR.x;
+  const C = (x, z) => em(x, z);
   deque(DEQUES.find((q) => q.nome === 'bar'));
   for (const d of DEQUES)
     if (d.nome === 'encosto') {
@@ -1047,14 +1047,14 @@ function bar() {
     forca: 1.3,
   });
   {
-    const m = C(X, -51.5),
-      D = m.det,
-      a = 683.6,
-      b = 693.4,
-      c = -54.2,
-      e = -48.8,
-      L = 0.62,
-      topo = y + 1.08;
+    const m = C(X, -51.5);
+    const D = m.det;
+    const a = 683.6;
+    const b = 693.4;
+    const c = -54.2;
+    const e = -48.8;
+    const L = 0.62;
+    const topo = y + 1.08;
     for (const [p, q, u, v] of [
       [a, b, e - L, e],
       [a, a + L, c, e - L],
@@ -1147,12 +1147,12 @@ function bar() {
   }
   // palco do DJ
   {
-    const m = C(702, -59),
-      D = m.det,
-      a = 698.4,
-      b = 705.6,
-      c = -61.9,
-      e = -57.2;
+    const m = C(702, -59);
+    const D = m.det;
+    const a = 698.4;
+    const b = 705.6;
+    const c = -61.9;
+    const e = -57.2;
     m.caixa(a, y, c, b, y + 0.5, e, '#26252b', { topo: '#3a3540', ao: 0.8 });
     poeCaixa(a, b, c, e, y + 0.5);
     m.caixa(a, y + 0.38, e, b, y + 0.46, e + 0.03, ROXO);
@@ -1201,8 +1201,8 @@ function bar() {
   // pista de ladrilho, camarote, mesas, espreguiçadeiras
   for (let i = 0; i < 8; i++)
     for (let j = 0; j < 10; j++) {
-      const a = 697.2 + i * 1.03,
-        c = -56.2 + j * 1.03;
+      const a = 697.2 + i * 1.03;
+      const c = -56.2 + j * 1.03;
       K.dec
         .em(702, -51)
         .quad(
@@ -1246,9 +1246,9 @@ function bar() {
   rosca(684.5, -66.5, AGUA + 0.12, 0.75, 0.24, '#ff9fc8', BRANCO);
   rosca(692.6, -67.4, AGUA + 0.12, 0.72, 0.24, '#f4c542', '#e8622b');
   {
-    const x = 681,
-      z = -68.6,
-      m = C(x, z).det;
+    const x = 681;
+    const z = -68.6;
+    const m = C(x, z).det;
     rosca(x, z, AGUA + 0.14, 0.8, 0.26, '#f08cb0', '#f08cb0');
     tubo(m, [x, AGUA + 0.2, z + 0.75], [x, AGUA + 1.15, z + 0.95], 0.12, '#f08cb0', 6);
     m.bolota(x, AGUA + 1.28, z + 1.08, 0.17, 0.15, 0.24, '#f08cb0', { det: 1, irreg: 0 });
@@ -1368,10 +1368,10 @@ function pordosol(g, w, h) {
   for (let k = 0; k < 5; k++) g.fillRect(w * (0.44 - k * 0.02), h * (0.8 + k * 0.04), w * (0.12 + k * 0.04), h * 0.012);
 }
 function camarote() {
-  const { x0, x1, z0, z1, y } = BAR.vip,
-    m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    D = m.det,
-    cx = (x0 + x1) / 2;
+  const { x0, x1, z0, z1, y } = BAR.vip;
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const D = m.det;
+  const cx = (x0 + x1) / 2;
   m.caixa(x0, BAR.y, z0, x1, y, z1, '#f4f1ea', { topo: '#d8d0c0' });
   m.caixa(x0, y - 0.14, z1, x1, y - 0.06, z1 + 0.02, OURO);
   m.caixa(x1, y - 0.14, z0, x1 + 0.02, y - 0.06, z1, OURO);
@@ -1385,17 +1385,17 @@ function camarote() {
   mesaBaixa(x1 - 2.1, z0 + 4.8, y, false);
   // tenda de pano
   const q = [
-      [x0, z1],
-      [x1, z1],
-      [x1, z0],
-      [x0, z0],
-    ],
-    a = y + 2.7,
-    t = [cx, y + 4, (z0 + z1) / 2];
+    [x0, z1],
+    [x1, z1],
+    [x1, z0],
+    [x0, z0],
+  ];
+  const a = y + 2.7;
+  const t = [cx, y + 4, (z0 + z1) / 2];
   for (let i = 0; i < 4; i++) {
-    const p = q[i],
-      u = q[(i + 1) % 4],
-      M = [(p[0] + u[0]) / 2, a - 0.25, (p[1] + u[1]) / 2];
+    const p = q[i];
+    const u = q[(i + 1) % 4];
+    const M = [(p[0] + u[0]) / 2, a - 0.25, (p[1] + u[1]) / 2];
     for (const [A, B] of [
       [[p[0], a, p[1]], M],
       [M, [u[0], a, u[1]]],
@@ -1405,8 +1405,8 @@ function camarote() {
     }
   }
   for (const [x, z] of q) {
-    const X = x + (x < cx ? 0.1 : -0.1),
-      Z = z + (z < t[2] ? 0.1 : -0.1);
+    const X = x + (x < cx ? 0.1 : -0.1);
+    const Z = z + (z < t[2] ? 0.1 : -0.1);
     m.cil(X, y, Z, 0.06, 0.06, 2.7, 6, OURO);
     poeCaixa(X - 0.1, X + 0.1, Z - 0.1, Z + 0.1, y + 2.7).fina = true;
     D.bolota(X, y + 1.45, Z, 0.17, 1.2, 0.17, '#fbf6ea', { det: 1, irreg: 0.12, sombra: 0.2 });
@@ -1454,9 +1454,9 @@ function camarote() {
 // ---------------------------------------------------------------- trilha do poço
 function poco() {
   for (const d of DEQUES) if (d.nome === 'enseada') deque(d);
-  const d = DEQUES.find((q) => q.nome === 'enseada'),
-    y = d.y,
-    g = 0.41;
+  const d = DEQUES.find((q) => q.nome === 'enseada');
+  const y = d.y;
+  const g = 0.41;
   corda(
     [
       [d.x0, d.z1],
@@ -1473,34 +1473,34 @@ function poco() {
   );
   const L = R.TRILHA_POCO;
   for (let i = 1; i < L.length; i++) {
-    const [ax, az] = L[i - 1],
-      [bx, bz] = L[i],
-      l = hypot(bx - ax, bz - az),
-      dx = (bx - ax) / l,
-      dz = (bz - az) / l,
-      n = round(l / 0.55);
+    const [ax, az] = L[i - 1];
+    const [bx, bz] = L[i];
+    const l = hypot(bx - ax, bz - az);
+    const dx = (bx - ax) / l;
+    const dz = (bz - az) / l;
+    const n = round(l / 0.55);
     for (let k = 0; k < n; k++) {
-      const a = (l * k) / n,
-        b = (l * (k + 1)) / n - 0.05,
-        q = r.entre(1.12, 1.24),
-        V = (t, s) => [ax + dx * t - dz * s, g, az + dz * t + dx * s],
-        m = em(ax, az);
+      const a = (l * k) / n;
+      const b = (l * (k + 1)) / n - 0.05;
+      const q = r.entre(1.12, 1.24);
+      const V = (t, s) => [ax + dx * t - dz * s, g, az + dz * t + dx * s];
+      const m = em(ax, az);
       m.quad(V(a, -q), V(a, q), V(b, q), V(b, -q), TABUA[floor(r() * 4)], r.entre(0.85, 1));
     }
     for (const s of [-1.3, 1.3])
       for (let t = 0; t < l; t += 2.4) {
-        const V = (u) => [ax + dx * u - dz * s, az + dz * u + dx * s],
-          p = V(t),
-          u = V(min(l, t + 2.4)),
-          m = em(...p);
+        const V = (u) => [ax + dx * u - dz * s, az + dz * u + dx * s];
+        const p = V(t);
+        const u = V(min(l, t + 2.4));
+        const m = em(...p);
         m.cil(p[0], g - 0.3, p[1], 0.06, 0.05, 1.2, 5, '#8a6238');
         tubo(m.det, [p[0], g + 0.8, p[1]], [u[0], g + 0.8, u[1]], 0.02, CORDA, 3);
       }
   }
   // catraca, moldura de foto e pedra em volta
   {
-    const [x, z] = [622.1, -112],
-      m = em(x, z);
+    const [x, z] = [622.1, -112];
+    const m = em(x, z);
     for (const o of [-1.5, 1.5]) {
       m.cil(x + o, y - 0.1, z, 0.12, 0.1, 3.1, 7, '#8a6238');
       poeCaixa(x + o - 0.12, x + o + 0.12, z - 0.12, z + 0.12, y + 3).fina = true;
@@ -1527,9 +1527,9 @@ function poco() {
     for (const v of [0.55, 0.95]) tubo(m, [x - 1.5, y + v, z], [x + 1.5, y + v, z], 0.04, '#c0392b', 5);
   }
   {
-    const [x, z] = [610, -137.6],
-      q = 0.4,
-      m = em(x, z);
+    const [x, z] = [610, -137.6];
+    const q = 0.4;
+    const m = em(x, z);
     for (const o of [-1.5, 1.5]) m.caixa(x + o - 0.09, q - 0.3, z - 0.09, x + o + 0.09, q + 2.5, z + 0.09, '#8a6238');
     m.caixa(x - 1.59, q + 2.3, z - 0.1, x + 1.59, q + 2.55, z + 0.1, '#8a6238', { fundo: true });
     m.caixa(x - 1.59, q + 0.3, z - 0.1, x + 1.59, q + 0.52, z + 0.1, '#8a6238', { fundo: true });
@@ -1547,11 +1547,11 @@ function poco() {
     P.moldura = { x, y: q, z: z + 0.7, yaw: PI };
   }
   for (let k = 0; k < 40; k++) {
-    const a = (k / 40) * 2 * PI,
-      q = R.POCO.r + r.entre(-1.6, 0.6),
-      x = R.POCO.x + sin(a) * q,
-      z = R.POCO.z + (cos(a) * q) / 1.08,
-      s = r.entre(0.35, 1.1);
+    const a = (k / 40) * 2 * PI;
+    const q = R.POCO.r + r.entre(-1.6, 0.6);
+    const x = R.POCO.x + sin(a) * q;
+    const z = R.POCO.z + (cos(a) * q) / 1.08;
+    const s = r.entre(0.35, 1.1);
     if (hypot(x - 610, z + 135) < 6.5) continue;
     em(x, z).bolota(
       x,
@@ -1575,14 +1575,14 @@ function poco() {
     poeCaixa(x - s * 0.7, x + s * 0.7, z - s * 0.7, z + s * 0.7, 0.4 + s * 0.6);
   }
   for (let k = 0; k < 26; k++) {
-    const i = floor(r.entre(0, 2.99)),
-      [ax, az] = L[i],
-      [bx, bz] = L[i + 1],
-      t = r(),
-      s = r.sinal?.() ?? (r.chance(0.5) ? 1 : -1),
-      l = hypot(bx - ax, bz - az),
-      x = ax + (bx - ax) * t - ((bz - az) / l) * s * r.entre(1.9, 2.7),
-      z = az + (bz - az) * t + ((bx - ax) / l) * s * r.entre(1.9, 2.7);
+    const i = floor(r.entre(0, 2.99));
+    const [ax, az] = L[i];
+    const [bx, bz] = L[i + 1];
+    const t = r();
+    const s = r.sinal?.() ?? (r.chance(0.5) ? 1 : -1);
+    const l = hypot(bx - ax, bz - az);
+    const x = ax + (bx - ax) * t - ((bz - az) / l) * s * r.entre(1.9, 2.7);
+    const z = az + (bz - az) * t + ((bx - ax) / l) * s * r.entre(1.9, 2.7);
     samambaia(x, z, 0.3, r.entre(0.6, 1.1));
   }
 }
@@ -1590,12 +1590,12 @@ function poco() {
 function samambaia(x, z, y, s) {
   const m = em(x, z).det;
   for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * 2 * PI + r(),
-      X = sin(a),
-      Z = cos(a),
-      w = 0.09 * s,
-      V = (d, h, l) => [x + X * d * s + Z * l, y + h * s, z + Z * d * s - X * l],
-      hex = r.item(['#4f9440', '#5ca148', '#3f8440']);
+    const a = (k / 7) * 2 * PI + r();
+    const X = sin(a);
+    const Z = cos(a);
+    const w = 0.09 * s;
+    const V = (d, h, l) => [x + X * d * s + Z * l, y + h * s, z + Z * d * s - X * l];
+    const hex = r.item(['#4f9440', '#5ca148', '#3f8440']);
     const A = [V(0, 0, 0), V(0.4, 0.5, w), V(0.4, 0.5, -w), V(0.85, 0.3, 0)];
     m.tri(A[0], A[1], A[2], hex, 0.75, 1);
     m.tri(A[0], A[2], A[1], hex, 0.6, 0.8);
@@ -1608,11 +1608,11 @@ function samambaia(x, z, y, s) {
 function ilhas() {
   for (const [x, z, q] of R.ILHAS)
     for (let k = 0; k < q * 2.4; k++) {
-      const a = r.entre(0, 6.28),
-        d = r() ** 0.6 * q * 0.72,
-        u = x + sin(a) * d,
-        v = z + cos(a) * d,
-        y = terra(u, v);
+      const a = r.entre(0, 6.28);
+      const d = r() ** 0.6 * q * 0.72;
+      const u = x + sin(a) * d;
+      const v = z + cos(a) * d;
+      const y = terra(u, v);
       if (y < 0) {
         if (r.chance(0.6))
           em(u, v).bolota(
@@ -1631,9 +1631,9 @@ function ilhas() {
     }
   const [cx, cz, m] = R.LINHA_DO_CANION[0];
   for (const s of [-1, 1]) {
-    const x = cx + s * m * 0.6,
-      z = cz + 4,
-      b = em(x, z);
+    const x = cx + s * m * 0.6;
+    const z = cz + 4;
+    const b = em(x, z);
     b.cil(x, AGUA - 0.3, z, 0.5, 0.42, 0.6, 9, '#e8622b');
     b.cil(x, AGUA + 0.3, z, 0.36, 0.06, 1.1, 9, '#e8622b');
     poeCaixa(x - 0.5, x + 0.5, z - 0.5, z + 0.5, 0.6, -3);
@@ -1660,14 +1660,14 @@ function ilhas() {
 
 // ---------------------------------------------------------------- condomínio Pedra Verde
 function pedraVerde() {
-  const C = PEDRA_VERDE,
-    { x0, x1, z1 } = C,
-    g = C.portao,
-    a = g.z - g.meia,
-    b = g.z + g.meia,
-    M = '#b9b0a2',
-    e = 0.4,
-    h = 3.2;
+  const C = PEDRA_VERDE;
+  const { x0, x1, z1 } = C;
+  const g = C.portao;
+  const a = g.z - g.meia;
+  const b = g.z + g.meia;
+  const M = '#b9b0a2';
+  const e = 0.4;
+  const h = 3.2;
   muro(x0, x0 + e, 14.5, a - 0.4, h, M);
   muro(x0, x0 + e, b + 4.6, z1, h, M);
   muro(x0, x1, z1 - e, z1, h, M);
@@ -1775,8 +1775,8 @@ function pedraVerde() {
   ])
     palmeira(x, z, Y, 1.05);
   for (let x = 741; x < 966; x += 6.4) {
-    const z = 14.9,
-      q = em(x, z);
+    const z = 14.9;
+    const q = em(x, z);
     q.quad([x, Y, z], [x + 6.2, Y, z], [x + 6.2, Y + 1.05, z], [x, Y + 1.05, z], '#8fb8c4', 0.9, 1.15);
     q.quad([x + 6.2, Y, z], [x, Y, z], [x, Y + 1.05, z], [x + 6.2, Y + 1.05, z], '#8fb8c4', 0.8, 1.05);
     q.bloco(x, Y + 0.55, z, 0.07, 1.12, 0.07, '#c9ccd1');
@@ -1794,28 +1794,29 @@ function pedraVerde() {
 // ---------------------------------------------------------------- luz da estrada, morros do fundo
 function estradaAcesa() {
   const E = R.ESTRADA;
-  let s = 0,
-    prox = 9;
+  let s = 0;
+  let prox = 9;
   for (let i = 1; i < E.length; i++) {
-    const [ax, az, h] = E[i - 1],
-      [bx, bz] = E[i],
-      l = hypot(bx - ax, bz - az);
+    const [ax, az, h] = E[i - 1];
+    const [bx, bz] = E[i];
+    const l = hypot(bx - ax, bz - az);
     if (ax < R.TUNEL.x1 + 1 || ax > PEDRA_VERDE.x0 - 4) continue;
     s += l;
     if (s < prox) continue;
     prox += 29;
-    const nx = -(bz - az) / l,
-      nz = (bx - ax) / l,
-      x = ax + nx * (R.PISTA + 1.3),
-      z = az + nz * (R.PISTA + 1.3),
-      noX = abs(nx) > abs(nz);
+    const nx = -(bz - az) / l;
+    const nz = (bx - ax) / l;
+    const x = ax + nx * (R.PISTA + 1.3);
+    const z = az + nz * (R.PISTA + 1.3);
+    const noX = abs(nx) > abs(nz);
     poste(x, z, Math.max(terra(x, z), h - 0.2), noX ? -Math.sign(nx) : 0, noX ? 0 : -Math.sign(nz), { trafo: false });
   }
 }
 function longe() {
-  const m = K.longe.em(0, 0),
-    V = ['#5f9150', '#6d9c5a', '#7ba86b', '#4f8246'],
-    morro = (x, z, a, h, c, s, det = 2) => m.bolota(x, -10, z, a, h, c, r.item(V), { semente: s, irreg: 0.15, det });
+  const m = K.longe.em(0, 0);
+  const V = ['#5f9150', '#6d9c5a', '#7ba86b', '#4f8246'];
+  const morro = (x, z, a, h, c, s, det = 2) =>
+    m.bolota(x, -10, z, a, h, c, r.item(V), { semente: s, irreg: 0.15, det });
   for (let k = 0; k < 11; k++)
     morro(
       640 + k * 64 + r.entre(-14, 14),

@@ -3,9 +3,9 @@
 import { CASA } from '../mundo/casa.js';
 import { W } from '../mundo/medida.js';
 
-const cima = (peca, cor, o) => ({ peca, cor, ...o }),
-  jeans = (cor) => ({ peca: 'jeans', cor }),
-  it = (peca, cor, o) => ({ peca, cor, ...o });
+const cima = (peca, cor, o) => ({ peca, cor, ...o });
+const jeans = (cor) => ({ peca: 'jeans', cor });
+const it = (peca, cor, o) => ({ peca, cor, ...o });
 /** O protagonista. O nome mora só aqui: a mãe chama pelo nome, os cria chamam pelo vulgo. */
 export const EU = { nome: 'Ícaro', vulgo: 'Asa' };
 export const PERSONAGENS = {

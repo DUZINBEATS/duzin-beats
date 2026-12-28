@@ -11,8 +11,8 @@ import { M, aqui, dura, firme, noMundo } from './medida.js';
 
 const { T } = planta;
 /** Chão na medida em que se está construindo: planta ou mundo. */
-const relevo = (x, z, t) => (M.modo ? planta.relevo(x, z, t) : mapa.relevo(x, z, t)),
-  tipoEm = (x, z) => (M.modo ? planta.tipoEm(x, z) : mapa.tipoEm(x, z));
+const relevo = (x, z, t) => (M.modo ? planta.relevo(x, z, t) : mapa.relevo(x, z, t));
+const tipoEm = (x, z) => (M.modo ? planta.tipoEm(x, z) : mapa.tipoEm(x, z));
 
 export const r = sorteador(1987);
 export const Y = 0.14; // altura da calçada e dos lotes
@@ -36,12 +36,12 @@ export const TINTAS = [
 /** Reboco sem pintura e cimento: o que mais tem em parede de morro depois do tijolo. */
 export const CRUS = ['#aaa499', '#b5ada0', '#9d978c', '#bcb4a4'];
 export const CHIQUES = ['#f4f1ea', '#e6dfd2', '#cfc8bb', '#f7efe0', '#d9d4ca', '#8b8f92'];
-export const TIJOLO = ['#c4774c', '#b86a42', '#cb8052'],
-  TELHA = ['#c1603a', '#b45434', '#cc6f45'],
-  CONCRETO = '#a8a196';
-export const VIDRO = '#3d5a6c',
-  VERDES = ['#4f9440', '#5ca148', '#3f8440', '#6aa83f'],
-  FERRO = '#3f4a55';
+export const TIJOLO = ['#c4774c', '#b86a42', '#cb8052'];
+export const TELHA = ['#c1603a', '#b45434', '#cc6f45'];
+export const CONCRETO = '#a8a196';
+export const VIDRO = '#3d5a6c';
+export const VERDES = ['#4f9440', '#5ca148', '#3f8440', '#6aa83f'];
+export const FERRO = '#3f4a55';
 
 material(TX.LISO, CHIQUES);
 material(
@@ -167,8 +167,8 @@ export function catenaria(a, b, q = 0.7, N = 6) {
   }
   let p = a; // o fio se curva por igual mesmo onde a rua esticou
   for (let k = 1; k <= N; k++) {
-    const t = k / N,
-      n = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - q * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
+    const t = k / N;
+    const n = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - q * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
     fio(p, n);
     p = n;
   }
@@ -188,17 +188,17 @@ const PANOS = ['#ffffff', '#e0524d', '#4aa3df', '#f4c542', '#7bc67b', '#f08cb0',
 /** Roupa pendurada entre dois pontos quaisquer. */
 export function roupas(m, a, b, { cheio = 0.8 } = {}) {
   m = m.det;
-  const L = Math.hypot(b[0] - a[0], b[2] - a[2]),
-    ux = (b[0] - a[0]) / L,
-    uz = (b[2] - a[2]) / L;
+  const L = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  const ux = (b[0] - a[0]) / L;
+  const uz = (b[2] - a[2]) / L;
   catenaria(a, b, 0.12, 3);
   for (let d = 0.35; d < L - 0.5; d += r.entre(0.55, 0.75)) {
     if (!r.chance(cheio)) continue;
-    const h = r.entre(0.4, 0.85),
-      w = r.entre(0.34, 0.5),
-      k = r.item(PANOS),
-      y = a[1] + (b[1] - a[1]) * (d / L) - 0.05,
-      p = (u, v, o) => [a[0] + ux * u - uz * o, y - v, a[2] + uz * u + ux * o];
+    const h = r.entre(0.4, 0.85);
+    const w = r.entre(0.34, 0.5);
+    const k = r.item(PANOS);
+    const y = a[1] + (b[1] - a[1]) * (d / L) - 0.05;
+    const p = (u, v, o) => [a[0] + ux * u - uz * o, y - v, a[2] + uz * u + ux * o];
     m.quad(p(d, h, 0), p(d + w, h, 0), p(d + w, 0, 0), p(d, 0, 0), k);
     m.quad(p(d + w, h, 0.012), p(d, h, 0.012), p(d, 0, 0.012), p(d + w, 0, 0.012), k, 0.8);
   }
@@ -209,12 +209,12 @@ export function varal(m, x0, x1, y, z) {
 }
 /** Mureta em volta da laje: anel único, barato. */
 export function mureta(m, x0, x1, z0, z1, y, h, hex, e = 0.12) {
-  const T = y + h,
-    a = x0 + e,
-    b = x1 - e,
-    c = z0 + e,
-    d = z1 - e,
-    q = (A, B, f = 1) => m.quad([A[0], y, A[1]], [B[0], y, B[1]], [B[0], T, B[1]], [A[0], T, A[1]], hex, f);
+  const T = y + h;
+  const a = x0 + e;
+  const b = x1 - e;
+  const c = z0 + e;
+  const d = z1 - e;
+  const q = (A, B, f = 1) => m.quad([A[0], y, A[1]], [B[0], y, B[1]], [B[0], T, B[1]], [A[0], T, A[1]], hex, f);
   q([x0, z1], [x1, z1]);
   q([x1, z0], [x0, z0]);
   q([x1, z1], [x1, z0]);
@@ -262,10 +262,10 @@ export function arCond(f, u, v) {
 
 // ---------------------------------------------------------------- verde
 export const arvore = dura(function arvore(x, z, y = relevo(x, z), s = 1, verde = r.item(VERDES), presa = false) {
-  const m = em(x, z),
-    h = r.entre(1.9, 2.6) * s,
-    D = m.det,
-    g = r() * 6.3;
+  const m = em(x, z);
+  const h = r.entre(1.9, 2.6) * s;
+  const D = m.det;
+  const g = r() * 6.3;
   m.cil(x, y - 0.2, z, 0.2 * s, 0.12 * s, h + 0.5, 6, '#7a573a');
   m.bolota(x, y + h + 0.95 * s, z, 1.75 * s, 1.25 * s, 1.75 * s, verde, { semente: x + z, irreg: 0.24 });
   m.bolota(
@@ -279,8 +279,8 @@ export const arvore = dura(function arvore(x, z, y = relevo(x, z), s = 1, verde 
     { semente: x - z, irreg: 0.24 },
   );
   for (let k = 0; k < 3; k++) {
-    const a = g + 1.7 + k * 1.6,
-      q = r.entre(0.6, 1.0) * s;
+    const a = g + 1.7 + k * 1.6;
+    const q = r.entre(0.6, 1.0) * s;
     D.bolota(
       x + Math.sin(a) * 1.15 * s,
       y + h + r.entre(0.35, 1.5) * s,
@@ -293,11 +293,11 @@ export const arvore = dura(function arvore(x, z, y = relevo(x, z), s = 1, verde 
     );
   }
   for (const a of [g + 0.4, g + 3.3]) {
-    const e = 0.045 * s,
-      tx = x + Math.sin(a) * 0.8 * s,
-      tz = z + Math.cos(a) * 0.8 * s,
-      y0 = y + h * 0.62,
-      y1 = y + h + 0.35 * s;
+    const e = 0.045 * s;
+    const tx = x + Math.sin(a) * 0.8 * s;
+    const tz = z + Math.cos(a) * 0.8 * s;
+    const y0 = y + h * 0.62;
+    const y1 = y + h + 0.35 * s;
     D.quad([x - e, y0, z], [x + e, y0, z], [tx + e, y1, tz], [tx - e, y1, tz], '#7a573a');
     D.quad([x + e, y0, z], [x - e, y0, z], [tx - e, y1, tz], [tx + e, y1, tz], '#7a573a', 0.7);
   }
@@ -305,9 +305,9 @@ export const arvore = dura(function arvore(x, z, y = relevo(x, z), s = 1, verde 
 });
 /** Árvore de fundo, barata: a mata tem centenas delas. */
 export const arvoreLonge = dura(function arvoreLonge(x, z, y, s) {
-  const m = em(x, z),
-    v = r.item(['#5f9150', '#6d9c5a', '#4f8246', '#6f9f7c']),
-    h = 2.4 * s;
+  const m = em(x, z);
+  const v = r.item(['#5f9150', '#6d9c5a', '#4f8246', '#6f9f7c']);
+  const h = 2.4 * s;
   m.cil(x, y - 0.4, z, 0.22 * s, 0.14 * s, h + 0.6, 5, '#6b4a30', { tampas: false });
   m.bolota(x, y + h + 1.1 * s, z, 2 * s, 1.7 * s, 2 * s, v, { semente: x + z, irreg: 0.28, det: 1 });
 });
@@ -315,23 +315,23 @@ export const arbusto = dura((x, z, y = relevo(x, z), s = 1, verde = r.item(VERDE
   em(x, z).det.bolota(x, y + 0.35 * s, z, 0.7 * s, 0.5 * s, 0.7 * s, verde, { semente: x * 3 + z, irreg: 0.25 });
 });
 export const coqueiro = dura(function coqueiro(x, z, y = relevo(x, z), s = 1) {
-  const m = em(x, z),
-    h = r.entre(5, 7) * s,
-    bx = r.entre(-0.9, 0.9),
-    bz = r.entre(-0.4, 0.9);
-  let px = x,
-    pz = z,
-    py = y - 0.2;
+  const m = em(x, z);
+  const h = r.entre(5, 7) * s;
+  const bx = r.entre(-0.9, 0.9);
+  const bz = r.entre(-0.4, 0.9);
+  let px = x;
+  let pz = z;
+  let py = y - 0.2;
   for (let k = 1; k <= 4; k++) {
-    const t = k / 4,
-      nx = x + bx * t * t,
-      nz = z + bz * t * t,
-      ny = y + h * t,
-      a = 0.17 - 0.02 * k,
-      b = 0.17 - 0.02 * (k - 1);
+    const t = k / 4;
+    const nx = x + bx * t * t;
+    const nz = z + bz * t * t;
+    const ny = y + h * t;
+    const a = 0.17 - 0.02 * k;
+    const b = 0.17 - 0.02 * (k - 1);
     for (let l = 0; l < 5; l++) {
-      const g = (l / 5) * 6.283,
-        q = ((l + 1) / 5) * 6.283;
+      const g = (l / 5) * 6.283;
+      const q = ((l + 1) / 5) * 6.283;
       m.quad(
         [px + Math.sin(g) * b, py, pz + Math.cos(g) * b],
         [px + Math.sin(q) * b, py, pz + Math.cos(q) * b],
@@ -353,12 +353,12 @@ export const coqueiro = dura(function coqueiro(x, z, y = relevo(x, z), s = 1) {
 });
 function copaDePalma(m, px, py, pz, n, L, V) {
   for (let k = 0; k < n; k++) {
-    const g = (k / n) * 6.283 + r.entre(-0.2, 0.2),
-      s1 = Math.sin(g),
-      c1 = Math.cos(g),
-      v = r.item(V),
-      q = L / 2.7,
-      cai = r.entre(-1, -0.5);
+    const g = (k / n) * 6.283 + r.entre(-0.2, 0.2);
+    const s1 = Math.sin(g);
+    const c1 = Math.cos(g);
+    const v = r.item(V);
+    const q = L / 2.7;
+    const cai = r.entre(-1, -0.5);
     const p = (d, w, h) => [px + s1 * d * q + c1 * w, py + h * q, pz + c1 * d * q - s1 * w];
     // folha em V: duas metades inclinadas, para pegar luz diferente de cada lado
     for (const e of [-1, 1]) {
@@ -374,8 +374,8 @@ function copaDePalma(m, px, py, pz, n, L, V) {
 }
 /** Palmeira imperial: tronco reto de coluna. Cara de bairro rico. */
 export const palmeira = dura(function palmeira(x, z, y = relevo(x, z), s = 1) {
-  const m = em(x, z),
-    h = r.entre(7.5, 9) * s;
+  const m = em(x, z);
+  const h = r.entre(7.5, 9) * s;
   m.cil(x, y - 0.2, z, 0.26 * s, 0.2 * s, h * 0.45, 8, '#b9b0a2', { tampas: false });
   m.cil(x, y - 0.2 + h * 0.45, z, 0.2 * s, 0.16 * s, h * 0.55, 8, '#b9b0a2', { tampas: false });
   m.cil(x, y + h - 0.25, z, 0.17 * s, 0.12 * s, 1.1 * s, 8, '#69a83f');
@@ -391,20 +391,20 @@ export function cercaViva(x0, x1, z0, z1, h = 1.1, y = Y) {
 // ---------------------------------------------------------------- muros, grades, móveis de rua
 /** Muro reto ao longo de um eixo, com capa em cima. */
 export function muro(x0, x1, z0, z1, h, hex, { y = Y, capa = '#d9d2c4', caixa = true } = {}) {
-  const m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    e = 0.05;
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const e = 0.05;
   m.caixa(x0, y - 0.3, z0, x1, y + h, z1, hex, { ao: 0.75 });
   if (capa) m.caixa(x0 - e, y + h, z0 - e, x1 + e, y + h + 0.08, z1 + e, capa);
   if (caixa) poeCaixa(x0, x1, z0, z1, y + h);
 }
 /** Grade de ferro ao longo de um eixo. */
 export function grade(x0, x1, z0, z1, h, hex = FERRO, { y = Y, passo = 0.32, base = 0, caixa = true } = {}) {
-  const m = em((x0 + x1) / 2, (z0 + z1) / 2),
-    X = x1 - x0 > z1 - z0,
-    L = X ? x1 - x0 : z1 - z0,
-    cx = (x0 + x1) / 2,
-    cz = (z0 + z1) / 2,
-    e = 0.03;
+  const m = em((x0 + x1) / 2, (z0 + z1) / 2);
+  const X = x1 - x0 > z1 - z0;
+  const L = X ? x1 - x0 : z1 - z0;
+  const cx = (x0 + x1) / 2;
+  const cz = (z0 + z1) / 2;
+  const e = 0.03;
   const barra = (v, a) =>
     X ? m.caixa(x0, y + v, cz - e, x1, y + v + a, cz + e, hex) : m.caixa(cx - e, y + v, z0, cx + e, y + v + a, z1, hex);
   if (base) {
@@ -415,13 +415,13 @@ export function grade(x0, x1, z0, z1, h, hex = FERRO, { y = Y, passo = 0.32, bas
   barra(base + 0.12, 0.05);
   barra(h - 0.12, 0.06);
   for (let d = 0; d <= L + 0.01; d += passo) {
-    const x = X ? x0 + d : cx,
-      z = X ? cz : z0 + d;
+    const x = X ? x0 + d : cx;
+    const z = X ? cz : z0 + d;
     m.det.caixa(x - 0.014, y + base, z - 0.014, x + 0.014, y + h, z + 0.014, hex);
   }
   for (let d = 0; d <= L + 0.01; d += L / Math.max(1, Math.round(L / 3))) {
-    const x = X ? x0 + d : cx,
-      z = X ? cz : z0 + d;
+    const x = X ? x0 + d : cx;
+    const z = X ? cz : z0 + d;
     m.caixa(x - 0.05, y, z - 0.05, x + 0.05, y + h + 0.08, z + 0.05, hex);
   }
   if (caixa)
@@ -429,12 +429,12 @@ export function grade(x0, x1, z0, z1, h, hex = FERRO, { y = Y, passo = 0.32, bas
 }
 /** Banco de praça. eixo = para onde ele corre. */
 export const banco = dura(function banco(x, z, y = relevo(x, z), eixo = 'x', hex = '#c98d52') {
-  const m = em(x, z),
-    X = eixo === 'x',
-    b = (a, c, l, y0, y1, h) =>
-      X
-        ? m.caixa(x - a, y + y0, z - c, x + l, y + y1, z + c, h, { fundo: true })
-        : m.caixa(x - c, y + y0, z - a, x + c, y + y1, z + l, h, { fundo: true });
+  const m = em(x, z);
+  const X = eixo === 'x';
+  const b = (a, c, l, y0, y1, h) =>
+    X
+      ? m.caixa(x - a, y + y0, z - c, x + l, y + y1, z + c, h, { fundo: true })
+      : m.caixa(x - c, y + y0, z - a, x + c, y + y1, z + l, h, { fundo: true });
   b(1, 0.24, 1, 0.42, 0.5, hex);
   for (const s of [-0.8, 0.66])
     X
@@ -463,8 +463,8 @@ export const sacos = dura((x, z, y = relevo(x, z), n = 4) => {
     );
 });
 export const mesa = dura(function mesa(x, z, y, hex, sombra) {
-  const m = em(x, z),
-    k = escurece(hex, 0.85);
+  const m = em(x, z);
+  const k = escurece(hex, 0.85);
   m.bloco(x, y + 0.72, z, 0.75, 0.05, 0.75, hex);
   m.bloco(x, y + 0.36, z, 0.08, 0.72, 0.08, k);
   poeCaixa(x - 0.38, x + 0.38, z - 0.38, z + 0.38, y + 0.8);
@@ -476,14 +476,14 @@ export const mesa = dura(function mesa(x, z, y, hex, sombra) {
   if (sombra) guardaSol(x, z, y, sombra, 0.3);
 });
 export const guardaSol = dura(function guardaSol(x, z, y, c, sobe = 0) {
-  const m = em(x, z),
-    h = sobe;
+  const m = em(x, z);
+  const h = sobe;
   m.bloco(x, y + 1.05 + h / 2, z, 0.05, 2.1 + h, 0.05, '#f7f3ea');
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * 6.283,
-      b = ((i + 1) / 8) * 6.283,
-      p = (g) => [x + Math.sin(g) * 1.35, y + 1.85 + h, z + Math.cos(g) * 1.35],
-      k = i % 2 ? c : '#fbf6ea';
+    const a = (i / 8) * 6.283;
+    const b = ((i + 1) / 8) * 6.283;
+    const p = (g) => [x + Math.sin(g) * 1.35, y + 1.85 + h, z + Math.cos(g) * 1.35];
+    const k = i % 2 ? c : '#fbf6ea';
     m.tri([x, y + 2.35 + h, z], p(a), p(b), k);
     m.tri([x, y + 2.33 + h, z], p(b), p(a), k, 0.6);
   }
@@ -497,20 +497,20 @@ export function bandeirinhas(a, b) {
   }
   const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.55));
   let ant = null;
-  const m = em((a[0] + b[0]) / 2, (a[2] + b[2]) / 2).det,
-    dx = (b[0] - a[0]) / n,
-    dz = (b[2] - a[2]) / n;
+  const m = em((a[0] + b[0]) / 2, (a[2] + b[2]) / 2).det;
+  const dx = (b[0] - a[0]) / n;
+  const dz = (b[2] - a[2]) / n;
   for (let k = 0; k <= n; k++) {
-    const t = k / n,
-      p = [a[0] + dx * k, a[1] + (b[1] - a[1]) * t - 2.16 * t * (1 - t), a[2] + dz * k];
+    const t = k / n;
+    const p = [a[0] + dx * k, a[1] + (b[1] - a[1]) * t - 2.16 * t * (1 - t), a[2] + dz * k];
     if (ant) {
       fio(ant, p);
-      const e = 0.32,
-        q = [
-          [p[0] - dx * 0.8, p[1] - 0.02, p[2] - dz * 0.8],
-          [p[0] - dx * 0.4, p[1] - 0.02 - e, p[2] - dz * 0.4],
-          [p[0], p[1] - 0.02, p[2]],
-        ];
+      const e = 0.32;
+      const q = [
+        [p[0] - dx * 0.8, p[1] - 0.02, p[2] - dz * 0.8],
+        [p[0] - dx * 0.4, p[1] - 0.02 - e, p[2] - dz * 0.4],
+        [p[0], p[1] - 0.02, p[2]],
+      ];
       m.tri(q[0], q[1], q[2], BANDEIRA[k % 6]);
       m.tri(q[2], q[1], q[0], BANDEIRA[k % 6], 0.85);
     }
@@ -519,15 +519,15 @@ export function bandeirinhas(a, b) {
 }
 /** Poste comum da rua. (ex,ez) = para que lado sai o braço da lâmpada. Na rua larga o braço chega mais longe que na do morro. */
 export const poste = dura(function poste(x, z, y, ex, ez, { trafo = r.chance(0.3), acesa = true } = {}) {
-  const m = em(x, z),
-    D = m.det;
+  const m = em(x, z);
+  const D = m.det;
   m.cil(x, y - 0.3, z, 0.15, 0.1, 8.3, 6, '#a9a499');
   m.bloco(x, y + 7.4, z, ez ? 0.12 : 1.9, 0.12, ez ? 1.9 : 0.12, '#7a6a55');
   if (trafo) m.cil(x + 0.3, y + 5.7, z, 0.25, 0.25, 0.7, 8, '#8f959b');
   for (const o of [-0.8, 0, 0.8]) D.bloco(x + (ez ? 0 : o), y + 7.55, z + (ez ? o : 0), 0.08, 0.18, 0.08, '#e9e6df');
-  const L = y < 1 ? 2.7 : 1.7,
-    bx = x + ex * L,
-    bz = z + ez * L;
+  const L = y < 1 ? 2.7 : 1.7;
+  const bx = x + ex * L;
+  const bz = z + ez * L;
   m.bloco(x + (ex * L) / 2, y + 6.72, z + (ez * L) / 2, ex ? L : 0.07, 0.07, ez ? L : 0.07, '#8b8b90');
   m.bloco(bx, y + 6.64, bz, 0.36, 0.13, 0.36, '#8b8b90');
   m.bloco(bx, y + 6.55, bz, 0.28, 0.06, 0.28, '#fff3c4');
@@ -546,11 +546,11 @@ export const lampiao = dura((x, z, y = relevo(x, z), cor = '#ffe0b0', h = 3.6) =
 
 /** Veículo parado na rua. Quem desenha é a Frota; dá para furtar, então a caixa pode sumir. */
 export const vaga = dura(function vaga(x, z, yaw, modelo, cor) {
-  const h = Math.abs(Math.sin(yaw)) > 0.5,
-    moto = modelo === 'moto',
-    w = moto ? 0.35 : 0.9,
-    c = moto ? 0.95 : 2.1,
-    y = relevo(x, z);
+  const h = Math.abs(Math.sin(yaw)) > 0.5;
+  const moto = modelo === 'moto';
+  const w = moto ? 0.35 : 0.9;
+  const c = moto ? 0.95 : 2.1;
+  const y = relevo(x, z);
   const [X, Z] = aqui(x, z);
   K.vagas.push({
     x: X,

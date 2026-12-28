@@ -10,9 +10,9 @@ import { cabeca, come, laco } from './corpo.js';
 import { guardaRoupa } from '../ui/provador.js';
 import { EU } from '../atores/personagens.js';
 
-const C = CASA.cama,
-  PES = daCasa(-25.2, 36.87).z,
-  COLCHAO = 0.56; // topo da colcha
+const C = CASA.cama;
+const PES = daCasa(-25.2, 36.87).z;
+const COLCHAO = 0.56; // topo da colcha
 /** Deitado de costas: os pés no fim da cama, a cabeça no travesseiro. */
 const DEITADO = (j) => ({
   x: C.x - 0.03,
@@ -31,9 +31,9 @@ export class Lar {
 
   /** Cena de acordar. A primeira é a abertura do jogo. */
   acorda(primeira = false) {
-    const j = this.jogo,
-      p = j.jogador,
-      cam = j.camera;
+    const j = this.jogo;
+    const p = j.jogador;
+    const cam = j.camera;
     j.trava(true);
     j.semTela = true;
     p.veste({ pe: null });
@@ -43,18 +43,18 @@ export class Lar {
     if (cam.modo === 'primeira') cam.alterna(1);
     cam.planta([C.x + 1.75, j.alt(C.x, C.z) + 1.62, C.z - 1.25], [C.x - 0.05, j.alt(C.x, C.z) + 0.62, C.z + 0.55], 42);
     const levanta = () => {
-      const y0 = j.alt(C.pe.x, C.pe.z),
-        Q = 0.95,
-        d0 = DEITADO(j);
+      const y0 = j.alt(C.pe.x, C.pe.z);
+      const Q = 0.95;
+      const d0 = DEITADO(j);
       p.acao = null;
       p.x = C.x;
       p.z = C.z;
       cam.planta([C.x + 2.6, y0 + 1.5, C.z - 1.9], [C.x + 0.35, y0 + 0.72, C.z + 0.02], 46);
       // o quadril faz o caminho: do meio do colchão para a beira, depois para cima. A raiz é achada a partir dele
-      const A = { x: d0.x, y: d0.y, z: PES + Q },
-        B = { x: C.x + 0.4, y: y0 + COLCHAO + 0.1, z: C.z + 0.02 },
-        pe = { x: C.pe.x - 0.28, y: y0 + Q, z: C.pe.z },
-        desce = 0.29;
+      const A = { x: d0.x, y: d0.y, z: PES + Q };
+      const B = { x: C.x + 0.4, y: y0 + COLCHAO + 0.1, z: C.z + 0.02 };
+      const pe = { x: C.pe.x - 0.28, y: y0 + Q, z: C.pe.z };
+      const desce = 0.29;
       p.faz(
         5.2,
         (k, t) =>
@@ -69,14 +69,14 @@ export class Lar {
                 ),
         {
           raiz: (k) => {
-            const w = k / 0.4,
-              s = suave(w / 0.5),
-              g = suave((w - 0.36) / 0.4),
-              e = suave((w - 0.12) / 0.8),
-              q = suave((k - 0.74) / 0.26),
-              yaw = C.yaw - (g * Math.PI) / 2,
-              i = (-Math.PI / 2) * (1 - s),
-              Qk = Q - desce * (k < 0.4 ? suave((w - 0.64) / 0.36) : 1 - q);
+            const w = k / 0.4;
+            const s = suave(w / 0.5);
+            const g = suave((w - 0.36) / 0.4);
+            const e = suave((w - 0.12) / 0.8);
+            const q = suave((k - 0.74) / 0.26);
+            const yaw = C.yaw - (g * Math.PI) / 2;
+            const i = (-Math.PI / 2) * (1 - s);
+            const Qk = Q - desce * (k < 0.4 ? suave((w - 0.64) / 0.36) : 1 - q);
             const h =
               k < 0.74
                 ? {
@@ -122,18 +122,18 @@ export class Lar {
     }, 2900);
   }
   _primeira() {
-    const j = this.jogo,
-      m = j.missoes.lista.find((x) => x.id === 'pao-da-mae');
+    const j = this.jogo;
+    const m = j.missoes.lista.find((x) => x.id === 'pao-da-mae');
     j.hud.letreiro(EU.nome, '22 anos. Tem uma bicicleta, uma mãe brava e a vila inteira pela frente.', 5);
     j.hud.balao(j.pessoa('mae'), `${EU.nome.toUpperCase()}! Levanta, menino!`, 2.05, 4);
     setTimeout(() => j.missoes.inicia(m), 60);
   }
 
   dorme() {
-    const j = this.jogo,
-      h = estado.tempo.hora,
-      ate = h > 19.5 || h < 5 ? (7 - h + 24) % 24 : 3,
-      p = j.jogador;
+    const j = this.jogo;
+    const h = estado.tempo.hora;
+    const ate = h > 19.5 || h < 5 ? (7 - h + 24) % 24 : 3;
+    const p = j.jogador;
     p.poe(C.x, C.z, C.yaw);
     p.faz(1e9, (k, t) => dormindo(t), { fica: true, raiz: () => DEITADO(j) });
     j.corpo.pula(ate, ate > 4 ? 'Dormiu.' : 'Tirou um cochilo.', {
@@ -160,9 +160,9 @@ export class Lar {
     });
   }
   geladeira() {
-    const j = this.jogo,
-      d = estado.tempo.dia,
-      M = estado.moradia;
+    const j = this.jogo;
+    const d = estado.tempo.dia;
+    const M = estado.moradia;
     if (M.geladeira?.dia !== d) M.geladeira = { dia: d, n: 0 };
     const L = estado.lacos.mae;
     if (L < 30) return j.hud.aviso('A geladeira está com um bilhete: “compra a sua”.', 3);
@@ -190,8 +190,8 @@ export class Lar {
 
   ofertas(tenta, j) {
     if (!this.naMae || j.veiculo) return;
-    const d = (p) => dist2d(j.x, j.z, p.x, p.z),
-      J = this.jogo;
+    const d = (p) => dist2d(j.x, j.z, p.x, p.z);
+    const J = this.jogo;
     if (d(CASA.banheiro) > 14) return;
     if (J.missoes.atual?.m.id === 'pao-da-mae' && J.missoes.atual.i === 0) {
       tenta(d(CASA.banheiro), 1.3, { rotulo: 'USAR O BANHEIRO', faz: () => this.banheiro() });

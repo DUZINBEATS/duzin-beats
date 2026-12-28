@@ -47,10 +47,10 @@ export const QUADRAS = P.QUADRAS.map(levaCaixa);
 export const quadra = (id) => QUADRAS.find((q) => q.id === id);
 
 export const CONDOMINIO = (() => {
-  const c = P.CONDOMINIO,
-    k = levaCaixa(c),
-    meiaX = (x, m, z) => (paraX(x + m, z) - paraX(x - m, z)) / 2,
-    r = levaCaixa({ x0: c.rua.x0, x1: c.rua.x1, z0: c.rua.z - c.rua.meia, z1: c.rua.z + c.rua.meia });
+  const c = P.CONDOMINIO;
+  const k = levaCaixa(c);
+  const meiaX = (x, m, z) => (paraX(x + m, z) - paraX(x - m, z)) / 2;
+  const r = levaCaixa({ x0: c.rua.x0, x1: c.rua.x1, z0: c.rua.z - c.rua.meia, z1: c.rua.z + c.rua.meia });
   return {
     ...k,
     portao: { ...leva(c.portao), meia: meiaX(c.portao.x, c.portao.meia, c.portao.z) },
@@ -69,10 +69,10 @@ export const noCondominio = (x, z) => x > CONDOMINIO.x0 && x < CONDOMINIO.x1 && 
 /** Do meio do cruzamento: até o meio-fio, a faixa de pedestre, a linha onde se para e o bico do canteiro. */
 export const ESQUINA = (meia) => ({ faixa: [meia + 0.7, meia + 3.7], linha: meia + 4.4, bico: meia + 5.6 });
 /** Onde o carro anda, do meio da pista para o meio-fio. meio = centro de cada faixa; divide = risca entre as duas; vaga = onde começa o estacionamento. */
-const F_RUA = { meio: [2.9], divide: 0, vaga: 5.1 },
-  F_SABIA = { meio: [3.15, 6.65], divide: 4.9, vaga: 8.45 },
-  F_PRAIA = { meio: [3.4, 6.95], divide: 5.15, vaga: 8.75 },
-  F_MORRO = { meio: [2.3], divide: 0, vaga: 9 };
+const F_RUA = { meio: [2.9], divide: 0, vaga: 5.1 };
+const F_SABIA = { meio: [3.15, 6.65], divide: 4.9, vaga: 8.45 };
+const F_PRAIA = { meio: [3.4, 6.95], divide: 5.15, vaga: 8.75 };
+const F_MORRO = { meio: [2.3], divide: 0, vaga: 9 };
 export const FAIXAS = (meia) => (meia >= 11.5 ? F_PRAIA : meia >= 11 ? F_SABIA : meia >= 7 ? F_RUA : F_MORRO);
 /** Canteiro do meio das avenidas, um por quarteirão. */
 export const CANTEIROS = ZS.filter((s) => s.canteiro).flatMap((s) =>
@@ -99,8 +99,8 @@ function noCanteiro(x, z) {
 export const BECOS = P.BECOS.map(levaCaixa);
 /** A lagoa, como elipse. */
 export const LAGOA = (() => {
-  const l = P.LAGOA,
-    a = levaCaixa({ x0: l.x - l.rx, x1: l.x + l.rx, z0: l.z - l.rz, z1: l.z + l.rz });
+  const l = P.LAGOA;
+  const a = levaCaixa({ x0: l.x - l.rx, x1: l.x + l.rx, z0: l.z - l.rz, z1: l.z + l.rz });
   return { x: (a.x0 + a.x1) / 2, z: (a.z0 + a.z1) / 2, rx: (a.x1 - a.x0) / 2, rz: (a.z1 - a.z0) / 2 };
 })();
 export const PIER = levaCaixa(P.PIER);
@@ -130,33 +130,33 @@ export function relevo(x, z, t = tipoEm(x, z)) {
   return P.relevo(daX(x, b), b, t);
 }
 
-const DO_MORRO = (z) => z < -58,
-  meiaDa = (l) =>
-    l.eixo === 'x'
-      ? DO_MORRO(l.z)
-        ? MEIA.nivel
-        : l.z === -50
-          ? MEIA.sabia
-          : l.z === 90
-            ? MEIA.praia
-            : MEIA.rua
-      : MEIA.rua;
+const DO_MORRO = (z) => z < -58;
+const meiaDa = (l) =>
+  l.eixo === 'x'
+    ? DO_MORRO(l.z)
+      ? MEIA.nivel
+      : l.z === -50
+        ? MEIA.sabia
+        : l.z === 90
+          ? MEIA.praia
+          : MEIA.rua
+    : MEIA.rua;
 export const LOMBADAS = P.LOMBADAS.map((l) => ({ ...leva(l), meia: meiaDa(l) }));
-export const BURACOS = P.BURACOS.map(leva),
-  RAMPAS = P.RAMPAS.map(leva);
-export const LOMB_L = 3,
-  LOMB_H = 0.13;
+export const BURACOS = P.BURACOS.map(leva);
+export const RAMPAS = P.RAMPAS.map(leva);
+export const LOMB_L = 3;
+export const LOMB_H = 0.13;
 
 // Quase todo chão é liso: cada quadrado de 8 m guarda só a lombada, o buraco e a rampa que encostam nele.
-const DL = 8,
-  DW = Math.ceil((MUNDO.x1 - MUNDO.x0) / DL),
-  DH = Math.ceil((MUNDO.z1 - MUNDO.z0) / DL),
-  detalhes = new Array(DW * DH).fill(null);
+const DL = 8;
+const DW = Math.ceil((MUNDO.x1 - MUNDO.x0) / DL);
+const DH = Math.ceil((MUNDO.z1 - MUNDO.z0) / DL);
+const detalhes = new Array(DW * DH).fill(null);
 const poeDetalhe = (tipo, o, r) => {
-  const i0 = Math.floor((o.x - r - MUNDO.x0) / DL),
-    i1 = Math.floor((o.x + r - MUNDO.x0) / DL),
-    j0 = Math.floor((o.z - r - MUNDO.z0) / DL),
-    j1 = Math.floor((o.z + r - MUNDO.z0) / DL);
+  const i0 = Math.floor((o.x - r - MUNDO.x0) / DL);
+  const i1 = Math.floor((o.x + r - MUNDO.x0) / DL);
+  const j0 = Math.floor((o.z - r - MUNDO.z0) / DL);
+  const j1 = Math.floor((o.z + r - MUNDO.z0) / DL);
   for (let i = Math.max(0, i0); i <= Math.min(DW - 1, i1); i++)
     for (let j = Math.max(0, j0); j <= Math.min(DH - 1, j1); j++) (detalhes[j * DW + i] ??= []).push({ tipo, o });
 };
@@ -168,32 +168,32 @@ for (const r of RAMPAS) poeDetalhe(2, r, Math.hypot(r.comp, r.larg / 2));
 export function altura(x, z, roda = false) {
   if (x > VILA_X1) return alturaNaRepresa(x, z);
   if (x > PIER.x0 && x < PIER.x1 && z > PIER.z0 + 1.5 && z < PIER.z1) return PIER.y;
-  const b = daZ(z),
-    a = daX(x, b),
-    t = noCanteiro(x, z) ? T.GRAMA : P.tipoEm(a, b),
-    rua = t === T.ASFALTO || t === T.VIELA || t === T.PARALELO;
+  const b = daZ(z);
+  const a = daX(x, b);
+  const t = noCanteiro(x, z) ? T.GRAMA : P.tipoEm(a, b);
+  const rua = t === T.ASFALTO || t === T.VIELA || t === T.PARALELO;
   let h = P.relevo(a, b, t);
   if (roda && (t === T.ESCADA || t === T.DEGRAU)) h += 0.045 * Math.sin((b / 0.9) * Math.PI * 2);
-  const i = Math.floor((x - MUNDO.x0) / DL),
-    j = Math.floor((z - MUNDO.z0) / DL),
-    L = i < 0 || j < 0 || i >= DW || j >= DH ? null : detalhes[j * DW + i];
+  const i = Math.floor((x - MUNDO.x0) / DL);
+  const j = Math.floor((z - MUNDO.z0) / DL);
+  const L = i < 0 || j < 0 || i >= DW || j >= DH ? null : detalhes[j * DW + i];
   if (L === null) return h;
   for (let k = 0; k < L.length; k++) {
-    const o = L[k].o,
-      tipo = L[k].tipo,
-      dx = x - o.x,
-      dz = z - o.z;
+    const o = L[k].o;
+    const tipo = L[k].tipo;
+    const dx = x - o.x;
+    const dz = z - o.z;
     if (tipo === 2) {
-      const s = Math.sin(o.yaw),
-        c = Math.cos(o.yaw),
-        f = dx * s + dz * c,
-        l = dx * c - dz * s;
+      const s = Math.sin(o.yaw);
+      const c = Math.cos(o.yaw);
+      const f = dx * s + dz * c;
+      const l = dx * c - dz * s;
       if (f > 0 && f < o.comp && Math.abs(l) < o.larg / 2) h += (f / o.comp) * o.alt;
     } else if (!rua) continue;
     else if (tipo === 0) {
-      const emX = o.eixo === 'x',
-        d = emX ? dx : dz,
-        u = emX ? dz : dx;
+      const emX = o.eixo === 'x';
+      const d = emX ? dx : dz;
+      const u = emX ? dz : dx;
       if (Math.abs(d) < LOMB_L / 2 && Math.abs(u) < o.meia) h += LOMB_H * Math.cos((d / LOMB_L) * Math.PI) ** 2;
     } else {
       const q = (dx * dx + dz * dz) / (o.r * o.r);
@@ -236,8 +236,8 @@ export const ZONAS = [...DA_VILA, ...ZONAS_REPRESA];
 /** Nome do bairro em que o ponto está. */
 export const zonaEm = (x, z) => {
   if (x > VILA_X1) return ZONAS_REPRESA.find(([, f]) => f(x, z))[0];
-  const b = daZ(z),
-    a = daX(x, b);
+  const b = daZ(z);
+  const a = daX(x, b);
   return DA_VILA.find(([, f]) => f(a, b))[0];
 };
 /** Nome de rua, para o mapa e para o GPS falarem língua de gente. */
@@ -249,8 +249,8 @@ export const RUAS = P.RUAS.map((r) =>
 /** Rua onde o ponto está, ou nada se estiver longe de todas. */
 export const ruaEm = (x, z) => {
   if (x > VILA_X1) return ruaNaRepresa(x, z);
-  let n = null,
-    d = 8;
+  let n = null;
+  let d = 8;
   if (z > ZS[2].c + ZS[2].m || z < ZS[0].c - ZS[0].m - CALCADA) return null;
   for (const r of RUAS) {
     const q = (r.x !== undefined ? Math.abs(x - r.x) : Math.abs(z - r.z)) - r.m;
@@ -266,13 +266,13 @@ export const ENTREGAS = P.ENTREGAS.map(leva);
 
 // ---------------------------------------------------------------- grafo das ruas para o GPS e a viatura. peso > 1 = o GPS evita (feira, enchente).
 // cada nó sabe a meia largura das duas ruas que se cruzam nele: mx = da que corre norte-sul, mz = da que corre leste-oeste
-const nos = [],
-  arestas = [];
+const nos = [];
+const arestas = [];
 const no = (x, z, mx = MEIA.rua, mz = MEIA.rua, o = {}) => nos.push({ x, z, mx, mz, morro: false, ...o }) - 1;
 const liga = (a, b, peso = 1) => arestas.push([a, b, peso]);
 const grade = ZS.map((s) => XS.map((x) => no(x, s.c, MEIA.rua, s.m)));
-const centro = P.XS.indexOf(0),
-  leste = P.XS.indexOf(285);
+const centro = P.XS.indexOf(0);
+const leste = P.XS.indexOf(285);
 grade.forEach((l, j) =>
   l.forEach((n, i) => {
     if (i) liga(l[i - 1], n, j === 0 && i === centro ? 1.6 : 1);
@@ -281,26 +281,26 @@ grade.forEach((l, j) =>
 );
 {
   // rua de dentro do condomínio
-  const c = CONDOMINIO,
-    z = c.rua.z,
-    meio = no(XS[leste], z),
-    o = no(c.rua.x0 + 4, z),
-    l = no(c.rua.x1 - 4, z);
+  const c = CONDOMINIO;
+  const z = c.rua.z;
+  const meio = no(XS[leste], z);
+  const o = no(c.rua.x0 + 4, z);
+  const l = no(c.rua.x1 - 4, z);
   liga(grade[1][leste], meio);
   liga(meio, o);
   liga(meio, l);
 }
 {
-  const N = MEIA.nivel,
-    L = MEIA.ladeira,
-    linha = (z, xs) => {
-      const l = xs.map((x) => no(paraX(x, z), paraZ(z), L, N, { morro: true }));
-      l.forEach((n, i) => i && liga(l[i - 1], n));
-      return Object.fromEntries(xs.map((x, i) => [x, l[i]]));
-    };
-  const m = linha(-95, [-140, -60, 0, 60, 140]),
-    c = linha(-135, [-140, -60, 0, 60, 140]),
-    topo = no(0, paraZ(-174), L, N, { morro: true });
+  const N = MEIA.nivel;
+  const L = MEIA.ladeira;
+  const linha = (z, xs) => {
+    const l = xs.map((x) => no(paraX(x, z), paraZ(z), L, N, { morro: true }));
+    l.forEach((n, i) => i && liga(l[i - 1], n));
+    return Object.fromEntries(xs.map((x, i) => [x, l[i]]));
+  };
+  const m = linha(-95, [-140, -60, 0, 60, 140]);
+  const c = linha(-135, [-140, -60, 0, 60, 140]);
+  const topo = no(0, paraZ(-174), L, N, { morro: true });
   liga(grade[0][centro], m[0]);
   liga(m[-60], c[-60]);
   liga(m[60], c[60]);

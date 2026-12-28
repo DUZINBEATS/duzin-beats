@@ -14,9 +14,9 @@ const PELES = [
   '#d3b098',
 ];
 // quanto cada tom combina com o formato de cada rosto (só para o rosto não brigar com a pele)
-const ESCUROS = [0, 1, 2, 3],
-  MEIO = [2, 3, 4, 5, 6],
-  CLAROS = [5, 6, 7, 8, 9];
+const ESCUROS = [0, 1, 2, 3];
+const MEIO = [2, 3, 4, 5, 6];
+const CLAROS = [5, 6, 7, 8, 9];
 const TONS = {
   zeca: CLAROS,
   neco: ESCUROS,
@@ -38,8 +38,8 @@ const TONS = {
   irma: MEIO,
   safira: MEIO,
 };
-const x = (peca, cor, o) => ({ peca, cor, ...o }),
-  L = (r, ...l) => l[(r() * l.length) | 0];
+const x = (peca, cor, o) => ({ peca, cor, ...o });
+const L = (r, ...l) => l[(r() * l.length) | 0];
 const MARCA = (r) =>
   L(
     r,
@@ -55,10 +55,10 @@ const LISA = (r) =>
     L(r, '#d9d5cb', '#2a2c31', '#4b5a52', '#5c3436', '#33475f', '#7f7a6d', '#8a6a3a', '#3b3f46'),
     r() < 0.35 ? { pano: L(r, 'vila', 'frase', 'ondas'), cor2: '#d8d2c2', cor3: '#c9982f', met: -1 } : {},
   );
-const JEANS = (r) => x('jeans', L(r, '#3a4d64', '#2c3542', '#51667d', '#25282e', '#6a7a8a')),
-  TEN = (r) =>
-    x('tenis', L(r, '#cfcbc1', '#2a2b2f', '#7a2a28', '#38506e', '#8a867c'), { cor2: '#b9b5aa', cor3: '#55565a' }),
-  CHI = (r) => x('chinelo', L(r, '#2b4a78', '#1f2226', '#7a2f3a', '#3c6a4a'), { cor2: '#d8d3c6' });
+const JEANS = (r) => x('jeans', L(r, '#3a4d64', '#2c3542', '#51667d', '#25282e', '#6a7a8a'));
+const TEN = (r) =>
+  x('tenis', L(r, '#cfcbc1', '#2a2b2f', '#7a2a28', '#38506e', '#8a867c'), { cor2: '#b9b5aa', cor3: '#55565a' });
+const CHI = (r) => x('chinelo', L(r, '#2b4a78', '#1f2226', '#7a2f3a', '#3c6a4a'), { cor2: '#d8d3c6' });
 
 export const TIPOS = {
   cria: {
@@ -388,12 +388,12 @@ export const FARDAS = {
 const FEM = new Set(['mae', 'cida', 'lurdes', 'luana', 'moca1', 'moca2', 'irma', 'safira']);
 /** Sorteia uma pessoa do tipo. `farda` troca a roupa por uniforme. */
 export function sorteia(tipo, semente, farda) {
-  const r = sorteador(semente * 7919 + 13),
-    T = TIPOS[tipo] ?? TIPOS.trabalhador,
-    rosto = L(r, ...T.rostos),
-    f = FEM.has(rosto),
-    v = T.faz(r, f),
-    tons = TONS[rosto] ?? MEIO;
+  const r = sorteador(semente * 7919 + 13);
+  const T = TIPOS[tipo] ?? TIPOS.trabalhador;
+  const rosto = L(r, ...T.rostos);
+  const f = FEM.has(rosto);
+  const v = T.faz(r, f);
+  const tons = TONS[rosto] ?? MEIO;
   Object.assign(v, {
     rosto,
     pele: PELES[tons[(r() * tons.length) | 0]],

@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { sorteador } from '../nucleo/util.js';
 
 const { PI, sin, cos, abs } = Math;
-export const A = '#80ff00',
-  B = '#8000ff',
-  N0 = '#800000',
-  C = (v, g = 0, b = 0) => `rgb(${v},${g},${b})`; // cor 2, cor 3, tecido
+export const A = '#80ff00';
+export const B = '#8000ff';
+export const N0 = '#800000';
+export const C = (v, g = 0, b = 0) => `rgb(${v},${g},${b})`; // cor 2, cor 3, tecido
 const COND = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
 
 /** Ferramentas de desenho em metros. y é a altura no corpo (1,35 = peito). */
@@ -145,11 +145,11 @@ function uso(g, N, forca = 6, s = 3) {
   const r = sorteador(s);
   g.setTransform(1, 0, 0, 1, 0, 0);
   for (let i = 0; i < 70; i++) {
-    const x = r() * N,
-      y = r() * N,
-      q = (0.05 + r() * 0.14) * N,
-      v = r() > 0.5 ? 255 : 0,
-      f = g.createRadialGradient(x, y, 0, x, y, q);
+    const x = r() * N;
+    const y = r() * N;
+    const q = (0.05 + r() * 0.14) * N;
+    const v = r() > 0.5 ? 255 : 0;
+    const f = g.createRadialGradient(x, y, 0, x, y, q);
     f.addColorStop(0, `rgba(${v},0,0,${forca / 255})`);
     f.addColorStop(1, `rgba(${v},0,0,0)`);
     g.fillStyle = f;
@@ -359,13 +359,13 @@ export const PANOS = {
   },
   floral(d) {
     const flores = (x0, x1, y0, y1, k, s) => {
-      const r = sorteador(s),
-        g = d.g;
+      const r = sorteador(s);
+      const g = d.g;
       for (let i = 0; i < k; i++) {
-        const x = x0 + r() * (x1 - x0),
-          y = y0 + r() * (y1 - y0),
-          q = 0.014 + r() * 0.016,
-          a = r() * 6;
+        const x = x0 + r() * (x1 - x0);
+        const y = y0 + r() * (y1 - y0);
+        const q = 0.014 + r() * 0.016;
+        const a = r() * 6;
         if (r() < 0.45) {
           g.save();
           g.translate(x, y);
@@ -576,9 +576,9 @@ export const PANOS = {
 /** Tatuagens: funções extras chegam de tatuagens.js. */
 export const registra = (o) => Object.assign(PANOS, o);
 
-const N1 = 320,
-  N2 = 1024,
-  VAGAS2 = 3;
+const N1 = 320;
+const N2 = 1024;
+const VAGAS2 = 3;
 /** Folha comum: todas as estampas já pintadas atrás da capa (320² chega de 2 m em diante). Folha grande: o que a câmera vê de perto. */
 export class Panos {
   constructor() {
@@ -624,8 +624,8 @@ export class Panos {
       this.usoH[tem] = this.q;
       return 100 + tem;
     }
-    const faz = PANOS[nome],
-      reserva = this.camada.get(nome) ?? -1;
+    const faz = PANOS[nome];
+    const reserva = this.camada.get(nome) ?? -1;
     if (!faz || this.pintados > 2) return reserva;
     let i = 0;
     for (let j = 1; j < VAGAS2; j++) if (this.usoH[j] < this.usoH[i]) i = j;
@@ -643,8 +643,8 @@ export class Panos {
   _pinta(faz, t, N, i, nome) {
     const c = (this._c ??= document.createElement('canvas'));
     if (c.width !== N) c.width = c.height = N;
-    const g = c.getContext('2d', { willReadFrequently: true }),
-      d = lapis(g, N);
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const d = lapis(g, N);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, N, N);
     d.fundo(nome.startsWith('tat') ? '#ffffff' : N0);
@@ -653,10 +653,10 @@ export class Panos {
     g.restore();
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (!nome.startsWith('tat')) uso(g, N, 7, nome.length);
-    const p = g.getImageData(0, 0, N, N).data,
-      L = N * 4,
-      o = i * N * L,
-      D = t.image.data;
+    const p = g.getImageData(0, 0, N, N).data;
+    const L = N * 4;
+    const o = i * N * L;
+    const D = t.image.data;
     for (let y = 0; y < N; y++) D.set(p.subarray((N - 1 - y) * L, (N - y) * L), o + y * L);
   }
   /** Joga fora um desenho que mudou (tatuagem nova). */

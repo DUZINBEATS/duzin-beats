@@ -40,10 +40,10 @@ export class Placas {
   _arruma() {
     const l = [...this.vistas.values()].sort((a, b) => b.h - a.h || b.w - a.w);
     for (let k = 1; ; k *= 0.92) {
-      let x = 0,
-        y = 0,
-        linha = 0,
-        cabe = true;
+      let x = 0;
+      let y = 0;
+      let linha = 0;
+      let cabe = true;
       for (const v of l) {
         v.W = Math.round(v.w * k);
         v.H = Math.max(6, Math.round(v.h * k));
@@ -79,9 +79,9 @@ export class Placas {
       g.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12);
     }
     if (pt.texto) {
-      const mao = pt.estilo === 'mao',
-        linhas = pt.texto.split('\n'),
-        alt = (pt.sub ? h * 0.56 : h * 0.72) / linhas.length;
+      const mao = pt.estilo === 'mao';
+      const linhas = pt.texto.split('\n');
+      const alt = (pt.sub ? h * 0.56 : h * 0.72) / linhas.length;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       linhas.forEach((t, i) => {
@@ -122,12 +122,12 @@ export class Placas {
   /** Cantos: baixo-esq, baixo-dir, cima-dir, cima-esq (de quem lê). */
   poe(pt, ...q) {
     const [a, b, c, d] = q.map(([x, y, z]) => {
-        const [X, Z] = aqui(x, z);
-        return [X, y, Z];
-      }),
-      larg = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
-      alt = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]),
-      i = this.p.length / 3;
+      const [X, Z] = aqui(x, z);
+      return [X, y, Z];
+    });
+    const larg = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const alt = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
+    const i = this.p.length / 3;
     const n = new THREE.Vector3()
       .subVectors(new THREE.Vector3(...b), new THREE.Vector3(...a))
       .cross(new THREE.Vector3().subVectors(new THREE.Vector3(...d), new THREE.Vector3(...a)))
@@ -156,10 +156,10 @@ export class Placas {
   }
   _solta(pt, x, y, z, w, h, yaw, dupla) {
     const lado = (g) => {
-      const rx = Math.cos(g),
-        rz = -Math.sin(g),
-        fx = Math.sin(g) * 0.03,
-        fz = Math.cos(g) * 0.03;
+      const rx = Math.cos(g);
+      const rz = -Math.sin(g);
+      const fx = Math.sin(g) * 0.03;
+      const fz = Math.cos(g) * 0.03;
       this.poe(
         pt,
         [x - (rx * w) / 2 + fx, y, z - (rz * w) / 2 + fz],
@@ -172,18 +172,18 @@ export class Placas {
     if (dupla) lado(yaw + Math.PI);
   }
   entrega(cena) {
-    const A = this._arruma(),
-      tela = document.createElement('canvas');
+    const A = this._arruma();
+    const tela = document.createElement('canvas');
     tela.width = L;
     tela.height = A;
     const ctx = tela.getContext('2d');
     for (const v of this.vistas.values()) this._pinta(ctx, v);
     const uv = [];
     for (const v of this.q) {
-      const u0 = v.x / L,
-        u1 = (v.x + v.W) / L,
-        v0 = 1 - (v.y + v.H) / A,
-        v1 = 1 - v.y / A;
+      const u0 = v.x / L;
+      const u1 = (v.x + v.W) / L;
+      const v0 = 1 - (v.y + v.H) / A;
+      const v1 = 1 - v.y / A;
       uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
     }
     const g = new THREE.BufferGeometry();

@@ -24,8 +24,8 @@ export class Soltos {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const L = { caixote: [], cone: [], laranja: [] };
     for (let k = 0; k < 12; k++) {
-      const s = k % 2 ? 1 : -1,
-        z = -36.5 + k * 3.4;
+      const s = k % 2 ? 1 : -1;
+      const z = -36.5 + k * 3.4;
       L.caixote.push([s * r.entre(2.1, 2.5), z, r.entre(0, 6)]);
       if (k % 3 === 0)
         for (let j = 0; j < 4; j++) L.laranja.push([s * r.entre(1.2, 2.4), z + 1 + r.entre(-0.6, 0.6), 0]);
@@ -72,14 +72,14 @@ export class Soltos {
       let mudou = false;
       itens.forEach((i, k) => {
         for (const c of corpos) {
-          const v = Math.abs(c.v ?? c.vel ?? 0),
-            dx = i.x - c.x,
-            dz = i.z - c.z,
-            d = Math.hypot(dx, dz),
-            a = c.tipo === 'carro' ? 1.3 : 0.7;
+          const v = Math.abs(c.v ?? c.vel ?? 0);
+          const dx = i.x - c.x;
+          const dz = i.z - c.z;
+          const d = Math.hypot(dx, dz);
+          const a = c.tipo === 'carro' ? 1.3 : 0.7;
           if (d < a && v > 1 && i.y - c.y < 1) {
-            const s = Math.sin(c.yaw),
-              q = Math.cos(c.yaw);
+            const s = Math.sin(c.yaw);
+            const q = Math.cos(c.yaw);
             i.vx = s * v * 0.75 + (dx / (d || 1)) * 2;
             i.vz = q * v * 0.75 + (dz / (d || 1)) * 2;
             i.vy = 1.6 + v * 0.22;

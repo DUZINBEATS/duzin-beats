@@ -13,37 +13,37 @@ const { sin, cos } = Math;
 
 /** Abre a folha com o estúdio atrás. op: { titulo, centro(), alto, largo, yaw, fov, longe, sobe, gira(dx, dy, E), aoFechar, pe, fechar }. Devolve { corpo, pe, E, fecha }. */
 export function estudio(jogo, op) {
-  const j = jogo.jogador,
-    pe = cria('div.caixa'),
-    f = jogo.folha(op.titulo, null, {
-      classe: 'lado',
-      fechar: op.fechar ?? 'Sair',
-      pe,
-      aoFechar: () => {
-        op.aoFechar?.();
-        solta();
-      },
-    }),
-    raiz = f.raiz;
+  const j = jogo.jogador;
+  const pe = cria('div.caixa');
+  const f = jogo.folha(op.titulo, null, {
+    classe: 'lado',
+    fechar: op.fechar ?? 'Sair',
+    pe,
+    aoFechar: () => {
+      op.aoFechar?.();
+      solta();
+    },
+  });
+  const raiz = f.raiz;
   raiz.classList.add('estudio');
   rolou = {};
   jogo.semTela = true;
   const E = jogo.camera.estudio({ ...op, folha: raiz.firstElementChild });
   let dedo = null;
   const desce = (e) => {
-      if (e.target !== raiz) return;
-      dedo = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      raiz.setPointerCapture?.(e.pointerId);
-    },
-    anda = (e) => {
-      if (!dedo || e.pointerId !== dedo.id) return;
-      op.gira?.(e.clientX - dedo.x, e.clientY - dedo.y, E);
-      dedo.x = e.clientX;
-      dedo.y = e.clientY;
-    },
-    sobe = () => {
-      dedo = null;
-    };
+    if (e.target !== raiz) return;
+    dedo = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    raiz.setPointerCapture?.(e.pointerId);
+  };
+  const anda = (e) => {
+    if (!dedo || e.pointerId !== dedo.id) return;
+    op.gira?.(e.clientX - dedo.x, e.clientY - dedo.y, E);
+    dedo.x = e.clientX;
+    dedo.y = e.clientY;
+  };
+  const sobe = () => {
+    dedo = null;
+  };
   raiz.addEventListener('pointerdown', desce);
   raiz.addEventListener('pointermove', anda);
   raiz.addEventListener('pointerup', sobe);
@@ -65,8 +65,8 @@ export function estudio(jogo, op) {
 
 /** Quem atende fala dentro da folha: a voz é a mesma da rua, e o texto fica até a próxima. */
 export function atendente(id) {
-  const t = cria('p', ''),
-    e = cria('div.atende', [cria('b', PERSONAGENS[id]?.curto ?? PERSONAGENS[id]?.nome ?? ''), t]);
+  const t = cria('p', '');
+  const e = cria('div.atende', [cria('b', PERSONAGENS[id]?.curto ?? PERSONAGENS[id]?.nome ?? ''), t]);
   let ultima = '';
   e.fala = (...l) => {
     const op = l.flat().filter((x) => x && x !== ultima);
@@ -135,15 +135,15 @@ const meu = (id) => !ROUPAS[id].preco || estado.armario.includes(id);
 
 /** Provador de verdade: veste tudo que quiser, gira, confere, e só paga no fim. loja: moda | grife | camelo. */
 export function provador(jogo, { loja, quem, titulo, falas, volta }) {
-  const j = jogo.jogador,
-    prova = {},
-    y0 = j.yaw,
-    A = atendente(quem),
-    ids = Object.keys(ROUPAS).filter((id) => ROUPAS[id].loja === loja),
-    partes = Object.keys(PARTES).filter((p) => ids.some((id) => ROUPAS[id].parte === p));
-  let parte = partes[0],
-    antes = estilo(),
-    comprou = false;
+  const j = jogo.jogador;
+  const prova = {};
+  const y0 = j.yaw;
+  const A = atendente(quem);
+  const ids = Object.keys(ROUPAS).filter((id) => ROUPAS[id].loja === loja);
+  const partes = Object.keys(PARTES).filter((p) => ids.some((id) => ROUPAS[id].parte === p));
+  let parte = partes[0];
+  let antes = estilo();
+  let comprou = false;
   const S = estudio(jogo, {
     titulo,
     centro: () => [j.x, j.y + 0.93, j.z],
@@ -163,16 +163,16 @@ export function provador(jogo, { loja, quem, titulo, falas, volta }) {
     },
   });
   const confere = () => {
-    const nome = sorteia(['palma', 'relogio', 'cintura', 'olha', 'pescoco']),
-      T = { palma: 3.4, relogio: 3.2, cintura: 4.2, olha: 4.8, pescoco: 3.4 }[nome];
+    const nome = sorteia(['palma', 'relogio', 'cintura', 'olha', 'pescoco']);
+    const T = { palma: 3.4, relogio: 3.2, cintura: 4.2, olha: 4.8, pescoco: 3.4 }[nome];
     j.faz(T, (k, t) => {
       andando(0, 0, t);
       return gesto(nome, k * T);
     });
   };
   const troca = (id) => {
-    const p = ROUPAS[id].parte,
-      tinha = prova[p] === id || (prova[p] === undefined && estado.visual[p] === id);
+    const p = ROUPAS[id].parte;
+    const tinha = prova[p] === id || (prova[p] === undefined && estado.visual[p] === id);
     if (tinha) {
       if (prova[p] !== undefined) delete prova[p];
       else if (SOLTAS.includes(p)) prova[p] = null;
@@ -185,11 +185,11 @@ export function provador(jogo, { loja, quem, titulo, falas, volta }) {
     monta();
   };
   const monta = () => {
-    const leva = Object.values(prova).filter((id) => id && !meu(id)),
-      total = leva.reduce((s, id) => s + ROUPAS[id].preco, 0),
-      falta = total - estado.dinheiro,
-      mudou = Object.entries(prova).some(([p, id]) => estado.visual[p] !== id),
-      agora = estilo(prova);
+    const leva = Object.values(prova).filter((id) => id && !meu(id));
+    const total = leva.reduce((s, id) => s + ROUPAS[id].preco, 0);
+    const falta = total - estado.dinheiro;
+    const mudou = Object.entries(prova).some(([p, id]) => estado.visual[p] !== id);
+    const agora = estilo(prova);
     S.corpo.replaceChildren(
       A,
       fichas(
@@ -260,17 +260,17 @@ export function provador(jogo, { loja, quem, titulo, falas, volta }) {
 
 /** Barbearia: ele senta, a câmera fica no lugar do espelho e o corte muda na hora. b = { x, y, z, yaw } da cadeira. */
 export function barbearia(jogo, { quem, titulo, falas, cadeira, volta }) {
-  const j = jogo.jogador,
-    prova = {},
-    A = atendente(quem),
-    V = estado.visual,
-    barbeiro = jogo.pessoa(quem),
-    casa = barbeiro && { x: barbeiro.x, z: barbeiro.z, yaw: barbeiro.yaw, yaw0: barbeiro.yaw0 };
-  let aba = 'corte',
-    pagou = false;
-  const s = sin(cadeira.yaw),
-    c = cos(cadeira.yaw),
-    veste = () => j.veste({ ...prova, cabeca: null, olhos: null });
+  const j = jogo.jogador;
+  const prova = {};
+  const A = atendente(quem);
+  const V = estado.visual;
+  const barbeiro = jogo.pessoa(quem);
+  const casa = barbeiro && { x: barbeiro.x, z: barbeiro.z, yaw: barbeiro.yaw, yaw0: barbeiro.yaw0 };
+  let aba = 'corte';
+  let pagou = false;
+  const s = sin(cadeira.yaw);
+  const c = cos(cadeira.yaw);
+  const veste = () => j.veste({ ...prova, cabeca: null, olhos: null });
   j.poe(cadeira.x, cadeira.z, cadeira.yaw, cadeira.y);
   j.faz(
     1e9,
@@ -320,16 +320,16 @@ export function barbearia(jogo, { quem, titulo, falas, cadeira, volta }) {
     if (barbeiro) Object.assign(barbeiro, casa, { pose: null });
     jogo.camera.corta(volta.yaw);
   };
-  const atual = () => ({ corte: prova.corte ?? V.corte, tinta: prova.tinta ?? V.tinta }),
-    preco = () =>
-      (prova.corte && prova.corte !== V.corte ? CORTES[prova.corte].preco : 0) +
-      (prova.tinta && prova.tinta !== V.tinta ? TINTAS_CABELO[prova.tinta].preco : 0);
+  const atual = () => ({ corte: prova.corte ?? V.corte, tinta: prova.tinta ?? V.tinta });
+  const preco = () =>
+    (prova.corte && prova.corte !== V.corte ? CORTES[prova.corte].preco : 0) +
+    (prova.tinta && prova.tinta !== V.tinta ? TINTAS_CABELO[prova.tinta].preco : 0);
   const monta = () => {
-    const T = aba === 'corte' ? CORTES : TINTAS_CABELO,
-      q = atual(),
-      total = preco(),
-      falta = total - estado.dinheiro,
-      mudou = q.corte !== V.corte || q.tinta !== V.tinta;
+    const T = aba === 'corte' ? CORTES : TINTAS_CABELO;
+    const q = atual();
+    const total = preco();
+    const falta = total - estado.dinheiro;
+    const mudou = q.corte !== V.corte || q.tinta !== V.tinta;
     S.corpo.replaceChildren(
       A,
       fichas(
@@ -366,12 +366,12 @@ export function barbearia(jogo, { quem, titulo, falas, cadeira, volta }) {
     if (falta > 0) A.fala(falas.falta);
   };
   const corta = () => {
-    const total = preco(),
-      q = atual(),
-      tempo = 0.4 + (q.corte === 'trancas' && V.corte !== 'trancas' ? 2.6 : 0) + (q.tinta !== V.tinta ? 0.8 : 0),
-      nome = [q.corte !== V.corte && CORTES[q.corte].nome, q.tinta !== V.tinta && TINTAS_CABELO[q.tinta].nome]
-        .filter(Boolean)
-        .join(' + ');
+    const total = preco();
+    const q = atual();
+    const tempo = 0.4 + (q.corte === 'trancas' && V.corte !== 'trancas' ? 2.6 : 0) + (q.tinta !== V.tinta ? 0.8 : 0);
+    const nome = [q.corte !== V.corte && CORTES[q.corte].nome, q.tinta !== V.tinta && TINTAS_CABELO[q.tinta].nome]
+      .filter(Boolean)
+      .join(' + ');
     pagou = true;
     if (total) movimenta(-total, `Barbearia: ${nome}`, 'compra');
     som.gasta();
@@ -395,9 +395,9 @@ export function barbearia(jogo, { quem, titulo, falas, cadeira, volta }) {
 }
 /** Barbeiro trabalhando: uma mão segura o pente, a outra abre e fecha a tesoura. */
 function cortando(t) {
-  const p = andando(0, 0, t),
-    a = sin(t * 9) * 0.05,
-    b = sin(t * 0.7) * 0.12;
+  const p = andando(0, 0, t);
+  const a = sin(t * 9) * 0.05;
+  const b = sin(t * 0.7) * 0.12;
   p.omE = -1.44 + b * 0.6;
   p.omD = -1.54 - b * 0.6;
   p.cotE = -0.76;
@@ -415,25 +415,25 @@ function cortando(t) {
 
 /** Guarda-roupa de casa: troca o que já é seu. */
 export function guardaRoupa(jogo) {
-  const j = jogo.jogador,
-    y0 = (j.yaw = 0),
-    S = estudio(jogo, {
-      titulo: 'Guarda-roupa',
-      centro: () => [j.x, j.y + 0.93, j.z],
-      alto: 1.95,
-      largo: 1.0,
-      yaw: y0,
-      sobe: 0.12,
-      fov: 52,
-      longe: 2.45,
-      fechar: 'Pronto',
-      gira: (dx) => {
-        j.yaw += dx * 0.011;
-      },
-      aoFechar: () => {
-        j.yaw = y0;
-      },
-    });
+  const j = jogo.jogador;
+  const y0 = (j.yaw = 0);
+  const S = estudio(jogo, {
+    titulo: 'Guarda-roupa',
+    centro: () => [j.x, j.y + 0.93, j.z],
+    alto: 1.95,
+    largo: 1.0,
+    yaw: y0,
+    sobe: 0.12,
+    fov: 52,
+    longe: 2.45,
+    fechar: 'Pronto',
+    gira: (dx) => {
+      j.yaw += dx * 0.011;
+    },
+    aoFechar: () => {
+      j.yaw = y0;
+    },
+  });
   const monta = () => {
     S.corpo.replaceChildren(
       ...Object.entries(PARTES)

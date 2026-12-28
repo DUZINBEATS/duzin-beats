@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { pacote, pixels, tem } from '../nucleo/acervo.js';
 import { fazMecha, fazPelo, TELHA } from './pelo.js';
 
-export const H = { PELE: 13, FIO: 14, CASCA: 15, MECHA: 16 },
-  BARBA = { fino: 1, cavanhaque: 2, cheia: 3 };
+export const H = { PELE: 13, FIO: 14, CASCA: 15, MECHA: 16 };
+export const BARBA = { fino: 1, cavanhaque: 2, cheia: 3 };
 const uni = (value) => ({ value });
 export const HEROI = { hCor: uni(null), hRel: uni(null), hCorte: uni(null), hPelo: uni(null), hMecha: uni(null) };
 
@@ -21,12 +21,12 @@ function textura(d, w, h, prof) {
 }
 /** Quatro canais lado a lado numa imagem de 2N × 2N → RGBA de N × N. */
 function quatro(im, N, d, o = 0) {
-  const p = im.data,
-    W = N * 2;
+  const p = im.data;
+  const W = N * 2;
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
-      const a = (y * W + x) * 4,
-        i = o + (y * N + x) * 4;
+      const a = (y * W + x) * 4;
+      const i = o + (y * N + x) * 4;
       d[i] = p[a];
       d[i + 1] = p[a + N * 4];
       d[i + 2] = p[a + N * W * 4];
@@ -36,18 +36,18 @@ function quatro(im, N, d, o = 0) {
 
 export async function carregaHeroi() {
   if (!tem('caique')) return null;
-  const { meta, v } = pacote('caique'),
-    N = 512,
-    C = N * N * 4,
-    folhas = meta.cortes.length / 2 + 2;
+  const { meta, v } = pacote('caique');
+  const N = 512;
+  const C = N * N * 4;
+  const folhas = meta.cortes.length / 2 + 2;
   const [cor, rel, ...c] = await Promise.all([
     pixels('caique-cor'),
     pixels('caique-rel'),
     ...Array.from({ length: folhas }, (_, i) => pixels('caique-c' + i)),
   ]);
-  const a = new Uint8Array(1024 * 1024 * 4),
-    p = cor.data,
-    meio = 1024 * 1024 * 4;
+  const a = new Uint8Array(1024 * 1024 * 4);
+  const p = cor.data;
+  const meio = 1024 * 1024 * 4;
   for (let i = 0; i < meio; i += 4) {
     a[i] = p[i];
     a[i + 1] = p[i + 1];
