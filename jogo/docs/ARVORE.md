@@ -5,8 +5,8 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Lojas que vendem, modo teste, volante. E o jogo mais leve: abre com 38% menos trabalho,
-│                          usa 103 MB a menos de memória e volta sozinho quando o celular apaga a tela
+JÁ NO SEU CELULAR ........ Lojas que vendem, modo teste, volante. E o jogo mais leve: usa menos da
+│                          metade da memória e volta sozinho quando o celular apaga a tela
 │
 ORGANIZADO ............... Código em pastas por assunto, sem o que não servia, com documentação, 22 roteiros que jogam
 │                          sozinhos e 50 provas rápidas. Progresso com cópia de reserva

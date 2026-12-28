@@ -246,9 +246,9 @@ export function marina() {
     [556.1, -14.5, 0, 'lancha', '#f4f1ea'],
     [564.9, -13.8, 0, 'lancha', '#22304f'],
     [570.1, -14, 0, 'lancha', '#c0392b'],
-    [545, -7.2, PI, 'jet', '#f08a24'],
-    [547.4, -7.2, PI, 'jet', '#2f9a8f'],
-    [549.8, -7.2, PI, 'jet', '#c2457e'],
+    [558.9, -7.2, PI, 'jet', '#f08a24'], // mais para perto da areia é raso demais para ligar
+    [560.7, -7.2, PI, 'jet', '#2f9a8f'],
+    [562.5, -7.2, PI, 'jet', '#c2457e'],
   ])
     P.barcos.push({ x, z, yaw, modelo: k, cor: c });
 }

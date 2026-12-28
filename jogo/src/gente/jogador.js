@@ -589,11 +589,12 @@ export class Jogador {
     eventos.emite('embarcou', { veiculo: v });
   }
   /** Desce do lado livre. Devolve falso se ainda estiver rápido. */
-  desmonta() {
+  /** onde: lugar já escolhido para descer do barco. */
+  desmonta(onde) {
     const v = this.veiculo;
     if (!v || v.rapidez > 3.5) return false;
     if (v.barco) {
-      desembarca(this, v);
+      desembarca(this, v, onde);
       eventos.emite('desmontou', { veiculo: v });
       return true;
     }
@@ -724,7 +725,8 @@ export class Jogador {
 
   /** Matriz do quadril de quem está pilotando. */
   _naMoto(v, onde = v.M.piloto) {
-    return rel.multiplyMatrices(v.raiz, T.makeTranslation(onde.x ?? 0, onde.y, onde.z));
+    rel.multiplyMatrices(v.raiz, T.makeTranslation(onde.x ?? 0, onde.y, onde.z));
+    return onde.yaw ? rel.multiply(T.makeRotationY(onde.yaw)) : rel;
   }
 
   /** Primeira pessoa no carro: as duas mãos no volante, dez para as duas, rodando junto com ele até onde o braço alcança. */
@@ -866,7 +868,9 @@ export class Jogador {
       elenco.dono(this, v.x, v.z, eu ? 1 : (cam.dJogador ?? 5));
       const b = v.barco && !(v.jet && !this.banco) ? assento(v, this) : null;
       const p = b
-        ? noBanco(b, { dir: v.dir, roll: v.roll, t: this.t })
+        ? b.pose
+          ? b.pose(this.t) // de pé no convés, por exemplo
+          : noBanco(b, { dir: v.dir, roll: v.roll, t: this.t })
         : montado(v.M, {
             esterco: v.esterco,
             grau: v.grau - v.rl,

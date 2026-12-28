@@ -14,7 +14,9 @@ const { PI, sin, cos, atan2, floor } = Math;
 const FORTUNA = 100000000;
 const LESTE = PI / 2;
 const MOTOS = ['ligeira125', 'ligeira', 'quebrada'];
+const BARCOS = ['jet', 'lancha'];
 const CARROS = ['tatu', 'drible', 'chalana', 'curio', 'guara', 'tie', 'beijaflor'];
+const LAGO = { x: 596, z: -44, yaw: 1.7 };
 const HORAS = [
   ['Manhã', 8],
   ['Tarde', 15],
@@ -37,6 +39,11 @@ const LUGARES = [
   { nome: 'Shopping', id: 'shopping' },
   { nome: 'Posto Maré', id: 'posto' },
   { nome: 'Píer', id: 'pier', yaw: 0 },
+  { nome: 'Represa: marina', id: 'marina' },
+  { nome: 'Represa: Boia Bar', id: 'boiabar', yaw: PI },
+  { nome: 'Represa: poço', id: 'poco', yaw: PI, ape: true }, // só se chega de barco
+  { nome: 'Represa: mirante', id: 'mirantetucano' },
+  { nome: 'Represa: Pedra Verde', id: 'pedraverde', yaw: LESTE },
 ];
 
 /** O começo de uma vida de teste: tarde de sol, dinheiro no bolso e a garagem encostada na porta de casa. */
@@ -136,6 +143,32 @@ export class Teste {
     this.jogo.tiraVeiculo(v);
   }
 
+  /** Barco só existe na água: ele já aparece em cima dele, no meio da represa. */
+  barco(id) {
+    const J = this.jogo;
+    const j = J.jogador;
+    if (cortina.fechada || j.caidoPor > 0 || J.dialogo.aberto) return;
+    J.celular.fecha();
+    J.trava(true);
+    cortina(
+      MODELOS[id].nome,
+      () => {
+        const v = j.veiculo;
+        if (v) v.leva(v.x, v.z, v.yaw);
+        j.poe(LAGO.x, LAGO.z, LAGO.yaw);
+        const velho = J.veiculo('barco-de-teste');
+        if (velho) J.tiraVeiculo(velho);
+        const novo = J.poeVeiculo({ id: 'barco-de-teste', modelo: id, ...LAGO, dono: 'emprestado' });
+        novo.volta = { ...LOCAIS.marina, yaw: 0 };
+        j.monta(novo);
+        J.camera.corta(novo.yaw);
+        J.tRota = 0;
+      },
+      () => J.trava(false),
+      0.5,
+    );
+  }
+
   /** Vai direto para um lugar { nome, x, z } ou { id } do mapa, com condução e tudo. */
   vai(p) {
     const J = this.jogo;
@@ -152,8 +185,9 @@ export class Teste {
         const g = J._meioFio(l, false, v);
         const q = this._pe(l);
         if (v) v.leva(v.x, v.z, v.yaw);
+        const leva = v && !v.barco && !l.ape;
         j.poe(q.x, q.z, l.yaw ?? (g ? atan2(l.x - g.x, l.z - g.z) : 0));
-        if (v && !v.barco) {
+        if (leva) {
           if (l.rua) v.leva(l.rua.x, l.rua.z, l.rua.yaw);
           if (l.rua || J.traz(v)) {
             j.monta(v);
@@ -230,12 +264,12 @@ registra({
     const carro = (id) => {
       const M = MODELOS[id];
       return linha({
-        ico: `<path d="${DESENHO[M.tipo === 'carro' ? 'carro' : 'moto']}"/>`,
+        ico: `<path d="${DESENHO[M.tipo]}"/>`,
         cor: M.cor,
         titulo: M.nome,
         sub: `até ${kmh(M)} km/h`,
         lado: id === aqui ? 'é esse' : 'pegar',
-        faz: () => T.pega(id),
+        faz: () => (M.tipo === 'barco' ? T.barco(id) : T.pega(id)),
       });
     };
     return {
@@ -243,6 +277,7 @@ registra({
         nota('Aqui é tudo de graça e nada mexe na sua história. Toque num veículo para ele chegar na hora.'),
         secao('Motos', MOTOS.map(carro)),
         secao('Carros', CARROS.map(carro)),
+        secao('Barcos, já na represa', BARCOS.map(carro)),
         secao(
           'Ir para',
           fichas(...LUGARES.map((p) => [p.nome, () => T.vai(p)])),

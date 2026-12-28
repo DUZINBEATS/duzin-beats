@@ -131,42 +131,8 @@ export class Lojas {
   }
   /** Oi, uma frase de quem atende e o que dá para fazer ali. */
   papo(quem, opcoes) {
-    const J = this.jogo;
     const F = VENDEDORES[quem];
-    let depois = null;
-    J.conversa(
-      quem,
-      [
-        { quem, texto: sorteia(F.oi()) },
-        {
-          titulo: J.hud.nome(quem),
-          texto: 'O que vai ser?',
-          opcoes: [
-            ...opcoes.map(([texto, faz], i) => ({
-              valor: i,
-              texto,
-              faz: () => {
-                depois = faz;
-              },
-            })),
-            {
-              valor: 9,
-              texto: 'Só passei para dar um oi',
-              faz: () => {
-                J.pessoa(quem) && (this._oi = quem);
-              },
-            },
-          ],
-        },
-      ],
-      () => {
-        if (depois) depois();
-        else if (this._oi) {
-          J.hud.radio(quem, sorteia(F.sai));
-          this._oi = null;
-        }
-      },
-    );
+    this.jogo.atende(quem, { oi: F.oi(), opcoes, sai: F.sai });
   }
   entra(b) {
     const J = this.jogo;

@@ -409,6 +409,7 @@ export class Pedestres {
 
       if (p.tipo === 'anda') this._anda(p, dt, jogador, d);
       else if (p.tipo === 'bola') this._pelada(p, dt);
+      else if (p.vai) this._caminha(p, dt);
       else if (p.tipo === 'fixo') {
         const perto = d < 6;
         p.yaw = amorteceAng(p.yaw, perto && !p.preso ? atan2(jx - p.x, jz - p.z) : p.yaw0, 5, dt);
@@ -481,6 +482,19 @@ export class Pedestres {
     p.fase += passada(min(p.vel, a + 0.15)) * dt;
   }
 
+  /** Quem tem lugar certo muda de lugar andando. p.vai = { x, z, yaw, ritmo, ao } */
+  _caminha(p, dt) {
+    const v = p.vai;
+    const dx = v.x - p.x;
+    const dz = v.z - p.z;
+    const l = hypot(dx, dz);
+    if (l < 0.14) {
+      p.vai = null;
+      p.vel = 0;
+      p.yaw0 = v.yaw ?? p.yaw;
+      v.ao?.();
+    } else this._passo(p, dx / l, dz / l, min(v.ritmo ?? 1.35, l * 2.4 + 0.25), dt, 9);
+  }
   _anda(p, dt, jogador, d) {
     if (p.jeito && p.jeito !== 'anda') {
       p.vel = 0;
@@ -775,7 +789,7 @@ export class Pedestres {
       const vivo = p.dc < 28;
       p.tA = tt;
       if (p.pose) pose = p.pose(tt);
-      else if (p.id) {
+      else if (p.id && !p.vai) {
         const chave = p.id === falandoId ? 1 : p.perto ? 2 : 3;
         pose = chave === 1 ? falando(tt) : chave === 2 ? ouvindo(tt) : andando(0, 0, tt);
         if (vivo && chave > 1) this._aToa(p, tt, dt, chave === 2 ? 'perto' : 'solto');

@@ -135,7 +135,7 @@ jogo.camera.alterna(1);
 // viagem com condução e a pé, hora e dinheiro
 v.v = 0;
 const fora = [];
-for (const p of ['mirante', 'carros', 'pier']) {
+for (const p of ['mirante', 'carros', 'pier', 'marina', 'boiabar', 'mirantetucano', 'pedraverde']) {
   T.vai({ id: p });
   await chega();
   const L = mundo.LOCAIS[p];
@@ -155,6 +155,11 @@ confere(
   'viaja a pé',
   !J.veiculo && Math.hypot(J.x - mundo.LOCAIS.padaria.x, J.z - mundo.LOCAIS.padaria.z) < 6 && J.livre,
 );
+T.barco('lancha');
+await chega();
+confere('a lancha já nasce na água', J.veiculo?.modelo === 'lancha' && mundo.agua(J.x, J.z) > 1);
+T.vai({ id: 'padaria' });
+await chega();
 T.hora(21);
 robo.roda(0.2);
 await retrato('noite');

@@ -116,6 +116,43 @@ export function comCopo(t, jeito = 0) {
   return pose;
 }
 /** Pose para a foto: braço aberto mostrando o lugar, ou de braço cruzado fazendo cara de rico. */
+/** Recostado na espreguiçadeira: costas no encosto, pernas esticadas ou um joelho dobrado, um braço atrás da cabeça. */
+export function tomandoSol(t, jeito = 0) {
+  medido();
+  const r = sin(t * 1.3) * 0.012;
+  pose.desce = 0.53;
+  pose.quadX = -0.46;
+  pose.tronco = -0.42 + r;
+  pose.cxE = -1.52;
+  pose.cxD = -1.5;
+  pose.jlE = 0.1;
+  pose.jlD = 0.08;
+  pose.abre = 0.07;
+  pose.peE = pose.peD = 0.35;
+  if (jeito % 3 === 1) {
+    pose.cxE = -2.1;
+    pose.jlE = 1.25;
+    pose.peE = 0.1;
+  }
+  pose.omE = 0.12;
+  pose.cotE = -0.72;
+  pose.abE = 0.22;
+  pose.gE = 0.5;
+  if (jeito % 2) {
+    pose.omD = -2.5;
+    pose.cotD = -2.05;
+    pose.abD = 0.55;
+    pose.gD = 0.3;
+  } else {
+    pose.omD = 0.14;
+    pose.cotD = -0.62;
+    pose.abD = 0.2;
+    pose.gD = 0.55;
+  }
+  pose.cabX = 0.05 + r;
+  pose.cabY = 0.35 * sin(t * 0.23 + jeito);
+  return pose;
+}
 export function posando(t, jeito = 0) {
   if (jeito === 1) return bracosCruzados(t);
   andando(0, 0, t);
@@ -133,6 +170,24 @@ export function posando(t, jeito = 0) {
   pose.cabX = -0.1;
   pose.tronco = -0.05;
   pose.abre = 0.13;
+  return pose;
+}
+/** Joinha para a câmera, a outra mão no bolso. */
+export function joinha(t) {
+  andando(0, 0, t);
+  pose.omD = -1.18 + 0.02 * sin(t * 2);
+  pose.abD = 0.16;
+  pose.cotD = -0.92;
+  pose.gD = 0.1;
+  pose.tD = -0.2;
+  pose.omE = 0.1;
+  pose.abE = 0.34;
+  pose.cotE = -0.62;
+  pose.gE = 0.5;
+  pose.cabZ = 0.08;
+  pose.cabX = -0.06;
+  pose.tronco = -0.04;
+  pose.abre = 0.09;
   return pose;
 }
 /** DJ: uma mão no disco, a outra no botão, cabeça no compasso. */

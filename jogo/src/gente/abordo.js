@@ -135,8 +135,8 @@ export function aBordo(j, v, banco = null) {
   });
 }
 
-/** Deque, areia ou pedra ao alcance da perna: passa para lá. Não tem? Pula na água. */
-export function desembarca(j, v) {
+/** Deque, areia ou pedra ao alcance da perna: passa para lá. Não tem? Pula na água. onde = { x, z } já escolhido por quem recebe o barco. */
+export function desembarca(j, v, onde) {
   const b = assento(v, j);
   const monta = v.jet && !j.banco;
   const s = sin(v.yaw);
@@ -150,8 +150,8 @@ export function desembarca(j, v) {
   V.set(de.x, 0, de.z).applyMatrix4(v.raiz);
   const px = V.x;
   const pz = V.z;
-  let P = null;
-  let nota = 99;
+  let P = onde ? { x: onde.x, y: chao(onde.x, onde.z, v.y + 0.95), z: onde.z } : null;
+  let nota = P ? 0 : 99;
   for (let d = 0.8; d < 5; d += 0.3)
     for (let k = 0; k < 20 && d < nota; k++) {
       // lugar seco vale mais que o raso

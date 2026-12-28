@@ -307,9 +307,7 @@ function pedraVerde() {
   m.caixa(x0 + 0.6, 0, g.z - 0.28, x0 + 4.6, 0.2, g.z + 0.28, '#e8b73b');
   for (const s of [-1, 1]) {
     const z = g.z + s * 0.5;
-    m.bloco(x0 + 1.4, 0.6, z, 0.3, 1.2, 0.3, '#e0524d');
-    for (let k = 0; k < 6; k++)
-      m.bloco(x0 + 1.4, 1.05, z + s * (0.42 + k * 0.72), 0.09, 0.13, 0.72, k % 2 ? BRANCO : '#e0524d');
+    m.bloco(x0 + 1.4, 0.6, z, 0.3, 1.2, 0.3, '#e0524d'); // os braços sobem e descem: mundo/vivo/cancela.js
   }
   P.cancela = { x: x0 - 1.6, y: 0, z: g.z, yaw: PI / 2, caixa: poeCaixa(x0 + 1.3, x0 + 1.5, a, b, 1.3) };
   P.porteiroPV = { x: x0 - 0.5, y: Y, z: b + 0.9, yaw: -PI / 2 };

@@ -81,6 +81,18 @@ export class Barco extends Veiculo {
     this._matriz();
   }
 
+  /** Atracado, sem ninguém: só acompanha a marola, sem fazer a conta da física. */
+  balanca(dt) {
+    this.tt += dt;
+    const L = this.p.comprimento;
+    const s = sin(this.yaw);
+    const c = cos(this.yaw);
+    const h = (a, b) => onda(this.x + s * a + c * b, this.z + c * a - s * b, this.tt);
+    this.y = this.base = REP.nivel + h(0, 0);
+    this.pitch = -atan2(h(L, 0) - h(-L, 0), L * 2) * 0.8;
+    this.roll = atan2(h(0, 0.6) - h(0, -0.6), 1.2) * 0.7;
+    this._matriz();
+  }
   /** Empuxo, bico que levanta para planar, balanço da marola e pulo quando a onda acaba embaixo dele. */
   _boia(dt) {
     const P = this.p;

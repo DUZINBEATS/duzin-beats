@@ -20,7 +20,7 @@ const inicial = () => ({
   opcoes: { vista: 1, som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false, volante: true }, // grafico: auto | bonito | leve; volante: false = setas também no carro
 
   tempo: { dia: 1, hora: 8 }, // hora com fração: 8.5 = 8h30
-  corpo: { fome: 46, aperto: 34, cabeca: 58, saude: 100, vicio: 0 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo | vicio 0 = limpo
+  corpo: { fome: 46, aperto: 34, cabeca: 58, saude: 100, vicio: 0, alcool: 0 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo | vicio 0 = limpo | alcool 0 = sóbrio
   saude: { receita: null, usos: [], barato: null, limpo: 0, caps: 0 }, // receita: { preco } | usos: horas em que usou | barato: efeito que está valendo
   bolso: {}, // o que ele carrega: id -> quantidade (ver vida/saude.js e vida/balcoes.js)
   lacos: { mae: 70, amigos: 30, chefe: 0, amor: 0 },
@@ -54,6 +54,8 @@ const inicial = () => ({
   },
   moradia: { onde: 'mae', minhas: [], atraso: 0 }, // onde: mae | rua | id de CASAS
   negocios: {}, // id -> { caixa, estoque, preco, gente, seguranca, vermelho }
+  represa: { pulseira: 0, vip: 0, poco: 0, vale: 0, passeios: 0 }, // pulseira, vip, poco: dia que foi pago | vale: passeios de graça
+  rede: { seguidores: 0, posts: [], lugares: {} }, // Biscoito. posts: [{ id, lugar, texto, dia, hora, biscoitos, ganhou, falas, foto }] | lugares: lugar -> último dia postado
   celular: { conversas: {}, vistos: {}, destino: null, fotos: [], papel: 0 }, // conversas: id -> [{ eu, t, dia, hora }]
 });
 
@@ -84,8 +86,10 @@ function carrega() {
   if (!salvo) return null;
   if (!(salvo.mapa >= 2)) muda(salvo);
   const e = junta(inicial(), salvo);
-  const fotos = cofre.gaveta(CHAVES[vida]);
+  const g = cofre.gaveta(CHAVES[vida]);
+  const fotos = Array.isArray(g) ? g : g?.fotos; // antes do Biscoito a gaveta era só a lista de fotos
   if (Array.isArray(fotos)) e.celular.fotos = fotos;
+  for (const p of e.rede.posts) p.foto = g?.posts?.[p.id];
   return e;
 }
 
@@ -95,9 +99,11 @@ junta(estado.opcoes, cofre.abre(OPCOES) ?? {});
 let copiado = null; // dia do jogo em que a reserva foi renovada pela última vez
 export function salva() {
   const { fotos, ...celular } = estado.celular;
+  const posts = {};
+  const rede = { ...estado.rede, posts: estado.rede.posts.map(({ foto, ...p }) => ((posts[p.id] = foto), p)) };
   const reserva = copiado !== vida + estado.tempo.dia;
   if (reserva) copiado = vida + estado.tempo.dia;
-  cofre.guarda(CHAVES[vida], { ...estado, celular }, { gaveta: fotos, reserva });
+  cofre.guarda(CHAVES[vida], { ...estado, celular, rede }, { gaveta: { fotos, posts }, reserva });
   cofre.guarda(OPCOES, estado.opcoes);
 }
 

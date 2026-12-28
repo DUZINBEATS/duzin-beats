@@ -31,6 +31,13 @@ export function come(v, bebida = 0) {
   c.aperto = limita(c.aperto + v * 0.16 + bebida, 0, 100);
 }
 
+/** Bebida: alegra na hora e fica no sangue. Vai embora sozinha, devagar. */
+export function bebe(v, alegra = 2) {
+  const c = estado.corpo;
+  c.alcool = limita(c.alcool + v, 0, 100);
+  c.aperto = limita(c.aperto + 7, 0, 100);
+  cabeca(alegra);
+}
 /** Para onde a cabeça vai sozinha, conforme a vida que se leva. */
 function humorDeBase() {
   const { lacos: L, dinheiro, corpo, policia, moradia, marcas } = estado;
@@ -75,6 +82,7 @@ export class Corpo {
       c.fome = limita(c.fome - (100 / V.horasFome) * q * gasta * (dormindo ? 0.35 : (this.esforco ?? 1)), 0, 100);
       c.aperto = limita(c.aperto + (100 / V.horasAperto) * q * gasta * (dormindo ? 0.3 : 1), 0, dormindo ? 78 : 100);
       c.cabeca += (humorDeBase() - c.cabeca) * 0.035 * q * (dormindo ? 1.6 : 1);
+      c.alcool = Math.max(0, c.alcool - 13 * q);
       if (T.hora >= 24) {
         T.hora -= 24;
         T.dia++;

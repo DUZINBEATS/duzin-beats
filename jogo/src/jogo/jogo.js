@@ -39,6 +39,8 @@ import { Corpo } from '../vida/corpo.js';
 import { Lar } from '../vida/lar.js';
 import { Lojas } from '../lojas/lojas.js';
 import { Carnes } from '../lojas/carne.js';
+import { Rede } from '../celular/biscoito.js';
+import { Represa } from '../represa/represa.js';
 import { Teste, semeia } from '../vida/modo-teste.js';
 import { Missoes } from '../missoes/motor.js';
 import { HONESTA } from '../missoes/honesta.js';
@@ -136,6 +138,7 @@ export class Jogo {
     this.corpos = [];
     this.meus();
     this.assuntos = {}; // id de quem tem nome -> o que ele resolve, além de conversar
+    this.tarefa = null; // atividade fora de missão: { titulo, texto, tempo, resta, total, alvo } (ver represa/marina.js)
     this.sistemas.push(
       (this.corpo = new Corpo(this)),
       (this.lar = new Lar(this)),
@@ -143,6 +146,8 @@ export class Jogo {
       (this.teste = new Teste(this)),
       (this.lojas = new Lojas(this)),
       (this.carnes = new Carnes(this)),
+      (this.rede = new Rede(this)),
+      (this.represa = new Represa(this)),
     );
     this._ouve();
     this.ambiente.acerta(estado.tempo.hora);
@@ -584,6 +589,43 @@ export class Jogo {
       aoFim?.();
     });
   }
+  /**
+   * Conversa de balcão: a pessoa cumprimenta, você escolhe, e a escolha só acontece depois que a conversa fecha.
+   * opcoes: [[texto, faz, { nota, se, trava }]]. Missão aberta com a mesma pessoa entra sozinha no topo da lista.
+   */
+  atende(quem, { oi, texto = 'O que vai ser?', opcoes = [], nada = 'Só passei para dar um oi', sai }) {
+    const m = this.missoes.ofertaDe(quem);
+    const l = m ? [[m.pergunta ?? m.titulo, () => this.missoes.inicia(m)], ...opcoes] : opcoes;
+    let depois = null;
+    this.conversa(
+      quem,
+      [
+        { quem, texto: sorteia([oi].flat()) },
+        {
+          titulo: this.hud.nome(quem),
+          texto,
+          opcoes: [
+            ...l.map(([t, faz, op = {}], valor) => ({
+              ...op,
+              valor,
+              texto: t,
+              faz: () => {
+                depois = faz;
+              },
+            })),
+            {
+              valor: 99,
+              texto: nada,
+              faz: () => {
+                depois = () => sai && this.hud.radio(quem, sorteia([sai].flat()));
+              },
+            },
+          ],
+        },
+      ],
+      () => depois?.(),
+    );
+  }
   /** Conversa sem ninguém na frente: pensamento, telefone, escolha. */
   pergunta(falas, aoFim) {
     this.trava(true);
@@ -652,7 +694,8 @@ export class Jogo {
   lembra() {
     const j = this.jogador;
     const v = j.veiculo;
-    estado.onde = { x: +j.x.toFixed(2), z: +j.z.toFixed(2), yaw: +j.yaw.toFixed(3) };
+    const p = v?.volta ?? j; // condução dos outros não fica guardada: quem fechar o jogo no meio volta para o lugar de onde saiu
+    estado.onde = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3) };
     if (v) this.guarda(v);
     salva();
   }
@@ -687,6 +730,8 @@ export class Jogo {
   /** Monta no mundo a vida que está em `estado` (condução, roupa, hora, bolso) e entra nela. */
   abreVida() {
     this.missoes.larga();
+    for (const s of this.sistemas) s.larga?.();
+    this.tarefa = null;
     this.jogador.veiculo = null;
     this.agenda.length = 0;
     for (const v of [...this.veiculos]) this.tiraVeiculo(v);
@@ -737,7 +782,7 @@ export class Jogo {
       tenta(dist2d(j.x, j.z, p.x, p.z), 3.4, {
         rotulo: 'FALAR COM ' + p.nome.toUpperCase(),
         forte: oferta ? 0.4 : 0,
-        faz: () => (oferta ? this.missoes.inicia(oferta) : this.assuntos[id] ? this.assuntos[id]() : this.papo(id)),
+        faz: () => (this.assuntos[id] ? this.assuntos[id]() : oferta ? this.missoes.inicia(oferta) : this.papo(id)),
       });
     }
     for (const c of this.pedestres.caes)
@@ -834,22 +879,25 @@ export class Jogo {
       som.clique();
       c.faz();
     }
-    // GPS: missão manda; sem missão, o lugar marcado no celular ou a próxima história
-    if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : estado.celular.destino;
+    // GPS: missão manda; depois a tarefa; sem nenhuma das duas, o lugar marcado no celular
+    const lida = this.missoes.etapa ?? this.tarefa?.alvo;
+    if (!this.dialogo.aberto) this.alvo = this.missoes.etapa ? this.missoes.alvo() : (lida ?? estado.celular.destino);
     this.tRota -= dt;
     if (this.tRota <= 0) {
       this.tRota = 0.5;
       const a = this.alvo;
-      const vale = a && (this.missoes.etapa || estado.celular.destino);
-      this.rota = vale && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null;
+      const vale = a && (lida || estado.celular.destino);
+      const seco = !j.veiculo?.barco && !j.nadando && !a?.naAgua; // no lago não tem rua: só o marco lá na frente
+      this.rota = vale && seco && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null;
       this.trilho = this.rota && naMao(this.rota);
-      if (vale && !this.missoes.etapa && dist2d(a.x, a.z, j.x, j.z) < 7) {
+      if (vale && !lida && dist2d(a.x, a.z, j.x, j.z) < 7) {
         estado.celular.destino = null;
         this.hud.aviso('Você chegou.', 2);
       }
     }
     // solto na vila: o convite aparece um pouco e some; quem quer escolher abre o mapa ou a agenda
-    if (!this.missoes.atual && !this.dialogo.aberto) {
+    if (!this.missoes.atual && this.tarefa) this.hud.objetivo(this.tarefa.texto, this.tarefa.titulo);
+    else if (!this.missoes.atual && !this.dialogo.aberto) {
       const s = this.missoes.sugestao();
       const id = s?.id ?? '';
       if (id !== this.sug) {
@@ -919,6 +967,27 @@ export class Jogo {
     this.sinais.atualiza(dt, this.t, h);
     this.transito.atualiza(dt, this.t, this.jogador, this.veiculos, this.camera, [], h);
     this.pedestres.atualiza(dt, this.t, this.jogador, this.camera, h);
+  }
+  /** Foto posada: a câmera vai para o lugar certo, ele faz a pose, clique, e a vida continua. aoFim roda com a foto já no celular. */
+  retrato({ pos, alvo, fov = 46, pose, seg = 2.4, aoFim }) {
+    const j = this.jogador;
+    this.trava(true);
+    this.semTela = true;
+    j.vel = 0;
+    j.celular = false;
+    if (pose && !j.veiculo) j.faz(seg + 0.6, (k, t) => pose(t));
+    this.camera.planta(pos, alvo, fov);
+    this.daqui(seg * 0.7, () => {
+      som.camera();
+      this._clique = true;
+    });
+    this.daqui(seg, () => {
+      this.semTela = false;
+      if (!j.veiculo) j.solta();
+      this.camera.solta(j);
+      this.trava(false);
+      aoFim?.();
+    });
   }
   /** Foto sem a tela por cima; vai para o celular. */
   foto() {
@@ -1160,7 +1229,8 @@ export class Jogo {
     this._grau = fora;
     if (k === 0) {
       this.hud.modo({ veiculo: viv && !this.cartaoAberto ? v : null, contexto: this.contexto, livre: !j.acao });
-      this.hud.corrida(this.missoes.dados, this.missoes.etapa);
+      const T = this.missoes.etapa ? null : this.tarefa;
+      this.hud.corrida(T ?? this.missoes.dados, T ?? this.missoes.etapa);
     }
     if (k === 1 && viv)
       this.mapa.desenha(j, cam.cena ? j.yaw : cam.yaw, a, this.rota, LUZ.noite.value, v?.rapidez ?? 0);

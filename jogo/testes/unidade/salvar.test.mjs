@@ -106,6 +106,23 @@ test('número que virou NaN volta para o valor de fábrica', async () => {
   assert.deepEqual(b.estado.carnes, []);
 });
 
+test('foto postada no Biscoito volta grudada no post certo', async () => {
+  const guardado = navegador();
+  const a = await abreJogo();
+  a.estado.rede.posts = [
+    { id: 2, lugar: 'poco', texto: 'nova', foto: 'data:nova' },
+    { id: 1, lugar: 'canion', texto: 'antiga', foto: undefined },
+  ];
+  a.estado.rede.seguidores = 61;
+  a.salva();
+  assert.ok(!guardado.get(CHAVE).includes('data:nova'), 'a foto não pesa no salvamento principal');
+  const b = await abreJogo();
+  assert.equal(b.estado.rede.seguidores, 61);
+  assert.equal(b.estado.rede.posts[0].foto, 'data:nova');
+  assert.equal(b.estado.rede.posts[1].foto, undefined);
+  assert.equal(b.estado.rede.posts[1].texto, 'antiga');
+});
+
 test('sem espaço: joga as fotos fora, mas o progresso fica', async () => {
   const cabe = (k, v, m) => [...m].reduce((s, [q, t]) => s + (q === k ? 0 : t.length), v.length) < 6000;
   navegador({ [CHAVE + '.gaveta']: JSON.stringify(['f'.repeat(4500)]) }, cabe);

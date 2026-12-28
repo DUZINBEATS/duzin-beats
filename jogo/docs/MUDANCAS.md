@@ -4,8 +4,8 @@ A mais nova em cima.
 
 ## Mais leve e organizado (28/12/2026)
 
-- Abertura: o processador trabalha 38% menos (5,8 s → 3,6 s na mesma máquina). Imagens e pacotes são lidos enquanto a cidade é construída.
-- Memória: 103 MB a menos do lado do processador (159 → 56 MB). Textura que já está na placa não fica mais em dobro.
+- Memória: 90 MB a menos do lado do processador (146 → 56 MB), já com a represa dentro. Textura que já está na placa não fica mais em dobro.
+- Abertura: a represa entrou e o jogo abre no mesmo tempo de antes (3,8 s na máquina de teste; sem a otimização seriam 5,8 s). Imagens e pacotes são lidos enquanto a cidade é construída.
 - O jogo volta inteiro quando o celular apaga a memória da placa (trocar de aplicativo e voltar). Antes não era testado.
 - Progresso com cópia de reserva; foto só é regravada quando muda; aviso se o navegador não deixar guardar.
 - Código em pastas por assunto, sem as 2.600 linhas que ninguém usava; provas de unidade; documentação.
