@@ -55,14 +55,14 @@ const livre = () => {
   for (const c of jogo.transito.carros.filter(perto)) jogo.transito.tira(c);
   for (const p of jogo.pedestres.gente) if (perto(p)) p.x += 400;
 }; // rua só dele: aqui se mede a direção, não o trânsito
-const ate = (kmh, seg = 14) =>
+const chegaA = (kmh, seg = 14) =>
   roda(seg, () => {
     livre();
     if (v.rapidez * 3.6 >= kmh) return false;
     t('acel');
   });
 const inclina = (kmh) => {
-  ate(kmh);
+  chegaA(kmh);
   let m = 0;
   roda(1.1, () => {
     livre();
@@ -88,7 +88,7 @@ monta('ligeira');
 roda(0.8);
 const d0 = C.dist;
 const f0 = C.c.fov;
-ate(75);
+chegaA(75);
 roda(0.6, () => {
   livre();
   t('acel');
@@ -110,7 +110,7 @@ monta('ligeira');
 C.alterna(3);
 roda(0.6);
 const g0 = C.c.fov;
-ate(70);
+chegaA(70);
 roda(0.5, () => {
   livre();
   t('acel');
@@ -124,7 +124,7 @@ jogo.desenha(1 / 60);
 await retrato('primeira');
 
 monta('ligeira');
-ate(35);
+chegaA(35);
 const caiu = roda(6, () => {
   livre();
   if (v.tombada || J.caidoPor > 0) return false;
@@ -132,7 +132,7 @@ const caiu = roda(6, () => {
 });
 confere('grau sem cuidado: vira para trás', caiu > 0.7 && caiu < 5.9, `${caiu.toFixed(1)} s`);
 monta('ligeira');
-ate(35);
+chegaA(35);
 let tempo = 0;
 roda(8, () => {
   livre();
@@ -149,7 +149,7 @@ const desce = roda(3, () => {
 });
 confere('soltou tudo: a roda desce sem tombo', desce < 2.5 && !v.tombada, `${desce.toFixed(1)} s`);
 monta('ligeira');
-ate(55);
+chegaA(55);
 let rl = 0;
 roda(2.5, () => {
   livre();
@@ -171,7 +171,7 @@ roda(2.2, () => {
 });
 confere('borrachão parado: a traseira gira', gira * G > 90, `${(gira * G).toFixed(0)}°`);
 monta('drible');
-ate(58);
+chegaA(58);
 a0 = v.yaw;
 gira = 0;
 roda(1.6, () => {
