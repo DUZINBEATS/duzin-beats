@@ -144,7 +144,51 @@ BAIXO = {
 
 # Cabeça: base dá o crânio, a orelha e o cabelo; olhos, nariz, boca e queixo vêm de outras pessoas do acervo.
 # Nenhuma cabeça do jogo sai com o rosto de uma pessoa só. barba: o queixo traz a barba junto, sem clarear.
+# iris: castanho, escuro, mel, verde ou azul · idade: quanta ruga entra · franja: cabelo na testa vai até a sobrancelha
+# preso: cabelo curto ou amarrado, a nuca é pele · claro: cabelo que vai ser grisalho ou loiro, com menos contraste
+# pula e tirafio: pedaço da malha e do fio solto que não entram (presilha, brinco)
 CABECA = {
-    'h-cria': dict(base='business-male-05', olhos='male-adult-10', nariz='sports-male-03', boca='male-adult-04'),
-    'h-crespo': dict(base='male-adult-04', olhos='business-male-05', nariz='male-adult-12', boca='sports-male-03'),
+    # ---- homem
+    'zeca': dict(base='business-male-05', olhos='male-adult-20', nariz='business-male-06', boca='sports-male-01', iris='mel', preso=True),
+    'ruan': dict(base='sports-male-03', olhos='business-male-05', nariz='male-adult-12', boca='business-male-05', iris='escuro'),
+    'neco': dict(base='male-adult-12', olhos='male-adult-04', nariz='business-male-05', boca='medical-male-03', idade=0.6, preso=True),
+    'tiao': dict(base='male-adult-14', olhos='business-male-07', nariz='business-male-07', boca='medical-male-03', queixo='business-male-07', preso=True),
+    'bira': dict(base='male-adult-12', olhos='male-adult-18', nariz='male-adult-04', boca='male-adult-17', queixo='male-adult-17', idade=1.2, iris='escuro', preso=True, claro=0.6),
+    'lobo': dict(base='business-male-03', olhos='male-adult-05', nariz='police-male-04', boca='pilot-male-02', queixo='pilot-male-02', barba=True, idade=0.7, preso=True, claro=0.6),
+    'jonas': dict(base='male-adult-02', olhos='male-adult-03', nariz='male-adult-14', boca='male-adult-05', queixo='male-adult-05', barba=True, idade=1.0, claro=0.6),
+    'regua': dict(base='male-adult-08', olhos='male-adult-17', nariz='male-adult-10', boca='male-adult-15', queixo='male-adult-15', barba=True, iris='escuro', preso=True),
+    'wanderley': dict(base='business-male-06', olhos='business-male-02', nariz='business-male-01', boca='male-adult-11', preso=True),
+    'juarez': dict(base='male-adult-03', olhos='sports-male-04', nariz='male-adult-13', boca='medical-male-03', queixo='male-adult-14', iris='mel', preso=True, claro=0.6),
+    'promocao': dict(base='male-adult-06', olhos='male-adult-04', nariz='male-adult-17', boca='male-adult-17', queixo='male-adult-17', barba=True),
+    'divino': dict(base='male-adult-13', olhos='male-adult-05', nariz='business-male-07', boca='pilot-male-02', idade=0.8, iris='verde', preso=True),
+    'montanha': dict(base='business-male-04', olhos='police-male-07', nariz='male-adult-21', boca='delivery-male-01', queixo='delivery-male-01', barba=True, careca=True, iris='escuro'),
+    'juca': dict(base='male-adult-10', olhos='male-adult-06', nariz='business-male-03', boca='male-adult-08'),
+    'pacoca': dict(base='male-adult-04', olhos='sports-male-03', nariz='male-adult-10', boca='business-male-05', iris='escuro'),
+    'gilmar': dict(base='male-adult-20', olhos='medical-male-03', nariz='male-adult-14', boca='business-male-07', idade=0.5, preso=True),
+    'evaristo': dict(base='male-adult-05', olhos='male-adult-03', nariz='business-male-01', boca='male-adult-05', iris='verde', preso=True, claro=0.6),
+    'tobias': dict(base='male-adult-11', olhos='police-male-06', nariz='sports-male-02', boca='male-adult-01', iris='verde', preso=True),
+    'heitor': dict(base='business-male-01', olhos='business-male-06', nariz='male-adult-03', boca='male-adult-20', idade=1.0, iris='azul', claro=0.6),
+    'guarda': dict(base='male-adult-07', olhos='male-adult-08', nariz='sports-male-02', boca='police-male-04', preso=True),
+    'praiano': dict(base='male-adult-16', olhos='male-adult-07', nariz='sports-male-01', boca='sports-male-04', queixo='sports-male-01', barba=True, iris='mel', preso=True),
+    # ---- mulher
+    'mae': dict(base='pilot-female-01', olhos='female-adult-02', nariz='female-adult-11', boca='female-adult-14', idade=0.8, preso=True),
+    'cida': dict(base='female-adult-09', olhos='business-female-02', nariz='female-adult-07', boca='female-adult-02', queixo='business-female-02', idade=1.0, preso=True),
+    'lurdes': dict(base='sports-female-01', olhos='business-female-02', nariz='female-adult-02', boca='business-female-02', queixo='female-adult-02', idade=2.0, preso=True, claro=0.6),
+    'luana': dict(base='female-adult-08', olhos='female-adult-14', nariz='female-adult-17', boca='female-party-01', iris='mel'),
+    'pastora': dict(base='business-female-04', olhos='business-female-01', nariz='female-adult-11', boca='female-adult-07', idade=0.6, preso=True),
+    'safira': dict(base='female-adult-03', olhos='business-female-04', nariz='female-adult-08', boca='female-adult-05', franja=True),
+    'dalva': dict(base='business-female-01', olhos='female-party-02', nariz='female-adult-11', boca='female-adult-11', idade=0.5, iris='escuro'),
+    'kelly': dict(base='female-adult-02', olhos='female-party-01', nariz='female-adult-12', boca='business-female-03', preso=True),
+    'keila': dict(base='female-adult-17', olhos='female-adult-01', nariz='sports-female-02', boca='female-adult-04', iris='verde', preso=True),
+    'tati': dict(base='female-adult-12', olhos='female-adult-05', nariz='female-adult-13', boca='female-adult-15', franja=True, preso=True),
+    'cassia': dict(base='female-party-02', olhos='female-adult-07', nariz='female-adult-09', boca='business-female-01'),
+    'neuza': dict(base='female-adult-07', olhos='female-adult-02', nariz='business-female-02', boca='business-female-03', idade=1.1, preso=True),
+    'dulce': dict(base='female-adult-13', olhos='female-adult-04', nariz='female-adult-09', boca='business-female-02', idade=1.4, iris='azul', preso=True, claro=0.6),
+    'violeta': dict(base='female-adult-14', olhos='business-female-02', nariz='female-adult-05', boca='female-adult-02', queixo='business-female-02', idade=1.8, claro=0.6),
+    'marlucia': dict(base='female-adult-05', olhos='female-adult-11', nariz='female-party-02', boca='female-adult-09'),
+    'dandara': dict(base='female-adult-11', olhos='business-female-01', nariz='female-party-02', boca='business-female-01', iris='escuro', preso=True),
+    'jade': dict(base='female-adult-15', olhos='female-adult-17', nariz='female-adult-03', boca='female-adult-01', iris='verde', claro=0.6),
+    'agata': dict(base='female-adult-08', olhos='female-adult-07', nariz='female-adult-15', boca='sports-female-02', iris='escuro'),
+    'lorena': dict(base='female-party-01', olhos='female-adult-08', nariz='female-adult-14', boca='female-adult-17'),
+    'yasmin': dict(base='female-adult-01', olhos='female-party-02', nariz='business-female-04', boca='female-adult-08', iris='mel', preso=True),
 }

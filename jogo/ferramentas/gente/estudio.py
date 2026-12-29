@@ -311,8 +311,8 @@ def previa(M, folha, cores, pele):
     T, _ = risca(M['U'] * [w / max(w, h), h / max(w, h)], M['I'], max(w, h), 0.02)
     z = _alastra(np.where(T >= 0, M['zona'][M['I'][T, 0]], 0), T >= 0)[:h, :w]
     med = lambda i: M['media'].get(i, (np.ones(3), 1.0))
-    c = np.array([(cores[i] if i in cores else med(i)[0]) * med(i)[1] for i in range(3)])[z]
-    a = folha[..., 3:]
+    c = np.array([(cores[i] if i in cores else med(i)[0]) * med(i)[1] for i in range(4)])[z]
+    a = np.where(z[..., None] == 3, 0, folha[..., 3:])  # no fio solto o quarto canal é transparência
     rgb = np.minimum(folha[..., :3], FORTE) * (c * (1 - a) + np.array(pele) * med('pele')[1] * a)
     return Image.fromarray((np.clip(srgb(rgb), 0, 1) * 255).astype(np.uint8))
 
