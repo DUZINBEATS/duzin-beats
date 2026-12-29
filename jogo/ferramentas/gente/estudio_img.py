@@ -199,44 +199,79 @@ def assa(pecas, encaixe, w, h):
     return fora, ok
 
 
-def tira_desenho(cor, ret, ok=None):
-    """Apaga uma estampa, uma marca ou uma sombra pintada: refaz o fundo pela borda e devolve o grão do pano vizinho.
-    ret = (u0, v0, u1, v1) na folha de origem."""
-    n = cor.shape[0]
-    m = 6
-    x0, y0, x1, y1 = (int(np.clip(round(v * n), m, n - m)) for v in ret)
-    R = cor[y0 - m : y1 + m, x0 - m : x1 + m].copy()
-    L = np.log(np.maximum(R, 0.002))
-    B = np.stack([nd.gaussian_filter(L[..., k], 3) for k in range(3)], 2)
-    dentro = np.zeros(R.shape[:2], bool)
-    dentro[m:-m, m:-m] = True
+def _remenda(B, dentro):
+    """Preenche o miolo de um retalho só pelo que está em volta, do grosso para o fino (chega na solução bem mais depressa)."""
     F = B.copy()
     F[dentro] = B[~dentro].mean(0)
-    for s in (24, 12, 6, 3, 2, 1):  # do grosso para o fino: chega na solução bem mais depressa
+    for s in (24, 12, 6, 3, 2, 1):
         for _ in range(60):
             q = np.stack([nd.uniform_filter(F[..., k], 2 * s + 1, mode='nearest') for k in range(3)], 2)
             F[dentro] = q[dentro]
-    # o grão vem da faixa vizinha mais lisa (acima, abaixo, à esquerda ou à direita)
+    return F
+
+
+def _janela(ret, n, m):
+    return (int(np.clip(round(v * n), m, n - m)) for v in ret[:4])
+
+
+def tira_sombra(cor, ret):
+    """Apaga uma sombra pintada (de cabelo comprido, por exemplo) e deixa o pano que está embaixo dela."""
+    n = cor.shape[0]
+    m = 8
+    x0, y0, x1, y1 = _janela(ret, n, m)
+    L = np.log(np.maximum(cor[y0 - m : y1 + m, x0 - m : x1 + m], 0.002))
+    B = np.stack([nd.gaussian_filter(L[..., k], 4) for k in range(3)], 2)
+    dentro = np.zeros(L.shape[:2], bool)
+    dentro[m:-m, m:-m] = True
+    # a sombra encosta na gola: só os três lados de pano claro mandam na cor nova
+    claro = B.mean(2) > np.percentile(B[~dentro].mean(1), 35)
+    F = _remenda(np.where((dentro | claro)[..., None], B, B[~dentro & claro].mean(0)), dentro)
+    cor[y0 - m : y1 + m, x0 - m : x1 + m] = np.exp(L + np.clip(F - B, 0, None) * dentro[..., None])
+
+
+def tira_desenho(cor, ret):
+    """Apaga uma estampa, uma marca ou uma pulseira pintada: refaz o fundo pela borda e cobre com o grão do pano mais liso ali perto.
+    ret = (u0, v0, u1, v1) na folha de origem; com um quinto número, copia o pedaço que está essa distância abaixo (listra)."""
+    n = cor.shape[0]
+    m = 6
+    x0, y0, x1, y1 = _janela(ret, n, m)
     alto, largo = y1 - y0, x1 - x0
-    melhor = None
-    for dy, dx in ((-alto - m, 0), (alto + m, 0), (0, -largo - m), (0, largo + m)):
-        a0, a1 = max(y0 + dy, 0), min(y1 + dy, n)
-        b0, b1 = max(x0 + dx, 0), min(x1 + dx, n)
-        if a1 - a0 < 10 or b1 - b0 < 10 or (a1 - a0) * (b1 - b0) < alto * largo * 0.15:
-            continue
-        f = np.log(np.maximum(cor[a0:a1, b0:b1], 0.002))
-        f = f - np.stack([nd.gaussian_filter(f[..., k], 3) for k in range(3)], 2)
-        ruim = np.abs(f).max(2)
-        nota = np.percentile(ruim, 98)
-        if melhor is None or nota < melhor[0]:
-            melhor = (nota, f)
-    f = melhor[1] if melhor else np.zeros((1, 1, 3))
+    dentro = np.zeros((alto + 2 * m, largo + 2 * m), bool)
+    dentro[m:-m, m:-m] = True
+    w = nd.gaussian_filter(dentro.astype(np.float32), 1.5)[..., None]
+    w = np.where(dentro[..., None], np.clip(w * 1.4, 0, 1), 0)
+    aqui = (slice(y0 - m, y1 + m), slice(x0 - m, x1 + m))
+    L = np.log(np.maximum(cor[aqui], 0.002))
+    if len(ret) > 4:
+        d = int(round(ret[4] * n))
+        w = nd.gaussian_filter(nd.binary_erosion(dentro, iterations=2).astype(np.float32), 2.5)[..., None]
+        cor[aqui] = np.exp(L * (1 - w) + np.log(np.maximum(cor[y0 - m + d : y1 + m + d, x0 - m : x1 + m], 0.002)) * w)
+        return
+    B = np.stack([nd.gaussian_filter(L[..., k], 3) for k in range(3)], 2)
+    F = _remenda(B, dentro)
+    # procura em volta o retalho mais liso, sem costura nem dobra, e cobre com ele espelhado
+    t = int(np.clip(min(alto, largo), 12, 56))
+    melhor = (np.inf, None)
+    for y in range(max(y0 - alto - 2 * t, 0), min(y1 + alto + t, n - t), max(t // 3, 4)):
+        for x in range(max(x0 - largo - 2 * t, 0), min(x1 + largo + t, n - t), max(t // 3, 4)):
+            if y + t > y0 - 2 and y < y1 + 2 and x + t > x0 - 2 and x < x1 + 2:
+                continue
+            r = cor[y : y + t, x : x + t]
+            longe = np.abs(np.log(np.maximum(r.reshape(-1, 3).mean(0), 0.002)) - B[~dentro].mean(0)).max()
+            if longe > 0.35:  # outra cor: já é outra peça
+                continue
+            f = np.log(np.maximum(r, 0.002))
+            f = f - np.stack([nd.gaussian_filter(f[..., k], 3) for k in range(3)], 2)
+            nota = np.abs(f).max() + longe * 0.3
+            if nota < melhor[0]:
+                melhor = (nota, f)
+    f = np.zeros((1, 1, 3)) if melhor[1] is None else melhor[1]
+    f = np.concatenate([f, f[::-1]], 0)
+    f = np.concatenate([f, f[:, ::-1]], 1)
     grao = np.tile(f, (alto // f.shape[0] + 1, largo // f.shape[1] + 1, 1))[:alto, :largo]
     novo = F.copy()
     novo[m:-m, m:-m] += np.clip(grao, -0.25, 0.25)
-    w = nd.gaussian_filter(dentro.astype(np.float32), 1.5)[..., None]
-    w = np.where(dentro[..., None], np.clip(w * 1.4, 0, 1), 0)
-    cor[y0 - m : y1 + m, x0 - m : x1 + m] = np.exp(L * (1 - w) + novo * w)
+    cor[aqui] = np.exp(L * (1 - w) + novo * w)
 
 
 def _traco(c):

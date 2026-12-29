@@ -9,12 +9,13 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [AQUI, os.path.join(AQUI, '..')]
 import numpy as np
 from repouso import le, ABRE, SK
-from estudio_img import area2, assa, encaixa, ilhas, le_linear, muda, risca, separa, srgb, tira_desenho
-from estudio_malha import Pescoco, corta, costura, do_plano, estica, lacos, limpa_iguais, poupa, so, solda
+from estudio_img import assa, encaixa, ilhas, le_linear, muda, risca, separa, srgb, tira_desenho, tira_sombra
+from estudio_malha import BAIXO, CIMA, COISA, SAPATO, Cintura, Pescoco, chinelo, corta, costura, do_plano, estica, lacos
+from estudio_malha import limpa_iguais, poupa, so, zonas
+import estudio_receitas as receitas
 
 FONTE = 1024  # as folhas de origem têm 2048; metade já sobra
 FORTE = 2.5  # quanto a folha pode clarear a cor da peça (o jogo multiplica por isto)
-CIMA, BAIXO, SAPATO, COISA = range(4)
 DOADOR = {0: 'sports-male-01', 1: 'female-adult-17'}  # de quem são os dois últimos centímetros de todo pescoço
 
 
@@ -36,40 +37,27 @@ def _no_braco(P, ox):
     return (P[..., 0] * s - ox) * np.sin(ABRE) - (P[..., 1] - SK['ombroY']) * np.cos(ABRE)
 
 
-def roupa(nome, manga='curta', perna='longa', tronco='roupa', pe='sapato', pula=(), zonas={}, limpa=(), **_):
+def roupa(nome, manga='curta', perna='longa', tronco='roupa', pe='sapato', pula=(), acerta={}, limpa=(), clareia=(), pano=(), nua=(), so=(), minimo=0, **_):
     """Lê um corpo e separa pele de roupa.
     manga: curta (do ombro ao cotovelo, ou sem manga) ou longa (só a mão aparece)
     perna: longa, bermuda, ou "bermuda y0 y1" quando a pele só aparece entre duas alturas (meia comprida)
     tronco: roupa ou nu · pe: sapato, descalco ou misto (sandália)
-    pula: pedaços que não entram (relógio, cinto com arma) · zonas: {pedaço: zona} quando o osso engana
-    limpa: retângulos da folha com estampa, marca ou pulseira pintada, que saem"""
+    O resto está explicado em estudio_receitas.py."""
     r = le(nome)
     m = r['malhas']['corpo']
     cor = le_linear(m['imagem'].convert('RGB'), FONTE)
     for ret in limpa:
         tira_desenho(cor, ret)
-    il = ilhas(m['I'], len(m['V']))
-    n = il.max() + 1
-    # cada pedaço da folha é de cima, de baixo ou do pé, pelo osso que manda nele
-    zona = np.zeros(n, int)
-    mao = np.zeros(n, bool)
-    for i in range(n):
-        v = il == i
-        w = m['O'][v].mean(0)
-        y = m['V'][v][:, 1]
-        mao[i] = w[6] + w[9] > 0.8
-        if w[4:10].sum() > 0.4:
-            zona[i] = CIMA
-        elif w[12] + w[15] > 0.45 or y.max() < 0.16:
-            zona[i] = SAPATO
-        elif w[10:].sum() > 0.3 and y.max() < 1.12:
-            zona[i] = BAIXO
-        if v.sum() < 24 and w[4:10].sum() > 0.9:  # pulseira e relógio são pedacinhos soltos no pulso
-            zona[i] = COISA
+    for ret in clareia:
+        tira_sombra(cor, ret)
+    zona, mao, il = zonas(m)
     for i in pula:
         zona[i] = -1
-    for i, z in zonas.items():
+    for i, z in acerta.items():
         zona[i] = z
+    for i in range(len(zona)):
+        if (so and i not in so) or ((il == i).sum() < minimo and not mao[i]):
+            zona[i] = -1
     ok, T, P, O = _campo(m)
     ip = np.where(ok, il[m['I'][T, 0]], -1)
     zp = np.where(ok, zona[ip], -1)
@@ -103,6 +91,7 @@ def roupa(nome, manga='curta', perna='longa', tronco='roupa', pe='sapato', pula=
         l = np.log(np.maximum(cor, 0.003) / k)
         d = ((l - l.mean(-1, keepdims=True)) ** 2).sum(-1) / 0.04 + (l.mean(-1) / 0.8) ** 2
         A |= s & (d < 1)
+    A = (A | np.isin(ip, nua)) & ~np.isin(ip, pano)
     r.update(cor=cor, ok=ok, zp=zp, pele=A, P=P, zona=zona, ilha=il, ip=ip)
     return r
 
@@ -125,19 +114,27 @@ def _razao(cor, A, grupo, ok):
             continue
         c = np.maximum(cor[q].mean(0), 1e-3)
         r = cor[q] / c
-        k = max(1.0, float(np.percentile(r.max(1), 99.5)) / FORTE)
-        R[q] = r / k
+        k = np.clip(float(np.percentile(r.max(1), 99.5)) / FORTE, 1.0, 4.5)
+        R[q] = np.minimum(r / k, FORTE)
         media[g] = (c, k)
     return R, media
 
 
-PESCOCO = {}
+_MEIO = {}
 
 
 def pescoco(sexo):
-    if sexo not in PESCOCO:
-        PESCOCO[sexo] = Pescoco(sexo)
-    return PESCOCO[sexo]
+    k = ('pescoço', sexo)
+    if k not in _MEIO:
+        _MEIO[k] = Pescoco(sexo)
+    return _MEIO[k]
+
+
+def cintura(sexo):
+    k = ('cintura', sexo)
+    if k not in _MEIO:
+        _MEIO[k] = Cintura(sexo, receitas.MEDE[sexo])
+    return _MEIO[k]
 
 
 def _pele_do_rosto(cor, m):
@@ -161,22 +158,45 @@ def _alisa(cor, m, pele):
     return np.exp(L - (baixo - np.log(pele)) * a[..., None])
 
 
-def _gola(r):
-    """O pescoço de uma blusa: a pele que a cabeça original trazia, e em cima dois centímetros que são iguais em todas."""
+def _gola(r, media, cabelo=False):
+    """O pescoço de uma blusa: a pele que a cabeça original trazia, e em cima dois centímetros que são iguais em todas.
+    cabelo: a boneca tem cabelo comprido grudado na nuca; ele sai, e o pescoço inteiro da doadora fica por baixo do buraco."""
     sx = r['sexo']
     pc = pescoco(sx)
     fora = []
-    for quem, lo, hi in ((r, -9.0, -0.022), (le(DOADOR[sx]), -0.024, 0.007)):
+    for quem, lo, hi in ((r, -9.0, -0.022), (le(DOADOR[sx]), -0.085 if cabelo else -0.024, 0.007)):
         h = quem['malhas']['cabeca']
-        m = pc.ajusta(so(h, pc.pele(h, do_plano(h, sx))), h, dentro=hi > 0)
-        m = corta(m, hi - do_plano(m, sx))
+        cor = le_linear(h['imagem'].convert('RGB'), FONTE)
+        # quem tem o colo de fora emenda no tom do próprio corpo; no anel a cor já é lisa
+        tom = media['pele'][0] if quem is r and 'pele' in media else _pele_do_rosto(cor, h)
+        fica = pc.pele(h, do_plano(h, sx))
+        if cabelo and quem is r:
+            u = (h['U'][h['I']].mean(1) * FONTE).astype(int).clip(0, FONTE - 1)
+            fica &= cor[u[:, 1], u[:, 0]].mean(1) > tom.mean() * 0.42
+        m = pc.ajusta(so(h, fica), h, dentro=hi > 0)
+        d = do_plano(m, sx)
+        if cabelo and hi > 0:
+            m['V'] = m['V'] - m['N'] * (0.0025 * (1 - np.clip((d + 0.03) / 0.006, 0, 1)))[:, None]
+        m = corta(m, hi - d)
         m = corta(m, do_plano(m, sx) - lo)
         if not len(m['I']):
             continue
-        cor = le_linear(h['imagem'].convert('RGB'), FONTE)
-        tom = _pele_do_rosto(cor, h)
         fora.append((m, np.concatenate([_alisa(cor, m, tom) / tom, np.ones((FONTE, FONTE, 1), np.float32)], 2)))
     return fora
+
+
+def metros(U, V, I):
+    """Quantos metros de pano cabem na largura da folha de origem: o valor do meio, porque dobra e barra esticada enganam a soma."""
+    a, b = U[I[:, 1]] - U[I[:, 0]], U[I[:, 2]] - U[I[:, 0]]
+    a2 = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])
+    a3 = np.linalg.norm(np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]), axis=1)
+    q = a2 > 1e-9
+    if not q.any():
+        return 0.5
+    r = np.sqrt(a3[q] / a2[q])
+    o = np.argsort(r)
+    c = np.cumsum(a3[q][o])
+    return float(np.clip(r[o][np.searchsorted(c, c[-1] / 2)], 0.05, 4.0))
 
 
 def monta(partes, w, h, alvos, trava=None):
@@ -203,11 +223,8 @@ def monta(partes, w, h, alvos, trava=None):
         u, k = np.unique(I, return_inverse=True)
         k = k.reshape(-1, 3)
         U, V = m0['U'][u], m0['V'][u]
-        a2 = area2(U, k)
-        a3 = np.linalg.norm(np.cross(V[k[:, 1]] - V[k[:, 0]], V[k[:, 2]] - V[k[:, 0]]), axis=1).sum()
         f, imp = fontes[int(m0['fonte'][u[0]])]
-        met = np.sqrt(max(a3, 1e-9) / max(a2, 1e-9)) * imp
-        met = min(met, 6.0)
+        met = metros(U, V, k) * imp
         pecas.append((U * met, k))
         origem.append((f, met))
         quem.append(u)
@@ -228,56 +245,61 @@ def _trava_anel(m):
     return (m['anel'] > 0.98).astype(np.uint8)
 
 
-def cima(rec):
-    """Uma blusa, com braço, mão e pescoço."""
+def _peca(rec, quais):
+    """O que blusa e calça têm em comum: lê, escolhe os pedaços e divide a cor pela média de cada parte."""
     r = roupa(**rec)
-    m = r['malhas']['corpo']
+    inteira = r['malhas']['corpo']
     z = r['zona'][r['ilha']]
-    tri = np.isin(z[m['I'][:, 0]], [CIMA] + ([COISA] if rec.get('coisas') else []))
-    zona = np.zeros(len(m['V']), int)
-    for k, quais in enumerate(('segunda', 'propria')):
-        for i in rec.get(quais, ()):
-            zona[r['ilha'] == i] = k + 1
-    m = so({**m, 'zona': zona}, tri)
-    grupo = np.where(r['ok'], _alastra(zona[r['malhas']['corpo']['I'][_campo(r['malhas']['corpo'])[1], 0]], r['ok']), 0)
-    ok = r['ok'] & np.isin(r['zp'], [CIMA, COISA])
+    zona = np.where(z == SAPATO, 1, 0)
+    for k, nome in ((1, 'segunda'), (2, 'propria')):
+        for i in rec.get(nome, ()):
+            zona[r['ilha'] == i] = k
+    m = so({**inteira, 'zona': zona}, np.isin(z[inteira['I'][:, 0]], quais))
+    ok = r['ok'] & np.isin(r['zp'], quais) & (r['P'][..., 1] < rec.get('corta', 9))
+    T = _campo(inteira)[1]
+    grupo = np.where(r['ok'], zona[inteira['I'][T, 0]], 0)
     R, media = _razao(r['cor'], r['pele'], grupo, ok)
-    src = np.concatenate([_alastra(R, ok), _alastra(r['pele'].astype(np.float32), ok)[..., None]], 2)
-    b = lacos(m)
-    barra = [l for l in b if m['V'][l][:, 1].mean() < 1.14 and len(l) > 14 and np.ptp(m['V'][l][:, 0]) > 0.2]
-    if rec.get('dentro'):  # camisa por dentro da calça: desce mais um pouco, escondida
-        for l in barra:
-            m = estica(m, l, -0.035, 0.05)
-    partes = [(m, src, 1.0)] + [(g, f, 0.8) for g, f in _gola(r)]
-    M, folha = monta(partes, 512, 512, rec.get('tri', (1500, 520, 96)), _trava_anel)
-    M['media'] = media
-    M['sexo'] = r['sexo']
-    M['maos'] = r['maos']
+    return r, m, np.concatenate([_alastra(R, ok), _alastra(r['pele'].astype(np.float32), ok)[..., None]], 2), media
+
+
+def cima(rec):
+    """Uma blusa, com braço, mão e pescoço (ou o vestido inteiro)."""
+    tudo = rec.get('inteira')
+    r, m, src, media = _peca(rec, [CIMA, BAIXO, SAPATO] if tudo else [CIMA])
+    if not tudo:
+        if rec.get('dentro'):  # camisa por dentro da calça: desce mais um pouco, escondida
+            for l in lacos(m):
+                P = m['V'][l]
+                if P[:, 1].mean() < 1.14 and len(l) > 14 and np.ptp(P[:, 0]) > 0.2:
+                    m = estica(m, l, -0.045, 0.02)
+        cintura(r['sexo']).blusa(m, bool(rec.get('dentro')))
+    partes = [(m, src, 1.0)] + [(g, f, 0.8) for g, f in _gola(r, media, rec.get('cabelo', False))]
+    M, folha = monta(partes, 512, 512, rec.get('tri', (2300, 800, 180) if tudo else (1500, 520, 96)), _trava_anel)
+    M.update(media=media, sexo=r['sexo'], maos=r['maos'])
     return M, folha
 
 
 def baixo(rec):
     """Uma calça, bermuda ou saia, com a perna e o pé."""
-    r = roupa(**rec)
-    m = r['malhas']['corpo']
-    z = r['zona'][r['ilha']]
-    tri = np.isin(z[m['I'][:, 0]], [BAIXO, SAPATO])
-    zona = np.where(z == SAPATO, 1, 0)
-    for i in rec.get('propria', ()):
-        zona[r['ilha'] == i] = 2
-    inteira = r['malhas']['corpo']
-    m = so({**m, 'zona': zona}, tri)
-    ok = r['ok'] & np.isin(r['zp'], [BAIXO, SAPATO])
-    grupo = np.where(r['ok'], zona[inteira['I'][_campo(inteira)[1], 0]], 0)
-    R, media = _razao(r['cor'], r['pele'], grupo, ok)
-    src = np.concatenate([_alastra(R, ok), _alastra(r['pele'].astype(np.float32), ok)[..., None]], 2)
+    r, m, src, media = _peca(rec, [BAIXO, SAPATO])
+    outras = []
+    if 'pernas' in rec:
+        q = rec['pernas']
+        _, p, s, md = _peca(q, [BAIXO, SAPATO])
+        p = corta(p, q['corta'] - p['V'][:, 1])
+        p['zona'][:] = 0
+        media['pele'] = md['pele']
+        liso = np.ones((32, 32, 4), np.float32)
+        liso[..., 3] = 0
+        outras = [(p, s, 1.0), (chinelo(p), liso, 0.6)]
+        media[1] = (np.array([0.05, 0.05, 0.055]), 1.0)
     for l in lacos(m):
         P = m['V'][l]
-        if P[:, 1].mean() > 0.85 and np.ptp(P[:, 0]) > 0.2 and P[:, 1].max() < 1.02:
-            m = estica(m, l, 1.05 - P[:, 1].mean(), 0.06)
-    M, folha = monta([(m, src, 1.0)], 512, 256, rec.get('tri', (1200, 420, 96)))
-    M['media'] = media
-    M['sexo'] = r['sexo']
+        if P[:, 1].mean() > 0.85 and np.ptp(P[:, 0]) > 0.2 and P[:, 1].mean() < 1.05:
+            m = estica(m, l, 1.06 - P[:, 1].mean(), 0.0, marca=True)
+    cintura(r['sexo']).calca(m)
+    M, folha = monta([(m, src, 1.0)] + outras, 512, 256, rec.get('tri', (1200, 420, 96)))
+    M.update(media=media, sexo=r['sexo'])
     return M, folha
 
 
@@ -300,8 +322,8 @@ if __name__ == '__main__' and sys.argv[1] == 'mascara':
     from concurrent.futures import ProcessPoolExecutor
 
     def f(a):
-        n, *op = a.split(':')
-        r = roupa(n, *op)
+        k, n = a.split('/')  # cima/h-camiseta
+        r = roupa(**getattr(receitas, k.upper())[n])
         k = srgb(r['cor'])
         v = k * 0.5 + 0.12
         for z, c in ((CIMA, (0.0, 0, 0.35)), (BAIXO, (0.3, 0, 0.3)), (SAPATO, (0.0, 0.3, 0.3)), (COISA, (0.5, 0.3, 0))):
