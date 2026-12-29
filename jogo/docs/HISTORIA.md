@@ -1,7 +1,7 @@
-# A altura do voo — a história principal da Vila Maracujá
+# Filho de peixe — a história principal da Vila Maracujá
 
-> "Meu pai me deu o nome do cara que voou.
-> Ninguém teve coragem de contar pra ele que o cara caiu."
+> "Meu pai morreu de bebida. Lá em casa a gente fala 'do coração', que visita não precisa saber.
+> A visita sempre sabe."
 > **(Asa, primeira fala do jogo)**
 
 Este é o fio que atravessa o jogo inteiro. Quem está escrevendo missão começa por aqui: o que cada pessoa sabe, o que
@@ -9,9 +9,9 @@ cada escolha muda e o que cada lugar entrega no fim.
 
 ## Em três frases
 
-Oito anos atrás, o pai do Ícaro caiu do décimo primeiro andar de um prédio que nunca ficou pronto. A vila inteira
-aprendeu a chamar aquilo de acidente. Agora o dono do prédio quer o morro, e o Asa tem uma bicicleta, uma mãe que esconde
-um segredo e dois amigos puxando cada um para um lado.
+O pai do Asa era o homem mais querido da vila e morreu de tanto beber. Quatro anos depois, um homem de terno aparece com um
+papel assinado por ele e diz que o morro tem dono. Para salvar a casa de todo mundo, o Asa vai ter que dizer em voz alta a
+única coisa que a mãe pediu para ele nunca dizer.
 
 ## De onde ele sai
 
@@ -20,102 +20,136 @@ em vinte vezes, mãe que trabalha seis dias e estica o sétimo. Dá para viver. 
 
 > **Asa:** "A gente é classe média, sim. Média entre o boleto que venceu e o que vai vencer."
 
-O jogo é a vida desse jovem tentando sair dali. Para cima, para o lado ou para o buraco: quem decide é você.
+E onde ele chega, alguém bate no ombro dele e fala a mesma coisa: "**Filho de peixe, peixinho é.**" Metade é elogio. A
+outra metade ninguém explica.
 
-## Os rumos
+---
 
-Nenhuma escolha é enfeite. Cada uma empurra a história para um lado, e o lado muda as missões que aparecem, quem atende o
-telefone e onde o jogo termina.
+# As três perguntas
 
-```
-A PROPOSTA (capítulo 2): três mãos estendidas
-│
-├─ RUAN ........ trabalho limpo ........ entrega → barraca → loja → empresário
-│                 cresce devagar, dorme bem, pode falir
-│                 queda: falência ........................ final O POUSO ou PÉ NO CHÃO
-│
-├─ ZECA ........ dinheiro rápido ....... corre → soldado → gerente → patrão do morro
-│                 sobe em dias, a mãe para de falar, a polícia aprende seu rosto
-│                 queda: prisão ........................... final O TRONO ou A GRADE
-│                 porta de saída: "Você resolve" (cap. 4). Quem não mata pode voltar
-│
-├─ HEITOR ...... salário de terno ...... rosto do projeto → sócio
-│                 dinheiro limpo no papel e sujo na rua
-│                 queda: a vila descobre .................. final A CERA
-│
-└─ NENHUM ...... meio a meio: bico de dia, esquema de noite
-                  mais liberdade, menos gente do lado. Qualquer final ainda é possível
-```
+Nenhuma escolha é enfeite. O jogo faz três perguntas o tempo todo, e o final é a resposta das três juntas.
 
-Dá para trocar de rumo até o capítulo 4. Custa caro: cada troca perde alguém que estava do lado antigo.
+## 1. O bolso: do que você vive?
 
-E por baixo do rumo correm as escolhas de vida, que valem em qualquer um deles: ficar ou sair da casa da mãe, namorar a
-Luana ou viver de noite, cuidar da cabeça ou se anestesiar, pagar a dívida do amigo ou deixar o amigo com ela.
+| Rumo | Como é | O que cobra | Como a verdade sobre o pai aparece |
+| --- | --- | --- | --- |
+| **Ruan** (honesto) | entrega → barraca → loja → empresário | devagar, e pode falir | ele compra as dívidas do bar e lê quem pagava |
+| **Zeca** (crime) | corre → soldado → gerente → patrão do morro | a mãe para de falar, a polícia aprende o rosto | no livro de contas do Galpão 7 |
+| **Heitor** (terno) | rosto do projeto → sócio | a vila para de olhar no olho | na pasta: a assinatura do pai com a marca do copo em cima |
+| **Nenhum** | bico de dia, esquema de noite | mais liberdade, menos gente do lado | bebendo, no banco que era do pai |
 
-## O segredo (o que aconteceu de verdade)
+Dá para trocar de rumo até o capítulo 4. Cada troca perde alguém que estava do lado antigo.
 
-**Seu Délio** era pedreiro de dia e cavaquinho de noite. Levantou metade do bairro rico com mais duzentos e onze homens. O
-velho **Garça** ficou sem dinheiro no fim da obra e pagou essa gente com o que tinha: um papel assinado, dando o morro da
-vila para as **212 famílias**. O velho morreu. O papel ficou com o Délio, que era o único em quem todo mundo confiava.
+## 2. O coração: com quem você vive?
 
-O filho do velho, **Heitor Garça**, precisava que aquele papel não existisse. Na manhã em que o Délio ia ao cartório,
-Heitor subiu no décimo primeiro andar para comprar o silêncio dele. O Délio disse não. Heitor soltou o mosquetão da corda
-"só para assustar". Eram **dez e doze**.
+**Namorar a Luana.** O caminho longo. Ela não ri da primeira piada nem da segunda. Trabalha no açaí de dia, estuda
+enfermagem de noite e pega o ônibus das onze.
 
-Três pessoas ficaram sabendo, e cada uma pagou de um jeito:
+> **Luana:** "Eu não namoro quem bebe todo dia. Paciente eu já tenho."
+
+Cinco passos: *a primeira risada* · *o ponto de ônibus* · *o almoço com a mãe* · *a vaga em outra cidade* (ir junto,
+esperar ou pedir para ela ficar) · *a aliança*, em vinte e quatro vezes. Quem trai é descoberto pelo Biscoito, no fundo da
+foto de outra pessoa. Ela devolve a aliança: "Toma. Financia outra coisa."
+
+**Viver com as meninas do job.** Apartamento 1004, na Orla. O porteiro chama de **Joalheria**, porque ali moram a Safira, a
+Jade e a Ágata, e nenhuma usa o nome da certidão.
+
+- **Safira**, 29. Trabalha de noite e estuda Direito de manhã. "Depois das onze ninguém briga, que eu tenho prova."
+- **Jade**, 27. Loira, a mais seguida do Biscoito. Está levantando a casa da mãe no interior, um cômodo por mês.
+- **Ágata**, 30. Era caixa de banco. "Saí porque lá me tratavam mal." É a única pessoa da cidade com o imposto em dia.
+
+Regras coladas na geladeira: *1. Ninguém julga. 2. Ninguém se apaixona. 3. O iogurte da Ágata é da Ágata.*
+
+É a vida cara: festa, camarote, seguidor, aluguel que come o mês. É também a casa onde ele mais ri e onde alguém percebe
+primeiro que ele não está bem. Cinco passos: *a carona das cinco da manhã* · *quem mora paga* · *o domingo em que a mãe
+aparece com uma panela de feijão, e as quatro lavam a louça* · *a foto da Safira que vazou na faculdade* · *a regra dois*.
+Quem só gasta acaba falido e com a barra da luxúria no alto. Quem fica de verdade ganha três pessoas para a vida inteira.
+
+> **Safira:** "Homem rico não tem segredo. Tem plateia."
+
+**Dandara**, 26. A voz do baile, dona da própria carreira. Dá para ficar e dá para levar a sério, mas ela viaja, e não muda
+a agenda por ninguém. Quer gravar um samba que ouviu pela metade no Bar do Tião. É do pai dele.
+
+**Ninguém.** Solteiro, conhecido, cheio de contato. No hospital, quarenta e sete números na agenda e nenhum na cadeira do
+lado. Também dá para ser feliz assim: tem um final só dele.
+
+## 3. O copo: você repete o seu pai?
+
+Beber no jogo é bom na hora. Dá alegria, coragem e assunto, igual dava para ele. Depois cobra. A barra da bebida é a única
+que o jogo não explica: quem explica é o Bira, e só quando ela já está alta.
+
+Quanto mais alta a barra, mais o jogo escolhe por você: o botão errado fica maior, e o certo você tem que segurar.
+
+---
+
+# O que aconteceu de verdade
+
+**Seu Délio** era pedreiro de dia e cavaquinho de noite. Fazia a vila inteira rir. Também era o presidente da associação,
+porque era o único em quem todo mundo confiava. E bebia. Primeiro na sexta, depois na semana, depois no café.
+
+Morreu numa terça-feira, aos quarenta e nove anos. E a vila, que não guarda nem segredo de amigo secreto, combinou sem
+combinar: ninguém fala do que foi. Cada um inventou uma causa.
+
+> **Seu Tião:** "Friagem." · **Neco:** "Fundiu." · **Dona Lurdes:** "Pressão. Alta, baixa, as duas."
+
+Só que alguém enchia o copo.
+
+**Heitor Garça** queria o morro. Quem mora há muito tempo num lugar tem direito ao lugar, e ali eram **212 famílias** há mais
+de vinte anos. A não ser que assinassem um papel dizendo que moravam de favor. O Délio nunca assinaria isso.
+
+Sóbrio.
+
+Então, durante um ano, toda sexta-feira, alguém pagou a conta dele no bar. Garrafa por garrafa. Até a noite em que ele não
+conseguia ler, e assinou por todo mundo. Ele entendeu no dia seguinte. Durou mais três meses.
+
+> **Seu Lobo:** "Ninguém empurrou, menino. A gente só não deixou o copo esvaziar."
 
 | Quem | O que fez | No que deu |
 | --- | --- | --- |
-| **Seu Jonas** | Era dele a oficina que alugava o andaime. Assinou que o equipamento estava perfeito e que o Délio bebia. | Não conseguiu mais dormir em cama. Perdeu a oficina, a casa e o sobrenome. Mora embaixo do viaduto. |
-| **Seu Lobo** | Era o vigia da obra e **padrinho do Ícaro**. Viu tudo. Em vez de falar, cobrou. | O primeiro dinheiro do Galpão 7 foi esse silêncio. Todo ano, às dez e doze, alguém deixa flor no prédio. É ele. |
-| **Dona Marlene** | Recebeu um envelope e uma ameaça: "a senhora tem um filho". Devolveu o envelope e ficou calada. | Faz faxina na casa do Heitor há oito anos. Não é por falta de emprego. **É procurando o papel.** |
+| **Seu Lobo** | Padrinho do Ícaro e melhor amigo do Délio. Era ele quem pagava a conta, com o dinheiro do Heitor. Nunca bebeu um gole. | A comissão foi o primeiro dinheiro do Galpão 7. Ele não deixa ninguém encostar no Asa. Agora você sabe por quê. |
+| **Seu Jonas** | Assinou embaixo, como testemunha número um, em troca de um mês de aluguel da oficina. | Perdeu a oficina, a casa e o sobrenome, do mesmo jeito que o amigo. Mora embaixo do viaduto. |
+| **Dona Marlene** | Sabe do papel. Faz faxina na casa do Heitor há quatro anos, procurando. "Uma hora a gente acha a sujeira." | E esconde outra coisa: na semana do enterro, ela roubou o caderno do fiado, para ninguém contar quanto o marido bebia. |
+| **Tio Bira** | Tocou e bebeu com ele trinta anos. Parou no dia do enterro. | Carrega no bolso a tampinha da última garrafa. Toda quinta abre a capela para quem quer parar. |
 
-E o papel? Está dentro do cavaquinho que o Tio Bira guarda.
+### O nó
 
-> **Tio Bira:** "Esse cavaco nunca mais afinou, menino. Eu achei que era saudade."
-> **Asa:** "Era papel, tio."
+> **Safira:** "Assinatura de quem vive bêbado pode ser anulada. É lei. Mas a gente tem que provar que era notório."
+> **Asa:** "O que é notório?"
+> **Safira:** "É quando todo mundo sabe."
+> **Asa:** "Então a gente ganhou."
+> **Safira:** "Não. Todo mundo sabe. Ninguém *disse*."
 
-O prédio que nunca acabou fica no meio da cidade e se vê de qualquer lugar. O povo chama de **Esqueleto**. Ele aparece no
-primeiro minuto do jogo e é onde o jogo termina.
+No posto de saúde está escrito gastrite. Na delegacia, nada consta. Na capela rezaram pelo coração. A vila inteira protegeu
+o Délio, e foi assim que ele morreu e foi assim que o morro foi embora. O único lugar do mundo onde está escrita a verdade,
+com data, dose e nome de quem pagou, é um caderno de bar.
 
-## Quem é quem no fio principal
+Está na lata de biscoito da mãe, embaixo da linha de costura.
 
-- **Ícaro, vulgo Asa**, 22. Narra a própria vida com mais graça do que coragem.
-- **Dona Marlene**, a mãe. Nunca pediu nada para ninguém, e isso devia ter chamado mais atenção.
-- **Zeca**, o amigo da pressa. **Ruan**, o amigo da obra. Aos dez anos os três escreveram num muro, atrás do campinho:
-  *OS TRÊS RICOS ATÉ OS 25*. Faltam três anos.
-- **Luana**, 23, açaí de dia e enfermagem de noite. Conhece os 206 ossos do corpo e não engole nenhum.
-- **Dandara**, 26, a voz do baile. Dona da própria carreira, e nunca cantou uma música que não fosse dela.
-- **Safira**, 29, trabalha na noite e estuda **Direito** de manhã. A primeira causa dela vai ser esta.
-- **Doutora Dalva**, delegada. Tem uma pasta fechada há oito anos que ela nunca guardou no arquivo.
-- **Heitor Garça**, 52. Não ameaça ninguém. Elogia.
-- **Dona Violeta**, 78, mãe dele. Mora sozinha com oito quartos na represa. É a única assinatura que falta.
+E tem prazo: quatro anos. Vence na segunda-feira.
 
 ---
 
 # Capítulo 1 — A casa da mãe
 
-*Níveis 1 a 4. "Na vila todo mundo acorda antes do sol. Menos eu."*
+*Níveis 1 a 4. "Na vila ninguém morre de bebida. Morre de friagem."*
 
-O Asa acorda, busca pão, leva bolo, paga a luz. A gente conhece a vila no passo dele. Tudo é pequeno e engraçado, e por
-baixo já tem coisa errada: a mãe proíbe duas portas ("No Esqueleto você não sobe. E naquele condomínio você não entra") e
-não explica nenhuma.
+O Asa acorda, busca pão, leva bolo, paga a luz. A gente conhece a vila no passo dele. Tudo é pequeno e engraçado, e cada
+um que aparece conta uma história do pai: a do bolo, a da camisa, a do pênalti. Todas engraçadas. Em todas ele cai.
 
-1. **O pão da mãe** ✅
-2. **O bolo da Lurdes** ✅ — a Lurdes conta que o pai subia o morro com o cavaquinho nas costas.
-3. **A conta de luz** ✅
-4. **O muro** — Zeca, Ruan e o Asa pulam o muro do campinho para ver se a promessa ainda está escrita. Está. Alguém
-   corrigiu o português.
-5. **Desafinado** — primeira roda de samba. Tio Bira deixa o Asa segurar o cavaquinho do pai. O som sai abafado. Todo
-   mundo finge que é emoção.
-6. **Quarenta e sete** — segunda-feira, seis da manhã: um número pintado de laranja em cada porta. A casa da mãe virou o
-   47. O papel colado no poste diz noventa dias.
-7. **A reunião** — a vila inteira na capela, falando ao mesmo tempo. O advogado explica: sem o papel do morro, todo mundo
-   ali mora de favor. A mãe fica branca quando escuta "o papel".
+1. **O pão da mãe** ✅ · 2. **O bolo da Lurdes** ✅ · 3. **A conta de luz** ✅
+4. **O muro** — Zeca, Ruan e o Asa pulam o muro do campinho para ver se a promessa ainda está lá: *OS TRÊS RICOS ATÉ OS 25*.
+   Está. Alguém corrigiu o português. Faltam três anos.
+5. **Desafinado** — primeira roda de samba. O Bira deixa o Asa segurar o cavaquinho do pai. O som sai abafado. Alguém
+   estende um copo: "Toma, filho de peixe." *É a primeira vez que o jogo pergunta. Ele vai perguntar muitas.*
+6. **Quarenta e sete** — segunda-feira, seis da manhã: um número laranja pintado em cada porta. A casa da mãe virou o 47.
+7. **A reunião** — a vila inteira na capela, falando ao mesmo tempo. O advogado mostra o papel: todo mundo ali mora de
+   favor. Tem noventa dias. "Quem assinou isso?" O advogado vira a folha. *Délio.* A capela inteira olha para o Asa.
 
-> **Escolha 1, na reunião:** falar na frente de todo mundo · ficar quieto · sair com o Zeca antes do fim.
-> *Quem fala vira o rosto da vila: porta aberta com os vizinhos e olho do Heitor em cima. Quem sai perde a parte em que a
-> mãe chora, e fica sabendo pelos outros.*
+> **Alguém, lá no fundo:** "Bebeu o morro."
+>
+> **Escolha 1, ali na frente de todos:** defender o pai · pedir desculpa por ele · sair com o Zeca antes do fim.
+> *Quem defende fica marcado e acorda a Dona Lurdes. Quem pede desculpa ganha a vila e perde a mãe naquela noite. Quem sai
+> não vê a mãe chorar, e fica sabendo pelos outros.*
 
 # Capítulo 2 — A proposta
 
@@ -125,8 +159,8 @@ Na mesma semana, três mãos se estendem:
 
 - **Ruan**: trabalho de aplicativo e uma barraca meio a meio com a Dona Cida. Devagar, com nota fiscal.
 - **Zeca**: uma mochila para o Seu Lobo. Quinhentos reais por dez minutos. "Não abre. Se abrir, não me conta."
-- **Heitor Garça**: três mil por mês para ser "o rosto jovem do projeto" e convencer os vizinhos a assinar. Ele chama a
-  vila de "comunidade" e você de "querido".
+- **Heitor Garça**: três mil por mês para ser "o rosto jovem do projeto" e convencer os vizinhos a sair sem briga. Ele
+  chama a vila de "comunidade" e você de "querido".
 
 > **Escolha 2, a mochila:** entregar fechada · abrir · devolver.
 > *Dentro tem uma lista de portas com número laranja, um isqueiro e estopa. Entregou sem olhar? Duas noites depois a casa
@@ -136,7 +170,7 @@ Na mesma semana, três mãos se estendem:
 
 8. **Primeiro dia** (Ruan) · 9. **Dez minutos** (Zeca) · 10. **Querido** (Heitor) · 11. **Casa 12** (o incêndio) ·
 12. **Duzentos e seis ossos** (a Luana estuda, você pergunta, e ela percebe que você está mentindo) ·
-13. **Compadre** (o Lobo te recebe, serve café e não deixa ninguém encostar em você. Por quê?)
+13. **Compadre** (o Lobo serve café. Só café. "Eu não bebo, menino. Eu *via*.")
 
 # Capítulo 3 — O nome na rua
 
@@ -147,22 +181,23 @@ da mãe, por compra ou por expulsão. Ela dá de presente uma panela de pressão
 
 > **Dona Marlene:** "Homem sem panela de pressão não é independente. É visita."
 
-É o capítulo da vida boa: baile, camarote, represa, Luana de um lado e a menina mais seguida do Biscoito do outro.
+É o capítulo da vida boa e da segunda pergunta: baile, camarote, represa, e **com quem ele vai morar**.
 
-14. **A panela** · 15. **Ela canta** (Dandara) · 16. **Trezentos convites** (a festa do Heitor) ·
-17. **O escritório** · 18. **A dívida do Zeca** · 19. **O capacete do Ruan**
+14. **A panela** · 15. **Ela canta** (Dandara) · 16. **A Joalheria** (a carona das cinco da manhã, e o convite) ·
+17. **Trezentos convites** (a festa do Heitor) · 18. **A dívida do Zeca** · 19. **O capacete do Ruan** · 20. **Quem pagava**
 
 > **Escolha 3, a festa na mansão:** o Asa está de camisa nova, rindo com gente importante, e quem passa servindo é a mãe
 > dele, de uniforme. Heitor pergunta: "Você conhece a Marlene?"
 > **"É minha mãe"** · **"Não"** · rir e mudar de assunto.
 > *Quem nega sobe na festa e desce em casa. Ela não briga. Ela para de deixar o prato no micro-ondas.*
 
-Naquela noite ele segue a mãe e a encontra no escritório do Heitor, de luva de limpeza, abrindo gaveta por gaveta. Oito
-anos de faxina. Ela conta tudo, menos o que não sabe: quem soltou a corda e onde está o papel.
+O Ruan está na obra nova do Heitor sem equipamento nenhum. **Se você insistir, ele exige o capacete e é mandado embora. Se
+deixar para lá, cai um tijolo.** Ele perde a temporada e a vaga na zaga.
 
-O Ruan está rebocando a obra nova do Heitor, sem cinto de segurança, igual ao pai do Asa. **Se você insistir, ele exige o
-equipamento e é mandado embora. Se deixar para lá, ele cai.** Quebra a perna e a temporada. O Asa escuta o barulho de
-longe e, por um segundo, tem catorze anos.
+**Quem pagava** é a missão que muda tudo, e cada rumo chega nela por uma porta: a dívida, o livro, a pasta ou o banco do
+bar. A frase é sempre a mesma: *"Bar do Tião, conta do compadre, por ordem do doutor."*
+
+> **Asa:** "Eu passei quatro anos com raiva dele. Não sei se eu posso parar."
 
 # Capítulo 4 — A queda
 
@@ -174,128 +209,185 @@ Todo caminho cai, cada um do seu jeito:
 | --- | --- |
 | Honesto | Fiscal na porta, fornecedor que some, empréstimo que vence de uma vez. Falência: vende o carro e a casa. |
 | Crime | O assalto ao banco dá errado porque alguém falou. Sirene, fuga pela favela, grade. |
-| Homem do Heitor | A lista de quem assinou vaza, e seu nome está no rodapé. A padaria te vende pão sem olhar no seu olho. |
+| Homem do Heitor | O projeto precisa de um culpado, e o rosto do projeto é o seu. |
 
-A mãe passa mal de tanto trabalhar. No corredor do hospital aparece quem você cuidou. Se ninguém foi cuidado, é um
-corredor vazio.
+E quem está do lado cai junto ou vai embora: a Luana faz a mala, a Joalheria não consegue pagar o aluguel, a Dandara
+embarca. **A mãe passa mal de tanto trabalhar**, e no corredor do hospital aparece quem você cuidou. Se ninguém foi
+cuidado, é um corredor vazio.
 
-Sem casa, ele vai parar embaixo do viaduto. Seu Jonas divide o cobertor, e numa noite de febre chama o Asa de **Délio**.
+É aqui que o copo pesa mais. Toda esquina oferece.
 
-> **Seu Jonas:** "Eu assinei. Foi a caneta mais barata que eu já segurei, e eu ainda estou pagando."
+21. **Porta fechada** · 22. **Quem apareceu** · 23. **O banco do Délio** · 24. **Embaixo do viaduto** ·
+25. **Você resolve** · 26. **Era papel**
 
-> **Escolha 4, a ordem do Lobo:** "Tem um velho no viaduto falando demais. Você resolve." É o Jonas.
+**O banco do Délio:** no Bar do Tião tem um banco onde ninguém senta há quatro anos. O Asa senta. O Tião serve sem
+perguntar, e para com a garrafa no ar.
+
+> **Seu Tião:** "Eu já fiz isso uma vez."
+
+Seu Jonas divide o cobertor com ele no viaduto, e numa noite de febre chama o Asa de **Délio** e pede perdão.
+
+> **Escolha 4, a ordem do Lobo:** "Tem um velho no viaduto falando demais. Você resolve."
 > **matar** (tela escura, e um peso que nenhum remédio tira) · **avisar e sumir com ele** · **esconder na capela**.
-> *Quem mata descobre no capítulo seguinte que apagou a única testemunha do próprio pai.*
+> *Quem mata descobre depois que apagou a única testemunha daquela mesa.*
 
-E o fundo do poço tem música. O Asa vai buscar o cavaquinho: para tocar, para vender ou para quebrar. **Nos três casos ele
-abre**, e o papel aparece com a letra do pai na margem: *"Marlene, se eu demorar, não me espera com a janta. Me espera com
-o menino."*
+**Era papel:** o Asa vai buscar o cavaquinho, para tocar, para vender ou para quebrar. Nos três casos ele abre. Dentro tem
+uma folha dobrada, escrita numa manhã sóbria: quem encheu o copo, quem deu a caneta, e o último verso de um samba.
 
-20. **Porta fechada** · 21. **Quem apareceu** · 22. **Embaixo do viaduto** · 23. **Você resolve** · 24. **Era papel** ·
-25. **Dez e doze** (a Dalva abre a pasta)
+> *"Marlene, eu assinei. Eu não li. Eu não conseguia ler. Cuida do peixinho."*
+>
+> **Tio Bira:** "Esse cavaco nunca mais afinou. Eu achei que era saudade."
+> **Asa:** "Era papel, tio."
 
 # Capítulo 5 — A altura do voo
 
-*Níveis 19 e 20. "Segunda-feira, seis da manhã, eles vêm com as máquinas."*
+*Níveis 19 e 20. "Todo mundo sabe. Falta alguém dizer."*
 
-Sete dias. O papel é velho, a assinatura é contestada, e o Asa precisa de gente. **É aqui que cada lugar do mapa volta.**
-Cada história que você terminou é uma pessoa no alto do morro na segunda-feira:
+27. **Sete dias** · 28. **A lata de biscoito** · 29. **Gente** · 30. **A mesma mesa** · 31. **Segunda-feira**
 
-- **Luana** lê o laudo do pai e acha o que a perícia não viu: o exame de álcool foi colhido às **9h40**. Ele caiu às
-  **10h12**. "Ninguém faz exame de morto meia hora antes."
-- **Safira** entra com o pedido na Justiça, com a gravata emprestada do Régua.
-- **Dona Violeta** reconhece a letra do marido, se você ficou para jantar quando podia só ter pegado a gorjeta.
-- **O papagaio Dose Dupla** repete o que ouviu o Heitor falar bêbado no Boia Bar: "ELE CAIU SOZINHO! EU SÓ SOLTEI!"
-- **Neco** examina o trator que não quer pegar. "Isso aí fica pronto quinta." "Qual quinta?" "Quinta."
-- **Montanha** fica parado na frente da máquina, dois metros de homem, e começa a recitar.
-- **Seu Tião**, que passou o jogo inteiro te chamando de Isaque, Ivonildo e Ícone, vira para o advogado e diz: "O nome dele
-  é **Ícaro**."
+**A lata de biscoito.** Cozinha, onze da noite, mãe e filho. Ele precisa do caderno. Ela sabe exatamente onde está.
 
-Na véspera, o Lobo e o Heitor levam o Zeca para o Esqueleto e pedem o papel em troca. São onze andares de escada, no
-escuro. Lá em cima o Lobo conta quem ele é: "Eu segurei a sua cabeça na pia da igreja, menino." O Heitor faz a única
-pergunta que sabe fazer: "Quanto?"
+> **Dona Marlene:** "Eu passava a camisa dele todo dia. Todo dia. Para ninguém dizer que a gente não se cuidava."
+> **Asa:** "Mãe. Eu preciso que a senhora conte."
+> **Dona Marlene:** "Contar o quê, meu filho? Eles sabem."
+> **Asa:** "Eu sei que eles sabem."
 
-Alguém escorrega. É o Heitor. A corda está na mão do Asa, no mesmo andar e no mesmo gancho.
+**A mesma mesa.** Na véspera, Heitor convida. O restaurante é o mesmo, a mesa é a mesma, o uísque é o mesmo, e a caneta
+também. Ele não ameaça. Ele elogia.
 
-> **Asa:** "Meu pai caiu daqui porque um homem soltou a corda. Agora a corda está comigo."
+> **Heitor:** "Seu pai sentou aí. Homem de palavra. Você tem o jeito dele, sabia? Filho de peixe."
 >
-> **Escolha 5:** segurar · soltar · "Quanto?"
+> **Escolha 5:** **assinar** · **beber** · **"Quanto?"** · **virar o copo de boca para baixo e levantar**.
+> *Se a barra da bebida estiver alta, a mão vai sozinha, e você tem que segurar o botão contra ela até o fim da fala dele.*
 
-26. **Sete dias** · 27. **Gente** (juntar quem vem) · 28. **O laudo** · 29. **Onze andares** · 30. **A corda** ·
-31. **Segunda-feira**
+**Segunda-feira.** Seis da manhã, máquina na rua, a vila inteira na capela e uma juíza com pressa. A Safira se levanta com
+a gravata emprestada do Régua. Precisa que alguém diga. Ninguém diz. Quatro anos de silêncio, mais um pouco.
+
+Então a mãe fica de pé.
+
+> **Dona Marlene:** "Meu marido bebia. Todo dia. E eu tinha vergonha."
+
+E aí, um por um, **só quem você ajudou no jogo**:
+
+> **Seu Tião:** "Eu servia." · **Dona Cida:** "Eu sentia o cheiro." · **Régua:** "Dormia na minha cadeira." ·
+> **Dalva:** "Dezessete vezes. Eu não registrei nenhuma." · **Dona Lurdes:** "Foi a única que eu nunca contei. Olha o meu estado."
+
+Cada lugar que você terminou é uma voz. Quem não ajudou ninguém escuta o silêncio até o fim.
 
 ---
 
 # Os finais
 
-1. **O POUSO** — segurou a corda e teve gente do lado. 212 escrituras. O Esqueleto vira escola técnica. A rua ganha nome:
-   *Rua Délio do Cavaco*. Na roda daquela noite, o cavaquinho finalmente afina.
-   > "Meu pai contava essa história errado. Na versão dele, o Ícaro pousa."
-2. **PÉ NO CHÃO** — viveu direito, mas chegou sem prova. O morro cai. A vila se muda junta para a baixada e abre um bar
-   com os 212 nomes na parede. "Perdemos o morro. Não perdemos ninguém."
-3. **A CERA** — perguntou "quanto". Cobertura no vigésimo andar do Vista Maracujá. O elevador passa pelo quarto andar, que
-   é a altura da cozinha da mãe. Ninguém mais chama ele de Asa.
-4. **O TRONO** — sentou na cadeira do Lobo. As máquinas vão embora, porque agora têm medo dele. A última cena é um menino
-   de catorze anos na porta do galpão, pedindo um esquema. O Asa entrega uma mochila. "Não abre."
-5. **A GRADE** — soltou a corda. Ele tinha razão, e isso não abre a porta. Dia de visita: quem vem depende de como você
-   viveu.
+1. **PEIXE-VOADOR** — virou o copo, tinha a prova e tinha gente. O morro fica. Domingo tem samba na praça.
+   > **Tio Bira:** "Filho de peixe, peixinho é."
+   > **Asa:** "Tem um que voa, tio."
+2. **PÉ NO CHÃO** — não assinou, mas faltou voz. O morro cai, e a vila se muda junta para a baixada. Quem assenta o
+   primeiro tijolo é ele, com a colher do pai. "Perdemos o morro. Não perdemos ninguém."
+3. **A CERA** — perguntou "quanto". Cobertura no vigésimo andar. O elevador passa pela altura da cozinha da mãe. O porteiro
+   chama ele de doutor. Ninguém mais chama de Asa.
+4. **O TRONO** — sentou na cadeira do Lobo. As máquinas vão embora, porque agora têm medo dele. A última cena é um menino de
+   catorze anos na porta do galpão, pedindo um esquema. O Asa entrega uma mochila. "Não abre."
+5. **A GRADE** — foi preso e não saiu. Domingo, a mãe passa a comida pela revista num pote de sorvete. É feijão. Sempre é
+   feijão.
+6. **O BANCO DO DÉLIO** — o copo ganhou. Anos depois, o Asa está no banco, contando uma história engraçada, e o bar inteiro
+   ri. Um menino puxa a camisa dele. "Pai. A mãe tá chamando." Escuro.
+   *Depois dos créditos, sem piada: onde procurar ajuda de graça, do CAPS AD ao CVV, no 188.*
 
-**Final escondido, "O samba do pouso":** com a história de todos os lugares completa, Tio Bira e Dandara terminam a música
-que o Délio deixou pela metade. A letra é o que você fez.
+**Final escondido, "O samba inteiro":** cada lugar do mapa guarda um pedaço da vida do Délio, e cada pedaço é um verso que
+ele deixou pela metade. Com todos, a vila canta a música completa, uma pessoa por verso, e o último é o Asa quem escreve.
+
+**Quem está do lado na última cena:**
+
+- **Luana** — casamento na praça. O açaí é por conta dela. O Zeca é padrinho, se chegar na hora.
+- **As meninas** — formatura da Safira. A Jade filma, a Ágata chora e nega. "Regra dois: ninguém se apaixona." "Eu sei."
+  "Que pena."
+- **Dandara** — ela canta o samba no palco grande e aponta para alguém na plateia.
+- **Ninguém** — uma cadeira, um prato e a panela de pressão apitando. Ele sorri. É a casa dele.
 
 # O que cada escolha mexe
 
 | Escolha | Muda na hora | Volta depois |
 | --- | --- | --- |
-| Reunião | confiança dos vizinhos | quem sobe o morro na segunda |
+| Reunião | confiança dos vizinhos, mãe | quem fica de pé na segunda |
 | Mochila | dinheiro, culpa, Seu Tião | o Tião descobre, ou você conta antes |
+| Com quem morar | dinheiro, fama, mãe, coração | quem te segura na queda e na última cena |
 | Festa | mãe, fama | se ela abre a porta quando você cai |
-| Capacete do Ruan | emprego dele | Ruan de pé ou de muleta no fim |
-| Dívida do Zeca | dinheiro ou amizade | Zeca te protege ou te entrega no Esqueleto |
+| Capacete do Ruan | emprego dele | Ruan inteiro ou de braço na tipoia no fim |
+| Dívida do Zeca | dinheiro ou amizade | Zeca te avisa da armadilha ou te entrega |
 | Ordem do Lobo | procurado, cabeça, saída do crime | testemunha viva ou não |
-| A corda | final | final |
+| Cada copo | alegria, coragem, gente em volta | a força da sua mão na mesa do Heitor |
 
 # Cada lugar, uma história
 
-Regra: **cada lugar tem a história dele, com começo, meio, fim e uma escolha.** Dá para jogar em qualquer ordem. E cada
-uma entrega uma pessoa, uma prova ou uma mão para o último capítulo.
+Regra: **cada lugar tem a história dele, com começo, meio, fim e uma escolha.** Dá para jogar em qualquer ordem.
 
-| Lugar | História | O caso | No último dia |
+E em todo lugar o Asa faz a mesma pergunta, "o senhor sabe do que o meu pai morreu?". Na primeira vez a pessoa mente, cada
+um no idioma do seu trabalho. Quando a história do lugar termina, ela conta o pedaço que guardou.
+
+| Lugar | História | "Morreu de quê?" | O pedaço guardado |
 | --- | --- | --- | --- |
-| Padaria | O fermento da avó | Sumiu um fermento de sessenta anos, e o pão do shopping ficou bom de repente. | Café para o morro inteiro. "Trator não se enfrenta em jejum." |
-| Oficina do Neco | Quase pronto | Tem um carro coberto no fundo há dezenove anos. Era para buscar a noiva. | O trator dá defeito. "Quinta." |
-| Bar do Tião | O caderno do fiado | O caderno sumiu e a rua fez festa. Até lembrarem o que mais estava escrito nele. | Fala o seu nome certo. |
-| Navalha Fina | Só o pezinho | O time inteiro pede o mesmo corte antes da final. Um deles é careca. | Empresta a gravata. |
-| Salão da Jurema | Dia da noiva | Três noivas marcaram cabelo na mesma hora. É o mesmo noivo. | Três madrinhas furiosas na frente da máquina. |
-| Açaí do Sol | Duzentos e seis ossos | A história da Luana, a mais longa de todas. | Lê o laudo. |
-| Lan House | Senha: 12345 | Um senhor de setenta anos quer aprender a "ligar a internet" para achar a filha. | Transmite tudo ao vivo. |
-| Feira | Original de mim mesmo | A marca verdadeira vem processar o Promoção e gosta mais da camisa dele. | Apito para todo mundo, três por dez. |
-| Garagem da Moda | Tá perfeito | A Kelly precisa dizer a verdade para uma cliente. Pela primeira vez. | Roupa de audiência. |
-| Campinho | O pênalti | O União não ganha há catorze anos, desde o pênalti que o Seu Délio perdeu. | O time inteiro. |
-| Capela | A caixinha | O dinheiro da oferta some toda segunda e volta na sexta com dez reais a mais. | Toca o sino às cinco. |
-| Mirante | Fofoca é patrimônio | A prefeitura quer gravar as memórias da Dona Lurdes. Ela quer cachê. | Avisa a vila em quatro minutos. |
-| Delegacia | Dez e doze | Todo ano alguém deixa flor no Esqueleto. A Dalva quer saber quem. | Abre a pasta. |
-| Posto de saúde | Senha 84 | Alguém vende lugar na fila, e a fila começou a gostar dele. | Curativo e pressão. |
-| Farmácia | Tarja nenhuma | Um homem tímido compra "remédio para coragem". É bala de menta. | Ele fala no microfone. |
-| Posto Maré | Bomba quatro | Uma bomba dá um litro a mais. Ninguém avisa o dono, e a fila vai até a praia. | Sem óleo para as máquinas. |
-| Pousada Siri Azul | O hóspede do sete | Paga adiantado há oito anos e nunca abriu a janela. | É o escrevente do cartório, com o livro. |
-| Viaduto | Sobrenome | Devolver os documentos do Seu Jonas. | A testemunha. |
-| Galpão 7 | Provérbios | Trabalhar para o Lobo e entender por que ele te poupa. | O dono do segredo. |
-| Motel Vaga-Lume | Quarto doze | Um casal de setenta anos aluga toda quinta. É para ver a novela em silêncio: são nove netos. | Dezenove pessoas da família. |
-| Píer | O peixe que devolveram | O pescador que solta tudo o que pega. | Rede de pesca na frente do portão. |
-| Shopping | Proibido correr | O segurança barra a molecada da vila, e um deles é o próprio filho. | A molecada inteira. |
-| Condomínio das Garças | Entrega no portão | Foto, autorização e a mãe do outro lado da grade. | A porta de serviço aberta. |
-| Garça Fina | O sapato do Wanderley | Ele olha primeiro para o pé porque cresceu descalço, a três ruas da sua casa. | Volta para a vila. |
-| Tiê Motors | Test-drive | O Juarez nunca dirigiu o carro que ele vende. | Chega de carro emprestado. |
-| Arena do Grau | Sem capacete, não | O primeiro encontro legal da cidade, organizado por quem já fugiu de todos. | Duzentas motos. |
-| **Represa** | oito histórias e um casamento | O gelo, a regata, a pescaria, a bandeja, a Comadre, o eco, a vista, a página quatro. | A turma toda, no barco do Divino. |
-| Parque abandonado | O vigia que ninguém avisou | Por último, com o jogo pronto. | Uma coisa que ninguém explica. |
+| Padaria | **O fermento da avó.** Sumiu um fermento de sessenta anos, e o pão do shopping ficou bom de repente. | "Do coração." | "Vinha às seis cheirando a bala de hortelã. Eu fingia que era hortelã." |
+| Oficina do Neco | **Quase pronto.** Tem um carro coberto no fundo há dezenove anos. Era para buscar a noiva. | "Fundiu." | "Deixou a perua para arrumar e esqueceu que tinha perua. Está aqui. Leva." |
+| Bar do Tião | **O caderno do fiado.** O caderno sumiu e a rua fez festa, até lembrar o que mais estava escrito nele. | "Friagem." | "Eu servi. Toda noite. Servi rindo." |
+| Navalha Fina | **Só o pezinho.** O time inteiro pede o mesmo corte antes da final. Um deles é careca. | "Cansaço." | "Dormia na cadeira. Eu cobrava o corte e deixava dormir." |
+| Salão da Jurema | **Dia da noiva.** Três noivas marcaram cabelo na mesma hora. É o mesmo noivo. | "Desgosto." | "Tocou no meu casamento e caiu no bolo. É a foto mais bonita que eu tenho." |
+| Açaí do Sol | **Duzentos e seis ossos.** A história da Luana, a mais longa de todas. | "Quer a resposta do vizinho ou a minha?" | "Não era falta de vergonha. Era doença. Tem nome e tem tratamento." |
+| Lan House | **Senha: 12345.** Um senhor de setenta anos quer "ligar a internet" para achar a filha. | "Deu pau." | "Tem um vídeo dele tocando. Catorze segundos. Ninguém teve coragem de apagar." |
+| Feira | **Original de mim mesmo.** A marca verdadeira vem processar o Promoção e gosta mais da camisa dele. | "Vento encanado." | "Comprou a mesma camisa três vezes. Não lembrava que já tinha." |
+| Garagem da Moda | **Tá perfeito.** A Kelly precisa dizer a verdade para uma cliente. Pela primeira vez. | "Ai, amor, que cor linda essa sua." | "Levou uma camisa para a entrevista de emprego. Devolveu no mesmo dia, sem usar." |
+| Campinho | **O pênalti.** O União não ganha há catorze anos, desde o pênalti que o Délio perdeu. | "Cãibra." | "Ele chutou o chão e a gente riu. Eu ri mais alto." |
+| Capela | **A caixinha.** O dinheiro da oferta some toda segunda e volta na sexta com dez reais a mais. | "Deus chamou." | "Eu rezava pelo coração dele. Eu sabia que não era o coração." |
+| Mirante | **Fofoca é patrimônio.** A prefeitura quer gravar as memórias da Dona Lurdes. Ela quer cachê. | "Pressão. Alta, baixa, as duas." | "Quatro anos com essa entalada. Olha o meu estado." |
+| Delegacia | **Nada consta.** A Dalva tem uma pasta com dezessete datas e nada escrito. | "Nada consta." | "Achei o seu pai dezessete vezes naquele banco. Achei que estava ajudando." |
+| Posto de saúde | **Senha 84.** Alguém vende lugar na fila, e a fila começou a gostar dele. | "Gastrite." | "Ele pediu para a gente escrever gastrite. A gente escreveu." |
+| Farmácia | **Tarja nenhuma.** Um homem tímido compra "remédio para coragem". É bala de menta. | "Reação." | "Levava bala de hortelã por quilo. Eu dava desconto." |
+| Posto Maré | **Bomba quatro.** Uma bomba dá um litro a mais. Ninguém avisa o dono, e a fila vai até a praia. | "Pane seca." | "Empurrei a perua até a sua casa. Com ele dormindo dentro." |
+| Pousada Siri Azul | **O hóspede do sete.** Paga adiantado há quatro anos e nunca abriu a janela. | "Prefiro não responder." | É o escrevente do cartório: "Ele assinou de pé porque dois seguraram." |
+| Viaduto | **Sobrenome.** Devolver os documentos do Seu Jonas. | "De amigo." | "Testemunha número um. Eu também não estava de pé." |
+| Galpão 7 | **Provérbios.** Trabalhar para o Lobo e entender por que ele te poupa. | "Cada um morre do que gosta." | "Eu pagava e ele agradecia. Toda sexta." |
+| Motel Vaga-Lume | **Quarto doze.** Um casal de setenta anos aluga toda quinta, para ver a novela em silêncio: são nove netos. | "De sono." | "Tocou nas nossas bodas. Não cobrou. Só pediu a garrafa." |
+| Píer | **O peixe que devolveram.** O pescador que solta tudo o que pega. | "Foi a maré." | "Pescava bem. Perdia a hora, o peixe e o chinelo." |
+| Shopping | **Proibido correr.** O segurança barra a molecada da vila, e um deles é o próprio filho. | "Não é permitido falar disso aqui." | "Está vendo aquela parede torta? Foi ele. Depois do almoço." |
+| Condomínio das Garças | **Entrega no portão.** Foto, autorização e a sua mãe do outro lado da grade. | "Quem?" | O porteiro: "Ele levantou essa guarita. Nunca passou dela." |
+| Garça Fina | **O sapato do Wanderley.** Ele olha primeiro para o pé porque cresceu descalço, a três ruas da sua casa. | "De mau gosto, jamais." | "Meu primeiro sapato era dele. Tirou do pé e voltou descalço." |
+| Tiê Motors | **Test-drive.** O Juarez nunca dirigiu o carro que ele vende. | "Juros." | "Financiei o cavaquinho em vinte e quatro vezes. Faltaram três. Eu nunca cobrei." |
+| Arena do Grau | **Sem capacete, não.** O primeiro encontro legal da cidade, organizado por quem já fugiu de todos. | "Sem freio." | "Me viu empinar e gritou: 'desce daí, que de cair eu entendo'." |
+| A Joalheria | **Regra dois.** A casa das meninas, e o que cada uma está juntando dinheiro para fazer. | "Aqui ninguém julga." | A Ágata achou na contabilidade do Heitor: quarenta garrafas como "material de construção". |
+| **Represa** | **Oito histórias e um casamento.** O gelo, a regata, a pescaria, a bandeja, a Comadre, o eco, a vista, a página quatro. | "Afogado." | "Veio tocar num casamento, mergulhou de sapato e voltou com um peixe no bolso." |
+| Parque abandonado | **O vigia que ninguém avisou.** Por último, com o jogo pronto. | "Quem disse que morreu?" | Uma coisa que ninguém explica. |
+
+E quem ajuda a segurar a segunda-feira de pé:
+
+- **Dona Violeta**, 78, mãe do Heitor, na represa. A terra ainda está no nome dela, e ninguém perguntou nada a ela em quatro
+  anos. Se você ficou para jantar quando podia só ter pegado a gorjeta, ela vem. "Heitor. Sai da casa dos outros."
+- **O papagaio Dose Dupla** repete o que o Heitor falou bêbado no Boia Bar: "BEBEU O MORRO! BEBEU O MORRO INTEIRO!"
+- **Neco** examina a máquina que não quer pegar. "Isso aí fica pronto quinta." "Qual quinta?" "Quinta."
+- **Montanha** para na frente dela, dois metros de homem, e começa a recitar.
+
+# Pistas para plantar desde o começo
+
+Quem jogar de novo tem que bater na testa.
+
+- Bala de hortelã. A mãe não deixa entrar em casa e nunca diz por quê.
+- "Ele errava a letra e acertava a gente." Todo mundo ri. Ninguém pergunta por que ele errava.
+- Em toda história engraçada do pai, ele cai.
+- O banco vazio no Bar do Tião.
+- O Seu Lobo nunca bebe, sempre paga e sempre olha.
+- O cavaquinho abafado.
+- Quando o Asa chega tarde, a mãe cheira a camisa dele antes de dar boa-noite.
+- "Filho de peixe, peixinho é."
 
 # Regras de quem escreve
 
 - Riso primeiro, soco depois. Cena triste entra sem avisar, no meio de uma engraçada.
 - Todo mundo tem razão no próprio ponto de vista. Até o Heitor acha que está melhorando o bairro.
+- O Délio não é santo nem vilão. Ele estava doente, ele foi usado, e ele também machucou quem amava. As três coisas.
+- Bebida dá prazer na hora e cobra depois. A gente ri de quem finge que não vê, nunca de quem está doente. Ninguém se cura
+  num dia, nem por causa de namoro.
+- As meninas do job são adultas, de 27 para cima, com trabalho, conta e plano. Ninguém salva ninguém ali. Intimidade é
+  porta fechada e tela escura.
 - O caminho errado paga bem no começo, senão ninguém entenderia por que alguém vai.
 - Morte é tela escura. Sem sangue, sem ensinar nada do mundo real.
-- Ninguém é culpado, suspeito ou pobre por causa da cor da pele.
-- O nome dos amigos, o muro, o cavaquinho, a panela, o sapato: o que aparece no começo tem que voltar no fim.
+- Ninguém é culpado, suspeito, pobre ou "para namorar" por causa da cor da pele.
+- A lei da história é de verdade, simplificada (as fontes estão em [PESQUISA.md](PESQUISA.md)). No jogo só se diz "é lei".
+- O muro, o cavaquinho, a panela, a lata, a tampinha: o que aparece no começo tem que voltar no fim.

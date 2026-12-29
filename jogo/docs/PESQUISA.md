@@ -62,3 +62,20 @@ Resumo da busca, não li as páginas inteiras.
 - **GTA 5:** guias de quem mexe na direção dos carros falam de aderência, divisão de tração e trava do volante; nenhum mede a "sensação". [Handling-Tools](https://eddlm.github.io/Handling-Tools/guide), [Grand Theft Wiki](https://www.grandtheftwiki.com/Handling).
 
 Nada foi copiado de nenhum jogo: código, modelos, textos e animações são feitos aqui.
+
+## A lei da história principal
+
+O que segura a trama de [HISTORIA.md](HISTORIA.md), conferido em 29/12/2026. No jogo ninguém cita artigo, só "é lei".
+
+- Quem mora de favor não ganha direito ao lugar pelo tempo: "não induzem posse os atos de mera permissão ou tolerância"
+  (Código Civil, art. 1.208). É por isso que o Heitor precisa de um papel dizendo que a vila mora de favor.
+  Fontes: [IRIB](https://www.irib.org.br/usucapiao-extraordinaria-comodato-verbal-entre-parentes-mera-tolerancia-ou-permissao-animus-domini-ausencia-aquisicao-da-propriedade-impossibilidade/),
+  [Migalhas](https://www.migalhas.com.br/depeso/333847/a-possibilidade-de-usucapiao-no-comodato).
+- "Ébrio habitual" é relativamente incapaz (art. 4º, II), e o que ele assina sozinho pode ser anulado (art. 171, I).
+  Fonte: [GEN Jurídico](https://blog.grupogen.com.br/juridico/2017/03/21/decodificando-o-codigo-civil-11-o-regime-de-incapacidades-do-codigo-civil-brasileiro-parte-2/).
+- O prazo é de quatro anos, contado de quando a incapacidade termina (art. 178, III).
+  Fonte: [texto do artigo](https://juridico.ai/leis/codigo-civil/art-178/).
+- **Simplificado de propósito:** "tem que ser notório" não está no texto da lei, e não achei fonte que trate exatamente desse
+  caso. Contar o prazo a partir da morte e resolver tudo numa manhã também é licença da história.
+- CAPS AD atende de graça e sem encaminhamento, inclusive a família.
+  Fontes: [Ministério da Saúde](https://www.gov.br/saude/pt-br/caps), [UFRGS](https://www.ufrgs.br/das/adicao-a-alcool-e-ou-outras-drogas/).
