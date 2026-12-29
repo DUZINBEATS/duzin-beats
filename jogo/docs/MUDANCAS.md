@@ -2,6 +2,35 @@
 
 A mais nova em cima.
 
+## Teste 9A: povo de estúdio e jogo que só desenha o que aparece (29/12/2026)
+
+**Gente**
+
+- O povo inteiro foi trocado: corpo, rosto, cabelo e roupa de estúdio (biblioteca Rocketbox, da Microsoft, de uso livre), com os rostos misturados entre si para ninguém ser igual a ninguém. São 32 pessoas com nome, mais quem passa na rua. Os dedos mexem.
+- O Ícaro não mudou: é o do Teste 8, ponto por ponto.
+- Mão na cintura, no bolso, atrás das costas ou braço cruzado: a mão para em cima da roupa, em todo mundo.
+
+**Mais leve**
+
+- O que está fora da tela não é desenhado; agora o que está atrás de casa e prédio também não (_occlusion culling_).
+- Casa longe vai só com o grosso (_LOD_); carro longe vira uma figura de dois triângulos, com 16 ângulos (_LOD 2D_).
+- Medido, em triângulos por quadro: rua 301 mil → 164 mil; pé do morro 335 mil → 127 mil; alto do morro 288 mil → 63 mil; feira 326 mil → 196 mil. A placa simulada daqui trabalha 10% menos na rua e 38% menos no morro; o processador ficou igual.
+
+**Carro, moto e bicicleta**
+
+- De cada roda desce um raio até o chão, e cada roda tem a sua mola: sobe guia uma roda de cada vez, inclina na ladeira, afunda no buraco.
+- Colisão contínua: a 216 km/h com a tela a 8 quadros, a parede segura.
+- A bicicleta subia a guia voando 60 cm; agora dá um pulinho. Encomenda sente tranco de verdade: guia machuca mais na bicicleta, menos na moto e quase nada no carro; lombada só machuca quem passa correndo.
+
+**Imagem** (cada um com o seu botão na pausa)
+
+- Granulado de filme; borrão nas beiradas acima de uns 50 km/h, com o veículo nítido; tela torta para quem bebeu demais, caiu ou bateu forte.
+- Conserto: mexer em "Gráfico" na pausa, montado, apagava a câmera.
+
+**Travada**
+
+- Caixa-preta: quando a tela engasga, o marcador de FPS mostra por 8 segundos quanto durou, de quem foi a culpa (jogo ou placa) e o que estava sendo feito. O aplicativo Teste guarda as 12 últimas, com o lugar.
+
 ## Teste 8: represa com missões e visual novo (29/12/2026)
 
 **Represa do Tucano**

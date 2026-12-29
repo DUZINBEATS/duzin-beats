@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { sorteador } from '../nucleo/util.js';
 import { folga } from '../nucleo/folga.js';
+import { mede } from '../nucleo/diario.js';
 import { folha } from '../grafico/folha.js';
 
 const { PI, sin, cos, abs } = Math;
@@ -663,7 +664,7 @@ export class Panos {
     this.donoH[i] = nome;
     this.usoH[i] = this.q;
     this.onde.set(nome, i);
-    this.fila.push([i, this._pinta(faz, N2, nome, new Uint8Array(N2 * N2 * 4))]);
+    mede('pintar estampa', () => this.fila.push([i, this._pinta(faz, N2, nome, new Uint8Array(N2 * N2 * 4))]));
     this.pintados++;
     return 100 + i;
   }

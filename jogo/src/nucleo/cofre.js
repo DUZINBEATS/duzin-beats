@@ -3,6 +3,7 @@
 //   gaveta   coisa pesada que muda pouco (fotos) fica separada e só é regravada quando muda;
 //   aviso    sem espaço ou sem permissão, avisa uma vez e o jogo segue.
 import { eventos } from './eventos.js';
+import { mede } from './diario.js';
 
 const memoria = new Map(); // navegador que não deixa guardar: enquanto a página estiver aberta, nada se perde
 let avisou = false;
@@ -11,7 +12,7 @@ function poe(chave, texto) {
   if (memoria.get(chave) === texto) return true;
   memoria.set(chave, texto);
   try {
-    localStorage.setItem(chave, texto);
+    mede('gravar o progresso', () => localStorage.setItem(chave, texto));
     return true;
   } catch {
     return false;

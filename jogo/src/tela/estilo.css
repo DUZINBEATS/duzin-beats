@@ -1412,7 +1412,9 @@ input[type='range'] {
   left: 50%;
   bottom: 2px;
   transform: translateX(-50%);
-  font: 600 12px/1 var(--num);
+  font: 600 12px/1.25 var(--num);
+  white-space: pre;
+  text-align: center;
   color: #cfe9c8;
   background: rgba(8, 9, 12, 0.6);
   padding: 3px 8px;

@@ -5,8 +5,9 @@ jogo.missoes.atual = null;
 jogo.comeca();
 robo.roda(1);
 jogo.desenha(0.033);
-// programas: 50 porque a gente de estúdio trouxe três (corpo, fio e sombra) e o carro de longe virou figura, com o dele
-const TETO = { triangulos: 1.75e6, malhasMB: 62, folhasMB: 0.1, malhas: 420, texturas: 75, programas: 50 };
+// programas: 53 porque a gente de estúdio trouxe três (corpo, fio e sombra), o carro de longe virou figura, com o dele,
+// e a lente tem mais três (grão, borrão e tontura)
+const TETO = { triangulos: 1.75e6, malhasMB: 62, folhasMB: 0.1, malhas: 420, texturas: 75, programas: 53 };
 const peso = jogo.peso();
 for (const [nome, teto] of Object.entries(TETO))
   confere(`${nome} até ${teto.toLocaleString('pt-BR')}`, peso[nome] <= teto, peso[nome].toLocaleString('pt-BR'));

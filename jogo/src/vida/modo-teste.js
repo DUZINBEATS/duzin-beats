@@ -3,6 +3,7 @@
 import { estado, salva, noTeste, movimenta, apagaProgresso } from '../nucleo/estado.js';
 import { som } from '../nucleo/som.js';
 import { eventos } from '../nucleo/eventos.js';
+import { travadas, conta } from '../nucleo/diario.js';
 import { ROUPAS } from './visual.js';
 import { LOCAIS, ZS, altura, agua } from '../mundo/mapa/mapa.js';
 import { CASA, naCasa } from '../mundo/obra/vila/casa.js';
@@ -311,6 +312,12 @@ registra({
             ]),
           ),
           nota('Com o moletom aparece o botão do capuz no canto da tela.'),
+        ),
+        secao(
+          'Travadas',
+          ...(travadas.length
+            ? travadas.map((v) => nota(`${v.onde}: ${conta(v)}`))
+            : [nota('Nenhuma até agora. Se a tela engasgar, o que aconteceu aparece aqui: tire um print e me mande.')]),
         ),
         secao(
           'Hora do dia',

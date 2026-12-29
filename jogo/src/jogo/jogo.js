@@ -9,6 +9,7 @@ import { som } from '../nucleo/som.js';
 import { deCapuz } from '../gente/falas.js';
 import { comCapuz } from '../vida/visual.js';
 import { folga } from '../nucleo/folga.js';
+import { anota, mede } from '../nucleo/diario.js';
 import { pacote } from '../nucleo/acervo.js';
 import { pesoDasFolhas, refazFolhas } from '../grafico/folha.js';
 import { dist2d, limita, reais, sorteia, suave } from '../nucleo/util.js';
@@ -97,6 +98,7 @@ export class Jogo {
     this.dpr = min(devicePixelRatio || 1, 1.5);
     this.cena = new THREE.Scene();
     this.lente = new Lente();
+    this.cena.add(this.lente.acabamento);
     this.ritmo = new Ritmo((q, dpr) => this.qualidade(q, dpr));
   }
   async _monta(anda) {
@@ -900,8 +902,10 @@ export class Jogo {
       const a = this.alvo;
       const vale = a && (lida || estado.celular.destino);
       const seco = !j.veiculo?.barco && !j.nadando && !a?.naAgua; // no lago não tem rua: só o marco lá na frente
-      this.rota = vale && seco && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null;
-      this.trilho = this.rota && naMao(this.rota);
+      mede('caminho do GPS', () => {
+        this.rota = vale && seco && dist2d(a.x, a.z, j.x, j.z) > 14 ? rota(j.x, j.z, a.x, a.z).pontos : null;
+        this.trilho = this.rota && naMao(this.rota);
+      });
       if (vale && !lida && dist2d(a.x, a.z, j.x, j.z) < 7) {
         estado.celular.destino = null;
         this.hud.aviso('Você chegou.', 2);
@@ -956,7 +960,7 @@ export class Jogo {
     }
     this.mapa.marcas = l;
     this.hud.pinos(perto.sort((a, b) => a.d - b.d).slice(0, 4));
-    this.hud.rua(ruaEm(j.x, j.z) ?? zonaEm(j.x, j.z));
+    this.hud.rua((this.lugar = ruaEm(j.x, j.z) ?? zonaEm(j.x, j.z)));
   }
   /** Cada passada: som do chão, poeira na terra e na areia, respingo na água rasa. */
   _pisou(j) {
@@ -1044,6 +1048,7 @@ export class Jogo {
   /** q: 0 leve, 1 médio, 2 bonito. nitidez = pontos desenhados por ponto da tela. */
   qualidade(q, nitidez = this.dpr) {
     const Q = (this.Q = QUALIDADE[q]);
+    anota(`gráfico ${Q.nome} ${nitidez.toFixed(2)}x`);
     LUZ.qual.value = q;
     if (this.q !== q) {
       this.ambiente.sombra.qualidade(q);
@@ -1234,8 +1239,22 @@ export class Jogo {
       estado.opcoes,
       capa ? 0 : limita((estado.corpo.alcool - 14) / 80, 0, 1),
     );
-    if (this._clique) this._revela();
+    if (this._clique) mede('revelar a foto', () => this._revela());
+    this._estreia();
     entrada.fimDoQuadro();
+  }
+  /** Programa ou imagem que a placa nunca tinha visto custa caro na primeira vez: anota quando acontece com o jogo andando. */
+  _estreia() {
+    const { programs, memory } = this.r.info;
+    const n = programs.length;
+    const t = memory.textures;
+    const g = memory.geometries;
+    if (n > this.nProgramas) anota(`${n - this.nProgramas} programa novo na placa`);
+    if (t > this.nImagens) anota(`${t - this.nImagens} imagem nova na placa`);
+    if (g > this.nMalhas) anota(`${g - this.nMalhas} malha nova na placa`);
+    this.nProgramas = n;
+    this.nImagens = t;
+    this.nMalhas = g;
   }
   _tela(dt, v, cam) {
     const viv = !this.dialogo.aberto && !cortina.fechada;

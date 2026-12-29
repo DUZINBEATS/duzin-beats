@@ -107,6 +107,7 @@ export class Lente {
     this.acabamento = faz(ACABAMENTO, { grao: { value: folhaDeGrao() }, muda: this.muda, canto: { value: 0.36 } });
     this.corre = faz(CORRE, { foto, rumo: this.rumo, meu: this.meu, base: this.base });
     this.tonto = faz(TONTO, { foto, roda: this.roda });
+    this.acabamento.renderOrder = 99;
     this.cam = new THREE.Camera();
     this.pancada = 0;
     this.t = this.tGrao = 0;
@@ -138,22 +139,26 @@ export class Lente {
   }
   /** Desenha a cena e passa a lente por cima. op = o que o jogador deixou ligado; bebida: 0 a 1. */
   desenha(r, cena, cam, dt, op, bebida) {
-    r.render(cena, cam);
     this.t += dt;
     this.pancada = max(0, this.pancada - dt * 1.5);
-    const tonto = op.tontura ? max(bebida, this.pancada) : 0;
-    const corre = op.borrao ? this.rumo.value.z : 0;
-    if (tonto > 0.02) {
-      this.roda.value.set(this.t, bebida, this.pancada);
-      this._passa(r, this.tonto, true);
-    } else if (corre > 0.004) this._passa(r, this.corre, true);
     // filme roda a 24: grão que troca a cada quadro vira chuvisco
     if ((this.tGrao += dt) > 1 / 25) {
       this.tGrao = 0;
       this.muda.value.set(floor(random() * LADO) / LADO, floor(random() * LADO) / LADO, 0);
     }
     this.muda.value.z = op.granulado ? 0.13 : 0;
-    this._passa(r, this.acabamento, false);
+    const tonto = op.tontura ? max(bebida, this.pancada) : 0;
+    const corre = op.borrao ? this.rumo.value.z : 0;
+    const folha = tonto > 0.02 ? this.tonto : corre > 0.004 ? this.corre : null;
+    // sem borrão nem tontura, o grão vai na mesma viagem da cena: é a última folha dela
+    const so = this.acabamento;
+    so.visible = !folha;
+    r.render(cena, cam);
+    if (!folha) return;
+    this.roda.value.set(this.t, bebida, this.pancada);
+    this._passa(r, folha, true);
+    so.visible = true;
+    this._passa(r, so, false);
   }
   _passa(r, folha, copia) {
     if (copia) {

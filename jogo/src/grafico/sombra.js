@@ -7,6 +7,7 @@ import { lotes, planos, aparece, emFila } from './lote.js';
 import { matas } from './folhagem.js';
 import { VILA_X1 } from '../mundo/mapa/mapa.js';
 import { limita } from '../nucleo/util.js';
+import { anota } from '../nucleo/diario.js';
 
 const X = new THREE.Vector3();
 const Y = new THREE.Vector3();
@@ -66,6 +67,7 @@ class Mapa {
   }
   /** Prepara o próximo: de onde o sol está agora, olhando para (x, y, z), com meia largura `larg` (ou o lado inteiro da serra em que x está). */
   comeca(x, y, z, larg, S) {
+    anota('sombra nova');
     const c = this.cam;
     const q = this.b;
     this.larg = larg;

@@ -5,15 +5,18 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 ## Onde parou e o que vem agora
 
 ```
-JÁ NO SEU CELULAR ........ Teste 8: represa inteira com oito missões, pesca e corrida de jet; visual novo com foto
-│                          de verdade; porta do carro, cabine, luz e boné consertados; moletom de capuz
+JÁ NO SEU CELULAR ........ Teste 9A: povo inteiro de estúdio (o Ícaro ficou como era); só desenha o que aparece; raio
+│                          em cada roda e colisão que não deixa atravessar; granulado, borrão e tela torta com botão
 │
 TESTE 9 .................. 🔨 CARA DE JOGO DE EMPRESA (o pedido mais forte de 29/12)
-│                          🔨 1. Gente de estúdio no lugar dos bonecos: corpo e cara numa malha só, dedo que mexe,
-│                               movimento gravado de gente de verdade (conversar, rir, sentar, dançar, atender celular)
-│                          🔨 2. Tela nova: sem caixinha arredondada; mapa, dinheiro, legenda, menu, loja e abertura
-│                          🔨 3. Travamento: só trabalha o que está perto, o que está longe dorme; marcador de travada
-│                          ⬜ 4. Mapa novo, um pouco maior: morro no jeito da Rocinha, mais Brasil, sem quadradinho
+│                          ✅ 1. Gente de estúdio no lugar dos bonecos: corpo e cara numa malha só, dedo que mexe
+│                          ✅ 2. Corte do que não aparece (frustum, occlusion), LOD e LOD 2D; raio na roda e CCD
+│                          ⬜ 3. Gente com vida própria: casa, trabalho, horário, conversa entre eles, lembra do que
+│                               você fez; movimento gravado de gente de verdade (rir, sentar, dançar, telefonar)
+│                          ⬜ 4. Luz que pensa: poste, janela, letreiro e farol acendem pela hora e por quem está lá
+│                          🔨 5. Tela nova: sem caixinha arredondada; mapa, dinheiro, legenda, menu, loja e abertura
+│                          🔨 6. Travamento: ✅ marcador que conta o que travou; ⬜ o que está longe dorme
+│                          ⬜ 7. Mapa novo, um pouco maior: morro no jeito da Rocinha, mais Brasil, sem quadradinho
 │
 TESTE 10 ................. ⬜ OSTENTAÇÃO: roupas das fotos (boné com letra, polo com escrita, jeans claro, lupa, relógio),
 │                          joalheria com ouro e relógio de luxo, estúdio de tatuagem, Pinstagram, dedo no guidão e no
@@ -58,7 +61,13 @@ VILA MARACUJÁ
 │   ├─ ✅ FPS preso em 30: consertado e confirmado nas suas fotos (58 a 61 quadros)
 │   ├─ ✅ Entrar no carro de verdade: abre a porta, abaixa, senta, fecha; cabine com painel, corpo e braços
 │   ├─ 🔨 Tirar tudo que tem cara de IA: gente, tela, casa, texto (29/12)
-│   ├─ 🔨 Travamento: corpo e cara juntos, casa por quadrado, câmera só olha a parede do lado, longe dorme (29/12)
+│   ├─ 🔨 Travamento: ✅ corpo e cara juntos, casa por quadrado, câmera só olha a parede do lado, marcador que diz o
+│   │     que travou; ⬜ longe dorme de vez (29/12)
+│   ├─ ✅ Só desenha o que aparece: fora da tela, atrás de parede, detalhe de longe e carro de longe (29/12)
+│   ├─ ✅ Raio em cada roda do carro, da moto e da bicicleta, e colisão contínua (29/12)
+│   ├─ ✅ Efeitos com botão: granulado, borrão de velocidade, tela torta; ⬜ fundo desfocado nas cenas da história e
+│   │     na foto do celular caro (29/12)
+│   ├─ ⬜ Luz inteligente: poste, janela, letreiro e farol pela hora e por quem está lá; o olho se acostuma ao escuro (29/12)
 │   ├─ ⬜ Mão e dedo: acelera, freia, troca marcha, gira o volante; sombra da pessoa (29/12)
 │   ├─ ⬜ Colisão em tudo (29/12)
 │   ├─ ⬜ Mapa novo: morro no jeito da Rocinha, não tão grande quanto o do GTA 5, porque roda no celular (29/12)
@@ -145,6 +154,9 @@ VILA MARACUJÁ
 │   └─ ⬜ Arma: clube de tiro e porte x compra no perigo; peso na cabeça e na mãe
 │
 ├─ 7. GENTE
+│   ├─ ✅ Povo de estúdio: 32 pessoas com nome e quem passa na rua; o Ícaro não muda sem você pedir (29/12)
+│   ├─ ⬜ Vida própria: cada um tem casa, trabalho e horário; anda, senta, compra, conversa em roda, desvia, olha,
+│   │     filma o grau, foge de briga, corre da chuva e lembra de quem ajudou ou esbarrou (29/12)
 │   ├─ ⬜ Cada pessoa com ficha e ações, como no BitLife: conversar, elogiar, dar presente, pedir dinheiro, chamar
 │   │     para sair, brigar, pedir desculpa. O rolê acontece no mapa e nem sempre sai como você espera
 │   ├─ ⬜ Acontecimento do dia aparece sozinho (convite, fofoca, proposta, briga), com escolha que fica

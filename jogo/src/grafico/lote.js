@@ -20,7 +20,17 @@ export function nivelDeDetalhe(x, z, miudo = NIVEL.det, vista = NIVEL.base) {
 /** Uma vez por quadro, com a câmera no lugar: faz a conta do que as paredes escondem dela. Depois é só perguntar a `avista`. */
 export function olhaDaqui(cam) {
   const e = cam.matrixWorld.elements;
-  olhaEmVolta(e[12], e[13], e[14], alcance);
+  const p = cam.projectionMatrix.elements;
+  // quanto a tela abre no chão, medido nos quatro cantos; olhando muito para baixo ou para cima, ela pega a volta inteira
+  let abre = Math.hypot(e[8], e[10]) < 0.6 ? Math.PI : 0;
+  for (let k = 0; k < 4 && abre < 3; k++) {
+    const x = ((k & 1 ? 1 : -1) + p[8]) / p[0];
+    const y = ((k & 2 ? 1 : -1) + p[9]) / p[5];
+    const a = e[0] * x + e[4] * y - e[8];
+    const b = e[2] * x + e[6] * y - e[10];
+    abre = Math.max(abre, Math.abs(Math.atan2(b * e[8] - a * e[10], -a * e[8] - b * e[10])));
+  }
+  olhaEmVolta(e[12], e[13], e[14], alcance, Math.atan2(-e[8], -e[10]), abre);
 }
 
 const PM = new THREE.Matrix4();

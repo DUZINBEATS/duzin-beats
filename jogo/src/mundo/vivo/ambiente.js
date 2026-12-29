@@ -12,6 +12,7 @@ import { criaQuedas } from './quedas.js';
 import { Esteira } from './esteira.js';
 import { folha } from '../../grafico/folha.js';
 import { pixels } from '../../nucleo/acervo.js';
+import { mede } from '../../nucleo/diario.js';
 import { limita, mistura, suave } from '../../nucleo/util.js';
 
 // ---------------------------------------------------------------- a luz de cada hora
@@ -550,7 +551,7 @@ export function criaAmbiente(cena, r) {
       ceu.updateMatrixWorld();
       u.t.value = t;
       sombra.passo(foco.x, foco.z, foco.vx, foco.vz);
-      if (quadro++ % 8 === 0) nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista);
+      if (quadro++ % 8 === 0) mede('escolher detalhe', () => nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista));
       for (const m of matas) m.passo(t, cam, this.luzes, cena.fog, Q);
       lago.visible = quedas.visible = p.x > SERRA.x0;
       esteira.passo(t);

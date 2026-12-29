@@ -3,6 +3,7 @@
 // e toma o lugar da que está há mais tempo sem uso.
 import * as THREE from 'three';
 import { imagem } from '../nucleo/acervo.js';
+import { mede } from '../nucleo/diario.js';
 
 const MINI = 128;
 const PERTO = 512;
@@ -125,7 +126,7 @@ export class Armario {
         this.dono[c] = i;
         this.onde[i] = c;
         this.uso[c] = this.chegou[i] = this.t;
-        this._passa(r, i, img, this.perto, c);
+        mede('roupa de perto', () => this._passa(r, i, img, this.perto, c));
       }
     }
     if (this.abrindo.size < JUNTAS) {

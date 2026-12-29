@@ -45,7 +45,7 @@ Cada construtor joga caixas, quadrados e cilindros numa `Malha`; no fim, tudo qu
 **Só vai para a placa o que aparece.** A cada quadro, `olhaDaqui(cam)` faz três cortes em cada fatia, e gente, veículo, planta e semáforo passam pelos mesmos:
 
 1. está fora da vista da câmera (*frustum culling*)? não desenha;
-2. está atrás de parede (*occlusion culling*)? não desenha. `grafico/horizonte.js` guarda, para 1.024 direções em volta da câmera, a altura que as paredes por perto já tampam; quem fica inteiro abaixo dela some da lista. Só tampa quem foi marcado na obra com `tapa` (casa e prédio com o pé no chão);
+2. está atrás de parede (*occlusion culling*)? não desenha. `grafico/horizonte.js` guarda, para 1.024 direções em volta da câmera, a altura que as paredes por perto já tampam, só no pedaço que a tela mostra; quem fica inteiro abaixo dela some da lista. Só tampa quem foi marcado na obra com `tapa` (casa e prédio com o pé no chão);
 3. está longe (*LOD*)? vão só as peças grossas: `NIVEL` em `lote.js` diz a que distância saem o detalhe, a peça fina e a comum.
 
 Para ver o que um corte errado esconderia, desligue com `mundo.CORTE.ligado = false`; o roteiro `corte` compara a foto com e sem.
@@ -53,6 +53,8 @@ Para ver o que um corte errado esconderia, desligue com `mundo.CORTE.ligado = fa
 A cor da parede escolhe a textura: `material(TX.TIJOLO, '#b0623c')`. Uma cor tem um material só no jogo inteiro. A lista de materiais (`grafico/materiais.js`) é gerada junto com as imagens `assets/cenario/chao-*.webp` por `ferramentas/cenario/materiais.py`; cada imagem é cinza e guarda claridade, eixo de cor e relevo, e a cor vem do vértice. Assim um reboco só serve para cem casas.
 
 Planta não entra na malha do cenário: `mundo/obra/plantas.js` descreve cada variedade (fícus, mangueira, ipê, coqueiro…) e `grafico/folhagem.js` desenha todas em lote, de perto com folhas recortadas de foto e de longe com um retrato tirado na abertura. As nuvens são uma foto (`nuvens.webp`) que gira devagar; a cor delas vem da hora do dia (`mundo/vivo/ambiente.js`).
+
+**A lente** (`grafico/lente.js`) mexe na foto pronta, cada efeito com um botão na pausa: granulado e canto escuro (uma folha transparente, vai na mesma viagem da cena); borrão de velocidade e tela torta (copiam a tela e só rodam quando têm o que mostrar). No gráfico leve não há borrão.
 
 Depois da capa a cena para de recalcular posição sozinha (`matrixWorldAutoUpdate = false`): objeto solto que anda chama o próprio `updateMatrixWorld()`. Gente e veículo não precisam: a posição deles vai numa textura de fichas.
 
@@ -78,7 +80,8 @@ Entrar no carro é medido, não ensaiado: `gente/porta.js` sabe onde fica o vão
 - nada de criar objeto ou vetor novo a cada quadro: use os guardados no módulo;
 - textura que muda sobe com `initTexture` antes do desenho, nunca no meio;
 - textura grande passa por `folha(t, refaz)` (`grafico/folha.js`): depois de subir para a placa, a cópia do processador é jogada fora, e `refaz` monta de novo se o celular apagar a memória da placa;
-- trabalho longo na abertura chama `await folga()` (`nucleo/folga.js`) entre um pedaço e outro.
+- trabalho longo na abertura chama `await folga()` (`nucleo/folga.js`) entre um pedaço e outro;
+- serviço fora da rotina de cada quadro (gravar, pintar, mandar textura) passa por `mede('nome', ...)` ou `anota('nome')` de `nucleo/diario.js`: se a tela engasgar, o marcador de FPS e o aplicativo Teste dizem qual foi.
 
 `npm run medir` diz quanto pesa e quanto demora; `npm run medir -- quadro moto 14` mostra onde o processador gasta o quadro.
 

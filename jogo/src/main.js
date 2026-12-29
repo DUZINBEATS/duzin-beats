@@ -11,6 +11,7 @@ import { $, troca, mostra, cria } from './tela/hud.js';
 import { CFG } from './config.js';
 import * as poses from './gente/poses/index.js';
 import { pacote } from './nucleo/acervo.js';
+import { acabou, confere, conta } from './nucleo/diario.js';
 
 const TECLADO = [
   ['Andar ou dirigir', 'W A S D ou setas'],
@@ -284,6 +285,9 @@ async function monta() {
 
   const R = jogo.ritmo;
   const sinal = $('qps');
+  let ultimo = 0; // hora do último quadro desenhado; 0 = acabou de voltar de uma pausa
+  let queixa = '';
+  let some = 0;
   R.aoTravar = (sim) => {
     if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return;
     R.avisou = true;
@@ -294,10 +298,11 @@ async function monta() {
   };
   jogo.r.setAnimationLoop((agora) => {
     if (jogo.manual) {
-      R.ult = 0;
+      R.ult = ultimo = 0;
       return;
     } // os testes assumem o relógio
     if (jogo.mapao.aberto) {
+      ultimo = 0;
       jogo.passo(0);
       R.escuta(agora);
       entrada.fimDoQuadro();
@@ -305,6 +310,7 @@ async function monta() {
     }
     if (entrada.pulso('pausa')) jogo.pausa();
     if (jogo.estadoJogo === 'pausa' || jogo.semPlaca) {
+      ultimo = 0;
       R.escuta(agora);
       entrada.fimDoQuadro();
       return;
@@ -313,13 +319,22 @@ async function monta() {
     if (jogo.travas) R.sossego(agora);
     const dt = R.bate(agora);
     if (!dt) return;
+    const travou = ultimo && confere(agora - ultimo, R.n * R.T, agora, jogo.lugar);
+    ultimo = agora;
+    if (travou) {
+      queixa = '\n' + conta(travou);
+      some = agora + 8000;
+    } else if (agora > some) queixa = '';
     const t0 = performance.now();
     if (jogo.estadoJogo === 'jogo') jogo.passo(dt);
     else jogo.vitrine(dt);
+    const t1 = performance.now();
     jogo.desenha(dt);
-    R.custou(performance.now() - t0);
+    const js = performance.now() - t0;
+    R.custou(js);
+    acabou(js, t1 - t0);
     if (estado.opcoes.qps) {
-      if (R.quadros % 20 === 0) troca(sinal, R.rotulo);
+      if (travou || R.quadros % 20 === 0) troca(sinal, R.rotulo + queixa);
       if (R.quadros === 9) R.mira(jogo.r.getContext());
     }
   });

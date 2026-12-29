@@ -172,10 +172,32 @@ confere(
   'missões abertas e repetíveis',
   jogo.missoes.abertas().length === jogo.missoes.lista.length && !!jogo.missoes.ofertaDe('cida'),
 );
+// a caixa-preta: um quadro que demora de propósito aparece no marcador de FPS e na lista do aplicativo
+{
+  estado.opcoes.qps = true;
+  document.getElementById('qps').hidden = false;
+  const passo = jogo.passo;
+  let vez = 0;
+  jogo.passo = (dt) => {
+    passo.call(jogo, dt);
+    if (++vez !== 3) return;
+    const t = performance.now();
+    while (performance.now() - t < 700);
+  };
+  jogo.manual = false;
+  const viu = await ate(() => /travou \d+ ms · jogo \d+ ms nas regras/.test(tem('qps')), 20000);
+  jogo.manual = true;
+  delete jogo.passo;
+  confere('a travada aparece no marcador, com o culpado', viu, tem('qps'));
+  await retrato('travou');
+  document.getElementById('qps').hidden = true;
+  estado.opcoes.qps = false;
+}
 jogo.celular.abre('teste');
 await espera(350);
 await foto('painel');
 confere('o painel lista os dez', document.querySelectorAll('#cel-tela .linha').length >= 10);
+confere('e a travada fica na lista do aplicativo', /Travadas[^]*travou \d+ ms/.test(tem('cel-tela')));
 jogo.celular.fecha();
 // sair e voltar: cada vida no seu lugar
 estado.dinheiro = 55500;

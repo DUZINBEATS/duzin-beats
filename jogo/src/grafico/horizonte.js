@@ -49,6 +49,10 @@ export const CORTE = { ligado: true };
 let X = 1e9;
 let Y = 0;
 let Z = 1e9;
+let rumo = 0; // para onde ela olha e quanto a conta abriu para cada lado
+let meia = Math.PI;
+let c0 = 0; // o mesmo em colunas da tabela: a primeira e quantas
+let nC = RUMOS;
 let de = 0; // o último intervalo de rumos calculado por `leque`
 let ate = 0;
 /** Em que rumos a caixa aparece para a câmera. Devolve false com a câmera dentro dela. */
@@ -93,14 +97,28 @@ function leque(x0, z0, x1, z1) {
   return true;
 }
 
-/** Refaz a conta para a câmera em (x, y, z). vista = até onde parede é desenhada. */
-export function olhaEmVolta(x, y, z, vista) {
-  if (CORTE.ligado && Math.abs(x - X) + Math.abs(y - Y) + Math.abs(z - Z) < 0.02) return;
+/**
+ * Refaz a conta para a câmera em (x, y, z). vista = até onde parede é desenhada; para = rumo do meio da tela e
+ * abre = quanto ela mostra para cada lado, em radianos. O que fica fora desse leque conta como à vista.
+ */
+export function olhaEmVolta(x, y, z, vista, para = 0, abre = Math.PI) {
+  if (CORTE.ligado && Math.abs(x - X) + Math.abs(y - Y) + Math.abs(z - Z) < 0.02) {
+    const vira = Math.abs(((((para - rumo) % VOLTA) + VOLTA + Math.PI) % VOLTA) - Math.PI);
+    if (meia > 3 || vira + abre <= meia) return;
+  }
   X = CORTE.ligado ? x : 1e9; // desligado, a conta volta do zero no próximo quadro
   Y = y;
   Z = z;
   H.fill(-1e9);
   if (!CORTE.ligado) return;
+  rumo = para;
+  meia = abre > 1.4 ? Math.PI : abre + 0.12;
+  const tudo = meia > 3;
+  // as duas beiradas da tela: casa inteira para fora de uma delas nem entra na conta
+  const ca = Math.cos(rumo - meia);
+  const sa = Math.sin(rumo - meia);
+  const cb = Math.cos(rumo + meia);
+  const sb = Math.sin(rumo + meia);
   const R = Math.min(ANEIS * ANEL, vista);
   for (let i = 0, o = 0; i < nT; i++, o += 5) {
     const x0 = T[o] - x;
@@ -108,6 +126,11 @@ export function olhaEmVolta(x, y, z, vista) {
     const x1 = T[o + 2] - x;
     const z1 = T[o + 3] - z;
     if (x0 > R || x1 < -R || z0 > R || z1 < -R) continue;
+    if (
+      !tudo &&
+      ((ca > 0 ? x1 : x0) * ca - (sa > 0 ? z0 : z1) * sa < 0 || (sb > 0 ? z1 : z0) * sb - (cb > 0 ? x0 : x1) * cb < 0)
+    )
+      continue;
     if (!leque(T[o], T[o + 1], T[o + 2], T[o + 3])) continue;
     const h = T[o + 4] - y;
     for (let k = Math.ceil(de - 0.5), f = ate - 0.5; k <= f; k++) {
@@ -136,7 +159,14 @@ export function olhaEmVolta(x, y, z, vista) {
       if (s > H[m]) H[m] = s;
     }
   }
-  for (let m = RUMOS; m < H.length; m++) if (H[m - RUMOS] > H[m]) H[m] = H[m - RUMOS];
+  // o que tapa de perto continua tapando mais longe
+  c0 = tudo ? 0 : Math.floor((rumo - meia) * PASSO) + 2 * RUMOS;
+  nC = tudo ? RUMOS : Math.ceil(meia * 2 * PASSO) + 1;
+  for (let m = RUMOS; m < H.length; m += RUMOS)
+    for (let c = c0; c < c0 + nC; c++) {
+      const k = m + (c & (RUMOS - 1));
+      if (H[k - RUMOS] > H[k]) H[k] = H[k - RUMOS];
+    }
 }
 
 /** A caixa (x0 y0 z0 x1 y1 z1, a partir de o) passa por cima ou pelo lado do que tapa a vista? */
@@ -159,8 +189,13 @@ export function escapa(C, o) {
     s = h / Math.sqrt(e * e + f * f);
   }
   const m = (n > ANEIS ? ANEIS : n) * RUMOS;
-  for (let k = Math.floor(de); k <= ate; k++) if (H[m + (k & (RUMOS - 1))] < s) return true;
-  return false;
+  let fora = true;
+  for (let k = Math.floor(de); k <= ate; k++) {
+    if (((k - c0) & (RUMOS - 1)) >= nC) continue; // essa ponta da caixa já saiu da tela
+    if (H[m + (k & (RUMOS - 1))] < s) return true;
+    fora = false;
+  }
+  return fora;
 }
 /** O mesmo para o que cabe num cilindro: gente, carro, árvore. topo = altura do ponto mais alto. */
 export function avista(x, z, r, topo) {

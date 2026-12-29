@@ -36,3 +36,13 @@ test('volume suspenso ou miúdo não esconde nada', () => {
   assert.equal(avista(X, Z - 60, 0.6, chao + 1.8), true);
   assert.equal(avista(X + 90, Z, 0.6, chao + 1.8), true);
 });
+test('com a tela apontada, só o que ela mostra entra na conta', () => {
+  olhaEmVolta(X, chao + 1.65, Z, 470, 0, 0.7); // olhando para a casa
+  assert.equal(escapa(caixa(-3, 0, 45, 3, 4, 50), 0), false, 'atrás da casa continua escondido');
+  assert.equal(escapa(caixa(20, 0, 45, 26, 4, 50), 0), true, 'do lado aparece');
+  assert.equal(escapa(caixa(-3, 0, -50, 3, 4, -45), 0), true, 'fora da tela quem corta é a câmera');
+  olhaEmVolta(X, chao + 1.65, Z, 470, Math.PI, 0.7); // deu as costas
+  assert.equal(avista(X, Z + 45, 0.6, chao + 1.8), true, 'fora do leque conta como à vista');
+  olhaEmVolta(X, chao + 1.65, Z, 470, -0.3, 0.7); // virou de volta: a conta tem que ser refeita mesmo parado
+  assert.equal(avista(X, Z + 45, 0.6, chao + 1.8), false, 'e volta a esconder');
+});

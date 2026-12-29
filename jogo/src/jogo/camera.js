@@ -26,10 +26,10 @@ const VISTAS = [
 ];
 /** Segue um alvo que anda com atraso constante, dê no que der a duração do quadro (senão o atraso treme junto com ela). */
 const segue = (x, antes, agora, k, dt) => {
+  if (!dt) return x; // redesenhar o mesmo quadro (botão da pausa) não anda nem divide por zero
   const v = (agora - antes) / dt;
   return agora - v / k + (x - antes + v / k) * exp(-k * dt);
 };
-/** Mola sem balanço: começa devagar e termina devagar. o[n] é o valor e o[n + 'V'] a velocidade. */
 /** Quanto a câmera cede: ref = velocidade em que o efeito chega ao topo; tras = quanto ela afasta no talo; puxa = metros por m/s²; abre = graus da lente (abre1 em primeira pessoa). */
 const PRESSA = {
   bike: { ref: 9, tras: 0.26, puxa: 0.115, abre: 13, abre1: 9 },
@@ -37,6 +37,7 @@ const PRESSA = {
   carro: { ref: 31, tras: 0.24, puxa: 0.1, abre: 16, abre1: 13 },
   barco: { ref: 19, tras: 0.22, puxa: 0.085, abre: 17, abre1: 13 },
 };
+/** Mola sem balanço: começa devagar e termina devagar. o[n] é o valor e o[nv] a velocidade. */
 const mola = (o, n, nv, alvo, w, dt) => {
   const d = o[n] - alvo;
   const e = exp(-w * dt);
@@ -184,7 +185,6 @@ export class Camera {
   }
 
   atualiza(dt, j, ent, aspecto) {
-    dt = Math.max(dt, 1e-3); // redesenhar o mesmo quadro (botão da pausa) não pode dividir por zero
     const cam = this.c;
     const v = j.veiculo;
     const sens = 0.0052 * estado.opcoes.sensibilidade;
@@ -318,7 +318,8 @@ export class Camera {
     // parede empurra a câmera; poste, fio e galho passam na frente sem ela dar pulo. Olha também onde ela vai estar daqui a pouco:
     // na esquina do beco ela chega perto antes de a parede entrar na frente, e não depois
     const corte = this.yAntes === null;
-    this.gy = corte ? 0 : amortece(this.gy, limita(difAng(this.yAntes, this.yaw) / dt, -4, 4), 14, dt);
+    if (corte) this.gy = 0;
+    else if (dt) this.gy = amortece(this.gy, limita(difAng(this.yAntes, this.yaw) / dt, -4, 4), 14, dt);
     this.yAntes = this.yaw;
     const vx = v ? v.vx : j.mx;
     const vz = v ? v.vz : j.mz;
