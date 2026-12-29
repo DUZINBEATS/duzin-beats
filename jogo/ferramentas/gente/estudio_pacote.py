@@ -2,7 +2,8 @@
 
 python estudio_pacote.py <pasta de trabalho> <assets/gente> [só estas peças…]
 
-Sai estudio.bin (malha e fichas, formato de acervo.py) e estudio-folhas.bin (as imagens, uma atrás da outra).
+Sai estudio.bin (malha e fichas, formato de acervo.py) e estudio-folhas.bin (as imagens grandes, uma atrás da outra, e no fim uma folha
+com a versão pequena de todas).
 A pasta de trabalho guarda cada peça já construída: apague o arquivo para refazer a peça.
 """
 
@@ -20,6 +21,7 @@ from estudio_img import srgb  # noqa: E402
 
 PONTOS = 64  # cantos de tira por pedaço; o pedaço seguinte repete os dois últimos
 QUAL = 66  # do webp
+MIUDA, COLUNAS, QUAL_MIUDA = 128, 16, 58  # a versão pequena: MINI de src/gente/armario.js
 PASSO = 2 / 16383  # posição em 14 bits dentro de 2 m
 CANTO = (-1.0, -0.02, -1.0)
 MORFOS = ('pisca', 'boca', 'riso', 'bravo', 'triste')
@@ -103,6 +105,32 @@ def _folha(tipo, f):
     o.paste(a.resize((w // d, h // d), Image.BOX).convert('RGB'), (0, h))
     b = io.BytesIO()
     o.save(b, 'WEBP', quality=QUAL, method=6)
+    return b.getvalue()
+
+
+def _miudas(fichas, folhas):
+    """A versão pequena de todas as peças numa imagem só: o jogo abre sem ter de abrir as grandes.
+    Cada peça num ladrilho de 128 x 256, cor em cima e máscara embaixo; ficha['h'] = altura usada da folha (1 = inteira)."""
+    A = Image.new('RGB', (COLUNAS * MIUDA, -(-len(fichas) // COLUNAS) * 2 * MIUDA))
+
+    def menor(x, k):
+        h, w = x.shape[0] // k, x.shape[1] // k
+        return x[: h * k, : w * k].reshape(h, k, w, k, -1).mean((1, 3))
+
+    for i, (ficha, b) in enumerate(zip(fichas, folhas)):
+        q = np.asarray(Image.open(io.BytesIO(b)).convert('RGB')).astype(np.float64) / 255
+        d = 1 if ficha['tipo'] == 'cabeca' else 2
+        w = q.shape[1]
+        h = q.shape[0] * d // (d + 1)
+        k = w // MIUDA
+        q = np.where(q <= 0.04045, q / 12.92, ((q + 0.055) / 1.055) ** 2.4)  # a média é a que a placa faria, na máscara também
+        cor, masc = (np.clip(srgb(menor(z, k)), 0, 1) for z in (q[:h], q[h:, : w // d]))
+        x, y = i % COLUNAS * MIUDA, i // COLUNAS * 2 * MIUDA
+        for z, yy in ((cor, y), (masc, y + len(cor))):
+            A.paste(Image.fromarray((z * 255 + 0.5).astype(np.uint8)), (x, yy))
+        ficha['h'] = h / w
+    b = io.BytesIO()
+    A.save(b, 'WEBP', quality=QUAL_MIUDA, method=6)
     return b.getvalue()
 
 
@@ -192,8 +220,10 @@ def principal(pasta, saida, so=()):
         o += len(i)
     V = {k: np.concatenate(x) for k, x in V.items()}
     V['i'] = np.cumsum(np.concatenate(ind)).astype(np.uint16)[:, None]
+    miudas = _miudas(fichas, folhas)
     meta = {
         'pecas': fichas,
+        'miudas': {'f': [sum(map(len, folhas)), len(miudas)], 'colunas': COLUNAS},
         'maos': maos,
         'passo': PASSO,
         'canto': CANTO,
@@ -204,10 +234,10 @@ def principal(pasta, saida, so=()):
     }
     a = acervo.grava(os.path.join(saida, 'estudio.bin'), V, meta)
     with open(os.path.join(saida, 'estudio-folhas.bin'), 'wb') as arq:
-        arq.write(b''.join(folhas))
+        arq.write(b''.join([*folhas, miudas]))
     b = sum(map(len, folhas))
     t = {k: sum(len(f) for f, x in zip(folhas, fichas) if x['tipo'] == k) // 1024 for k in ('cima', 'baixo', 'cabeca')}
-    print(f'{len(fichas)} peças, {base} vértices, {o} pontos de tira; malha {a // 1024} KB, folhas {b // 1024} KB {t}')
+    print(f'{len(fichas)} peças, {base} vértices, {o} pontos de tira; malha {a // 1024} KB, folhas {b // 1024} KB {t}, pequenas {len(miudas) // 1024} KB')
 
 
 if __name__ == '__main__':

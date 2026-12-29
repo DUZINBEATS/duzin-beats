@@ -14,6 +14,7 @@ A mais nova em cima.
 
 - O que está fora da tela não é desenhado; agora o que está atrás de casa e prédio também não (_occlusion culling_).
 - Casa longe vai só com o grosso (_LOD_); carro longe vira uma figura de dois triângulos, com 16 ângulos (_LOD 2D_).
+- Abertura mais rápida do que a do Teste 8, mesmo com o povo novo (4,4 → 4,0 s na máquina de teste): a roupa de quem está longe vem pronta numa folha só, e a de perto só abre quando alguém chega perto.
 - Medido, em triângulos por quadro: rua 301 mil → 164 mil; pé do morro 335 mil → 127 mil; alto do morro 288 mil → 63 mil; feira 326 mil → 196 mil. A placa simulada daqui trabalha 10% menos na rua e 38% menos no morro; o processador ficou igual.
 
 **Carro, moto e bicicleta**

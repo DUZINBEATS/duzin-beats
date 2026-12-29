@@ -145,7 +145,7 @@ export class Estudio {
       [0, 1].flatMap((s) => meta.maos[s].flatMap((dedo) => dedo.flatMap((p) => [...p, 0]))),
     );
     await folga();
-    this.armario = new Armario(lido.folhas, meta.pecas, FOLHAS_GRANDES);
+    this.armario = new Armario(lido.folhas, meta.pecas, meta.miudas, FOLHAS_GRANDES);
     u.eMini.value = this.armario.mini.texture;
     u.ePerto.value = this.armario.perto.texture;
     await this.armario.enche(r, aoAndar);

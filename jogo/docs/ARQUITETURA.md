@@ -62,7 +62,7 @@ Depois da capa a cena para de recalcular posição sozinha (`matrixWorldAutoUpda
 
 Cada pessoa é uma linha de textura com ossos, pele e cores (`gente/elenco.js`), e cada veículo também (`veiculos/frota.js`). A pose é um objeto de ângulos (`gente/poses/`), que `elenco` transforma em ossos. São duas famílias de corpo:
 
-- **O povo** (`gente/estudio*.js`): cabeça, blusa e calça saem prontas de um pacote (`assets/gente/estudio.bin`), em seis níveis de detalhe, e a pessoa inteira é desenhada numa lista só. `figurino.js` traduz a roupa com nome de gente (`camisa`, `jeans`, `chinelo`) para a peça certa de homem ou de mulher; `armario.js` guarda as folhas, com a pequena sempre pronta e a grande só para quem está perto; `maos.js` mexe os dedos.
+- **O povo** (`gente/estudio*.js`): cabeça, blusa e calça saem prontas de um pacote (`assets/gente/estudio.bin`), em seis níveis de detalhe, e a pessoa inteira é desenhada numa lista só. `figurino.js` traduz a roupa com nome de gente (`camisa`, `jeans`, `chinelo`) para a peça certa de homem ou de mulher; `armario.js` guarda as folhas: as pequenas vêm todas numa imagem só, feita pelo empacotador, e a grande abre só para quem está perto; `maos.js` mexe os dedos.
 - **O Ícaro** (`gente/heroi.js`, `assets/heroi/`): corpo, rosto, cabelo e roupa só dele. O dono do jogo aprovou assim: **não trocar sem ele pedir.**
 
 `encosto.js` serve às duas: a mão e o antebraço param na roupa em qualquer pose. O contorno de cada peça já vem medido no pacote. Pose que precisa tocar o corpo usa `encostaE`/`encostaD`.

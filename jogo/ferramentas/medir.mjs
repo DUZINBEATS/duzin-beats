@@ -22,7 +22,14 @@ async function abre(html, { semDesenho = true, antes } = {}) {
   const p = await b.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
   if (semDesenho)
     await p.addInitScript((nomes) => {
-      for (const n of nomes) WebGL2RenderingContext.prototype[n] = function () {};
+      const { prototype: P } = WebGL2RenderingContext;
+      for (const n of nomes) P[n] = function () {};
+      const pede = P.getExtension; // o desenho em fila mora numa extensão: sem anular também, só ele desenharia de verdade
+      P.getExtension = function (nome) {
+        const e = pede.call(this, nome);
+        if (nome === 'WEBGL_multi_draw') for (const k in e) if (typeof e[k] === 'function') e[k] = () => {};
+        return e;
+      };
     }, NADA);
   p.on('pageerror', (e) => console.log('ERRO', e.message));
   const c = await p.context().newCDPSession(p);

@@ -3,6 +3,7 @@
 // e toma o lugar da que está há mais tempo sem uso.
 import * as THREE from 'three';
 import { imagem } from '../nucleo/acervo.js';
+import { folga } from '../nucleo/folga.js';
 import { mede } from '../nucleo/diario.js';
 
 const MINI = 128;
@@ -23,11 +24,28 @@ function camadas(lado, n) {
   return t;
 }
 
+/** Imagem aberta → textura que só vive até a cópia. */
+function solta(img) {
+  const t = new THREE.Texture(img);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.flipY = false;
+  t.needsUpdate = true;
+  return t;
+}
+/** Tamanho da máscara diante da cor: a da cabeça é inteira (tem fio de cabelo), a da roupa tem metade. */
+const mascara = (f) => (f.tipo === 'cabeca' ? 1 : 0.5);
+
 export class Armario {
-  /** bytes: todas as imagens em fila; fichas[i].f = [começo, tamanho]. grandes = quantas folhas grandes cabem ao mesmo tempo. */
-  constructor(bytes, fichas, grandes) {
+  /**
+   * bytes: todas as imagens em fila; fichas[i] = { f: [começo, tamanho], h: altura usada da folha }.
+   * miudas = { f, colunas }: a imagem com a versão pequena de todas, um ladrilho por peça.
+   * grandes = quantas folhas grandes cabem ao mesmo tempo.
+   */
+  constructor(bytes, fichas, miudas, grandes) {
     this.bytes = bytes;
     this.fichas = fichas;
+    this.miudas = miudas;
     this.mini = camadas(MINI, fichas.length);
     this.perto = camadas(PERTO, grandes);
     this.onde = new Int16Array(fichas.length).fill(-1); // folha grande de cada peça
@@ -45,11 +63,16 @@ export class Armario {
       new THREE.ShaderMaterial({
         depthTest: false,
         depthWrite: false,
-        uniforms: { fonte: { value: null }, parte: { value: new THREE.Vector4() }, nivel: { value: 0 } },
+        uniforms: {
+          fonte: { value: null },
+          onde: { value: new THREE.Vector4(0, 0, 1, 1) },
+          parte: { value: new THREE.Vector4() },
+          nivel: { value: 0 },
+        },
         vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-        // parte: altura da cor na imagem, altura e largura da máscara, altura usada da camada
-        fragmentShader: `uniform sampler2D fonte; uniform vec4 parte; uniform float nivel; varying vec2 vU;
-          vec4 le(vec2 u, vec2 canto, vec2 lado, float n) { vec2 m = .5*exp2(n)/vec2(textureSize(fonte, 0)); return textureLod(fonte, canto + clamp(u*lado, m, lado - m), n); }
+        // onde: pedaço da imagem que é desta peça · parte: altura da cor nele, altura e largura da máscara, altura usada da camada
+        fragmentShader: `uniform sampler2D fonte; uniform vec4 onde, parte; uniform float nivel; varying vec2 vU;
+          vec4 le(vec2 u, vec2 canto, vec2 lado, float n) { lado *= onde.zw; vec2 px = vec2(textureSize(fonte, 0)), k = lado*px; n = min(n, log2(min(k.x, k.y))); vec2 m = .5*exp2(n)/px; return textureLod(fonte, onde.xy + canto*onde.zw + clamp(u*lado, m, lado - m), n); }
           void main() {
             vec2 u = vec2(vU.x, min(vU.y/parte.w, 1.)); float m = le(u, vec2(0., parte.x), parte.zy, max(nivel - log2(1./parte.z), 0.)).g;
             gl_FragColor = vec4(le(u, vec2(0.), vec2(1., parte.x), nivel).rgb, m <= .0031308 ? 12.92*m : 1.055*pow(m, 1./2.4) - .055);
@@ -62,29 +85,22 @@ export class Armario {
     const [o, n] = this.fichas[i].f;
     return imagem(this.bytes.subarray(o, o + n));
   }
-  /** Copia uma imagem aberta para a camada, em todos os tamanhos. */
-  _passa(r, i, img, alvo, camada) {
-    const t = new THREE.Texture(img);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.flipY = false;
-    t.needsUpdate = true;
+  /** Copia a peça i, que está na textura t (no pedaço `onde`), para a camada, em todos os tamanhos. */
+  _passa(r, i, t, alvo, camada) {
+    const f = this.fichas[i];
     const u = this.tela.material.uniforms;
     const lado = alvo.width;
-    const inteira = this.fichas[i].tipo === 'cabeca' ? 1 : 2; // a máscara da roupa tem metade do tamanho
-    const h = img.height / (1 + 1 / inteira);
+    const cor = 1 / (1 + mascara(f));
     u.fonte.value = t;
-    u.parte.value.set(h / img.height, 1 - h / img.height, 1 / inteira, h / img.width);
+    u.parte.value.set(cor, 1 - cor, mascara(f), f.h);
     const antes = r.getRenderTarget();
     for (let n = 0; n < alvo.texture.mipmaps.length; n++) {
       alvo.viewport.set(0, 0, lado >> n, lado >> n);
       r.setRenderTarget(alvo, camada, n);
-      u.nivel.value = n + Math.log2(PERTO / lado);
+      u.nivel.value = n;
       r.render(this.tela, this.cam);
     }
     r.setRenderTarget(antes);
-    t.dispose();
-    img.close();
   }
   /** As pequenas, todas. Vale para a abertura e para quando o celular apaga a placa. */
   async enche(r, aoAndar) {
@@ -93,12 +109,23 @@ export class Armario {
     this.onde.fill(-1);
     this.dono.fill(-1);
     for (const [, img] of this.abertas.splice(0)) img.close();
-    for (let i = 0; i < n; i += 6) {
-      const l = Array.from({ length: Math.min(6, n - i) }, (_, k) => i + k);
-      const imgs = await Promise.all(l.map((k) => this._abre(k)));
-      l.forEach((k, j) => this._passa(r, k, imgs[j], this.mini, k));
-      aoAndar?.((i + l.length) / n);
+    const { f, colunas } = this.miudas;
+    const img = await imagem(this.bytes.subarray(f[0], f[0] + f[1]));
+    const t = solta(img);
+    const onde = this.tela.material.uniforms.onde.value;
+    const w = MINI / img.width;
+    const h = MINI / img.height;
+    for (let i = 0; i < n; i++) {
+      const k = this.fichas[i];
+      onde.set((i % colunas) * w, Math.floor(i / colunas) * 2 * h, w, h * k.h * (1 + mascara(k)));
+      this._passa(r, i, t, this.mini, i);
+      if (i % 20 < 19) continue;
+      aoAndar?.(i / n);
+      await folga();
     }
+    onde.set(0, 0, 1, 1);
+    t.dispose();
+    img.close();
   }
   /** Alguém com esta peça está perto. Devolve a camada da folha grande, ou -1 se ela ainda não chegou. */
   pede(i, urgencia) {
@@ -126,7 +153,12 @@ export class Armario {
         this.dono[c] = i;
         this.onde[i] = c;
         this.uso[c] = this.chegou[i] = this.t;
-        mede('roupa de perto', () => this._passa(r, i, img, this.perto, c));
+        mede('roupa de perto', () => {
+          const t = solta(img);
+          this._passa(r, i, t, this.perto, c);
+          t.dispose();
+          img.close();
+        });
       }
     }
     if (this.abrindo.size < JUNTAS) {
