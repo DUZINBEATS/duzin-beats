@@ -111,14 +111,7 @@ function entregaFios(cena) {
       if (l[i] > c[e + 3]) c[e + 3] = l[i];
     }
     P.set(l, k);
-    B.push({
-      caixa: c,
-      de: k / 3,
-      nb: l.length / 3,
-      nd: 0,
-      b: [(c[0] + c[3]) / 2, (c[2] + c[5]) / 2, Math.hypot(c[3] - c[0], c[5] - c[2]) / 2],
-      t: [0, 0, 0],
-    });
+    B.push({ caixa: c, de: k / 3, nb: l.length / 3, nd: 0 });
     k += l.length;
   }
   const g = new THREE.BufferGeometry();

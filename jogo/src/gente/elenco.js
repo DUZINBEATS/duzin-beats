@@ -3,6 +3,7 @@
 // a tabela `rostos` diz quanto cada vértice anda para virar cada pessoa.
 import * as THREE from 'three';
 import { ilumina, pisa, SOL, FORCA_SOMBRA } from '../grafico/luz.js';
+import { avista } from '../grafico/horizonte.js';
 import { pacote } from '../nucleo/acervo.js';
 import { folga } from '../nucleo/folga.js';
 import { Panos } from './panos.js';
@@ -850,9 +851,13 @@ export class Elenco {
   }
 
   _ve(e, raio) {
-    BOLA.center.set(e[12], e[13] + 0.9, e[14]);
+    return this.enxerga(e[12], e[13], e[14], raio);
+  }
+  /** Está na tela e nenhuma parede esconde? Com raio 4 conta também a sombra que ela joga no chão. */
+  enxerga(x, y, z, raio = 4) {
+    BOLA.center.set(x, y + 0.9, z);
     BOLA.radius = raio;
-    return this.vista.intersectsSphere(BOLA);
+    return this.vista.intersectsSphere(BOLA) && avista(x, z, raio * 0.6, y + 2.1);
   }
   /** O resto da ficha de quem é de estúdio: roupa, careta, olhar e dedos; depois as peças entram na fila. */
   _deEstudio(r, l, base, v, p, so, some, risca) {

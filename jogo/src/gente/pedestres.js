@@ -748,7 +748,7 @@ export class Pedestres {
     };
     for (const c of this.caes) {
       const d = ve(c.x, c.z);
-      if (d >= 0) {
+      if (d >= 0 && elenco.enxerga(c.x, c.y, c.z, 2)) {
         elenco.dono(c, c.x, c.z, d).mancha(c.x, c.y, c.z, 0.45, 0.85, c.yaw);
         elenco.cachorro(c.x, c.y, c.z, c.yaw, c.fase, c.vel, t, c.pelo, c.deita);
       }
@@ -765,7 +765,7 @@ export class Pedestres {
       if (p.fora) continue;
       const d = ve(p.x, p.z);
       const dentro = cam.cena && d < 0.95 && cam.position.y - p.y < 2.4; // câmera de cena pousada em cima de alguém
-      if (d >= 0 && !dentro && !tapa(p.x, p.z)) {
+      if (d >= 0 && !dentro && !tapa(p.x, p.z) && elenco.enxerga(p.x, p.y, p.z)) {
         p.dc = d;
         lista.push(p);
       }

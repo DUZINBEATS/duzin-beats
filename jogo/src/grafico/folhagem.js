@@ -2,7 +2,8 @@
 // A luz é calculada por vértice (sol com sombra, céu, poste, farol): quem pinta o pixel só lê a foto.
 import * as THREE from 'three';
 import { LUZ, SOL } from './luz.js';
-import { SERRA } from './lote.js';
+import { SERRA, planos, aparece } from './lote.js';
+import { escapa } from './horizonte.js';
 import { folha } from './folha.js';
 import { pixels } from '../nucleo/acervo.js';
 
@@ -302,6 +303,34 @@ class Pes {
     this.b = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage);
     this.max = max;
     this.n = 0;
+    this.quem = new Uint16Array(max); // os que podem aparecer daqui e os que estão na placa
+    this.nq = 0;
+    this.na = new Uint16Array(max);
+  }
+  /** Dos que estão por perto, manda só os que a câmera vê. R, H = largura e altura do pé de tamanho 1. */
+  mira(M, g, R, H) {
+    const { quem, na, max } = this;
+    let n = 0;
+    let mudou = false;
+    for (let k = 0; k < this.nq; k++) {
+      const i = quem[k];
+      const o = i * 4;
+      const s = M.A[o + 3];
+      const r = R * s;
+      CX[0] = M.A[o] - r;
+      CX[1] = M.A[o + 1] - 0.2;
+      CX[2] = M.A[o + 2] - r;
+      CX[3] = M.A[o] + r;
+      CX[4] = M.A[o + 1] + H * s;
+      CX[5] = M.A[o + 2] + r;
+      if (n >= max || !aparece(CX, 0) || !escapa(CX, 0)) continue;
+      if (na[n] !== i) mudou = true;
+      na[n++] = i;
+    }
+    if (!mudou && n === this.n) return;
+    this.n = 0;
+    for (let k = 0; k < n; k++) this.poe(M, na[k]);
+    this.manda(g);
   }
   poe(M, i) {
     if (this.n >= this.max) return;
@@ -320,6 +349,7 @@ class Pes {
   }
 }
 
+const CX = new Float32Array(6);
 export class Folhagem {
   /**
    * V = variedades { modelo, tinta, perto: fração de `miudo` em que vira cartaz, some: até onde existe (em `miudo`; 0 = até o fim da vista), raio, max }
@@ -482,7 +512,7 @@ export class Folhagem {
       p2[k] = (p + MUDA) ** 2;
       i2[k] = perto[k].c < 0 ? 1e12 : (p - 6 - MUDA) ** 2;
       s2[k] = (v.some ? v.some * miudo : vista) ** 2;
-      perto[k].pes.n = 0;
+      perto[k].pes.nq = 0;
     });
     longe.pes.n = 0;
     const lado = (x < SERRA.x1 ? 1 : 0) | (x > SERRA.x0 ? 2 : 0);
@@ -492,10 +522,10 @@ export class Folhagem {
       const b = A[o + 2] - z;
       const d = a * a + b * b;
       const k = qual[i];
-      if (d < p2[k]) perto[k].pes.poe(this, i);
+      const q = perto[k].pes;
+      if (d < p2[k] && q.nq < q.max) q.quem[q.nq++] = i;
       if (d > i2[k] && d < s2[k]) longe.pes.poe(this, i);
     }
-    for (const p of perto) p.pes.manda(p.g);
     longe.pes.manda(longe.g);
   }
   passo(t, cam, luzes, nevoa, Q) {
@@ -513,6 +543,11 @@ export class Folhagem {
     U.nevoaCor.value.copy(nevoa.color);
     U.nevoa.value.set(nevoa.near, nevoa.far);
     this.escolhe(cam.position.x, cam.position.z, Q?.miudo ?? 92, Q?.vista ?? 470);
+    planos(cam);
+    this.perto.forEach((p, k) => {
+      const t = U.tamanhos.value[k];
+      p.pes.mira(this, p.g, t.x * 0.55, t.y * 1.1);
+    });
   }
   /** Desenha no mapa de sombra aberto. raio = 0: tudo deste lado da serra que tenha tamanho para fazer sombra de longe. */
   assombra(r, cam, x, z, raio) {

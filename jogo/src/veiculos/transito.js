@@ -587,7 +587,7 @@ export class Transito {
           c.pitch,
         );
       fr.poe(c.M.malha, c.raiz, c.e, d, chao);
-      for (const x of c.M.extras ?? []) fr.poe(x, c.raiz, c.e, d, null);
+      if (d < 60) for (const x of c.M.extras ?? []) fr.poe(x, c.raiz, c.e, d, null);
       if (c.piloto && d < 80) {
         const m = c.M;
         elenco.dono(c, c.x, c.z, d);

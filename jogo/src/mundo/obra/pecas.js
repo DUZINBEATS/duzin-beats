@@ -122,7 +122,7 @@ material(LAMPADA, '#fff3c4', '#ffe9b0', '#ff5aa8', '#59f0c2', '#ff4a4a', '#ffd23
 
 /** Tudo que está sendo construído. fios = linhas finas; luzes = o que acende à noite; vagas = veículos parados; tetos = onde não entra céu; longe = morros do horizonte; verde = pés de planta. */
 export const K = {
-  obra: new Obra(),
+  obra: new Obra(20, true),
   dec: new Obra(150),
   placas: new Placas(),
   mercadoria: new Placas(),

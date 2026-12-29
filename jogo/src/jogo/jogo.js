@@ -26,6 +26,7 @@ import { praLonge, CACHOEIRAS } from '../mundo/mapa/represa.js';
 import { Elenco, leElenco } from '../gente/elenco.js';
 import { leMateriais } from '../grafico/texturas.js';
 import { leFolhagem, matas } from '../grafico/folhagem.js';
+import { olhaDaqui } from '../grafico/lote.js';
 import { Frota } from '../veiculos/frota.js';
 import { Veiculo } from '../veiculos/veiculo.js';
 import { Barco } from '../veiculos/barco.js';
@@ -165,6 +166,7 @@ export class Jogo {
     this.horaLuz = estado.tempo.hora;
     this.redimensiona();
     for (const m of matas) m.retrata(r);
+    this.frota.figuras.retrata(r);
     this.ambiente.sombra.refaz();
     await this._esquenta((f) => anda(0.92 + f * 0.07));
     cena.updateMatrixWorld(true);
@@ -183,6 +185,7 @@ export class Jogo {
     await refazFolhas();
     await this.elenco.estudio.armario.enche(this.r);
     for (const m of matas) m.retrata(this.r);
+    this.frota.figuras.retrata(this.r);
     this.ambiente.sombra.refaz();
     this.semPlaca = false;
   }
@@ -1156,6 +1159,7 @@ export class Jogo {
     if (capa) this.voo();
     else cam.atualiza(dt, j, entrada, this.w / this.h);
     cam.c.updateMatrixWorld();
+    olhaDaqui(cam.c);
     cam.c.getWorldDirection(olhar);
     cam.dirYaw = Math.atan2(olhar.x, olhar.z);
     const eu = cam.modo === 'primeira' && !cam.cena && !capa;

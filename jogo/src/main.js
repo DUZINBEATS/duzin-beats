@@ -1,6 +1,7 @@
 import * as mapa from './mundo/mapa/mapa.js';
 import * as colisao from './mundo/mapa/colisao.js';
 import { W } from './mundo/mapa/medida.js';
+import { CORTE } from './grafico/horizonte.js';
 import { Jogo } from './jogo/jogo.js';
 import { entrada, ligaEntrada } from './nucleo/entrada.js';
 import { estado, salva, noTeste } from './nucleo/estado.js';
@@ -118,7 +119,7 @@ async function monta() {
   window.entrada = entrada;
   window.estado = estado;
   window.eventos = eventos;
-  window.mundo = { ...mapa, ...colisao, W };
+  window.mundo = { ...mapa, ...colisao, W, CORTE };
   window.CFG = CFG;
   window.poses = poses; // console e testes
   entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;

@@ -2,8 +2,10 @@
 // a matriz de cada parte que se mexe (roda, guidão, garfo...) e as cores dele; o vértice sabe de que parte é.
 import * as THREE from 'three';
 import { ilumina, SOL, FORCA_SOMBRA } from '../grafico/luz.js';
+import { avista } from '../grafico/horizonte.js';
 import { KITS, pintaKits, CAMADA_LETRAS } from './adesivos.js';
 import { TAMANHO, PORTA } from './modelos.js';
+import { Figuras, papel } from './figuras.js';
 
 const LARG = 48;
 const F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42, LADO: 43 };
@@ -264,6 +266,7 @@ export class Frota {
       painel: this.painel,
     };
     this.envMap = envMap;
+    this.figuras = new Figuras({ fichas: this.u.fichas, pal, ID, COR1: F.COR1 });
     this.modelos = new Map();
     this.pecas = [];
     this.raio = [7, 26];
@@ -352,6 +355,7 @@ export class Frota {
       somb.o.renderOrder = 1;
       somb.o.receiveShadow = false;
       this.modelos.set(nome, { nome, info, niveis, dentro, sombra: somb, luzes: lampadas(niveis[0].g) });
+      this.figuras.soma(nome, u);
       if (info.tam) TAMANHO[nome] = [info.tam[0], info.tam[1], info.tam[2], -info.tam[3]];
       if (info.dobra) PORTA[nome] = info.dobra;
     }
@@ -373,6 +377,7 @@ export class Frota {
   }
   prepara() {
     this.kits.value = pintaKits();
+    this.papel = this._peca(papel(), this.figuras.material());
   }
 
   comeca(camera) {
@@ -419,7 +424,11 @@ export class Frota {
     if (this.corta) {
       this.esf.center.set(w[12], w[13] + 0.6, w[14]);
       this.esf.radius = m.info.raio ?? 1.6;
-      if (!this.frustum.intersectsSphere(this.esf)) return -1;
+      if (
+        !this.frustum.intersectsSphere(this.esf) ||
+        !avista(w[12], w[14], this.esf.radius, w[13] + 0.6 + this.esf.radius)
+      )
+        return -1;
     }
     const l = this.n++;
     const D = this.d;
@@ -428,6 +437,13 @@ export class Frota {
     gD = D;
     gR = R;
     gB = b;
+    const fig = this.figuras.nomes.get(nome);
+    if (dist > fig.longe && !e.dentro) {
+      D.set(R, b);
+      tinta(F.COR1, this._cor(e.cor ?? '#a50d0c'), 0);
+      this.papel.a.array[this.papel.n++] = l + fig.k / 64;
+      return 3;
+    }
     if (i.carro) this._carro(i, e, grupo);
     else this._moto(i, e, grupo);
     const K = KITS[e.kit];

@@ -3,7 +3,7 @@
 // e entra no lugar do outro quando fica pronto. `perto` é nítido e segue o jogador; `longe` cobre a vila toda.
 import * as THREE from 'three';
 import { SOL } from './luz.js';
-import { lotes, planos, aparece, fatia } from './lote.js';
+import { lotes, planos, aparece, emFila } from './lote.js';
 import { matas } from './folhagem.js';
 import { VILA_X1 } from '../mundo/mapa/mapa.js';
 import { limita } from '../nucleo/util.js';
@@ -181,13 +181,19 @@ export class Sombras {
     o.matrixAutoUpdate = false;
     o.frustumCulled = false;
     this.cena.add(o);
+    const inicios = new Int32Array(L.n);
+    const quantos = new Int32Array(L.n);
     o.onBeforeRender = () => {
-      const i = this.F[this.de];
-      g.setDrawRange(i === undefined ? 0 : L.de[i], i === undefined ? 0 : L.nb[i]);
+      const n = this.ate - this.de;
+      for (let k = 0; k < n; k++) {
+        const i = this.F[this.de + k];
+        inicios[k] = L.de[i] * g.index.array.BYTES_PER_ELEMENT;
+        quantos[k] = L.nb[i];
+      }
+      g.setDrawRange(n ? L.de[this.F[this.de]] : 0, n ? quantos[0] : 0);
     };
     o.onAfterRender = (r) => {
-      const gl = r.getContext();
-      for (let k = this.de + 1; k < this.ate; k++) fatia(r, gl, g, L.de[this.F[k]], L.nb[this.F[k]]);
+      if (this.ate - this.de > 1) emFila(r, o, inicios, quantos, 1, this.ate - this.de);
     };
     this.perto = new Mapa(r, perto, this.J.perto);
     this.longe = new Mapa(r, longe, this.J.longe);

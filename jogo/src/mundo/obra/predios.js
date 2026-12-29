@@ -1,5 +1,6 @@
 // Casas, lojas, prédios e mansões. Cada função recebe o lote (x0,x1,z0,z1) e para onde a frente olha.
 import { Fachada } from '../../grafico/malha.js';
+import { tapa } from '../../grafico/horizonte.js';
 import { comercio, balcaoDaLoja, FUNDO } from './comercio/comercio.js';
 import {
   K,
@@ -200,6 +201,7 @@ export function loja(
       f.quad(p, q, 0, V, 0, parede, 0.82, 0.95);
     f.caixa(a, -a, V - 0.05, V + 0.17, 0, 0.16, '#8f9399');
     for (const u of [a, -a]) f.caixa(u - 0.04, u + 0.04, 0, V, -0.06, 0.03, '#8f9399', {}, f.d);
+    tapa(x0, Y, z0, x1, Y + h, z1); // aberta na frente, mas a vista para na parede do fundo
     poeCaixa(x0, x1, z0, z1, topo, Y + V + 0.17);
     poeCaixa(
       dir === 'o' ? x0 + FUNDO : x0,

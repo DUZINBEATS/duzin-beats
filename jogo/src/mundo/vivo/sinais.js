@@ -200,6 +200,7 @@ export class Sinais {
     const S = new THREE.Matrix4();
     this.cor = new THREE.Color();
     this.aceso = new Int8Array(LENTES.length).fill(-1);
+    this.vaga = new Int16Array(LENTES.length).fill(-1); // em que lugar da fila de desenho cada lente está
     LENTES.forEach((l, i) => {
       M.makeRotationY(l.yaw)
         .multiply(S.makeScale(l.r, l.r, l.r))
@@ -207,10 +208,32 @@ export class Sinais {
       o.setMatrixAt(i, M);
       o.setColorAt(i, this.cor.setRGB(...APAGADA[l.tipo]));
     });
+    this.M = o.instanceMatrix.array.slice();
     o.frustumCulled = false;
+    o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     o.instanceColor.setUsage(THREE.DynamicDrawUsage);
     cena.add(o);
     this.tempo = 0;
+    this.x = this.z = 1e9;
+  }
+  /** Só entram na fila as lentes que ainda dão um ponto na tela. Refaz quando a câmera anda. */
+  _escolhe({ x, z }) {
+    if (Math.hypot(x - this.x, z - this.z) < 12) return;
+    this.x = x;
+    this.z = z;
+    const { o, vaga, M } = this;
+    let n = 0;
+    LENTES.forEach((l, i) => {
+      vaga[i] = -1;
+      if (Math.hypot(l.x - x, l.z - z) > 230) return;
+      vaga[i] = n;
+      o.instanceMatrix.array.set(M.subarray(i * 16, i * 16 + 16), n * 16);
+      o.instanceColor.array.set((this.aceso[i] > 0 ? ACESA : APAGADA)[l.tipo], n * 3);
+      n++;
+    });
+    o.count = n;
+    o.visible = n > 0;
+    o.instanceMatrix.needsUpdate = o.instanceColor.needsUpdate = true;
   }
   _acesa(l, t, hora) {
     const c = corDoSinal(l.k, l.emX, t, hora);
@@ -224,6 +247,7 @@ export class Sinais {
   atualiza(dt, t, hora) {
     this.t = t;
     this.hora = hora;
+    if (this.perto) this._escolhe(this.perto);
     if ((this.tempo -= dt) > 0) return;
     this.tempo = 0.1;
     let mudou = false;
@@ -232,8 +256,9 @@ export class Sinais {
       const a = this._acesa(l, t, hora) ? 1 : 0;
       if (a === this.aceso[i]) continue;
       this.aceso[i] = a;
+      if (this.vaga[i] < 0) continue;
       const c = (a ? ACESA : APAGADA)[l.tipo];
-      this.o.instanceColor.setXYZ(i, c[0], c[1], c[2]);
+      this.o.instanceColor.setXYZ(this.vaga[i], c[0], c[1], c[2]);
       mudou = true;
     }
     if (mudou) this.o.instanceColor.needsUpdate = true;

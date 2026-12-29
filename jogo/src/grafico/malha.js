@@ -108,6 +108,10 @@ const BASES = {
   ],
 };
 
+/** Peça com um lado menor que isto (metros) sai de cena quando o bloco está longe. */
+const FINO = 0.26;
+const lado2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
 export class Malha {
   constructor(n = 128) {
     this.v = 0;
@@ -116,8 +120,11 @@ export class Malha {
     this.N = new Int16Array(n * 4);
     this.C = new Uint8Array(n * 4);
     this.I = new Uint32Array(n * 2);
+    this.G = new Uint8Array((n * 2) / 3 + 1); // por triângulo: 1 = peça fina, que de longe não dá um ponto na tela
+    this.fina = 0;
     this.mat = null;
     this.det = this; // det: onde vão as miudezas que só aparecem de perto
+    this.tapa = null; // quem anota os volumes fechados que escondem o que está atrás
   }
   _cabe(v, i) {
     const dobra = (a, n) => {
@@ -130,7 +137,10 @@ export class Malha {
       this.N = dobra(this.N, (this.v + v) * 4);
       this.C = dobra(this.C, (this.v + v) * 4);
     }
-    if (this.k + i > this.I.length) this.I = dobra(this.I, this.k + i);
+    if (this.k + i > this.I.length) {
+      this.I = dobra(this.I, this.k + i);
+      this.G = dobra(this.G, this.I.length / 3 + 1);
+    }
   }
 
   vert(x, y, z, nx, ny, nz, c, f = 1) {
@@ -180,6 +190,7 @@ export class Malha {
   face(a, b, c) {
     if (this.k + 3 > this.I.length) this._cabe(0, 3);
     const I = this.I;
+    this.G[this.k / 3] = this.fina;
     I[this.k++] = a;
     I[this.k++] = b;
     I[this.k++] = c;
@@ -205,9 +216,11 @@ export class Malha {
     this.vert(b[0], b[1], b[2], nx, ny, nz, k, f0);
     this.vert(c[0], c[1], c[2], nx, ny, nz, k, f1);
     this.vert(d[0], d[1], d[2], nx, ny, nz, k, f1);
+    this.fina = Math.min(lado2(a, b), lado2(b, c)) < FINO * FINO ? 1 : 0;
     // os dois triângulos terminam no vértice a: assim o quadro inteiro tem a mesma "origem" no shader (janela acesa à noite)
     this.face(i + 1, i + 2, i);
     this.face(i + 2, i + 3, i);
+    this.fina = 0;
   }
   /** f = claridade no vértice a; g = nos outros dois. */
   tri(a, b, c, hex, f = 1, g = f) {
@@ -232,6 +245,7 @@ export class Malha {
   }
 
   caixa(x0, y0, z0, x1, y1, z1, hex, { topo = hex, ao = 1, fundo = false } = {}) {
+    if (this.tapa && !this.mat) this.tapa(x0, y0, z0, x1, y1, z1);
     this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], hex, ao, 1);
     this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], hex, ao, 1);
     this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], hex, ao, 1);
@@ -276,6 +290,7 @@ export class Malha {
     const R = (a) => [0, 1, 2].map((i) => U[i] * Math.cos(a) + V[i] * Math.sin(a));
     const P = (r, raio, t) => [cx + r[0] * raio + W[0] * t, cy + r[1] * raio + W[1] * t, cz + r[2] * raio + W[2] * t];
     const base = this.v;
+    this.fina = Math.min(2 * Math.max(r0, r1), h) < FINO ? 1 : 0;
     const dirs = [];
     for (let j = 0; j <= lados; j++) dirs.push(R((j / lados) * Math.PI * 2));
     for (const d of dirs) {
@@ -287,7 +302,10 @@ export class Malha {
       this.face(i, i + 2, i + 3);
       this.face(i, i + 3, i + 1);
     }
-    if (!tampas) return;
+    if (!tampas) {
+      this.fina = 0;
+      return;
+    }
     const n = W.map((v) => -v);
     if (r1 > 0.001) {
       const t = this.v;
@@ -299,6 +317,7 @@ export class Malha {
       for (let j = 0; j < lados; j++) this.vert(...P(dirs[j], r0, 0), ...n, k, 0.8);
       for (let j = 1; j < lados - 1; j++) this.face(t, t + j + 1, t + j);
     }
+    this.fina = 0;
   }
 
   /** Bola irregular: copa de árvore, monte de fruta, pedra, morro. Com p > 2 vira almofada: caixa de cantos moles (colchão, travesseiro, sofá). */
@@ -345,7 +364,9 @@ export class Malha {
       const l = Math.hypot(m[i], m[i + 1], m[i + 2]) || 1;
       this.vert(q[i], q[i + 1], q[i + 2], m[i] / l, m[i + 1] / l, m[i + 2] / l, k, 1 - sombra * (0.5 - a[i + 1] * 0.5));
     }
+    this.fina = 2 * Math.min(Math.max(rx, rz), ry) < FINO ? 1 : 0;
     for (let t = 0; t < g.i.length; t += 3) this.face(base + g.i[t], base + g.i[t + 1], base + g.i[t + 2]);
+    this.fina = 0;
   }
 
   /** Prisma de telhado (duas águas). eixo = direção da cumeeira. */
