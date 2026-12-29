@@ -352,6 +352,7 @@ um no idioma do seu trabalho. Quando a história do lugar termina, ela conta o p
 | Garça Fina | **O sapato do Wanderley.** Ele olha primeiro para o pé porque cresceu descalço, a três ruas da sua casa. | "De mau gosto, jamais." | "Meu primeiro sapato era dele. Tirou do pé e voltou descalço." |
 | Tiê Motors | **Test-drive.** O Juarez nunca dirigiu o carro que ele vende. | "Juros." | "Financiei o cavaquinho em vinte e quatro vezes. Faltaram três. Eu nunca cobrei." |
 | Arena do Grau | **Sem capacete, não.** O primeiro encontro legal da cidade, organizado por quem já fugiu de todos. | "Sem freio." | "Me viu empinar e gritou: 'desce daí, que de cair eu entendo'." |
+| Casa de show | **Doze porções de asa.** Quatro noites, da cozinha até o camarote. | "Som alto." | O Colina: "Barrei ele três vezes. Na quarta ele me trouxe um cavaquinho para eu guardar." |
 | A Joalheria | **Regra dois.** A casa das meninas, e o que cada uma está juntando dinheiro para fazer. | "Aqui ninguém julga." | A Ágata achou na contabilidade do Heitor: quarenta garrafas como "material de construção". |
 | **Represa** | **Oito histórias e um casamento.** O gelo, a regata, a pescaria, a bandeja, a Comadre, o eco, a vista, a página quatro. | "Afogado." | "Veio tocar num casamento, mergulhou de sapato e voltou com um peixe no bolso." |
 | Parque abandonado | **O vigia que ninguém avisou.** Por último, com o jogo pronto. | "Quem disse que morreu?" | Uma coisa que ninguém explica. |
@@ -363,6 +364,70 @@ E quem ajuda a segurar a segunda-feira de pé:
 - **O papagaio Dose Dupla** repete o que o Heitor falou bêbado no Boia Bar: "BEBEU O MORRO! BEBEU O MORRO INTEIRO!"
 - **Neco** examina a máquina que não quer pegar. "Isso aí fica pronto quinta." "Qual quinta?" "Quinta."
 - **Montanha** para na frente dela, dois metros de homem, e começa a recitar.
+
+# Tudo no jogo chega por uma missão
+
+Regra da casa: **nada aparece num menu do nada.** Cada coisa que dá para fazer é apresentada por alguém, numa história, com
+cena animada: a câmera sai do ombro, a gente vê as pessoas agindo, e aí o controle volta para a sua mão. Você faz uma vez
+com ajuda. Dali em diante é seu, em qualquer lugar do mapa.
+
+Toda cena segue o mesmo desenho: **chegada** (quem é, onde está, o que está dando errado) → **o jogo** (você faz) →
+**fecho** (a piada, o preço e o que abriu). Dá para pular qualquer uma.
+
+| O que abre | A missão que mostra | Quem ensina |
+| --- | --- | --- |
+| Andar, correr, conversar | O pão da mãe ✅ | Dona Marlene |
+| Bicicleta e entrega com carga | O bolo da Lurdes ✅ | Dona Cida |
+| Celular, banco e contas | A conta de luz ✅ | Dona Marlene |
+| Pular muro, tirar foto e postar no Biscoito | O muro | Zeca e Ruan |
+| Beber, a barra do copo e tocar no ritmo | Desafinado | Tio Bira |
+| Mapa grande, GPS e marcar destino | Quarenta e sete | Dona Lurdes |
+| As barras das pessoas: quem gosta de você e por quê | A reunião | a vila inteira |
+| Aplicativo de entrega e subir de nível | Primeiro dia | Ruan |
+| Barra de procurado, beco, trocar de roupa e sumir | Dez minutos | Zeca |
+| Elegância: a roupa muda como te tratam | Querido | Heitor e Wanderley |
+| Emoções, remédio, psicóloga e posto de saúde | Duzentos e seis ossos | Luana |
+| Pintura, placa e adesivo | Compadre | Seu Lobo |
+| Comprar casa, cozinhar, guarda-roupa e convidar gente | A panela | Dona Marlene |
+| Paquera e pedir o número | Ela canta | Dandara |
+| Moto emprestada, autoescola e carteira | Cabrita | Zeca |
+| Grau e corrida, com capacete | Sem capacete, não | a Arena |
+| Carro, carnê e test-drive | Test-drive | Seu Juarez |
+| Leilão, carro com defeito e conserto | Lote quarenta e sete | Neco |
+| Corte, barba e cabelo colorido | Só o pezinho | Régua |
+| Tatuagem | Amor de Mãe | o tatuador, que desmaia com sangue |
+| Contratar, pagar salário, estoque e preço | O capacete do Ruan | Ruan |
+| Caixa eletrônico, guardar e investir | Fora do ar | Ágata |
+| Empréstimo, agiota e juros | A dívida do Zeca | quem cobra |
+| Enquadro: o que dizer e o que não fazer | Mão na parede | Dalva |
+| Mira e porte, só no Clube de Tiro | Alvo de papel | o instrutor míope |
+| Cassino e o vício em aposta | A casa agradece | o crupiê |
+| Igreja, paz e o dia em que a porta não abre | A caixinha | Irmã Neide |
+| Futebol de várzea | O pênalti | Seu Tião |
+| Balada, dança, camarote e combo | o arco da balada, abaixo | Colina e Jade |
+| Jet, corrida, pesca, bandeja e lanterna | a represa ✅ | Divino e companhia |
+| Falir, vender tudo e morar na rua | Porta fechada | ninguém |
+| Parar de beber | O banco do Délio | Tio Bira |
+
+# Dentro da balada
+
+A casa de show tem história própria, em quatro noites. Quem toma conta da porta é o **Colina**, irmão mais novo do
+Montanha. Três centímetros maior.
+
+1. **Doze porções de asa** — o Asa quer entrar e não está na lista.
+   > **Colina:** "Nome?" **Asa:** "Ícaro." **Colina:** "Não tem." **Asa:** "Asa." **Colina:** "Asa tem. Doze porções. É pela
+   > cozinha."
+
+   Ele entra carregando a bandeja, e a porta do salão abre: a câmera sobe por cima da pista inteira. *Abre: pista, dança no
+   ritmo, bar, banheiro e segurança.*
+2. **Nome na lista** — a primeira noite de camarote. Escolher quem levar é a missão: amigo rico não pisa na pista, amigo
+   pobre não tem roupa, e os dois são seus amigos. A Jade ensina a sair bem na foto. *Abre: camarote, combo, convite e fama.*
+3. **O playback** — o MC da noite está dublando, a música pula, e só você viu. Segurar o som ou postar o vídeo: dez mil
+   seguidores de um lado, um homem de quarenta anos chorando no camarim do outro. Quem sobe para salvar a noite, de verdade
+   e sem playback, é a Dandara. *Abre: vídeo no Biscoito e o contato dela.*
+4. **Fechou o caixa** — cinco da manhã, luz acesa, copo no chão. O dono desconta "taxa de brilho" do pagamento das meninas.
+   A Ágata faz a conta em voz alta. Você escolhe do lado de quem fica. *Abre: a carona das cinco e a casa delas, a
+   Joalheria.*
 
 # Pistas para plantar desde o começo
 
