@@ -17,7 +17,18 @@ const inicial = () => ({
   missoes: {}, // id -> { vezes, melhor }
   marcas: {}, // decisões de história, ex.: zeca: 'recusou'
   recordes: { grau: 0, boias: 0, peixe: 0 },
-  opcoes: { vista: 1, som: true, vozes: true, sensibilidade: 1, grafico: 'auto', qps: false, volante: true }, // grafico: auto | bonito | leve; volante: false = setas também no carro
+  opcoes: {
+    vista: 1,
+    som: true,
+    vozes: true,
+    sensibilidade: 1,
+    grafico: 'auto',
+    qps: false,
+    volante: true,
+    granulado: true,
+    borrao: true,
+    tontura: true,
+  }, // grafico: auto | bonito | leve; volante: false = setas também no carro; os três últimos são de grafico/lente.js
 
   tempo: { dia: 1, hora: 8 }, // hora com fração: 8.5 = 8h30
   corpo: { fome: 46, aperto: 34, cabeca: 58, saude: 100, vicio: 0, alcool: 0 }, // fome 100 = de barriga cheia | aperto 100 = não deu tempo | cabeca 100 = feliz, 0 = no fundo | vicio 0 = limpo | alcool 0 = sóbrio

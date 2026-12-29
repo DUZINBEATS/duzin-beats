@@ -1,6 +1,6 @@
 // Barramento de eventos: os sistemas conversam por aqui sem se importarem uns aos outros.
 // Um evento conta o que aconteceu; quem emite não sabe quem ouve.
-//   rua        batida {forca, veiculo, x, z, mole}   bateram {quem, forca}   tombo {veiculo, v, naAgua}   solavanco {forca, pouso}
+//   rua        batida {forca, veiculo, x, z, mole}   bateram {quem, forca}   tombo {veiculo, v, naAgua}   solavanco {forca, veiculo}
 //              atropelou {pessoa, v}   infracao {tipo, x, z}   multa   guincho {veiculo}   buzina   buzinaram {quem}
 //   manobra    grau {segundos, angulo, veiculo}   fimgrau e fimrl {segundos, caiu, veiculo}
 //   veículo    montou, embarcou, desmontou, caiunagua {veiculo}   porta {veiculo, bateu}   comprou {id, preco, carne}   vendeu {id, valor}

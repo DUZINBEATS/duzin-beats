@@ -40,7 +40,15 @@ x cresce para o leste, z para o sul (praia +, morro −). Ângulo 0 olha para +z
 
 ## Cenário
 
-Cada construtor joga caixas, quadrados e cilindros numa `Malha`; no fim, tudo que é parado e do mesmo material vira **uma malha só** (`grafico/lote.js`), com uma fatia por bloco de 80 m. A cada quadro só vão para a placa as fatias à vista, da mais perto para a mais longe. Placas pintadas moram em duas folhas grandes (`mundo/obra/placas.js`).
+Cada construtor joga caixas, quadrados e cilindros numa `Malha`; no fim, tudo que é parado e do mesmo material vira **uma malha só** (`grafico/lote.js`), com uma fatia por quadrado de 20 m. Placas pintadas moram em duas folhas grandes (`mundo/obra/placas.js`).
+
+**Só vai para a placa o que aparece.** A cada quadro, `olhaDaqui(cam)` faz três cortes em cada fatia, e gente, veículo, planta e semáforo passam pelos mesmos:
+
+1. está fora da vista da câmera (*frustum culling*)? não desenha;
+2. está atrás de parede (*occlusion culling*)? não desenha. `grafico/horizonte.js` guarda, para 1.024 direções em volta da câmera, a altura que as paredes por perto já tampam; quem fica inteiro abaixo dela some da lista. Só tampa quem foi marcado na obra com `tapa` (casa e prédio com o pé no chão);
+3. está longe (*LOD*)? vão só as peças grossas: `NIVEL` em `lote.js` diz a que distância saem o detalhe, a peça fina e a comum.
+
+Para ver o que um corte errado esconderia, desligue com `mundo.CORTE.ligado = false`; o roteiro `corte` compara a foto com e sem.
 
 A cor da parede escolhe a textura: `material(TX.TIJOLO, '#b0623c')`. Uma cor tem um material só no jogo inteiro. A lista de materiais (`grafico/materiais.js`) é gerada junto com as imagens `assets/cenario/chao-*.webp` por `ferramentas/cenario/materiais.py`; cada imagem é cinza e guarda claridade, eixo de cor e relevo, e a cor vem do vértice. Assim um reboco só serve para cem casas.
 
@@ -50,7 +58,16 @@ Depois da capa a cena para de recalcular posição sozinha (`matrixWorldAutoUpda
 
 ## Gente e veículos
 
-Uma malha por peça (cabeça, camisa, tênis, roda), desenhada em lote; cada pessoa é uma linha de textura com ossos, pele e cores (`gente/elenco.js`), e cada veículo também (`veiculos/frota.js`). A pose é um objeto de ângulos (`gente/poses/`), que `elenco` transforma em ossos.
+Cada pessoa é uma linha de textura com ossos, pele e cores (`gente/elenco.js`), e cada veículo também (`veiculos/frota.js`). A pose é um objeto de ângulos (`gente/poses/`), que `elenco` transforma em ossos. São duas famílias de corpo:
+
+- **O povo** (`gente/estudio*.js`): cabeça, blusa e calça saem prontas de um pacote (`assets/gente/estudio.bin`), em seis níveis de detalhe, e a pessoa inteira é desenhada numa lista só. `figurino.js` traduz a roupa com nome de gente (`camisa`, `jeans`, `chinelo`) para a peça certa de homem ou de mulher; `armario.js` guarda as folhas, com a pequena sempre pronta e a grande só para quem está perto; `maos.js` mexe os dedos.
+- **O Ícaro** (`gente/heroi.js`, `assets/heroi/`): corpo, rosto, cabelo e roupa só dele. O dono do jogo aprovou assim: **não trocar sem ele pedir.**
+
+`encosto.js` serve às duas: a mão e o antebraço param na roupa em qualquer pose. O contorno de cada peça já vem medido no pacote. Pose que precisa tocar o corpo usa `encostaE`/`encostaD`.
+
+Veículo a mais de 58 m (carro médio) vira **figura**: dois triângulos com o retrato dele, tirado na abertura em dezesseis ângulos (`veiculos/figuras.js`).
+
+**Roda e batida.** `veiculos/suspensao.js` solta cinco raios por roda e cada uma acha o próprio chão, com mola e amortecedor; é por isso que o carro sobe a guia uma roda de cada vez. Quem anda rápido usa `varre` e `anda` (`mundo/mapa/colisao.js`), que procuram a primeira parede no caminho inteiro do passo (*CCD*): nada atravessa muro, nem a 200 por hora com o jogo travando.
 
 Entrar no carro é medido, não ensaiado: `gente/porta.js` sabe onde fica o vão da porta de cada modelo, e braço e perna se dobram para alcançar (`pega()` e `perna()` em `poses/base.js`).
 

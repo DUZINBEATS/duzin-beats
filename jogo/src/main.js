@@ -54,12 +54,20 @@ const CREDITOS = [
     'recortadas de modelos do Sketchfab, licença CC BY 4.0, e remontadas: “Coconut Palm” e “Curly Palm”, de evolveduk; “Mango Tree”, de stealth86; “Chinese Banyan (Ficus Microcarpa)”, de Valery.Li; “Tropical plant”, de adam127; “Tropical Plant”, de alint; “Plant Bush”, de Batuhan13; “Photorealistic Bush”, de Adrian Sheremet; “Real Bush”, de Marbles studio.',
   ],
   ['Fotos do chão, das paredes e das nuvens', 'Poly Haven, domínio público (CC0). Obrigado.'],
-  ['Base dos corpos', 'MakeHuman, dados CC0. Rostos, roupas, cabelos e texturas feitos para o jogo.'],
+  [
+    'Corpo, rosto e roupa do povo da vila',
+    'a partir da Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, licença MIT (texto no fim). Rostos misturados entre si, roupas repintadas, malha refeita.',
+  ],
+  ['Corpo do Ícaro', 'base MakeHuman, dados CC0. Rosto, roupa, cabelo e texturas feitos para o jogo.'],
   ['Motor 3D', 'Three.js, licença MIT.'],
   ['Letras', 'Permanent Marker (Apache 2.0), Barlow Condensed e Rubik (OFL).'],
   [
     'Marcas, lugares e pessoas',
     'são todos inventados. Empinar moto na rua é infração e derruba gente de verdade: grau só em pista.',
+  ],
+  [
+    'MIT License (Microsoft Rocketbox, Three.js e fflate)',
+    'Copyright (c) 2020 Microsoft. Copyright (c) 2010-2026 three.js authors. Copyright (c) 2023 Arjun Barrett. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
   ],
 ];
 
@@ -196,6 +204,18 @@ async function monta() {
     salva();
     rotQps();
   };
+  // o que a lente faz com a imagem (grafico/lente.js), cada coisa com o seu botão
+  const LENTE = { granulado: 'Granulado de filme', borrao: 'Borrão de velocidade', tontura: 'Tela torta de tonto' };
+  for (const [id, nome] of Object.entries(LENTE)) {
+    const rot = () => troca($('p-' + id), `${nome}: ${estado.opcoes[id] ? 'sim' : 'não'}`);
+    rot();
+    $('p-' + id).onclick = () => {
+      estado.opcoes[id] = !estado.opcoes[id];
+      salva();
+      rot();
+      jogo.desenha(0);
+    };
+  }
   $('p-tela').onclick = telaCheia;
   $('p-sens').value = estado.opcoes.sensibilidade;
   $('p-sens').oninput = (e) => {

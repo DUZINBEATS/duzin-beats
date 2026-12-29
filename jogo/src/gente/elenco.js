@@ -784,7 +784,7 @@ export class Elenco {
   enxerga(x, y, z, raio = 4) {
     BOLA.center.set(x, y + 0.9, z);
     BOLA.radius = raio;
-    return this.vista.intersectsSphere(BOLA) && avista(x, z, raio * 0.6, y + 2.1);
+    return !this.vista || (this.vista.intersectsSphere(BOLA) && avista(x, z, raio * 0.6, y + 2.1));
   }
   /** O resto da ficha de quem é de estúdio: roupa, careta, olhar e dedos; depois as peças entram na fila. */
   _deEstudio(r, l, base, v, p, so, some, risca) {

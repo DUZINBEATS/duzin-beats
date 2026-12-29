@@ -23,7 +23,7 @@ npm run build        # gera ../public/jogo.html; é só abrir no navegador
 | Pasta | O que tem |
 | --- | --- |
 | [`src/`](src) | o jogo ([mapa das pastas](docs/ARQUITETURA.md)) |
-| [`assets/`](assets) | malhas e imagens prontas: Ícaro, gente, veículos, cenário |
+| [`assets/`](assets) | malhas e imagens prontas: Ícaro (`heroi/`), povo (`gente/`), veículos, cenário |
 | [`ferramentas/`](ferramentas) | o que gera `assets/` (Python + Blender) e o medidor |
 | [`testes/`](testes) | robô que joga, roteiros e provas de unidade |
 | [`docs/`](docs) | [arquitetura](docs/ARQUITETURA.md) · [como fazer](docs/COMO-FAZER.md) · [árvore do que falta](docs/ARVORE.md) · [mudanças](docs/MUDANCAS.md) · [pesquisa](docs/PESQUISA.md) |
@@ -45,7 +45,8 @@ npm run build        # gera ../public/jogo.html; é só abrir no navegador
   | ["Real Bush"](https://sketchfab.com/3d-models/none-62618c3260b142cfb7ef499d75a8d21a) | [Marbles studio](https://sketchfab.com/marblesstudio) | mato |
 
 - Fotos do chão, das paredes e das nuvens: [Poly Haven](https://polyhaven.com), domínio público (CC0).
-- Base dos corpos: MakeHuman, dados CC0. Rostos, roupas, cabelos e texturas feitos para o jogo.
+- Corpo, rosto e roupa do povo da vila: a partir da [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020 Microsoft, licença [MIT](assets/gente/LICENCA-ROCKETBOX.txt), na cópia em GLB de [codepawl](https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb). Mudou: rostos misturados entre si, roupas repintadas, malha refeita em seis níveis. **O texto da licença tem que ir junto com toda cópia: está em Pausa > Créditos.** Estudo: Gonzalez-Franco et al., 2020, doi:10.3389/frvir.2020.561558.
+- Corpo do Ícaro: base MakeHuman, dados CC0. Rosto, roupa, cabelo e texturas feitos para o jogo.
 - Motor 3D: Three.js (MIT). Compactação: fflate (MIT). Letras: Permanent Marker (Apache 2.0), Barlow Condensed e Rubik (OFL).
 
 Nomes de pessoas, lugares, lojas, marcas e veículos são inventados.

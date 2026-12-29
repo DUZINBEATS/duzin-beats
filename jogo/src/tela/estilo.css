@@ -65,20 +65,11 @@ svg {
   height: 100%;
   display: block;
 }
-/* pequena e esticada: a mistura por cima da tela lê 16 vezes menos memória */
 #lente {
+  display: none;
   position: fixed;
-  left: 0;
-  top: 0;
-  width: 25vw;
-  height: 25vh;
-  width: 25dvw;
-  height: 25dvh;
-  transform: scale(4);
-  transform-origin: 0 0;
-  will-change: transform;
+  inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(6, 7, 10, 0.34) 100%);
 }
 #cortina {
   position: fixed;
@@ -2093,6 +2084,7 @@ button.linha:active {
   display: none !important;
 }
 #lente.flash {
+  display: block;
   animation: flash 0.45s;
 }
 @keyframes flash {

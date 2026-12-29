@@ -27,6 +27,7 @@ import { Elenco, leElenco } from '../gente/elenco.js';
 import { leMateriais } from '../grafico/texturas.js';
 import { leFolhagem, matas } from '../grafico/folhagem.js';
 import { olhaDaqui } from '../grafico/lote.js';
+import { Lente } from '../grafico/lente.js';
 import { Frota } from '../veiculos/frota.js';
 import { Veiculo } from '../veiculos/veiculo.js';
 import { Barco } from '../veiculos/barco.js';
@@ -95,6 +96,7 @@ export class Jogo {
     r.toneMappingExposure = 0.92;
     this.dpr = min(devicePixelRatio || 1, 1.5);
     this.cena = new THREE.Scene();
+    this.lente = new Lente();
     this.ritmo = new Ritmo((q, dpr) => this.qualidade(q, dpr));
   }
   async _monta(anda) {
@@ -187,6 +189,7 @@ export class Jogo {
     for (const m of matas) m.retrata(this.r);
     this.frota.figuras.retrata(this.r);
     this.ambiente.sombra.refaz();
+    this.lente.refaz();
     this.semPlaca = false;
   }
   /** O que o jogo ocupa agora. testes/roteiros/peso.js cobra o teto. */
@@ -252,6 +255,7 @@ export class Jogo {
       if (q.o.geometry.isInstancedBufferGeometry) q.o.geometry.instanceCount = q.i;
       if (q.o.isInstancedMesh) q.o.count = q.n;
     }
+    this.lente.esquenta(r);
     r.setViewport(0, 0, S.x / r.getPixelRatio(), S.y / r.getPixelRatio());
   }
   /** Mede o aparelho com a rua cheia na tela e escolhe o gráfico antes de o jogo aparecer. */
@@ -469,6 +473,7 @@ export class Jogo {
       if (!eu(e)) return;
       som.batida(e.forca);
       this.camera.treme(limita(e.forca * 0.03, 0, 0.36));
+      if (e.forca > 6) this.lente.bate((e.forca - 4) * 0.08);
     });
     eventos.em('tombo', (e) => {
       if (eu(e) && e.naAgua) {
@@ -483,6 +488,7 @@ export class Jogo {
       } else if (eu(e)) {
         som.batida(6);
         this.camera.treme(0.32);
+        this.lente.bate(1);
         this.jogador.cai(e.veiculo);
         hud.aviso(
           sorteia([
@@ -497,6 +503,7 @@ export class Jogo {
     eventos.em('queda', () => {
       som.batida(4);
       this.camera.treme(0.25);
+      this.lente.bate(0.8);
     });
     eventos.em('pouso', (e) => {
       som.passo(6.5);
@@ -1215,7 +1222,18 @@ export class Jogo {
         this.r.initTexture(x);
         x.foi = x.version;
       }
-    this.r.render(this.cena, cam.c);
+    // por dentro do carro a cabine fica parada em volta da tela: ali a velocidade se vê só pelo vidro
+    // e o gráfico leve não tem borrão: copiar a tela pesa mais que o resto do quadro
+    const corre = v && this.q > 0 && !capa && !cam.cena && !(eu && v.tipo === 'carro');
+    this.lente.mira(cam.c, corre ? v.rapidez : 0, v ?? j, eu);
+    this.lente.desenha(
+      this.r,
+      this.cena,
+      cam.c,
+      dt,
+      estado.opcoes,
+      capa ? 0 : limita((estado.corpo.alcool - 14) / 80, 0, 1),
+    );
     if (this._clique) this._revela();
     entrada.fimDoQuadro();
   }

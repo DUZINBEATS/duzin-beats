@@ -101,9 +101,8 @@ export function apoia(v, dt) {
   }
   v.pitchChao = pc;
 
-  // tranco que a carga no baú sente: mudança de velocidade do chão embaixo do cubo
-  const vs = v.medio === null ? 0 : limita((chao - v.medio) / dt, -16, 10);
-  const antes = v.noAr ? v.vy : v.vChao;
+  const queda = v.vy;
+  const antes = v.vy + v.vPitch * e; // o ponto em cima da roda de trás, onde vai o baú
 
   // cada roda é uma mola com amortecedor; as contas são por quilo de veículo
   const k = (w * w) / n;
@@ -134,7 +133,8 @@ export function apoia(v, dt) {
         tocam++;
         // amortecedor de verdade é macio para entrar e duro para voltar: engole a lombada em vez de jogar o carro para cima
         let f = g / n + k * s + a * (sv > 0 ? 0.4 * min(sv, 4) : 1.7 * max(sv, -4));
-        if (s > sobe) f += k * 4 * (s - sobe); // fim de curso: batente de borracha
+        // fim de curso: batente de borracha. Na bicicleta não tem mola nem batente, tem perna: a guia dá um pulinho, não um salto
+        if (s > sobe && !v.bike) f += k * 4 * (s - sobe);
         if (f > 0) {
           forca += f;
           mP -= f * F[i];
@@ -175,14 +175,17 @@ export function apoia(v, dt) {
   const voava = v.noAr;
   v.noAr = !tocam && v.y - chao > 0.06;
   if (!v.noAr) {
-    const tranco = abs(vs - antes) / dt;
-    if (tranco > CFG.carga.tolerancia)
-      eventos.emite('solavanco', { forca: (tranco - CFG.carga.tolerancia) * dt, pouso: voava, veiculo: v });
-    if (voava && v.tempoAr > 0.35 && antes < -7 && !carro && abs(difAng(pc, v.pitch)) > 0.7) v.tomba();
+    if (voava && v.tempoAr > 0.35 && queda < -7 && !carro && abs(difAng(pc, v.pitch)) > 0.7) v.tomba();
   }
   v.tempoAr = v.noAr ? v.tempoAr + dt : 0;
   v.medio = chao;
-  v.vChao = vs;
+  // o tranco é o empurrão para cima que o baú leva além do que a mola engole; somado do começo ao fim, dá um aviso só
+  const chute = v.vy + v.vPitch * e - antes - CFG.carga.tolerancia * dt;
+  if (chute > 0) v.tranco += chute;
+  else if (v.tranco) {
+    if (v.tranco > 0.08) eventos.emite('solavanco', { forca: v.tranco, veiculo: v });
+    v.tranco = 0;
+  }
 
   // a roda desenhada fica onde o raio bateu; o resto do código só quer saber quanto de cada eixo está no chão
   for (let i = 0; i < n; i++) {

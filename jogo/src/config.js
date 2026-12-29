@@ -159,8 +159,8 @@ export const CFG = {
     rl: { velMin: 4.5, equilibrio: 0.86, limite: 1.18, motor: 15, freio: 5.6, zona: [0.4, 0.95] },
   },
 
-  // Carga frágil: quanto cada tranco machuca o que está no baú (em % por unidade).
-  carga: { tolerancia: 15, danoTranco: 5.5, danoGrau: 5, danoTombo: 22, danoBatida: 1.6 },
+  // Carga frágil: tolerancia = empurrão para cima que o baú aguenta sem reclamar (m/s²); o resto é quanto cada susto machuca (em % por unidade).
+  carga: { tolerancia: 9, danoTranco: 5.5, danoGrau: 5, danoTombo: 22, danoBatida: 1.6 },
 
   camera: { fov3: 58, fov1: 76, distDentro: 2.2 }, // as distâncias de cada vista estão em camera.js
 

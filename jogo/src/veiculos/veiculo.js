@@ -115,7 +115,7 @@ export class Veiculo {
     this.piso = [0, 0, 0, 0]; // chão que o raio de cada roda achou no último quadro
     this.toca = [1, 1, 1, 1];
     this.pegaF = this.pegaT = 1; // quanto de cada eixo está no chão
-    this.vChao = 0;
+    this.tranco = 0;
     this.chassiP = this.chassiR = 0; // corpo em cima das molas; pitch e roll somam a isso o que a lata cede no freio e na curva
     this.cedeP = this.vCedeP = this.cedeR = this.vCedeR = 0;
     this.farol = 0;
@@ -520,7 +520,7 @@ export class Veiculo {
       eventos.emite('grau', { segundos: this.tempoGrau, angulo: this.grau, veiculo: this, dt });
     }
     if (this.grau <= 0) {
-      if (this.vGrau < -3.2) eventos.emite('solavanco', { forca: 0.35, pouso: true, veiculo: this });
+      if (this.vGrau < -3.2) eventos.emite('solavanco', { forca: 0.35, veiculo: this });
       this.grau = 0;
       this.vGrau = 0;
       this._fimGrau(false);

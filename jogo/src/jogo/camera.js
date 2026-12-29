@@ -184,6 +184,7 @@ export class Camera {
   }
 
   atualiza(dt, j, ent, aspecto) {
+    dt = Math.max(dt, 1e-3); // redesenhar o mesmo quadro (botão da pausa) não pode dividir por zero
     const cam = this.c;
     const v = j.veiculo;
     const sens = 0.0052 * estado.opcoes.sensibilidade;
