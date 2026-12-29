@@ -285,7 +285,7 @@ export class Camera {
         : L.pe;
     if (!v) dist *= 1 - 0.42 * limita((-this.pitch - 0.05) / 0.55, 0, 1); // olhando para cima ela desce e chega perto
     // corpo sobe degrau e guia de uma vez; a câmera sobe em curva
-    const yv = v ? (v.base ?? v.y) : j.y;
+    const yv = v ? v.y : j.y;
     if (this.alturaVis === null || abs(this.alturaVis - yv) > 2.2) {
       this.alturaVis = yv;
       this.alturaV = 0;

@@ -81,7 +81,7 @@ function palco(jogo, op) {
     const v = new Veiculo({ id: 'mostra', modelo, x: V.x, z: V.z, yaw: V.yaw, cor, visual, dono: 'venda' });
     v.leva(V.x, V.z, V.yaw);
     if (V.y != null) {
-      v.y = v.base = V.y;
+      v.y = V.y;
       v._matriz();
     }
     L.mostra = v;

@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { CFG } from '../config.js';
 import { MODELOS } from './modelos.js';
-import { limita, amortece, mistura, difAng, suave } from '../nucleo/util.js';
+import { limita, amortece, mistura, suave } from '../nucleo/util.js';
 import { eventos } from '../nucleo/eventos.js';
 import { altura, agua, tipoEm, T, LIMITE } from '../mundo/mapa/mapa.js';
-import { resolve, pisoSolido } from '../mundo/mapa/colisao.js';
+import { resolve, varre } from '../mundo/mapa/colisao.js';
+import { apoia, assenta, balanco } from './suspensao.js';
 import { pisa } from '../grafico/luz.js';
 
 const { sin, cos, abs, sign, min, max, hypot, atan, atan2, sqrt, exp } = Math;
@@ -58,6 +59,10 @@ export class Veiculo {
       dano: 0,
     });
     this.casa = { x, z, yaw };
+    this.corpos =
+      M.tipo === 'carro' || M.tipo === 'barco'
+        ? [p.comprimento, 0, -p.comprimento]
+        : [p.comprimento, -p.comprimento * 0.7]; // círculos que batem, ao longo do corpo
     this.visual = { cor: cor ?? M.cor, ...M.visual, ...visual };
     this.raiz = new THREE.Matrix4();
     this.semCaixa = null;
@@ -106,12 +111,15 @@ export class Veiculo {
       ax: 0,
       ay: 0,
     });
-    this.y = this.base = altura(this.x, this.z);
-    this.susp = [0, 0, 0, 0];
-    this.sF = this.sT = 0;
-    this.vF = this.vT = 0;
-    this.hAnt = null;
+    this.susp = [0, 0, 0, 0]; // quanto cada roda entrou na lata (+) ou ficou pendurada (-); a moto usa as duas primeiras
+    this.piso = [0, 0, 0, 0]; // chão que o raio de cada roda achou no último quadro
+    this.toca = [1, 1, 1, 1];
+    this.pegaF = this.pegaT = 1; // quanto de cada eixo está no chão
+    this.vChao = 0;
+    this.chassiP = this.chassiR = 0; // corpo em cima das molas; pitch e roll somam a isso o que a lata cede no freio e na curva
+    this.cedeP = this.vCedeP = this.cedeR = this.vCedeR = 0;
     this.farol = 0;
+    assenta(this);
     return this;
   }
   get rapidez() {
@@ -169,10 +177,11 @@ export class Veiculo {
       this.rapidez > 0 ||
       this.tombada ||
       this.noAr ||
-      abs(this.roll) > 0.012 ||
+      (this.tipo === 'moto' && abs(this.roll) > 0.012) ||
       this.abre ||
       this.portaE ||
-      this.portaD
+      this.portaD ||
+      balanco(this) > 0.02
     );
   }
   /** Quem entra ou sai chama isto enquanto segura a porta (1 esquerda, -1 direita). Largou, ela bate sozinha. */
@@ -238,9 +247,13 @@ export class Veiculo {
     } // no ar dá para ajeitar o bico
 
     // força para a frente
-    const tr = this._motor(c);
+    const F_ = this.pegaF;
+    const T_ = this.pegaT;
+    const puxaF = P.tracao === 'd' ? 1 : P.tracao === '4' ? 0.45 : 0;
+    const tr = this._motor(c) * (puxaF * F_ + (1 - puxaF) * T_);
     const re = c.freio > 0 && v < 0.6 && v > -P.vre ? -P.re : 0;
-    const fr = c.freio > 0 && v > 0.3 ? P.freio * c.freio : c.acel > 0 && v < -0.3 ? P.freio : 0;
+    const fr =
+      (c.freio > 0 && v > 0.3 ? P.freio * c.freio : c.acel > 0 && v < -0.3 ? P.freio : 0) * (0.62 * F_ + 0.38 * T_);
     let ax =
       tr +
       re -
@@ -251,7 +264,6 @@ export class Veiculo {
     const h = P.cg * 0.3;
     const wf = limita(b / L - (this.ax * h) / (L * G), 0.3, 0.75);
     const wr = 1 - wf;
-    const puxaF = P.tracao === 'd' ? 1 : P.tracao === '4' ? 0.45 : 0;
     const lxF = (tr * puxaF - fr * 0.62) / G;
     const lxR = (tr * (1 - puxaF) - fr * 0.38) / G + (m ? -mi * wr * 0.75 : 0);
     // acelerar e frear gastam parte do pneu, mas nunca tudo: carro de jogo tem que obedecer o volante
@@ -262,8 +274,8 @@ export class Veiculo {
     const u = max(av, 2.2);
     const aF = atan2(this.lat + a * this.giro, u) - de * sign(v || 1);
     const aR = atan2(this.lat - b * this.giro, u);
-    const fyF = -mi * wf * G * pneu(aF, P.duro, 1.45) * sobraF;
-    const fyR = -mi * wr * G * pneu(aR, P.duro * 1.12, 1.42) * sobraR * P.traseira;
+    const fyF = -mi * wf * G * pneu(aF, P.duro, 1.45) * sobraF * F_;
+    const fyR = -mi * wr * G * pneu(aR, P.duro * 1.12, 1.42) * sobraR * P.traseira * T_;
     let vl = this.lat + (fyF * cos(de) + fyR - v * this.giro) * dt;
     let w = this.giro + ((a * fyF * cos(de) - b * fyR) / P.inercia) * dt;
     this.ay = fyF + fyR;
@@ -345,7 +357,7 @@ export class Veiculo {
     }
     const forca = c.grau && v > 1 ? max(c.acel, 0.5) : c.acel;
     if (!this.noAr) {
-      if (forca > 0) ax += v < -0.2 ? P.freio : this._motor({ ...c, acel: forca });
+      if (forca > 0) ax += v < -0.2 ? P.freio : this._motor({ ...c, acel: forca }) * this.pegaT;
       if (c.freio > 0) ax -= v > 0.3 ? P.freio * c.freio * min(1, this.solo[1] + 0.12) : v > -P.vre ? P.re : 0;
       if (c.mao && v > 0.3)
         ax -=
@@ -387,15 +399,36 @@ export class Veiculo {
     this._anda(dt);
   }
 
+  /** Anda com colisão contínua: olha o caminho inteiro do passo, para no que encostar, bate, e só então faz o resto. */
   _anda(dt) {
+    const P = this.p;
     this.x0 = this.x;
     this.z0 = this.z;
-    this.yaw += this.giro * dt;
-    const s = sin(this.yaw);
-    const c = cos(this.yaw);
-    this.x += (s * this.v + c * this.lat) * dt;
-    this.z += (c * this.v - s * this.lat) * dt;
-    this._colide(s, c);
+    let resta = dt;
+    for (let k = 0; k < 4 && resta > 1e-6; k++) {
+      const s0 = sin(this.yaw);
+      const c0 = cos(this.yaw);
+      const yaw = this.yaw + this.giro * resta;
+      const s = sin(yaw);
+      const c = cos(yaw);
+      const dx = (s * this.v + c * this.lat) * resta;
+      const dz = (c * this.v - s * this.lat) * resta;
+      const anda = hypot(dx, dz);
+      let t = 1;
+      if (anda > P.raio * 0.4)
+        for (const o of this.corpos)
+          t = min(
+            t,
+            varre(this.x + s0 * o, this.z + c0 * o, dx + (s - s0) * o, dz + (c - c0) * o, P.raio, this.y, this, resta),
+          );
+      const f = t < 1 ? min(1, t + 0.01 / anda) : 1;
+      this.yaw += this.giro * resta * f;
+      this.x += dx * f;
+      this.z += dz * f;
+      this._colide(sin(this.yaw), cos(this.yaw));
+      if (f >= 1) break;
+      resta *= 1 - f;
+    }
     const x = limita(this.x, LIMITE.x0, LIMITE.x1);
     const z = limita(this.z, LIMITE.z0, LIMITE.z1);
     if (x !== this.x || z !== this.z) {
@@ -413,7 +446,7 @@ export class Veiculo {
     let pior = 0;
     let bx = 0;
     let bz = 0;
-    for (const o of carro ? [P.comprimento, 0, -P.comprimento] : [P.comprimento, -P.comprimento * 0.7]) {
+    for (const o of this.corpos) {
       const px = this.x + sn * o;
       const pz = this.z + cs * o;
       const s = resolve(px, pz, P.raio, this.y, this);
@@ -452,129 +485,15 @@ export class Veiculo {
     }
   }
 
-  /** Rodas no chão, mola e corpo por cima. O corpo tem peso: sobe atrasado, afunda no freio, tomba para fora. */
+  /** Suspensão por raio (suspensao.js). Degrau que a roda não sobe vira batida. */
   _apoia(dt) {
-    const P = this.p;
-    const sn = sin(this.yaw);
-    const cs = cos(this.yaw);
-    const e = P.entreEixos / 2;
-    const carro = this.tipo === 'carro';
-    const t = P.bitola ?? 0;
-    const h = [];
-    for (const [f, l] of carro
-      ? [
-          [e, t],
-          [e, -t],
-          [-e, t],
-          [-e, -t],
-        ]
-      : [
-          [e, 0],
-          [-e, 0],
-        ]) {
-      const x = this.x + sn * f + cs * l;
-      const z = this.z + cs * f - sn * l;
-      h.push(max(altura(x, z, !carro), pisoSolido(x, z, this.y, 0.05)));
-    }
-    let hf;
-    let ht;
-    let he;
-    let hd;
-    if (carro) {
-      hf = (h[0] + h[1]) / 2;
-      ht = (h[2] + h[3]) / 2;
-      he = (h[0] + h[2]) / 2;
-      hd = (h[1] + h[3]) / 2;
-    } else {
-      hf = h[0];
-      ht = h[1];
-      he = hd = 0;
-    }
-    const sobe = max(...h) - this.y;
-    if (sobe > (carro ? 0.42 : this.bike ? 0.5 : 0.56) && !this.noAr) {
-      // degrau alto demais
-      const f = abs(this.v);
-      this.x = this.x0;
-      this.z = this.z0;
-      this.v *= -0.2;
-      this.lat = 0;
-      if (f > 3) eventos.emite('batida', { forca: f, veiculo: this });
-      return;
-    }
-    const chao = (hf + ht) / 2;
-    const pc = -atan2(hf - ht, P.entreEixos);
-    const rc = carro ? atan2(he - hd, t * 2) : 0;
-    this.pitchChao = pc;
-    const vs = this.hAnt === null ? 0 : limita((chao - this.hAnt) / dt, -16, 10);
-    const antes = this.vy;
-    this.hAnt = chao;
-    this.vy -= CFG.pe.gravidade * dt;
-    const ny = this.y + this.vy * dt;
-    if (ny <= chao + 0.004) {
-      const tranco = abs(vs - antes) / dt;
-      if (tranco > CFG.carga.tolerancia)
-        eventos.emite('solavanco', { forca: (tranco - CFG.carga.tolerancia) * dt, pouso: this.noAr, veiculo: this });
-      if (this.noAr && this.tempoAr > 0.35 && antes < -7 && !carro && abs(difAng(pc, this.pitch)) > 0.7) this.tomba();
-      this.y = chao;
-      this.vy = vs;
-      if (this.noAr) {
-        this.vPitch += limita(antes * 0.05, -1, 0) * (carro ? 0.6 : 0.3);
-        this.vBase = (this.vBase ?? 0) + antes * 0.35;
-      }
-      this.noAr = false;
-      this.tempoAr = 0;
-    } else {
-      this.y = ny;
-      this.noAr = this.y - chao > 0.06;
-      this.tempoAr = this.noAr ? this.tempoAr + dt : 0;
-    }
-    // corpo: três molas (altura, frente-trás, lado)
-    const w = P.mola;
-    const z = P.amort;
-    const passo = (x, v, alvo, k) => {
-      const a = (alvo - x) * k * k - v * 2 * z * k;
-      v += a * dt;
-      return [x + v * dt, v];
-    };
-    [this.base, this.vBase] = passo(this.base ?? this.y, this.vBase ?? 0, this.y, w * 1.25);
-    this.base = limita(this.base, this.y - 0.09, this.y + 0.11);
-    if (this.noAr) {
-      this.base = this.y;
-      this.vBase = 0;
-    }
-    const alvoP = (this.noAr ? limita(-this.vy * 0.035, -0.3, 0.34) : pc) - limita(this.ax * P.mergulho, -0.075, 0.075);
-    const alvoR = rc + limita(this.ay * P.rola, -0.11, 0.11);
-    [this.pitch, this.vPitch] = passo(this.pitch, this.vPitch, alvoP, this.noAr ? 2.6 : w);
-    if (carro) [this.roll, this.vRoll] = passo(this.roll, this.vRoll, alvoR, w * 0.9);
-    if (carro) {
-      // cada roda procura o chão dela
-      const pos = [
-        [t, e],
-        [-t, e],
-        [t, -e],
-        [-t, -e],
-      ];
-      for (let i = 0; i < 4; i++) {
-        const corpo = this.base - sin(this.pitch) * pos[i][1] + sin(this.roll) * pos[i][0];
-        this.susp[i] = amortece(this.susp[i], this.noAr ? -0.09 : limita(h[i] - corpo, -0.1, 0.11), 34, dt);
-      }
-    } else {
-      const freia = limita(-this.ax * 0.0045, -0.03, 0.06) * (this.grau > 0.05 ? 0 : 1);
-      this.sF = amortece(
-        this.sF,
-        this.noAr ? -0.06 : limita(freia + (hf - (this.hf0 ?? hf)) * 1.2, -0.05, 0.09),
-        16,
-        dt,
-      );
-      this.sT = amortece(
-        this.sT,
-        this.noAr ? -0.05 : limita(-freia * 0.7 + (ht - (this.ht0 ?? ht)) * 1.2, -0.05, 0.08),
-        16,
-        dt,
-      );
-      this.hf0 = amortece(this.hf0 ?? hf, hf, 9, dt);
-      this.ht0 = amortece(this.ht0 ?? ht, ht, 9, dt);
-    }
+    const f = apoia(this, dt);
+    if (!f) return;
+    this.x = this.x0;
+    this.z = this.z0;
+    this.v *= -0.2;
+    this.lat = 0;
+    if (f > 3) eventos.emite('batida', { forca: f, veiculo: this });
   }
 
   _grau(dt, c) {
@@ -698,7 +617,6 @@ export class Veiculo {
 
   _matriz() {
     const M = this.raiz;
-    const q = this.tipo === 'carro' ? (this.base ?? this.y) : this.y;
     M.makeRotationFromEuler(E.set(this.pitch, this.yaw, this.roll)); // roll + = lado esquerdo sobe: moto deita para a direita
     if (this.grau > 0) {
       const [, ey, ez] = this.M.eixoT;
@@ -715,7 +633,7 @@ export class Veiculo {
     }
     const e = M.elements;
     e[12] += this.x;
-    e[13] += q + (this.tombada ? 0.12 : 0);
+    e[13] += this.y + (this.tombada ? 0.12 : 0);
     e[14] += this.z;
   }
 
@@ -732,8 +650,8 @@ export class Veiculo {
       giroF: this.giroF,
       giroT: this.giroT,
       giroP: this.giroPedal,
-      suspF: this.sF,
-      suspT: this.sT,
+      suspF: this.susp[0],
+      suspT: this.susp[1],
       susp: this.susp,
       farol: op.farol ?? this.farol,
       freio: this.frear,

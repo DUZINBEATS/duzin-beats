@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { CFG } from '../config.js';
 import { limita, amortece, amorteceAng, difAng, suave, mistura } from '../nucleo/util.js';
 import { altura, agua, LIMITE } from '../mundo/mapa/mapa.js';
-import { resolve, livre, solido, pisoSolido, apoioNaFrente } from '../mundo/mapa/colisao.js';
+import { anda, livre, solido, pisoSolido, apoioNaFrente } from '../mundo/mapa/colisao.js';
 import { eventos } from '../nucleo/eventos.js';
 import { aBordo, desembarca, assento } from './abordo.js';
 import { passada } from './passo.js';
@@ -474,7 +474,7 @@ export class Jogador {
     const P = CFG.pe;
     const x0 = this.x;
     const z0 = this.z;
-    const s = resolve(this.x + dx, this.z + dz, P.raio, this.y);
+    const s = anda(this.x, this.z, dx, dz, P.raio, this.y, null, dt);
     this.x = limita(s.x, LIMITE.x0, LIMITE.x1);
     this.z = limita(s.z, LIMITE.z0, LIMITE.z1);
     let h = chaoDe(this.x, this.z, this.y);

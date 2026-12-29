@@ -30,7 +30,7 @@ export class Barco extends Veiculo {
   repousa() {
     super.repousa();
     this.tt = this.tt ?? (((this.x * 7 + this.z * 3) % 40) + 40) % 40;
-    this.y = this.base = this.alvoAnt = REP.nivel;
+    this.y = this.alvoAnt = REP.nivel;
     this.solo = SOLO;
     this.gas = 0;
     return this;
@@ -88,7 +88,7 @@ export class Barco extends Veiculo {
     const s = sin(this.yaw);
     const c = cos(this.yaw);
     const h = (a, b) => onda(this.x + s * a + c * b, this.z + c * a - s * b, this.tt);
-    this.y = this.base = REP.nivel + h(0, 0);
+    this.y = REP.nivel + h(0, 0);
     this.pitch = -atan2(h(L, 0) - h(-L, 0), L * 2) * 0.8;
     this.roll = atan2(h(0, 0.6) - h(0, -0.6), 1.2) * 0.7;
     this._matriz();
@@ -139,7 +139,6 @@ export class Barco extends Veiculo {
       P.mola * 0.8,
       0.6,
     );
-    this.base = this.y;
   }
 
   /** Deque, boia e pedra empurram de volta; no raso o casco encosta e para. */
@@ -164,7 +163,7 @@ export class Barco extends Veiculo {
       this.giro += limita(((braco * j) / P.inercia) * 0.7, -1.6, 1.6);
       return -vn;
     };
-    for (const o of [P.comprimento, 0, -P.comprimento]) {
+    for (const o of this.corpos) {
       const px = this.x + sn * o;
       const pz = this.z + cs * o;
       const s = resolve(px, pz, P.raio, this.y + 0.05, this);

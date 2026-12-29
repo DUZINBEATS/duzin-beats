@@ -142,6 +142,133 @@ export function resolve(x, z, r, y, ignora = null) {
   return saida;
 }
 
+const GRUDADO = 0.002;
+/**
+ * Um círculo de raio r sai de (x, z) e anda (dx, dz). Devolve em que fração do caminho ele encosta no retângulo, ou
+ * `ate` se não encosta antes disso. É a conta exata: o canto do retângulo inchado é redondo.
+ */
+function encosta(x, z, dx, dz, x0, x1, z0, z1, r, ate) {
+  const qx = x - Math.max(x0, Math.min(x, x1));
+  const qz = z - Math.max(z0, Math.min(z, z1));
+  const d2 = qx * qx + qz * qz;
+  if (d2 < (r + GRUDADO) ** 2) {
+    // já estava encostado: raspar é com o empurrão de resolve(); atravessar, não
+    const d = Math.sqrt(d2);
+    return d > 1e-5 && -(dx * qx + dz * qz) > d * r * 0.5 ? 0 : ate;
+  }
+  let a = 0;
+  let b = ate;
+  if (Math.abs(dx) < 1e-9) {
+    if (x < x0 - r || x > x1 + r) return ate;
+  } else {
+    const u = (x0 - r - x) / dx;
+    const v = (x1 + r - x) / dx;
+    a = Math.max(a, Math.min(u, v));
+    b = Math.min(b, Math.max(u, v));
+  }
+  if (Math.abs(dz) < 1e-9) {
+    if (z < z0 - r || z > z1 + r) return ate;
+  } else {
+    const u = (z0 - r - z) / dz;
+    const v = (z1 + r - z) / dz;
+    a = Math.max(a, Math.min(u, v));
+    b = Math.min(b, Math.max(u, v));
+  }
+  if (a >= b) return ate;
+  const hx = x + dx * a;
+  const hz = z + dz * a;
+  if ((hx >= x0 && hx <= x1) || (hz >= z0 && hz <= z1)) return a;
+  const ox = x - (hx < x0 ? x0 : x1);
+  const oz = z - (hz < z0 ? z0 : z1);
+  const A = dx * dx + dz * dz;
+  const B = ox * dx + oz * dz;
+  const D = B * B - A * (ox * ox + oz * oz - r * r);
+  if (D < 0) return ate;
+  const t = (-B - Math.sqrt(D)) / A;
+  return t >= 0 && t < ate ? t : ate;
+}
+/**
+ * Colisão contínua (CCD). Em vez de olhar só onde o corpo parou, olha o caminho inteiro do quadro: um círculo de raio r
+ * sai de (x, z), anda (dx, dz) em dt segundos, e a resposta é a fração do caminho até encostar na primeira coisa sólida.
+ * 1 = caminho livre. Quem também anda (carro, gente) entra com a velocidade dele.
+ */
+export function varre(x, z, dx, dz, r, y, ignora = null, dt = 0) {
+  let t = 1;
+  const xf = x + dx;
+  const zf = z + dz;
+  const i0 = Math.floor((Math.min(x, xf) - r) / LADO);
+  const i1 = Math.floor((Math.max(x, xf) + r) / LADO);
+  const j0 = Math.floor((Math.min(z, zf) - r) / LADO);
+  const j1 = Math.floor((Math.max(z, zf) + r) / LADO);
+  for (let i = i0; i <= i1; i++)
+    for (let j = j0; j <= j1; j++) {
+      const l = grade.get(chave(i, j));
+      if (!l) continue;
+      for (let k = 0; k < l.length; k++) {
+        const c = l[k];
+        if (c.topo < y + 0.35 || c.base > y + 1.6) continue;
+        t = encosta(x, z, dx, dz, c.x0, c.x1, c.z0, c.z1, r, t);
+      }
+    }
+  for (let k = 0; k < moveis.length; k++) {
+    const m = moveis[k];
+    if (m.dono === ignora) continue;
+    const px = x - m.x;
+    const pz = z - m.z;
+    const ux = dx - (m.vx ?? 0) * dt;
+    const uz = dz - (m.vz ?? 0) * dt;
+    if (Math.abs(px) + Math.abs(pz) > 24) continue;
+    t = m.w
+      ? encosta(
+          px * m.c - pz * m.s,
+          px * m.s + pz * m.c,
+          ux * m.c - uz * m.s,
+          ux * m.s + uz * m.c,
+          -m.w,
+          m.w,
+          -m.t,
+          m.f,
+          r + m.r,
+          t,
+        )
+      : encosta(px, pz, ux, uz, 0, 0, 0, 0, r + m.r, t);
+  }
+  return t;
+}
+const chegou = { x: 0, z: 0, bateu: false, nx: 0, nz: 0, dono: null };
+/** Leva um círculo de (x, z) até (x + dx, z + dz) sem atravessar nada: para no que encostar e desliza pelo lado. */
+export function anda(x, z, dx, dz, r, y, ignora = null, dt = 0) {
+  chegou.bateu = false;
+  chegou.nx = chegou.nz = 0;
+  chegou.dono = null;
+  for (let k = 0; k < 4; k++) {
+    const L = Math.hypot(dx, dz);
+    // passo menor que meio corpo não tem como pular parede: aí basta olhar onde parou
+    const t = L > r * 0.4 ? varre(x, z, dx, dz, r, y, ignora, dt) : 1;
+    const f = t < 1 ? Math.min(1, t + 0.01 / L) : 1;
+    const s = resolve(x + dx * f, z + dz * f, r, y, ignora);
+    x = s.x;
+    z = s.z;
+    if (s.bateu) {
+      chegou.bateu = true;
+      chegou.nx = s.nx;
+      chegou.nz = s.nz;
+      chegou.dono = s.dono;
+      const n = dx * s.nx + dz * s.nz;
+      if (n < 0) {
+        dx -= n * s.nx;
+        dz -= n * s.nz;
+      }
+    }
+    if (f >= 1) break;
+    dx *= 1 - f;
+    dz *= 1 - f;
+  }
+  chegou.x = x;
+  chegou.z = z;
+  return chegou;
+}
+
 /** Cabe alguém de raio r aqui? `ignora` é quem já está no lugar e não conta. */
 export function livre(x, z, r, y, ignora = null) {
   return !resolve(x, z, r, y, ignora).bateu;
