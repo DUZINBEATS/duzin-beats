@@ -764,7 +764,8 @@ export class Pedestres {
     for (const p of this.gente) {
       if (p.fora) continue;
       const d = ve(p.x, p.z);
-      if (d >= 0 && !tapa(p.x, p.z)) {
+      const dentro = cam.cena && d < 0.95 && cam.position.y - p.y < 2.4; // câmera de cena pousada em cima de alguém
+      if (d >= 0 && !dentro && !tapa(p.x, p.z)) {
         p.dc = d;
         lista.push(p);
       }

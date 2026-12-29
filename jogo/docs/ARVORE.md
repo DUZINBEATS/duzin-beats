@@ -8,19 +8,27 @@ Legenda: ✅ pronto · 🔨 em obra · ⬜ falta. A ordem é de dependência: ca
 JÁ NO SEU CELULAR ........ Teste 8: represa inteira com oito missões, pesca e corrida de jet; visual novo com foto
 │                          de verdade; porta do carro, cabine, luz e boné consertados; moletom de capuz
 │
-AGORA .................... 🔨 1. Cenas animadas no jeito do San Andreas: câmera de cinema, gente atuando, pular
-│                          🔨 2. Vida errada: o Zeca ensina o primeiro roubo, de noite, de capuz e touca
-│                          🔨 3. As duas missões que faltam na represa e o retrato final
+TESTE 9 .................. 🔨 CARA DE JOGO DE EMPRESA (o pedido mais forte de 29/12)
+│                          🔨 1. Gente de estúdio no lugar dos bonecos: corpo e cara numa malha só, dedo que mexe,
+│                               movimento gravado de gente de verdade (conversar, rir, sentar, dançar, atender celular)
+│                          🔨 2. Tela nova: sem caixinha arredondada; mapa, dinheiro, legenda, menu, loja e abertura
+│                          🔨 3. Travamento: só trabalha o que está perto, o que está longe dorme; marcador de travada
+│                          ⬜ 4. Mapa novo, um pouco maior: morro no jeito da Rocinha, mais Brasil, sem quadradinho
 │
-DEPOIS ................... História principal "Filho de peixe" (HISTORIA.md), um capítulo por vez, e uma história em
-│                          cada lugar da cidade; cada coisa nova do jogo chega por uma missão
+TESTE 10 ................. ⬜ OSTENTAÇÃO: roupas das fotos (boné com letra, polo com escrita, jeans claro, lupa, relógio),
+│                          joalheria com ouro e relógio de luxo, estúdio de tatuagem, Pinstagram, dedo no guidão e no
+│                          volante, fé (Cristo no morro, cruz, frase), colisão em tudo
 │
-TESTE 9 .................. Mulheres com o acabamento do Ícaro (rosto, cabelo, corpo) e a paquera até o beijo
+TESTE 11 ................. ⬜ POLÍCIA E CRIME: nível de procurado, enquadro, blitz, fuga, ficar marcado; mira e tiro;
+│                          primeiro roubo com o Zeca; no último nível, o assalto à joalheria com a equipe
 │
-EM SEGUIDA ............... Asa narrando + xingamento + quatro celulares → dinheiro, mochila e comida → emoções,
-│                          bebida e vício → balada em quatro noites → trabalho, carteira e carro → polícia e crime
+JUNTO, EM TODO TESTE ..... História principal "Filho de peixe" (HISTORIA.md), um capítulo por vez, com cena animada no
+│                          jeito do San Andreas; cada caminho com começo, meio e fim
 │
-POR ÚLTIMO ............... Parque abandonado: invadir de noite com um amigo, tomar susto, história besta e da hora
+EM SEGUIDA ............... Mulheres e paquera até o beijo → Asa narrando, xingamento, quatro celulares → dinheiro, mochila
+│                          e comida → emoções, bebida e vício → balada em quatro noites → trabalho e carteira
+│
+POR ÚLTIMO ............... Carro e moto novos (os dois no lugar de Porsche e Ferrari, as motos de alta) → parque abandonado
 ```
 
 Régua para tudo: **jogo para passar horas**. Cada 5 a 10 minutos aparece uma coisa nova (missão, lugar, pessoa, objeto ou jeito de ganhar a vida).
@@ -49,6 +57,11 @@ VILA MARACUJÁ
 │   ├─ ✅ Projeto organizado: pastas por assunto, código limpo, documentação, testes automáticos e cópia de reserva
 │   ├─ ✅ FPS preso em 30: consertado e confirmado nas suas fotos (58 a 61 quadros)
 │   ├─ ✅ Entrar no carro de verdade: abre a porta, abaixa, senta, fecha; cabine com painel, corpo e braços
+│   ├─ 🔨 Tirar tudo que tem cara de IA: gente, tela, casa, texto (29/12)
+│   ├─ 🔨 Travamento: corpo e cara juntos, casa por quadrado, câmera só olha a parede do lado, longe dorme (29/12)
+│   ├─ ⬜ Mão e dedo: acelera, freia, troca marcha, gira o volante; sombra da pessoa (29/12)
+│   ├─ ⬜ Colisão em tudo (29/12)
+│   ├─ ⬜ Mapa novo: morro no jeito da Rocinha, não tão grande quanto o do GTA 5, porque roda no celular (29/12)
 │   ├─ ⬜ Carregar só quando chega perto: textura boa e lugar distante entram conforme ele se aproxima
 │   └─ ⬜ Tiro no padrão GTA 5, mais fácil: câmera no ombro, mira que puxa, recarga, cobertura;
 │         agachar e rolar só com arma na mão; mira primeiro, atira depois

@@ -7,7 +7,7 @@ A mais nova em cima.
 **Represa do Tucano**
 
 - Lugar inteiro para andar: marina com jet e lancha de aluguel, passeio com o Divino, bar que boia com pulseira e camarote, cachoeira com entrada, prainha, cânion, mirante e o condomínio Pedra Verde.
-- Missões com história, uma puxando a outra: o gelo do Divino, a campeã de 2023 (corrida de jet), história de pescador, quem segura a bandeja, a Comadre do Poço e o eco respondão. Repetíveis: circuito das boias e bico de garçom.
+- Missões com história, uma puxando a outra: o gelo do Divino, a campeã de 2023 (corrida de jet), história de pescador, quem segura a bandeja, a Comadre do Poço e o eco respondão. Cada missão é jogada inteira por um robô antes de sair. Repetíveis: circuito das boias e bico de garçom.
 - Pesca em qualquer beira funda, depois que a Neuza empresta a vara. Biscoito, a rede de fotos, em versão pequena.
 
 **Visual**
@@ -23,6 +23,7 @@ A mais nova em cima.
 
 - Moletom preto de zíper com capuz (Garagem da Moda), com botão para pôr e tirar; touca ninja (banca do Promoção). O povo comenta.
 - Capacete e mochila saíram do jogo inteiro, a pedido.
+- Sentado na moto, no carro ou no banco, a camisa cai em cima da perna, sem remendo de outra cor.
 
 ## Mais leve e organizado (28/12/2026)
 

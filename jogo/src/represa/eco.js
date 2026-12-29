@@ -124,7 +124,7 @@ export class Eco {
     this.voo = null; // { a, b, c | () => c, t, dur, fim }
     this.espera = null; // a resposta que está vindo
     this.humor = { olha: 0, quer: 0, abre: 0, t: 0 };
-    eventos.em('batida', (e) => this._sacode(e, 2.2, 'PÕE NA CONTA DELE!'));
+    eventos.em('batida', (e) => this._sacode(e, 0.5, 'PÕE NA CONTA DELE!'));
     eventos.em('solavanco', (e) => this._sacode(e, 0.35));
   }
   get dentro() {
@@ -154,8 +154,8 @@ export class Eco {
     const j = J.jogador;
     const lista = this.voltou && this.fase !== 'caca' ? REPETE : RESPONDE;
     const [grito, n, volta] = lista[this.k++ % lista.length];
-    const onde = this.fase === 'caca' ? this.louro.raiz.elements : null;
-    const d = onde ? dist2d(j.x, j.z, onde[12], onde[14]) : 34 + 20 * abs(sin(this.k * 2.3));
+    const g = this.fase === 'caca' ? this.pousado : null;
+    const d = g ? dist2d(j.x, j.z, g.x, g.z) : 34 + 20 * abs(sin(this.k * 2.3));
     J.hud.balao(j, grito, 2.05, 1.9);
     som.grito(205, n);
     this.gritos++;

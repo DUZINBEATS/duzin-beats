@@ -160,6 +160,111 @@ window.robo = {
     this.solta();
     return log;
   },
+  /** Pula para o meio da história: as missões da lista já foram feitas, ele está solto na vila e o relógio é do teste. */
+  historia({ feitas = [], hora = 15, dinheiro = 5000 } = {}) {
+    estado.marcas.acordou = true;
+    jogo.comeca();
+    for (const m of ['pao-da-mae', ...feitas]) estado.missoes[m] = 1;
+    jogo.missoes.atual = null;
+    jogo.manual = true;
+    jogo.jogador.acao = null;
+    jogo.camera.solta(jogo.jogador);
+    jogo.trava(false);
+    jogo.semTela = false;
+    Object.assign(estado.corpo, { fome: 90, aperto: 5, alcool: 0 });
+    estado.dinheiro = dinheiro;
+    estado.tempo.hora = hora;
+    jogo.corpo.hInt = hora;
+    jogo.ambiente.acerta(hora);
+  },
+  /** Vai até a pessoa e aceita o que ela oferece. escolhas: { marca: valor } ou o número da opção. */
+  aceita(id, escolhas = 0) {
+    const p = jogo.pessoa(id);
+    const j = jogo.jogador;
+    j.poe(p.x + Math.sin(p.yaw) * 1.7, p.z + Math.cos(p.yaw) * 1.7, p.yaw + Math.PI);
+    jogo.camera.corta(p.yaw + Math.PI);
+    this.roda(0.5);
+    const r = this.usa();
+    for (let i = 0; i < 4 && jogo.dialogo.aberto; i++) this.conversa(escolhas);
+    this.roda(0.3);
+    return r;
+  },
+  /** Desenha alguns quadros, para a foto sair com a câmera no lugar. */
+  pinta(n = 6) {
+    for (let i = 0; i < n; i++) {
+      jogo.camera.atualiza(1 / 60, jogo.jogador, entrada, innerWidth / innerHeight);
+      jogo.desenha(1 / 60);
+    }
+  },
+  get cartaz() {
+    return [...document.querySelectorAll('#cartao *')]
+      .filter((e) => !e.children.length && e.textContent.trim())
+      .map((e) => e.textContent.trim())
+      .join(' / ');
+  },
+  /** De jet ou lancha, em linha reta. para: chega devagar. Devolve o tempo, ou -1 se não chegou (ou se caiu do jet). */
+  navega(x, z, { r = 5, para = false, max = 60, vmax = 17 } = {}) {
+    const j = jogo.jogador;
+    let ok = false;
+    const t = this.roda(max, () => {
+      const v = j.veiculo;
+      if (!v) return false;
+      const d = Math.hypot(x - v.x, z - v.z);
+      if (d < r && (!para || v.rapidez < 2.5)) {
+        ok = true;
+        return false;
+      }
+      const e = this.dif(v.yaw, Math.atan2(x - v.x, z - v.z));
+      const quer = para ? Math.max(1.5, Math.min(vmax, d * 0.55)) : Math.min(vmax, Math.abs(e) > 1 ? 9 : 17);
+      entrada._alav.x = Math.max(-1, Math.min(1, -e * 2.2));
+      this.segura(...(v.v < quer ? ['acel'] : v.v > quer + 1 ? ['freio'] : []));
+    });
+    this.solta();
+    entrada._alav.x = 0;
+    return ok ? t : -1;
+  },
+  /** A pé desviando de tudo (deque, mesa, gente parada): procura o caminho numa grade de meio passo com a colisão do próprio jogo. */
+  caminha(X, Z, r = 1, max = 60) {
+    const j = jogo.jogador;
+    const G = 0.45;
+    const k = (a, b) => a * 4096 + b;
+    const x0 = j.x;
+    const z0 = j.z;
+    const de = new Map([[k(0, 0), null]]);
+    const VIZ = [1, 0, -1, 0, 0, 1, 0, -1, 1, 1, 1, -1, -1, 1, -1, -1];
+    let fila = [[0, 0]];
+    let fim = null;
+    while (fila.length && !fim && de.size < 60000) {
+      const prox = [];
+      for (const p of fila) {
+        const [a, b] = p;
+        if (Math.hypot(x0 + a * G - X, z0 + b * G - Z) < Math.max(r * 0.75, G)) {
+          fim = p;
+          break;
+        }
+        for (let i = 0; i < 16; i += 2) {
+          const c = a + VIZ[i];
+          const d = b + VIZ[i + 1];
+          if (de.has(k(c, d))) continue;
+          const x = x0 + c * G;
+          const z = z0 + d * G;
+          if (!mundo.livre(x, z, 0.34, mundo.altura(x, z) + 0.02) || mundo.agua(x, z) > 0.3) continue;
+          de.set(k(c, d), p);
+          prox.push([c, d]);
+        }
+      }
+      fila = prox;
+    }
+    if (!fim) return -1;
+    const l = [];
+    for (let p = fim; p; p = de.get(k(p[0], p[1]))) l.unshift(p);
+    let t = 0;
+    for (let i = 2; i < l.length + 2 && t < max; i += 3) {
+      const [a, b] = l[Math.min(i, l.length - 1)];
+      t += this.anda(x0 + a * G, z0 + b * G, i >= l.length - 1 ? 0.4 : 0.8, 6);
+    }
+    return t;
+  },
   get lombadas() {
     return jogo.lombadas;
   },

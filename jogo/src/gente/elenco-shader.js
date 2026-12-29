@@ -8,6 +8,13 @@ const DECL = `uniform highp sampler2D gente, rostos; attribute vec4 osso, extra;
   int gL; vec4 gA, gB, gC; vec3 gP, gN;
   #define LER(i) texelFetch(gente, ivec2(i, gL), 0)
 `;
+/** Quanto a coxa deste lado está dobrada como quem senta: 0 em pé, 1 sentado. */
+const COLO = `
+  float colo(float x) {
+    vec3 h = normalize(vec3(LER(0).z, LER(1).z, LER(2).z));
+    float e = -dot(normalize(vec3(LER(30).y, LER(31).y, LER(32).y)), h), d = -dot(normalize(vec3(LER(39).y, LER(40).y, LER(41).y)), h);
+    return smoothstep(.4, .8, mix(d, e, smoothstep(-.07, .07, x)))*(.25 + .75*smoothstep(.1, .5, min(e, d)));
+  }`;
 const OSSOS = `gL = int(linha + .5); gP = position + dF*LER(${F.PELE}).w; gN = normal.xyz;
   { int tp = int(osso.w + .5);
     if (idc > .5) { int i = int(idc + .5) - 1; vec4 ca = LER(${F.CARA}); int l = int(ca.z + .5)*2; vec4 d = texelFetch(rostos, ivec2(i, l), 0); gP += d.xyz + normal.xyz*d.w;
@@ -22,7 +29,7 @@ const VERTICE = (v) =>
   v
     .replace(
       '#include <common>',
-      `#include <common>\n${DECL} attribute vec4 c1, c2, c3; attribute vec2 uvm, uvP; ${HEROI_V}
+      `#include <common>\n${DECL} ${COLO} attribute vec4 c1, c2, c3; attribute vec2 uvm, uvP; ${HEROI_V}
     flat varying vec4 vC1, vC2, vC3, vT; varying vec3 vB, vNr; varying vec2 vU, vE, vP; varying float vArm; flat varying float vOx;`,
     )
     .replace(
@@ -31,16 +38,19 @@ const VERTICE = (v) =>
     )
     .replace(
       '#include <begin_vertex>',
-      `vec3 transformed = vec3(dot(gA, vec4(gP, 1.)), dot(gB, vec4(gP, 1.)), dot(gC, vec4(gP, 1.)));
+      `vec3 transformed = vec3(dot(gA, vec4(gP, 1.)), dot(gB, vec4(gP, 1.)), dot(gC, vec4(gP, 1.))); float recua = 0.;
     if (int(osso.w + .5) == ${T.PANO} && extra.w > .001) { // calça: o que estiver acima da barra da camisa, nesta pose, encolhe para dentro dela
       vec4 a = LER(0), b = LER(1), c = LER(2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/vec3(dot(R[0], R[0]), dot(R[1], R[1]), dot(R[2], R[2])); float h = LER(58).w;
+      recua = smoothstep(h - .10, h, L.y)*smoothstep(.20, .12, L.z)*(1. - colo(L.x));
       L.xz = mix(L.xz, vec2(0., .002) + L.xz*vec2(.80, .85), smoothstep(h - .025, h + .02, L.y)*smoothstep(.21, .13, L.z)); transformed = R*L + t; }
     else if (int(osso.w + .5) == ${T.PANO} && osso.x + osso.y + osso.z < .5) { // barra da camisa: olha as duas coxas e sai de dentro delas, para fora do corpo, escorregando um pouco para o joelho
-      vec4 cx = LER(58); float g = .04*max(LER(${F.PELE}).w, 0.); vec2 d = normalize(vec2(position.x, position.z + .01));
+      vec4 cx = LER(58); float g = .04*max(LER(${F.PELE}).w, 0.); vec2 d = normalize(vec2(position.x, position.z + .01)); float k = colo(position.x);
+      if (k > 0.) { vec3 p = vec3(gP.x, mix(gP.y, max(gP.y, .90 + (gP.y - cx.w)*.3), k*smoothstep(-.02, .08, gP.z)), gP.z); transformed = vec3(dot(gA, vec4(p, 1.)), dot(gB, vec4(p, 1.)), dot(gC, vec4(p, 1.))); } // sentado, a barra da frente some na dobra do colo
       for (int q = 0; q < 2; q++) { float s = q == 0 ? 1. : -1.; int o = q == 0 ? 30 : 39; vec4 a = LER(o), b = LER(o + 1), c = LER(o + 2); mat3 R = mat3(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z); vec3 t = vec3(a.w, b.w, c.w), L = ((transformed - t)*R)/vec3(dot(R[0], R[0]), dot(R[1], R[1]), dot(R[2], R[2]));
         vec2 r = vec2(L.x*s > ${SK.coxaX} ? cx.y : .12, d.y > 0. ? cx.x : cx.z) + g, p = vec2(L.x*s - ${SK.coxaX}, L.z)/r, v = vec2(d.x*s, d.y)/r, p2 = p*p; if (dot(p2, p2) >= 1.) continue;
         float A = dot(v, v), h = dot(p, v), e = (sqrt(max(h*h - A*(dot(p, p) - 1.4142), 0.)) - h)/A; for (int i = 0; i < 2; i++) { vec2 k = p + v*e, k3 = k*k*k; e -= (dot(k3, k) - 1.)/(4.*dot(k3, v)); }
-        e = max(e, 0.)*smoothstep(1.03, .93, L.y); L.x += d.x*e; L.z += d.y*e; L.y -= e*.4; transformed = R*L + t; } }
+        e = max(e, 0.)*smoothstep(1.03, .93, L.y)*(1. - k); L.x += d.x*e; L.z += d.y*e; L.y -= e*.4; transformed = R*L + t; } }
+    if (int(osso.w + .5) == ${T.PELE} && osso.x > 9.5) { float b = LER(${F.IRIS + 1}).x; recua = 1.6*smoothstep(b + .06, b + .13, gP.y); } // perna por baixo da calça
     vC1 = c1; vC2 = c2; vC3 = c3; vT = vec4(osso.w, extra.z*255., LER(${F.PE}).w, extra.w*255.); vB = position; vNr = normal.xyz; vU = uvm; vE = extra.xy; vP = uvP*2. - .5; vOx = LER(${F.BAIXO}).w;
     { bvec2 br = bvec2(osso.x > 3.5 && osso.x < 9.5, osso.y > 3.5 && osso.y < 9.5); float w = osso.z/255.; vArm = (br.x ? w : 0.) + (br.y ? 1. - w : 0.); if (LER(57).z > .5) vArm -= 10.; } // primeira pessoa na moto: só os braços
     #ifdef HEROI_
@@ -52,6 +62,12 @@ const VERTICE = (v) =>
     #ifdef CABELO_
       vCab = LER(${F.CABELO}); vTin = LER(${F.TINTA}); vPel = LER(${F.PELE}).rgb;
     #endif`,
+    )
+    // quem está por baixo (perna na calça, calça na camisa) perde: mesmo lugar na tela, um pouco mais fundo
+    .replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+    if (recua > 0.) { vec4 q = projectionMatrix*vec4(mvPosition.xyz*(1. + .05*recua/length(mvPosition.xyz)), 1.); gl_Position.z = q.z/q.w*gl_Position.w; }`,
     )
     .replace(
       'void main() {',

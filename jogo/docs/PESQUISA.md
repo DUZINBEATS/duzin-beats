@@ -16,6 +16,13 @@ Serve para o jogo falar do Brasil sem inventar regra. Onde está escrito "resumo
 - **O que eu recusei:** modelo com licença que obriga a abrir o jogo (CC BY-SA) ou proíbe vender (NC); com marca de verdade à mostra; e dois que pareciam tirados de dentro de jogo comprado (nome das peças no padrão da produtora).
 - **Capacete e mochila prontos** foram testados e tirados a seu pedido. Só voltam com uma foto do que você quer.
 
+## Figurino da série Rauls (só o jeito de vestir; marca e desenho são inventados)
+
+- Homem: calça skinny com camiseta justa cheia de letra de grife, correntes, anéis, óculos esportivo; a grife é o troféu ([Netflix Tudum](https://www.netflix.com/tudum/pt-br/destaques/moda-e-desejo-de-ascensao-em-rauls), [Steal the Look](https://stealthelook.com.br/os-codigos-de-estilo-de-rauls-o-que-o-figurino-da-serie-revela-sobre-a-moda-periferica/), [Portal RND](https://portalrnd.com.br/rauls-moda-estilo-dos-rauls/)).
+- Mulher: vestido justo, salto, cropped, jaqueta curta, cabelo longo e liso, unha de gel (as mesmas fontes).
+- As páginas não abriram daqui; o que está escrito veio do resumo da busca, não da leitura do texto inteiro.
+- No jogo: Capivara e Patrão no lugar das grifes. Ninguém é tratado como bandido por causa da roupa.
+
 ## Quadros por segundo no celular
 
 Resumo da busca, não li as páginas inteiras.
