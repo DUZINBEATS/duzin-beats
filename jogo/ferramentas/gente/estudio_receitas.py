@@ -4,7 +4,7 @@ manga, perna, tronco, pe: o que é pele · pula: pedaço que não entra · acert
 pano: pedaço claro que parece pele e não é · segunda: camiseta por baixo (cor própria) · propria: gravata, cinto, colete
 nua: pedaço que é todo pele · clareia: sombra pintada de cabelo · cabelo: a nuca vem coberta de cabelo
 so: usa apenas estes pedaços · minimo: larga pedaço com menos vértices que isto (rebite, furo de cinto)
-pernas: as pernas e o pé descalço vêm de outro boneco, com chinelo · limpa: estampa, marca, bandeira e pulseira pintada, que saem da folha · dentro: camisa por dentro da calça"""
+pernas: a perna de fora e o pé vêm de outro boneco, com chinelo ou com o sapato dele · limpa: estampa, marca, bandeira e pulseira pintada, que saem da folha · dentro: camisa por dentro da calça"""
 
 # bonecos usados para achar a cintura do meio de cada sexo (0 homem, 1 mulher)
 MEDE = {
@@ -103,9 +103,12 @@ CIMA = {
     'm-moletom': dict(nome='female-adult-12', manga='longa', pano=(0, 1), segunda=(7,), limpa=((0.522, 0.562, 0.61, 0.64),)),
     'm-academia': dict(nome='sports-female-02', clareia=((0.42, 0.17, 0.58, 0.3),), pula=(52, 53, 54, 55)),
     'm-branco': dict(nome='medical-female-01'),
-    'm-vestido': dict(nome='female-adult-11', inteira=True, manga='longa', nua=(2, 3), minimo=12),
-    'm-avental': dict(nome='chef-female-01', inteira=True, manga='longa'),
+    'm-vestido': dict(nome='female-adult-11', inteira=True, manga='longa', pula=(2, 3, 4, 13, *range(38, 237))),
+    'm-avental': dict(nome='chef-female-01', inteira='sapato', manga='longa'),
 }
+
+# a perna de fora das mulheres, sempre a mesma: assim short, vestido e chinelo combinam
+PERNAS_M = dict(nome='sports-female-01', so=(12, 13, 14, 25, 26, 27), nua=(12, 13, 14, 25, 26, 27), chinelo=True)
 
 BAIXO = {
     # ---- homem
@@ -116,7 +119,9 @@ BAIXO = {
     'h-social': dict(nome='business-male-06', alto=True),
     'h-bermuda': dict(nome='male-adult-01', perna='bermuda'),
     'h-chinelo': dict(
-        nome='male-adult-01', so=(0, 1), nua=(), pernas=dict(nome='sports-male-01', nua=(2, 3, 4, 6, 7, 8), corta=0.62)
+        nome='male-adult-01',
+        so=(0, 1),
+        pernas=dict(nome='sports-male-01', nua=(2, 3, 4, 6, 7, 8), corta=0.62, chinelo=True),
     ),
     'h-esporte': dict(nome='sports-male-04', perna='bermuda'),
     'h-calcao': dict(
@@ -131,10 +136,15 @@ BAIXO = {
     # ---- mulher
     'm-jeans': dict(nome='female-adult-08'),
     'm-jeansclaro': dict(nome='female-adult-17', pe='misto'),
-    'm-short': dict(nome='female-party-01', nua=(25, 26)),
+    'm-short': dict(nome='female-party-01', so=(21, 22, 23, 24), pernas=dict(PERNAS_M, corta=0.86, barra=0.798)),
+    'm-pernas': dict(pernas=dict(PERNAS_M, corta=0.74)),
     'm-minissaia': dict(nome='female-party-02', perna='bermuda', pe='misto'),
     'm-saiajeans': dict(nome='female-adult-02', perna='bermuda', pe='misto'),
-    'm-saialapis': dict(nome='female-adult-15', alto=True),
+    'm-saialapis': dict(
+        nome='female-adult-15',
+        so=(23, 24, 25, 26, 27, 28, 29, 30),
+        pernas=dict(nome='female-adult-02', so=(22, 23, *range(24, 47)), nua=(22, 23), pe='misto', corta=0.66),
+    ),
     'm-preta': dict(nome='female-adult-03', acerta={20: 0, 23: 0, 26: 0}, pe='misto'),
     'm-social': dict(nome='business-female-04', alto=True),
     'm-bermuda': dict(nome='female-adult-12', perna='bermuda'),
@@ -174,7 +184,7 @@ CABECA = {
     'mae': dict(base='pilot-female-01', olhos='female-adult-02', nariz='female-adult-11', boca='female-adult-14', idade=0.8, preso=True),
     'cida': dict(base='female-adult-09', olhos='business-female-02', nariz='female-adult-07', boca='female-adult-02', queixo='business-female-02', idade=1.0, preso=True),
     'lurdes': dict(base='sports-female-01', olhos='business-female-02', nariz='female-adult-02', boca='business-female-02', queixo='female-adult-02', idade=2.0, preso=True, claro=0.6),
-    'luana': dict(base='female-adult-08', olhos='female-adult-14', nariz='female-adult-17', boca='female-party-01', iris='mel'),
+    'luana': dict(base='female-adult-08', olhos='female-adult-15', nariz='female-party-02', boca='female-adult-12', queixo='female-party-02', iris='mel'),
     'pastora': dict(base='business-female-04', olhos='business-female-01', nariz='female-adult-11', boca='female-adult-07', idade=0.6, preso=True),
     'safira': dict(base='female-adult-03', olhos='business-female-04', nariz='female-adult-08', boca='female-adult-05', franja=True),
     'dalva': dict(base='business-female-01', olhos='female-party-02', nariz='female-adult-11', boca='female-adult-11', idade=0.5, iris='escuro'),

@@ -71,6 +71,11 @@ def _onde(m, cor, careca=False, franja=False, preso=False):
     # sobrancelha, olho, boca e barba escurecem a pele, mas são pele
     miolo = (np.abs(u - 0.5) < 0.14) & (v > (0.235 if franja else 0.19)) & (v < 0.47)
     miolo |= (z > 0.0) & (y < 1.685) & ~((x > 0.062) & (y > 1.638)) if m['homem'] else (z > 0.01) & (y < 1.60) & (x < 0.055)
+    if franja:  # a franja pintada desce pela testa: o escuro que emenda no cabelo de cima não é sobrancelha
+        esc = rosto & (nd.gaussian_filter(cor.mean(2), 1.2) < np.median(cor[pele].mean(1)) * 0.5)
+        g = nd.label(nd.binary_erosion(esc, iterations=2))[0]
+        g = np.isin(g, np.setdiff1d(g[~miolo & (v < 0.22)], [0]))
+        miolo &= ~(nd.binary_dilation(g, iterations=4) & esc & (v < 0.285))
     A = separa(cor, (rosto & ~miolo) | pele | mecha, pele, pelo)
     if preso:  # cabelo curto ou amarrado: da base da orelha para baixo é tudo nuca
         miolo |= y < 1.632
@@ -140,8 +145,19 @@ def _normais(V, I, r):
     return un(n)[r]
 
 
-def _larga(a):
-    return np.stack([nd.gaussian_filter(a[..., k], FONTE * 0.04) for k in range(3)], 2)
+def _sem_brilho(cor, tom):
+    """A folha original traz o brilho da testa e do nariz pintado na pele. No jogo quem brilha é a luz: o pintado cai à metade."""
+    r = cor / tom
+    l = np.maximum(r.mean(2, keepdims=True), 1e-4)
+    alto = l > 1
+    return tom * np.where(alto, 1 + (l - 1) * 0.45, l) * (1 + (r / l - 1) * np.where(alto, 0.5, 1.0))
+
+
+def _larga(a, pele):
+    """A luz larga do rosto, medida só na pele: franja escura do lado não entra na conta."""
+    q = pele.astype(np.float32)
+    w = np.maximum(nd.gaussian_filter(q, FONTE * 0.04), 1e-3)
+    return np.stack([nd.gaussian_filter(a[..., k] * q, FONTE * 0.04) / w for k in range(3)], 2)
 
 
 def mistura(rec):
@@ -165,7 +181,7 @@ def mistura(rec):
         # a cor do doador vai para o tom da base; a luz larga também, menos quando o que se quer é a barba dele
         D = np.log(np.maximum(d.cor, 0.002)) - np.log(d.tom) + np.log(b.tom)
         if not (parte == 'queixo' and rec.get('barba')):
-            D = D + (_larga(L) - _larga(D)) * 0.85
+            D = D + (_larga(L, b.pele) - _larga(D, d.pele)) * 0.85
         W = peso(parte, x, y)
         if parte == 'olhos':  # franja de um não pode cair na testa do outro
             W = W * np.clip(nd.gaussian_filter((b.pele & d.pele).astype(np.float32), 5) * 2 - 1, 0, 1)
@@ -247,7 +263,7 @@ def cabeca(rec):
     A = b.pele & b.rosto
     grupo = np.where(ip >= 0, np.where(propria[np.maximum(ip, 0)], OLHO, PELO), 0)
     lisa = _alisa(cor, {**m, 'I': m['I'][il[m['I'][:, 0]] == b.f]}, b.tom)
-    cor = np.where(A[..., None], lisa, cor)
+    cor = np.where(A[..., None], _sem_brilho(lisa, b.tom), cor)
     pelo = b.ok & ~A & (grupo == PELO)
     if careca or pelo.sum() < 2000:
         media = {PELO: (np.array([0.02, 0.016, 0.013]), 1.0)}

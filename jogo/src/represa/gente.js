@@ -6,10 +6,10 @@ import { acenando, comCopo, fotografando, tomandoSol } from '../gente/poses/cena
 const { sin, cos } = Math;
 const r = sorteador(2611);
 
-/** Saia, short e vestido abrem na coxa dobrada: quem senta ou deita vai de calça. */
+/** Saia e vestido abrem na coxa dobrada: quem senta ou deita vai de calça. */
 const deCalca = (v) => {
-  if (v.cima?.peca === 'vestido') v.cima = { ...v.cima, peca: 'cropped' };
-  if (/^(short|saia|saiaLonga)$/.test(v.baixo?.peca) || !v.baixo)
+  if (/^(vestido|tunica)$/.test(v.cima.peca)) v.cima = { ...v.cima, peca: 'regata' };
+  if (/^saia/.test(v.baixo.peca))
     v.baixo =
       r() < 0.5
         ? { peca: 'legging', cor: r.item(['#17181c', '#2b2f45', '#1f4d4a']) }

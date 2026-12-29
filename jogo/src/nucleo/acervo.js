@@ -17,6 +17,11 @@ function bytes(id, fica = false) {
   for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
   return b;
 }
+/** Bytes puros, para quem guarda o próprio formato (as folhas da gente de estúdio são muitas imagens em fila). */
+export const crus = (id) => bytes(id);
+/** Uma imagem que mora num pedaço de `b`, já aberta e pronta para subir para a placa. */
+export const imagem = (b) =>
+  createImageBitmap(new Blob([b]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
 /** Descompacta fora do fio principal; navegador antigo faz aqui mesmo. */
 async function abre(b) {
   try {
@@ -26,9 +31,9 @@ async function abre(b) {
     return inflateSync(b);
   }
 }
-/** Abre um pacote: { meta, v: { nome: vetor } }, cada vetor linha a linha. */
-export async function pacote(id) {
-  const r = await abre(bytes(id));
+/** Abre um pacote: { meta, v: { nome: vetor } }, cada vetor linha a linha. fica: alguém pode pedir de novo. */
+export async function pacote(id, fica = false) {
+  const r = await abre(bytes(id, fica));
   const n = new DataView(r.buffer, r.byteOffset).getUint32(0, true);
   const cab = JSON.parse(new TextDecoder().decode(r.subarray(4, 4 + n)));
   const v = {};
@@ -49,10 +54,7 @@ export async function pacote(id) {
 }
 /** Imagem embutida → pixels. Vem sem transparência; máscara é guardada como outro pedaço da mesma folha. */
 export async function pixels(id) {
-  const img = await createImageBitmap(new Blob([bytes(id, true)]), {
-    colorSpaceConversion: 'none',
-    premultiplyAlpha: 'none',
-  });
+  const img = await imagem(bytes(id, true));
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;

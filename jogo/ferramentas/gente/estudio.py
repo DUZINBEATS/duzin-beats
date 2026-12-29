@@ -262,10 +262,38 @@ def _peca(rec, quais):
     return r, m, np.concatenate([_alastra(R, ok), _alastra(r['pele'].astype(np.float32), ok)[..., None]], 2), media
 
 
+TORNOZELO = 0.115  # onde a perna de fora termina e começa o pé, que troca junto com o sapato
+
+
+def _pernas(q, media):
+    """Perna de fora e pé de outro boneco, para baixo da altura q['corta']. chinelo: o pé é descalço e ganha um chinelo de dedo.
+    barra: dessa altura para cima a coxa está dentro do pano, e afina para não furar."""
+    _, p, s, md = _peca(q, [BAIXO, SAPATO])
+    p = corta(p, q['corta'] - p['V'][:, 1])
+    if 'barra' in q:
+        V = p['V'] = p['V'].copy()
+        k = 1 - 0.2 * np.clip((V[:, 1] - q['barra']) / 0.03, 0, 1)
+        eixo = np.where(V[:, 0] >= 0, 1, -1) * SK['coxaX']
+        V[:, 0] = eixo + (V[:, 0] - eixo) * k
+        V[:, 2] = SK['z'] + (V[:, 2] - SK['z']) * k
+    media['pele'] = md['pele']
+    if not q.get('chinelo'):
+        media[1] = md[1]
+        return [(p, s, 1.0)]
+    p['zona'][:] = 0
+    solas = chinelo(p)
+    perna, pe = corta(p, p['V'][:, 1] - TORNOZELO), corta(p, TORNOZELO - p['V'][:, 1])
+    pe['zona'][:] = 1
+    liso = np.ones((32, 32, 4), np.float32)
+    liso[..., 3] = 0
+    media[1] = (np.array([0.05, 0.05, 0.055]), 1.0)
+    return [(perna, s, 1.0), (pe, s, 1.0), (solas, liso, 0.6)]
+
+
 def cima(rec):
     """Uma blusa, com braço, mão e pescoço (ou o vestido inteiro)."""
     tudo = rec.get('inteira')
-    r, m, src, media = _peca(rec, [CIMA, BAIXO, SAPATO] if tudo else [CIMA])
+    r, m, src, media = _peca(rec, [CIMA] + [BAIXO, SAPATO][: 2 if tudo == 'sapato' else 1] if tudo else [CIMA])
     if not tudo:
         if rec.get('dentro'):  # camisa por dentro da calça: desce mais um pouco, escondida
             for l in lacos(m):
@@ -281,18 +309,15 @@ def cima(rec):
 
 def baixo(rec):
     """Uma calça, bermuda ou saia, com a perna e o pé."""
-    r, m, src, media = _peca(rec, [BAIXO, SAPATO])
-    outras = []
-    if 'pernas' in rec:
-        q = rec['pernas']
-        _, p, s, md = _peca(q, [BAIXO, SAPATO])
-        p = corta(p, q['corta'] - p['V'][:, 1])
-        p['zona'][:] = 0
-        media['pele'] = md['pele']
-        liso = np.ones((32, 32, 4), np.float32)
-        liso[..., 3] = 0
-        outras = [(p, s, 1.0), (chinelo(p), liso, 0.6)]
-        media[1] = (np.array([0.05, 0.05, 0.055]), 1.0)
+    if 'nome' not in rec:  # só a perna, para usar com vestido
+        media = {}
+        partes = _pernas(rec['pernas'], media)
+        media[0] = (np.ones(3), 1.0)
+        M, folha = monta(partes, 512, 256, rec.get('tri', (900, 320, 80)))
+        M.update(media=media, sexo=le(rec['pernas']['nome'])['sexo'])
+        return M, folha
+    r, m, src, media = _peca(rec, [BAIXO] if 'pernas' in rec else [BAIXO, SAPATO])
+    outras = _pernas(rec['pernas'], media) if 'pernas' in rec else []
     for l in lacos(m):
         P = m['V'][l]
         if P[:, 1].mean() > 0.85 and np.ptp(P[:, 0]) > 0.2 and P[:, 1].mean() < 1.05:

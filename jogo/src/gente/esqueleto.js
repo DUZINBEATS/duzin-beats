@@ -22,6 +22,17 @@ const ABRE = 0.62;
 export const CS = cos(ABRE);
 export const SN = sin(ABRE);
 export const F = { PELE: 48, CARA: 49, CABELO: 50, TINTA: 51, CIMA: 52, BAIXO: 53, PE: 54, CHAO: 55, IRIS: 56 };
+/** A mesma ficha, na parte que só a gente de estúdio usa (ver estudio.js). */
+export const G = {
+  ROUPA: 60, // blusa, calça, sapato e cabeça: três casas cada (cor 0, cor 1, [folha pequena, folha grande, quanto da grande, força da pele])
+  PANO: 72, // cor2 da estampa + camada; cor3 da estampa + brilho do pano
+  FACE: 74, // pisca, boca, riso, bravo; triste, olho para o lado, olho para cima, sombra do capuz
+  OLHO: 76, // onde fica o centro do olho esquerdo; o direito é o espelho
+  DEDOS: 77, // mão esquerda: quatro dedos; polegar, polegar na frente, dedos abertos. Depois a direita
+  FORMA: 81, // corpo, quadril, busto, sexo
+};
+/** Casas da ficha de cada pessoa. */
+export const LARG = 82;
 /** Quem é cada rosto: ordem do pacote. Os 12 primeiros são homens. */
 export const IRIS = [
   '#2a180e',

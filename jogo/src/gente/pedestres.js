@@ -6,7 +6,7 @@ import { altura } from '../mundo/mapa/mapa.js';
 import { W, levaCaixa } from '../mundo/mapa/medida.js';
 import { resolve, livre } from '../mundo/mapa/colisao.js';
 import { PERSONAGENS } from './personagens.js';
-import { sorteia } from './tipos.js';
+import { ehMulher, sorteia } from './tipos.js';
 import { podeAtravessar } from '../mundo/vivo/sinais.js';
 import { passada } from './passo.js';
 import { RAIZ, emenda } from './poses/base.js';
@@ -304,7 +304,7 @@ export class Pedestres {
         v,
         yaw: r.entre(0, 6.28),
         solto: true,
-        tom: /^(moca|mae|cida|luana|lurdes|irma|safira)/.test(v.rosto) ? 290 : 170,
+        tom: ehMulher(v) ? 290 : 170,
       });
       if (jeito !== 'anda') {
         p.yaw = r.entre(0, 6.28);

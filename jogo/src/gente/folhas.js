@@ -26,11 +26,14 @@ export function quatro(im, n, d, o = 0) {
     }
 }
 /** n arquivos de quatro canais, um por camada. */
-const emQuatro = (nome, n) => async () => {
-  const d = new Uint8Array(CAMADA * n);
-  await lote(n, async (i) => quatro(await pixels(nome + i), N, d, i * CAMADA));
-  return d;
-};
+const emQuatro =
+  (nome, n, mais = []) =>
+  async () => {
+    const nomes = [...Array.from({ length: n }, (_, i) => nome + i), ...mais];
+    const d = new Uint8Array(CAMADA * nomes.length);
+    await lote(nomes.length, async (i) => quatro(await pixels(nomes[i]), N, d, i * CAMADA));
+    return d;
+  };
 /** Cinco folhas com quatro rostos cada: em cima a cor, embaixo a máscara. */
 async function rostos() {
   const d = new Uint8Array(CAMADA * 20);
@@ -77,7 +80,7 @@ function camadas(d) {
 /** Lê tudo, um assunto de cada vez. Pode correr enquanto a cidade é construída: não toca na cena. */
 export async function leFolhas(relevos) {
   const quem = {
-    relevos: emQuatro('gente-r', relevos),
+    relevos: emQuatro('gente-r', relevos, ['enfeites-r0']),
     couros: emQuatro('gente-c', 3),
     caras: rostos,
     cartas: cabelos,

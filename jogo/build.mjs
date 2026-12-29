@@ -12,7 +12,7 @@ const minify = !opcoes.includes('--legivel');
 const [saida = join(aqui, '../public/jogo.html'), entrada = join(aqui, 'src/main.js')] = opcoes.filter(
   (o) => !o.startsWith('--'),
 );
-const LIMITE = 15.5 * 1024 * 1024; // a página publicada aceita até 16 MB
+const LIMITE = (+process.env.LIMITE_MB || 15.5) * 1024 * 1024; // a página publicada aceita até 16 MB
 
 const ler = (p) => readFileSync(join(aqui, p));
 const base64 = (p) => ler(p).toString('base64');

@@ -34,6 +34,19 @@ def grava(arq, vetores, meta=None):
     return len(r)
 
 
+def abre(arq):
+    """O contrário de grava: (meta, {nome: vetor})."""
+    d = zlib.decompress(open(arq, 'rb').read(), -15)
+    n = struct.unpack('<I', d[:4])[0]
+    cab, c, v = json.loads(d[4 : 4 + n]), d[4 + n :], {}
+    for nome, (t, linhas, col, o) in cab['v'].items():
+        dt = np.dtype('<' + t)
+        q = np.frombuffer(c, np.uint8, linhas * col * dt.itemsize, o).reshape(dt.itemsize, -1).T
+        a = np.frombuffer(q.tobytes(), dt).reshape(col, linhas).T
+        v[nome] = a.copy() if t == 'f4' else np.cumsum(a, 0, dtype=dt)
+    return cab['meta'], v
+
+
 def ordena(V, I):
     """Reordena para o cache da placa e para os vizinhos ficarem parecidos (comprime melhor). Devolve (ordem dos vértices, índices)."""
     import meshoptimizer as mo

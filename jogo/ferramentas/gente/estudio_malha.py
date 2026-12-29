@@ -311,13 +311,16 @@ class Pescoco:
         """Triângulos que são pescoço de verdade, e não cabelo caído em volta dele: perto do eixo e emendados no anel."""
         # embaixo o pescoço abre para o ombro; em cima do corte já é cabeça, e pela cabeça o cabelo se liga à pele
         limite = 1.14 + 2 * np.clip((-0.02 - d) / 0.04, 0, 1)
-        perto = ((s.folga(m['V'], d) < limite) & (d < 0.02))[m['I']].all(1)
+        q = s.folga(m['V'], d) < limite
+        e = d[m['I']]
+        # triângulo comprido na lateral: um canto passa bem do corte, e sem ele fica um buraco no pescoço
+        comprido = (e.min(1) < 0) & (e.max(1) < 0.07) & (q | (d >= 0.02))[m['I']].all(1) & (s.folga(m['V'], d) < 1.4)[m['I']].all(1)
+        perto = (q & (d < 0.02))[m['I']].all(1) | comprido
         r = solda(m['V'])[m['I']]
         n = r.max() + 1
         q = r[perto]
         a = np.concatenate([q[:, [0, 1]], q[:, [1, 2]]])
         _, grupo = connected_components(coo_matrix((np.ones(len(a)), (a[:, 0], a[:, 1])), (n, n)), directed=False)
-        e = d[m['I']]
         no_anel = perto & (e.min(1) < 0) & (e.max(1) >= 0)
         g = grupo[r[:, 0]]
         volta = np.bincount(g[no_anel], minlength=grupo.max() + 1)

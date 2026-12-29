@@ -107,7 +107,7 @@ export class Jogo {
     await folga();
     this.elenco = new Elenco(cena, { max: 128, envMap });
     const [gente, motos, carros] = await lidos;
-    await this.elenco.prepara(gente, (f) => anda(0.58 + f * 0.24));
+    await this.elenco.prepara(r, gente, (f) => anda(0.58 + f * 0.24));
     anda(0.83);
     await folga();
     this.frota = new Frota(cena, envMap, { max: 96 }).carrega(motos).carrega(carros);
@@ -181,6 +181,7 @@ export class Jogo {
       if (m?.envMap === velho) m.envMap = this.envMap;
     });
     await refazFolhas();
+    await this.elenco.estudio.armario.enche(this.r);
     for (const m of matas) m.retrata(this.r);
     this.ambiente.sombra.refaz();
     this.semPlaca = false;
@@ -1160,7 +1161,7 @@ export class Jogo {
     const eu = cam.modo === 'primeira' && !cam.cena && !capa;
     const noite = LUZ.noite.value > 0.2;
     const q = { elenco: E, frota: F, cam, noite, t: this.t };
-    E.comeca();
+    E.comeca(cam.c, dt);
     F.comeca(cam.c);
     if (!capa) {
       j.fala = this.dialogo.aberto ? this.dialogo.falante === 'icaro' : null;
@@ -1204,7 +1205,7 @@ export class Jogo {
     if (!capa) this._tela(dt, v, cam);
     this.rastro.manda(cam.c, this.h * this.dpr);
     // o que muda a cada quadro sobe para a placa antes de começar: textura enviada no meio do desenho obriga o celular a guardar e reabrir a tela inteira
-    E.panos.entrega(this.r);
+    E.entrega(this.r, dt);
     for (const x of [E.t, F.t, this.painel.tx])
       if (x && x.version !== x.foi) {
         this.r.initTexture(x);
