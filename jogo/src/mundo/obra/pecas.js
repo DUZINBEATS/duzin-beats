@@ -549,8 +549,8 @@ export const lampiao = dura((x, z, y = relevo(x, z), cor = '#ffe0b0', h = 3.6) =
 export const vaga = dura(function vaga(x, z, yaw, modelo, cor) {
   const h = Math.abs(Math.sin(yaw)) > 0.5;
   const moto = modelo === 'moto';
-  const w = moto ? 0.35 : 0.9;
-  const c = moto ? 0.95 : 2.1;
+  const w = moto ? 0.35 : 0.97;
+  const c = moto ? 0.95 : 2.36;
   const y = relevo(x, z);
   const [X, Z] = aqui(x, z);
   K.vagas.push({

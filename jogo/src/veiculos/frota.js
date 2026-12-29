@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { ilumina, SOL, FORCA_SOMBRA } from '../grafico/luz.js';
 import { KITS, pintaKits, CAMADA_LETRAS } from './adesivos.js';
+import { TAMANHO, PORTA } from './modelos.js';
 
 const LARG = 48;
 const F = { COR1: 36, COR2: 37, COR3: 38, LUZ: 39, KITA: 40, KITB: 41, CHAO: 42, LADO: 43 };
@@ -33,7 +34,7 @@ const MATERIAIS = {
   ADESIVO: ['#ffffff', 0.3, 0],
   VIDRO: ['#15191c', 0.05, 0.1],
   PLACA: ['#e8e9e6', 0.5, 0],
-  TECIDO: ['#3b3d42', 0.95, 0],
+  TECIDO: ['#77736c', 0.95, 0],
   TUBO: ['#c5c9cd', 0.16, 1],
   SIRENE: ['#ffffff', 0.12, 0],
   LONA: ['#ffffff', 0.86, 0],
@@ -118,7 +119,7 @@ const VERTICE = (v) =>
       '#include <begin_vertex>',
       `vec3 transformed = vec3(dot(fA, vec4(position, 1.)), dot(fB, vec4(position, 1.)), dot(fC, vec4(position, 1.)));
     { int m = int(q.y + .5); vPal = pal[m]; vMt = vec3(met[m], float(m), q.z); vec4 c1 = FICHA(${F.COR1}), c2 = FICHA(${F.COR2}), c3 = FICHA(${F.COR3});
-      if (m == ${ID.PINTURA} || m == ${ID.LONA}) vPal.rgb = c1.rgb; else if (m == ${ID.PINTURA2} || m == ${ID.ESTOFADO}) vPal.rgb = c2.rgb; else if (m == ${ID.ARO}) vPal.rgb = c3.rgb;
+      if (m == ${ID.VIDRO} && c2.w > .5) transformed *= 0.; if (m == ${ID.PINTURA} || m == ${ID.LONA}) vPal.rgb = c1.rgb; else if (m == ${ID.PINTURA2} || m == ${ID.ESTOFADO}) vPal.rgb = c2.rgb; else if (m == ${ID.ARO}) vPal.rgb = c3.rgb;
       vLz = FICHA(${F.LUZ}); vK1 = FICHA(${F.KITA}); vK2 = FICHA(${F.KITB}); vK2.w = c1.w; vO = position; vNo = normal; vUv2 = uvm; vOc = q.x/255.; vec4 lado = FICHA(${F.LADO}); vAd = vec2((position.z - lado.x)/(lado.y - lado.x), (position.y - lado.z)/(lado.w - lado.z)); }`,
     );
 const FRAGMENTO = (f) =>
@@ -215,6 +216,35 @@ function tinta(t, c, w) {
 const PARADAS = [0, 0, 0, 0];
 const LADO = [-1.05, 1.05, 0.02, 1.2]; // LADO: que retângulo do lado do veículo a folha de adesivo cobre (z de trás, z da frente, y de baixo, y de cima)
 
+const SEM_LUZ = { frente: [], tras: [] };
+/** Acha as lâmpadas no próprio desenho: a lente de cada lado, pelo meio dela e pela face de fora. */
+function lampadas(g) {
+  const p = g.attributes.position.array;
+  const q = g.attributes.q.array;
+  const I = g.index.array;
+  const acha = (mt, s) => {
+    const l = [];
+    let alto = -9; // farol de milha fica embaixo e não conta
+    for (let i = 0; i < I.length; i++) if (q[I[i] * 4 + 1] === mt) alto = Math.max(alto, p[I[i] * 3 + 1]);
+    for (let i = 0; i < I.length; i += 3) {
+      if (q[I[i] * 4 + 1] !== mt || p[I[i] * 3 + 1] < alto - 0.2) continue;
+      const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3];
+      const u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+      const w = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
+      const area = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]);
+      const x = (p[a] + p[b] + p[c]) / 3;
+      const lado = Math.abs(x) < 0.12 ? 0 : Math.sign(x);
+      const o = (l[lado + 1] ??= { x: 0, y: 0, z: -9, m: 0 });
+      o.x += x * area;
+      o.y += ((p[a + 1] + p[b + 1] + p[c + 1]) / 3) * area;
+      o.m += area;
+      o.z = Math.max(o.z, p[a + 2] * s, p[b + 2] * s, p[c + 2] * s);
+    }
+    return l.filter((o) => o?.m > 1e-4).map((o) => ({ x: o.x / o.m, y: o.y / o.m, z: o.z * s }));
+  };
+  return { frente: acha(ID.FAROL, 1), tras: acha(ID.LANTERNA, -1) };
+}
+
 export class Frota {
   constructor(cena, envMap, { max: n = 96 } = {}) {
     this.cena = cena;
@@ -276,39 +306,44 @@ export class Frota {
       chave: nome,
     }));
   }
-  /** Abre um pacote de veículos embutido na página. */
+  /** Onde ficam as lanternas e os faróis de um modelo: { frente, tras }, listas de { x, y, z }. */
+  luzes(nome) {
+    return this.modelos.get(nome)?.luzes ?? SEM_LUZ;
+  }
+  _malha(info, v, k) {
+    const p = v[k + 'p'];
+    const n = p.length / 3;
+    const pos = new Float32Array(p.length);
+    const qv = v[k + 'q'];
+    const g = new THREE.InstancedBufferGeometry();
+    const g4 = new Uint8Array(n * 4);
+    for (let i = 0; i < p.length; i++) pos[i] = p[i] * info.passo + info.centro[i % 3];
+    for (let i = 0; i < n; i++) {
+      g4[i * 4] = qv[i * 3];
+      g4[i * 4 + 1] = qv[i * 3 + 1];
+      g4[i * 4 + 2] = qv[i * 3 + 2];
+    }
+    const nor = v[k + 'n'];
+    const n4 = new Int8Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      n4[i * 4] = nor[i * 3];
+      n4[i * 4 + 1] = nor[i * 3 + 1];
+      n4[i * 4 + 2] = nor[i * 3 + 2];
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(n4, 4, true));
+    g.setAttribute('q', new THREE.BufferAttribute(g4, 4));
+    g.setAttribute('uvm', new THREE.BufferAttribute(v[k + 'u'], 2, true));
+    g.setIndex(new THREE.BufferAttribute(v[k + 'i'], 1));
+    return g;
+  }
   /** Recebe um pacote de veículos já lido (acervo.js). */
   carrega({ meta, v }) {
     for (const [nome, info] of Object.entries(meta.veiculos)) {
       const niveis = [];
-      for (let q = 0; q < info.niveis; q++) {
-        const k = `${nome}.${q}.`;
-        const p = v[k + 'p'];
-        const n = p.length / 3;
-        const pos = new Float32Array(p.length);
-        const qv = v[k + 'q'];
-        const g = new THREE.InstancedBufferGeometry();
-        const g4 = new Uint8Array(n * 4);
-        for (let i = 0; i < p.length; i++) pos[i] = p[i] * info.passo + info.centro[i % 3];
-        for (let i = 0; i < n; i++) {
-          g4[i * 4] = qv[i * 3];
-          g4[i * 4 + 1] = qv[i * 3 + 1];
-          g4[i * 4 + 2] = qv[i * 3 + 2];
-        }
-        const nor = v[k + 'n'];
-        const n4 = new Int8Array(n * 4);
-        for (let i = 0; i < n; i++) {
-          n4[i * 4] = nor[i * 3];
-          n4[i * 4 + 1] = nor[i * 3 + 1];
-          n4[i * 4 + 2] = nor[i * 3 + 2];
-        }
-        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(n4, 4, true));
-        g.setAttribute('q', new THREE.BufferAttribute(g4, 4));
-        g.setAttribute('uvm', new THREE.BufferAttribute(v[k + 'u'], 2, true));
-        g.setIndex(new THREE.BufferAttribute(v[k + 'i'], 1));
-        niveis.push(this._peca(g, this._material(q, q === 0)));
-      }
+      for (let q = 0; q < info.niveis; q++)
+        niveis.push(this._peca(this._malha(info, v, `${nome}.${q}.`), this._material(q, q === 0)));
+      const dentro = v[`${nome}.d.p`] ? this._peca(this._malha(info, v, `${nome}.d.`), this._material(0, true)) : null;
       const s = new THREE.InstancedBufferGeometry();
       const u = niveis.at(-1).g;
       for (const a of ['position', 'q']) s.setAttribute(a, u.attributes[a]);
@@ -316,7 +351,9 @@ export class Frota {
       const somb = this._peca(s, this.mSombra);
       somb.o.renderOrder = 1;
       somb.o.receiveShadow = false;
-      this.modelos.set(nome, { nome, info, niveis, sombra: somb });
+      this.modelos.set(nome, { nome, info, niveis, dentro, sombra: somb, luzes: lampadas(niveis[0].g) });
+      if (info.tam) TAMANHO[nome] = [info.tam[0], info.tam[1], info.tam[2], -info.tam[3]];
+      if (info.dobra) PORTA[nome] = info.dobra;
     }
     return this;
   }
@@ -364,7 +401,8 @@ export class Frota {
 
   /**
    * raiz: Matrix4 do veículo (chão no meio do entre-eixos). e: { cor, cor2, aro, kit, kitA, kitB, sujo,
-   *   esterco, giroF, giroT, suspF, suspT, farol, freio, seta (0 nada, 1 esq, 2 dir, 3 as duas), placa }.
+   *   esterco, giroF, giroT, suspF, suspT, farol, freio, seta (0 nada, 1 esq, 2 dir, 3 as duas), placa,
+   *   portaE, portaD (0 fechada a 1 aberta), dentro (desenha a cabine), semVidro (a câmera está lá dentro) }.
    * chao: [altura, inclinação, z0, força] para a sombra.  Devolve o nível usado ou -1 se está fora da tela.
    */
   poe(nome, raiz, e, dist, chao) {
@@ -394,7 +432,7 @@ export class Frota {
     else this._moto(i, e, grupo);
     const K = KITS[e.kit];
     tinta(F.COR1, this._cor(e.cor ?? '#a50d0c'), e.sujo ?? 0.25);
-    tinta(F.COR2, this._cor(e.cor2 ?? '#111214'), 0);
+    tinta(F.COR2, this._cor(e.cor2 ?? '#111214'), e.semVidro ? 1 : 0);
     tinta(F.COR3, this._cor(e.aro ?? '#141416'), 0);
     tinta(F.KITA, this._cor(e.kitA ?? K?.a ?? '#ffffff'), K ? K.camada : -1);
     tinta(F.KITB, this._cor(e.kitB ?? K?.b ?? '#111111'), 0);
@@ -407,9 +445,11 @@ export class Frota {
     const c = b + F.CHAO * 4;
     if (chao) for (let k = 0; k < 4; k++) D[c + k] = chao[k];
     else D[c + 3] = 0;
-    const nv = min(m.niveis.length - 1, dist < this.raio[0] ? 0 : dist < this.raio[1] ? 1 : 2);
+    const abre = m.dentro && (e.dentro || e.portaE > 0 || e.portaD > 0);
+    const nv = abre ? 0 : min(m.niveis.length - 1, dist < this.raio[0] ? 0 : dist < this.raio[1] ? 1 : 2);
     const p = m.niveis[nv];
     p.a.array[p.n++] = l;
+    if (abre) m.dentro.a.array[m.dentro.n++] = l;
     if (chao && chao[3] > 0.02) m.sombra.a.array[m.sombra.n++] = l;
     return nv;
   }
@@ -465,9 +505,21 @@ export class Frota {
         bota(g, nada(A));
         continue;
       }
-      giraEixo(A, 1, 0, 0, d[2], -((g === 5 ? e.portaE : e.portaD) ?? 0) * l);
-      A[3] = l * d[0] - (A[0] * l * d[0] + A[2] * d[2]);
-      A[11] = d[2] - (A[8] * l * d[0] + A[10] * d[2]);
+      const a = (g === 5 ? e.portaE : e.portaD) ?? 0;
+      if (d.sobe) {
+        // porta que sobe: gira na dobradiça da frente e abre um pouco para fora
+        const t = -0.3 * a * l;
+        nada(B);
+        B[0] = B[5] = cos(t);
+        B[1] = -(B[4] = sin(t));
+        B[3] = l * d.x - (B[0] * l * d.x + B[1] * d.y);
+        B[7] = d.y - (B[4] * l * d.x + B[5] * d.y);
+        bota(g, vezes(C, B, rodaX(A, d.y, d.z, 1.05 * a)));
+        continue;
+      }
+      giraEixo(A, 1, 0, 0, d.z, -1.08 * a * l);
+      A[3] = l * d.x - (A[0] * l * d.x + A[2] * d.z);
+      A[11] = d.z - (A[8] * l * d.x + A[10] * d.z);
       bota(g, A);
     }
     if (i.volante) {

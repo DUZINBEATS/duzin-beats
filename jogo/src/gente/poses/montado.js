@@ -62,32 +62,6 @@ export function montando(k, M, lado = 1, giroP = 0) {
   }
   return pose;
 }
-/** Abaixa a cabeça e entra no carro: k de 0 (em pé na porta) a 1 (ao volante). */
-export function entrando(k, lado = 1) {
-  const m = sin(lim(k / 0.7, 0, 1) * PI);
-  const f = sv((k - 0.28) / 0.6);
-  mescla(
-    () => {
-      andando(0, 0, 0);
-      const e = sv(k / 0.25);
-      if (lado > 0) {
-        pose.omD = -0.95 * e;
-        pose.cotD = -0.5;
-      } else {
-        pose.omE = -0.95 * e;
-        pose.cotE = -0.5;
-      }
-      return pose;
-    },
-    () => dirigindo(0),
-    f,
-  );
-  pose.tronco += 0.55 * m;
-  pose.cabX += 0.25 * m;
-  pose.quadX += 0.15 * m;
-  return pose;
-}
-
 /** Ombro (y, z) medido do pé da pose, com o tronco inclinado tr e a bacia q: quadril, cintura e peito giram um depois do outro. */
 const OMBRO = [0, 0];
 const ombro = (tr, q) => {

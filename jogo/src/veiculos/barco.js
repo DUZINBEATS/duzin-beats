@@ -261,7 +261,7 @@ export class Barco extends Veiculo {
       sirene: 0,
       sujo: 0,
     });
-    return op.semCorpo ? 0 : fr.poe(this.M.malha, this.raiz, e, d * 0.55, op.longe ? null : chao);
+    return fr.poe(this.M.malha, this.raiz, e, d * 0.55, op.longe ? null : chao);
   }
 }
 /** O barco cabe ali, com água embaixo? @public */

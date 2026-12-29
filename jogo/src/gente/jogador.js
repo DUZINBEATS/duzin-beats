@@ -11,10 +11,12 @@ import { passada } from './passo.js';
 import { copia, puxa, gira, RAIZ, NEUTRA } from './poses/base.js';
 import { andando, falandoAndando, pisa, pes } from './poses/andar.js';
 import { pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando } from './poses/movimento.js';
-import { montado, dirigindo, montando, noBanco, entrando } from './poses/montado.js';
+import { montado, montando, noBanco } from './poses/montado.js';
 import { falando, ouvindo } from './poses/cena.js';
 import { aToa } from './poses/gestos.js';
 import { montaVisual } from '../vida/visual.js';
+import { tamanho } from '../veiculos/modelos.js';
+import { vaoDaPorta, peloVao, giroNoVao, noVao } from './porta.js';
 
 const T = new THREE.Matrix4();
 const rel = new THREE.Matrix4();
@@ -24,10 +26,13 @@ const { sin, cos, hypot, atan2, max, min, abs, sign, PI } = Math;
 const chaoDe = (x, z, y) => max(altura(x, z), pisoSolido(x, z, y));
 /** Para onde o braço aponta em primeira pessoa, do punho para trás: para fora, para baixo e para trás. */
 const RETO = [0.38, -0.42, -0.82];
-const RETO_CARRO = [0.3, -0.62, -0.72];
 const MAOS = [new Float64Array(12), new Float64Array(12)];
-const VOLANTE = { y: -0.375, z: 0.43, r: 0.185, s: Math.sin(0.42), c: Math.cos(0.42) }; // o volante da cabine (ferramentas/carros/extras.py), medido do olho
+const VOLANTE = { y: -0.375, z: 0.43, r: 0.185, s: Math.sin(0.42), c: Math.cos(0.42) }; // o volante de cada carro (ferramentas/carros/interior.py), medido do olho
 /** O que a mão do jogador manda enquanto ele está preso no lugar: nada. */
+const ENTRA = 1.5; // segundos da mão na maçaneta até sentado
+const SAI = 1.3;
+/** Sair é entrar de trás para a frente; a porta leva um instante para abrir e o corpo espera por ela. */
+const saindo = (k) => 1 - limita((k - 0.16) / 0.8, 0, 1) * 0.8;
 const QUIETO = { x: 0, y: 0, turbo: false, pulso: () => false };
 const OP = { manco: 0, agacha: 0, cansado: 0, ar: 0, lado: 0 };
 
@@ -537,31 +542,31 @@ export class Jogador {
   /** Vai até o lado do veículo, passa a perna (ou entra pela porta) e senta. */
   embarca(v) {
     if (!this.livre) return;
-    if (v.barco) {
-      aBordo(this, v);
-      eventos.emite('embarcou', { veiculo: v });
-      return;
+    if (v.barco) aBordo(this, v);
+    else {
+      v.tombada = false;
+      v.vRoll = 0;
+      this.celular = false;
+      this.fase = 0;
+      if (v.tipo === 'moto') this._subeNaMoto(v);
+      else this._entraNoCarro(v);
     }
-    const moto = v.tipo === 'moto';
+    eventos.emite('embarcou', { veiculo: v });
+  }
+  _subeNaMoto(v) {
     const s = sin(v.yaw);
     const c = cos(v.yaw);
     const lado = (this.x - v.x) * c - (this.z - v.z) * s >= 0 ? 1 : -1;
-    const L = moto ? 0.55 : (v.M.fisica?.largura ?? 0.82) + 0.42;
-    const dz = moto ? v.M.piloto.z : -0.1;
-    const px = v.x + c * L * lado + s * dz;
-    const pz = v.z - s * L * lado + c * dz;
-    const de = { x: this.x, z: this.z, y: this.y, yaw: this.yaw };
+    const dz = v.M.piloto.z;
+    const px = v.x + c * 0.55 * lado + s * dz;
+    const pz = v.z - s * 0.55 * lado + c * dz;
+    const de = { x: this.x, z: this.z, y: this.y };
     const D = hypot(px - de.x, pz - de.z);
     const vai = limita(D / 2.1, 0.1, 0.75);
-    const senta = moto ? 0.62 : 0.72;
+    const senta = 0.62;
     const dur = vai + senta;
     const rumo = D > 0.3 ? atan2(px - de.x, pz - de.z) : v.yaw;
-    const olhaPara = moto ? v.yaw : v.yaw - lado * 1.35;
-    v.tombada = false;
-    v.vRoll = 0;
-    this.celular = false;
     const chao = chaoDe(px, pz, this.y + 0.3);
-    this.fase = 0;
     this.acao = {
       t: 0,
       dur,
@@ -574,46 +579,108 @@ export class Jogador {
           this.x = mistura(de.x, px, q);
           this.z = mistura(de.z, pz, q);
           this.y = mistura(de.y, chao, q);
-          this.yaw = q < 0.6 ? amorteceAng(this.yaw, rumo, 16, dt) : amorteceAng(this.yaw, olhaPara, 14, dt);
+          this.yaw = amorteceAng(this.yaw, q < 0.6 ? rumo : v.yaw, 15, dt);
           this.fase += passada(min(2.1, D / vai)) * dt;
         } else {
           this.x = px;
           this.z = pz;
           this.y = chao;
-          this.yaw = amorteceAng(this.yaw, moto ? v.yaw : k > 0.7 ? v.yaw : olhaPara, 18, dt);
-          if (abs(v.roll) > 0.01) {
-            v.roll = amortece(v.roll, 0, 8, dt);
-            v.desenhaRaiz?.();
-          }
+          this.yaw = amorteceAng(this.yaw, v.yaw, 18, dt);
+          if (abs(v.roll) > 0.01) v.roll = amortece(v.roll, 0, 8, dt);
         }
       },
       pose: (k) => {
         const t = k * dur;
         return t < vai
           ? andando(this.fase, min(2.1, D / vai), this.t)
-          : moto
-            ? montando((t - vai) / senta, v.M, lado, v.giroPedal)
-            : entrando((t - vai) / senta, lado);
+          : montando((t - vai) / senta, v.M, lado, v.giroPedal);
+      },
+      // o corpo sai do lado da moto e vai para o banco
+      onde: (k) => this._noBanco(v, suave(limita((k * dur - vai) / senta / 0.9 - 0.12, 0, 1))),
+      aoFim: () => this.monta(v),
+    };
+  }
+  /** Onde o corpo está no caminho entre o lado da moto (q = 0) e o banco (q = 1). */
+  _noBanco(v, q) {
+    if (q <= 0) return null;
+    V.set(0, v.M.piloto.y, v.M.piloto.z).applyMatrix4(v.raiz);
+    return {
+      x: mistura(this.x, V.x, q),
+      y: mistura(this.y, V.y, q) + sin(q * PI) * 0.08,
+      z: mistura(this.z, V.z, q),
+    };
+  }
+
+  /** Onde ele fica em pé para mexer na porta deste lado. */
+  _naPorta(v, lado) {
+    const R = vaoDaPorta(v, lado);
+    const s = sin(v.yaw);
+    const c = cos(v.yaw);
+    const l = R.L * lado;
+    return { x: v.x + c * l + s * R.A, z: v.z - s * l + c * R.A, L: l };
+  }
+  /** Carro: dá a volta se precisar, puxa a maçaneta, espera a porta abrir, entra, senta e bate a porta. */
+  _entraNoCarro(v) {
+    const s = sin(v.yaw);
+    const c = cos(v.yaw);
+    const l0 = (this.x - v.x) * c - (this.z - v.z) * s;
+    const a0 = (this.x - v.x) * s + (this.z - v.z) * c;
+    const lado = l0 >= 0 ? 1 : -1;
+    const P = this._naPorta(v, lado);
+    // vindo da frente ou de trás, passa primeiro pela quina: ninguém corta caminho por dentro do capô
+    const via = [{ x: this.x, z: this.z }];
+    if (abs(l0) < abs(P.L) - 0.12) via.push({ x: v.x + c * P.L + s * a0, z: v.z - s * P.L + c * a0 });
+    via.push(P);
+    const trecho = via.slice(1).map((b, i) => hypot(b.x - via[i].x, b.z - via[i].z));
+    const D = trecho.reduce((m, d) => m + d, 0);
+    const vai = limita(D / 2.5, 0.08, 1.3);
+    const dur = vai + ENTRA;
+    const y0 = this.y;
+    const chao = chaoDe(P.x, P.z, this.y + 0.3);
+    const R = vaoDaPorta(v, lado, chao - v.y);
+    this.acao = {
+      t: 0,
+      dur,
+      mist: 0.12,
+      veiculo: v,
+      move: (k, dt) => {
+        const t = k * dur;
+        if (t < vai) {
+          let d = (t / vai) * D;
+          let i = 0;
+          while (i < trecho.length - 1 && d > trecho[i]) d -= trecho[i++];
+          const q = trecho[i] > 1e-3 ? min(1, d / trecho[i]) : 1;
+          const a = via[i];
+          const b = via[i + 1];
+          this.x = mistura(a.x, b.x, q);
+          this.z = mistura(a.z, b.z, q);
+          this.y = mistura(y0, chao, t / vai);
+          if (trecho[i] > 0.2 && vai - t > 0.16) this.yaw = amorteceAng(this.yaw, atan2(b.x - a.x, b.z - a.z), 15, dt);
+          else this.yaw = amorteceAng(this.yaw, v.yaw - lado * 1.2, 14, dt);
+          this.fase += passada(min(2.5, D / vai)) * dt;
+          return;
+        }
+        const n = (t - vai) / ENTRA;
+        this.x = P.x;
+        this.z = P.z;
+        this.y = chao;
+        this.yaw = amorteceAng(this.yaw, v.yaw + giroNoVao(n, lado), 24, dt);
+        if (n > 0.07 && n < 0.72) v.seguraPorta(lado);
+      },
+      pose: (k) => {
+        const t = k * dur;
+        return t < vai
+          ? andando(this.fase, min(2.5, D / vai), this.t)
+          : noVao((t - vai) / ENTRA, R, difAng(v.yaw, this.yaw));
       },
       onde: (k) => {
-        // o corpo sai do lado do veículo e vai para o banco
-        const q = suave(limita((k * dur - vai) / senta / 0.9 - 0.12, 0, 1));
-        if (q <= 0) return null;
-        V.set(moto ? 0 : (v.p.volanteX ?? 0.36), moto ? v.M.piloto.y : -0.42, moto ? v.M.piloto.z : -0.35).applyMatrix4(
-          v.raiz,
-        );
-        return {
-          x: mistura(this.x, V.x, q),
-          y: mistura(this.y, V.y, q) + (moto ? sin(q * PI) * 0.08 : 0),
-          z: mistura(this.z, V.z, q),
-        };
+        const n = (k * dur - vai) / ENTRA;
+        return n > 0.2 ? peloVao(n, R, V).applyMatrix4(v.raiz) : null;
       },
       aoFim: () => this.monta(v),
     };
-    eventos.emite('embarcou', { veiculo: v });
   }
-  /** Desce do lado livre. Devolve falso se ainda estiver rápido. */
-  /** onde: lugar já escolhido para descer do barco. */
+  /** Desce do lado livre. Devolve falso se ainda estiver rápido. onde: lugar já escolhido para descer do barco. */
   desmonta(onde) {
     const v = this.veiculo;
     if (!v || v.rapidez > 3.5) return false;
@@ -623,53 +690,53 @@ export class Jogador {
       return true;
     }
     const moto = v.tipo === 'moto';
-    const d = moto ? 0.75 : 1.42;
     const s = sin(v.yaw);
     const c = cos(v.yaw);
     v.v = v.lat = v.giro = 0;
     this.veiculo = null;
+    const [, , f, t] = tamanho(v.M);
+    const longe = moto ? 1.9 : max(f, t) + 0.5;
     const opcoes = [
-      [c * d, -s * d],
-      [-c * d, s * d],
-      [-s * (d + 1.2), -c * (d + 1.2)],
-      [s * (d + 1.4), c * (d + 1.4)],
+      ...(moto
+        ? [
+            { x: v.x + c * 0.75, z: v.z - s * 0.75 },
+            { x: v.x - c * 0.75, z: v.z + s * 0.75 },
+          ]
+        : [this._naPorta(v, 1), this._naPorta(v, -1)]),
+      { x: v.x - s * longe, z: v.z - c * longe },
+      { x: v.x + s * longe, z: v.z + c * longe },
     ];
     const n = max(
       0,
-      opcoes.findIndex(([a, b]) => livre(v.x + a, v.z + b, CFG.pe.raio, v.y)),
+      opcoes.findIndex((o) => livre(o.x, o.z, CFG.pe.raio, v.y)),
     );
-    const [ox, oz] = opcoes[n];
-    this.x = v.x + ox;
-    this.z = v.z + oz;
-    this.y = chaoDe(this.x, this.z, v.y);
+    const { x, z } = opcoes[n];
+    this.x = x;
+    this.z = z;
+    this.y = chaoDe(x, z, v.y);
     this.yaw = v.yaw;
     this.vy = 0;
     this.noAr = false;
     this.yv = null;
     if (n < 2) {
       const lado = n ? -1 : 1;
-      const x = this.x;
-      const z = this.z;
+      const R = moto ? null : vaoDaPorta(v, lado, this.y - v.y);
       this.acao = {
         t: 0,
-        dur: moto ? 0.5 : 0.55,
+        dur: moto ? 0.5 : SAI,
         mist: 0,
         veiculo: v,
-        move: () => {
+        move: (k, dt) => {
           this.x = x;
           this.z = z;
+          if (moto) return;
+          this.yaw = amorteceAng(this.yaw, v.yaw + giroNoVao(saindo(k), lado, true), 24, dt);
+          if (k < 0.8) v.seguraPorta(lado);
         },
-        pose: (k) => (moto ? montando(1 - k, v.M, lado, v.giroPedal) : entrando(1 - k, lado)),
-        onde: (k) => {
-          const q = 1 - suave(limita(k / 0.85, 0, 1));
-          if (q <= 0) return null;
-          V.set(
-            moto ? 0 : (v.p.volanteX ?? 0.36),
-            moto ? v.M.piloto.y : -0.42,
-            moto ? v.M.piloto.z : -0.35,
-          ).applyMatrix4(v.raiz);
-          return { x: mistura(this.x, V.x, q), y: mistura(this.y, V.y, q), z: mistura(this.z, V.z, q) };
-        },
+        pose: (k) =>
+          moto ? montando(1 - k, v.M, lado, v.giroPedal) : noVao(saindo(k), R, difAng(v.yaw, this.yaw), true),
+        onde: (k) =>
+          moto ? this._noBanco(v, 1 - suave(limita(k / 0.85, 0, 1))) : peloVao(saindo(k), R, V).applyMatrix4(v.raiz),
       };
     }
     eventos.emite('desmontou', { veiculo: v });
@@ -787,11 +854,18 @@ export class Jogador {
         M[i * 4 + 3] = l(p) + e[12 + i];
       }
     }
+    // o banco fica para trás do olho; em primeira pessoa o corpo chega um pouco à frente para o braço alcançar o volante
+    const R = (v.vao ??= vaoDaPorta(v, 1));
+    peloVao(1, R, V);
     elenco.dono(this, v.x, v.z, 1);
-    elenco.reto = RETO_CARRO;
     elenco.pega = MAOS;
-    elenco.pessoa(rel, this.v, dirigindo(0), 'bracos');
-    elenco.reto = elenco.pega = null;
+    elenco.pessoa(
+      rel.multiplyMatrices(v.raiz, T.makeTranslation(V.x, V.y, V.z + 0.1)),
+      this.v,
+      noVao(1, R, 0),
+      'corpo',
+    );
+    elenco.pega = null;
   }
   /** Troca de gesto sem estalo: guarda a última pose e mistura com a nova. */
   _emenda(p, jeito, tempo) {

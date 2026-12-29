@@ -6,7 +6,10 @@ const LADO = 8;
 const grade = new Map();
 const chave = (i, j) => i * 4096 + j;
 export const caixas = [];
-/** Corpos que andam: { x, z, r, vx, vz, dono }. Refeita a cada quadro pelo trânsito. */
+/**
+ * Corpos que andam: { x, z, r, vx, vz, dono }. Refeita a cada quadro pelo trânsito.
+ * Com w > 0 não é círculo, é a lataria: meia largura w, da traseira t à frente f, no rumo (s, c), de canto redondo r.
+ */
 export const moveis = [];
 
 export function poeCaixa(x0, x1, z0, z1, topo = 99, base = -99) {
@@ -94,14 +97,43 @@ export function resolve(x, z, r, y, ignora = null) {
     if (m.dono === ignora) continue;
     const dx = x - m.x;
     const dz = z - m.z;
-    const d = Math.hypot(dx, dz);
     const s = r + m.r;
-    if (d >= s || d < 1e-5) continue;
-    x += (dx / d) * (s - d);
-    z += (dz / d) * (s - d);
+    let nx;
+    let nz;
+    let fora;
+    if (m.w) {
+      const l = dx * m.c - dz * m.s; // quanto para a esquerda
+      const a = dx * m.s + dz * m.c; // quanto para a frente
+      let ql = l - Math.max(-m.w, Math.min(l, m.w));
+      let qa = a - Math.max(-m.t, Math.min(a, m.f));
+      const d = Math.hypot(ql, qa);
+      if (d >= s) continue;
+      if (d > 1e-5) {
+        ql /= d;
+        qa /= d;
+        fora = s - d;
+      } else {
+        // já está dentro da lataria: sai pelo lado mais perto
+        const e = m.w - Math.abs(l);
+        const g = a > 0 ? m.f - a : m.t + a;
+        ql = e <= g ? (l < 0 ? -1 : 1) : 0;
+        qa = e <= g ? 0 : a > 0 ? 1 : -1;
+        fora = Math.min(e, g) + s;
+      }
+      nx = ql * m.c + qa * m.s;
+      nz = qa * m.c - ql * m.s;
+    } else {
+      const d = Math.hypot(dx, dz);
+      if (d >= s || d < 1e-5) continue;
+      nx = dx / d;
+      nz = dz / d;
+      fora = s - d;
+    }
+    x += nx * fora;
+    z += nz * fora;
     saida.bateu = true;
-    saida.nx = dx / d;
-    saida.nz = dz / d;
+    saida.nx = nx;
+    saida.nz = nz;
     saida.dono = m;
   }
   saida.x = x;
@@ -110,9 +142,9 @@ export function resolve(x, z, r, y, ignora = null) {
   return saida;
 }
 
-export function livre(x, z, r, y) {
-  const s = resolve(x, z, r, y);
-  return !s.bateu;
+/** Cabe alguém de raio r aqui? `ignora` é quem já está no lugar e não conta. */
+export function livre(x, z, r, y, ignora = null) {
+  return !resolve(x, z, r, y, ignora).bateu;
 }
 
 /** Até onde dá para ir em linha reta sem uma lente de raio r encostar em parede. (dx, dy, dz) tem tamanho 1. Poste, galho e fio não contam. */

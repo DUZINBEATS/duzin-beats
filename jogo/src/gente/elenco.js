@@ -117,6 +117,8 @@ export async function leElenco() {
   return { meta, v, folhas, heroi };
 }
 
+const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
 export class Elenco {
   constructor(cena, { max: gente = 128, envMap = null } = {}) {
     this.cena = cena;
@@ -512,16 +514,20 @@ export class Elenco {
         : (v.volume ??
           { curto: 0.012, cheio: 0.024, moicano: 0.022, trancas: 0.007, calvo: 0.007, americano: 0.017 }[corte] ??
           0.014);
-    poe(he ? 'heroi' : 'cabeca', { c1: lin(v.mascara ?? '#0c0c0e'), pano: null, c2: pele, asp: 0.9, c3: pele, met: 0 });
+    const cara = (nome, asp, cor = pele) => poe(nome, { c1: cor, pano: null, c2: pele, asp, c3: pele, met: 0 }, 'cara');
+    cara(he ? 'heroi' : 'cabeca', 0.9, lin(v.mascara ?? '#0c0c0e'));
     if (he) {
-      poe('heroiCilio', { c1: pele, pano: null, c2: pele, asp: 0.5, c3: pele, met: 0 });
+      cara('heroiCilio', 0.5);
       if (volume > 0.002 && !tapa)
-        for (const p of volume > 0.012 ? ['heroiCasca', 'heroiMecha'] : ['heroiCasca'])
-          poe(p, { c1: pele, pano: null, c2: pele, asp: 0.6, c3: pele, met: 0 });
-    } else if (carta && !(v.mais ?? []).some((x) => x.peca === 'capacete'))
-      poe(carta, { c1: pele, pano: null, c2: pele, asp: 0.5, c3: pele, met: 0 });
-    else if (volume && !tapa) poe('casca', { c1: pele, pano: null, c2: pele, asp: 0.6, c3: pele, met: 0 });
-    for (const x of v.mais ?? []) poe(tem(x.peca), { ...roupa(x, x.pano, 0.7), met: x.met ?? 1 });
+        for (const p of volume > 0.012 ? ['heroiCasca', 'heroiMecha'] : ['heroiCasca']) cara(p, 0.6);
+    } else if (carta && !(v.mais ?? []).some((x) => x.peca === 'capacete')) cara(carta, 0.5);
+    else if (volume && !tapa) cara('casca', 0.6);
+    for (const x of v.mais ?? [])
+      poe(
+        tem(x.peca),
+        { ...roupa(x, x.pano, 0.7), met: x.met ?? 1 },
+        /^(bone|boneTras|chapeu|lupa|capacete|celular|copo)$/.test(x.peca) ? 'cara' : undefined,
+      );
     const cab = lin(v.cabelo ?? '#14100f');
     const tin = lin(v.tinta ?? v.cabelo ?? '#14100f');
     const d = new Float32Array(44);
@@ -625,6 +631,7 @@ export class Elenco {
       const Z = junta(J[9], N, 0, -SK.ante, 0, ma, tw * 0.55, -s * (q ? p.dD : p.dE));
       if (this.pega) for (let i = 0, P2 = this.pega[q]; i < 12; i++) Z[i] = i % 4 === 3 ? P2[i] : P2[i] * k; // mão num lugar exato: volante
       if (this.reto) this._reto(A, N, Z, B, s);
+      else if (this.pega) this._alcanca(A, N, Z, B, s, k);
       if (this.anota) this.anota[q].set(Z);
       poe(4 + d, A, s * OX, SK.ombroY, SK.z, G[4], CS, s * SN);
       poe(5 + d, N, bx, by, SK.z, G[5], CS, s * SN);
@@ -649,6 +656,45 @@ export class Elenco {
     }
   }
   /** Primeira pessoa: a mão fica onde está e o braço sai reto do punho para o canto de baixo da tela, como a gente vê de verdade. Cotovelo e ombro ficam fora do quadro. */
+  /** A mão já está no lugar (Z): dobra o cotovelo para o ombro chegar nela. Faltou braço, ele estica um pouco. */
+  _alcanca(A, N, Z, B, s, k) {
+    const l1 = SK.braco * k;
+    const l2 = SK.ante * k;
+    const S = [A[3], A[7], A[11]];
+    const W = [Z[3], Z[7], Z[11]];
+    const u = [W[0] - S[0], W[1] - S[1], W[2] - S[2]];
+    const D = Math.hypot(...u);
+    const estica = max(1, D / (l1 + l2) / 0.995);
+    const a1 = l1 * estica;
+    const a2 = l2 * estica;
+    const a = (a1 * a1 - a2 * a2 + D * D) / (2 * D);
+    const h = Math.sqrt(max(0, a1 * a1 - a * a));
+    // cotovelo para baixo e para fora
+    const q = [0, 4, 8].map((i) => B[i] * s * 0.5 - B[i + 1] * 0.85);
+    for (let i = 0; i < 3; i++) u[i] /= D;
+    const j = q[0] * u[0] + q[1] * u[1] + q[2] * u[2];
+    for (let i = 0; i < 3; i++) q[i] -= u[i] * j;
+    const m = Math.hypot(...q) || 1;
+    const E = [0, 1, 2].map((i) => S[i] + u[i] * a + (q[i] / m) * h);
+    // o antebraço dobra para o +z do braço; o eixo x é o mesmo nos dois
+    const y1 = [0, 1, 2].map((i) => (S[i] - E[i]) / a1);
+    const y2 = [0, 1, 2].map((i) => (E[i] - W[i]) / a2);
+    let x = cruz(y2, y1);
+    const n = Math.hypot(...x);
+    x = n > 1e-4 ? x.map((v) => v / n) : [A[0] / k, A[4] / k, A[8] / k];
+    for (const [M, y, p] of [
+      [A, y1, S],
+      [N, y2, E],
+    ]) {
+      const z = cruz(x, y);
+      for (let i = 0; i < 3; i++) {
+        M[i * 4] = x[i] * k;
+        M[i * 4 + 1] = y[i] * k;
+        M[i * 4 + 2] = z[i] * k;
+        M[i * 4 + 3] = p[i];
+      }
+    }
+  }
   _reto(A, N, Z, B, s) {
     const [dx, dy, dz] = this.reto;
     const y0 = B[0] * s * dx + B[1] * dy + B[2] * dz;
@@ -708,7 +754,7 @@ export class Elenco {
     a[i + 12] = o.met;
   }
 
-  /** p (pose): ver poses.js. `so` = 'bracos' desenha só braços e mãos (primeira pessoa). */
+  /** p (pose): ver poses.js. Primeira pessoa: `so` = 'bracos' desenha só braços e mãos; 'corpo', tudo menos a cabeça. */
   pessoa(raiz, v, p, so) {
     if (this.n >= this.max || !this.pronto) return;
     let r = v._r;
@@ -729,7 +775,7 @@ export class Elenco {
     D[i] = p.olhos === 0 ? 1 : max(0, 1 - Math.abs(((t * 0.31 + r.pisca) % 1) - 0.5) * 60);
     D[i + 1] = min(1, p.boca ?? 0);
     D[base + F.IRIS * 4 + 3] = sin(t * 0.7 + r.pisca * 5) * 0.12 * (sin(t * 0.23 + r.pisca) > 0 ? 1 : 0.2);
-    D[base + 57 * 4 + 2] = so ? 1 : 0;
+    D[base + 57 * 4 + 2] = so === 'bracos' ? 1 : 0;
     const q = base + F.CHAO * 4;
     for (let k = 0; k < 4; k++) D[q + k] = this.chao[k];
     if (!this.longe && this.sombraLigada && (!so || so === 'sombra')) this._bota('sombra' + r.S, l);
@@ -741,7 +787,8 @@ export class Elenco {
       return;
     }
     const L = d > this.raio[0] && !so ? '.1' : '.0';
-    for (const x of r.itens) if (!so || x.so === 'braco') this._bota(x.nome + L, l, x);
+    for (const x of r.itens)
+      if (!so || (so === 'bracos' ? x.so === 'braco' : x.so !== 'cara')) this._bota(x.nome + L, l, x);
     this._bota((p.punho ? 'punhos' : 'maos') + r.S + L, l, r.maos);
     if (p.celular)
       this._bota(

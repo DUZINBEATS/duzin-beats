@@ -174,107 +174,107 @@ def suaviza(C, n=6, fecha_=False):
 
 
 def bone(tras=False, reta=False):
-    """Boné de seis gomos. A copa nasce da própria cabeça, 7 mm para fora."""
-    m = molde('H')
-    V = m.V[:13380]
-    F, FT, uv = pele()
+    """Boné de seis gomos, medido em cima da cabeça comum e da do Ícaro: a barra passa na testa, por cima da orelha e no meio da nuca."""
     from mathutils.bvhtree import BVHTree
+    from cabeca import variante
 
-    ok = V[F][:, :, 1].min(1) > 1.60
-    B = BVHTree.FromPolygons(V.tolist(), F[ok].tolist())
-    c0 = np.array([0, 1.700, 0.018])
+    F, FT, uv = pele()
+    m = molde('H').V[:13380]
+    vs, fs = [m, variante('icaro')], []
+    for i, V in enumerate(vs):
+        fs.append(F[V[F][:, :, 1].min(1) > 1.60] + i * len(m))
+    B = BVHTree.FromPolygons(np.concatenate(vs).tolist(), np.concatenate(fs).tolist())
+    zc, topo, s = 0.012, 1.7905, -1 if tras else 1  # s: para que lado do rosto a aba aponta
     c = Coisa()
-    L = 40
-    H = 9
 
-    def copa(u, v):  # u: volta (0 = frente), v: da barra (0) ao botão (1)
-        a = (u - 0.5) * 2 * np.pi
+    def cabeca(a, y):
+        """Do eixo até a pele, na direção a (0 = aba) e altura y."""
+        d = np.array([np.sin(a) * s, 0, np.cos(a) * s])
+        h = B.ray_cast((np.array([0, y, zc]) + d * 0.3).tolist(), (-d).tolist(), 0.3)
+        return np.linalg.norm(np.array(h[0]) - [0, y, zc]) if h[0] is not None else 0.0
+
+    def barra(a):  # altura da barra: mais alta na testa, desce para a nuca
+        f = np.cos(a) * s
+        return 1.688 + (0.030 if tras else 0.022) * max(f, 0) ** 1.4 - 0.026 * max(-f, 0) ** 1.2
+
+    meia = 0.50  # abertura da regulagem, do lado contrário da aba
+    ang = np.unique(
+        np.round(
+            np.r_[np.linspace(-np.pi, np.pi, 37), np.pi - np.linspace(0, meia, 6), np.linspace(0, meia, 6) - np.pi], 5
+        )
+    )
+    ang = ang[np.r_[True, np.diff(ang) > 0.03]]
+    ang[-1] = np.pi
+    alt = np.array([0, 0.09, 0.2, 0.32, 0.45, 0.58, 0.71, 0.84, 0.94, 1.0])
+    vao = 0.040 * np.sqrt(np.clip(1 - ((np.pi - np.abs(ang)) / meia) ** 2, 0, 1))
+    base = np.array([barra(a) for a in ang])
+    raio = np.array([max(cabeca(a, y) for y in np.linspace(b, b + 0.045, 7)) for a, b in zip(ang, base)]) + 0.0065
+    raio = np.r_[raio[-2:-1], raio, raio[1:2]]
+    raio = (raio[2:] + raio[:-2] + 2 * raio[1:-1]) / 4 + 0.0008
+
+    def ponto(a, r, y):
+        return np.stack([np.sin(a) * r * s, y, zc + np.cos(a) * r * s], -1)
+
+    ce = np.zeros((len(alt), len(ang), 3))
+    for j, v in enumerate(alt):
         e = v * np.pi / 2
-        r = np.zeros(u.shape + (3,))
-        for i in np.ndindex(u.shape):
-            inc = 0.010 * np.cos(a[i])
-            base = np.array([np.sin(a[i]) * np.cos(e[i]), np.sin(e[i]) + 0.0, np.cos(a[i]) * np.cos(e[i])])
-            o = c0 + [0, inc * (1 - v[i]) + 0.004, 0]
-            h = B.ray_cast((o + base * 0.3).tolist(), (-base).tolist(), 0.3)
-            d = np.linalg.norm(np.array(h[0]) - o) if h[0] is not None else 0.09
-            f = max(0, np.cos(a[i])) ** 2
-            alto = 0.0095 + 0.0200 * f * np.sin(min(1, v[i] * 1.25 + 0.06) * np.pi) ** 0.8 + 0.016 * np.sin(e[i])
-            r[i] = o + base * (d + alto)
-        return r
+        f = np.clip(np.cos(ang), 0, 1)
+        y = base + vao * (1 - v) ** 1.5 + (topo - base) * np.sin(e) ** 1.12 + 0.007 * f**2 * np.sin(np.pi * v)
+        r = raio * np.cos(e) ** (0.74 - 0.14 * f)
+        for i, a in enumerate(ang):
+            if v < 0.97:
+                r[i] = max(r[i], cabeca(a, y[i]) + 0.0055)
+        ce[j] = ponto(ang, r, y)
+    ce[-1] = [0, topo, zc]
 
-    ce = copa(*np.meshgrid(np.linspace(0, 1, L + 1), np.linspace(0, 1, H + 1)))
-    for _ in range(3):
-        q = ce.copy()
-        q[1:-1] = (ce[2:] + ce[:-2] + 2 * ce[1:-1]) / 4
-        w = np.concatenate([q[:, -2:-1], q, q[:, 1:2]], 1)
-        ce = (w[:, 2:] + w[:, :-2] + 2 * w[:, 1:-1]) / 4
-    for j, i in np.ndindex(ce.shape[:2]):  # depois de alisar, ninguém fica dentro da cabeça
-        o = c0
-        d = ce[j, i] - o
-        l = np.linalg.norm(d)
-        d = d / l
-        h_ = B.ray_cast((o + d * 0.3).tolist(), (-d).tolist(), 0.3)
-        if h_[0] is not None:
-            ce[j, i] = o + d * max(l, np.linalg.norm(np.array(h_[0]) - o) + 0.0075)
-    ce[-1] = ce[-1].mean(0)
-    gom = lambda u: 1 + 0 * u
-    f = lambda u, v: ce
-    c.grade(f, L, H, m=0.0)
-    aro = ce[0]
-    fr = np.arange(L + 1)
-    a = (np.linspace(0, 1, L + 1) - 0.5) * 2 * np.pi
-    ab = np.abs(a) < 1.16
-    P0 = aro[ab]
-    A0 = a[ab]
-    nv = 6
-    n = len(P0)
+    def poe(P, U, m=0.0, ao=1.0, vira=False):
+        n, k = P.shape[1], P.shape[0]
+        g = np.arange(n * k).reshape(k, n)
+        q = np.stack([g[:-1, :-1], g[:-1, 1:], g[1:, 1:], g[1:, :-1]], -1).reshape(-1, 4)
+        I = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+        c.poe(P.reshape(-1, 3), U.reshape(-1, 2), I[:, ::-1] if vira else I, m=m, ao=ao)
+
+    U = np.stack(np.meshgrid(ang / (2 * np.pi) + 0.5, alt), -1)
+    poe(ce, U)
+    a_ = np.abs(ang) < 1.17
+    A0, R0, Y0 = ang[a_], raio[a_], base[a_]
+    X0, Z0 = np.sin(A0) * R0, np.cos(A0) * R0
+    n = len(A0)
+    cai = 0.42 if tras else 0.08 if reta else 0.24
 
     def aba(cima):
-        def g(u, v):
-            r = np.zeros(u.shape + (3,))
-            for j in range(u.shape[0]):
-                t = v[j, 0]
-                k = np.cos(A0 / 1.16 * np.pi / 2) ** 0.62
-                comp = 0.073 * k
-                x = P0[:, 0] * (1 + 0.10 * t * k)
-                z = P0[:, 2] + comp * t
-                curva = 0.0 if reta else 0.30
-                y = (
-                    P0[:, 1]
-                    - min(1, t * 6) * 0.002
-                    - t * comp * (0.26 if not reta else 0.08)
-                    - curva * (np.abs(x) / 0.075) ** 2.2 * 0.040 * (0.25 + 0.75 * t)
-                    + (0 if cima else -0.0022)
-                )
-                r[j] = np.stack([x, y, z], 1)
-            return r if cima else r
+        P = np.zeros((7, n, 3))
+        for j, t in enumerate(np.linspace(0, 1, 7)):
+            k = np.cos(np.clip(A0 / 1.17, -1, 1) * np.pi / 2) ** 0.55
+            comp = 0.071 * k * t
+            x = X0 * (1 + 0.08 * t * k)
+            y = Y0 - 0.001 - comp * cai - (0.0 if reta else 0.013) * (np.abs(x) / 0.075) ** 2.2 * (0.2 + 0.8 * t)
+            P[j] = np.stack([x * s, y - (0 if cima else 0.0024), zc + (Z0 + comp) * s], -1)
+        return P
 
-        return g
-
-    c.grade(aba(True), n - 1, nv, m=0.5)
-    r2 = c.grade(aba(False), n - 1, nv, m=0.5, ao=0.55)
-    c.I[-1] = c.I[-1][:, ::-1]
-    for s_ in (0,):  # filete da borda da aba e botão
-        g1, g2 = aba(True), aba(False)
-        u, v = np.meshgrid(np.linspace(0, 1, n), [1.0])
-        a1, a2 = g1(u, v)[0], g2(u, v)[0]
-        c.tubo((a1 + a2) / 2, 0.0016, 5, m=0.5)
-    topo = ce[-1].mean(0)
-    c.grade(
-        lambda u, v: topo
-        + np.stack(
-            [
-                np.sin(u * 2 * np.pi) * np.sin(v * 1.5) * 0.0075,
-                np.cos(v * 1.5) * 0.004 - 0.001,
-                np.cos(u * 2 * np.pi) * np.sin(v * 1.5) * 0.0075,
-            ],
-            -1,
-        ),
-        10,
-        3,
+    U = np.stack(np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, 7)), -1)
+    poe(aba(True), U, m=0.5, vira=True)
+    poe(aba(False), U, m=0.5, ao=0.55)
+    c.tubo((aba(True)[-1] + aba(False)[-1]) / 2, 0.0016, 5, m=0.5)
+    # carneira: a fita de dentro, para ninguém ver através da barra
+    d = np.stack([ponto(ang, raio - 0.0035, base + vao * 0.98), ponto(ang, raio - 0.006, base + vao * 0.9 + 0.024)])
+    poe(d, np.zeros((2, len(ang), 2)), m=0.5, ao=0.4, vira=True)
+    # a tira da regulagem atravessa a abertura
+    t = np.linspace(np.pi - meia - 0.06, np.pi + meia + 0.06, 9)
+    b0 = np.array([barra(a) for a in t])
+    rt = np.interp(np.mod(t + np.pi, 2 * np.pi) - np.pi, ang, raio) + 0.0012
+    tira = np.stack([ponto(t, rt, b0), ponto(t, rt, b0 + 0.015)])
+    poe(tira, np.zeros((2, 9, 2)))
+    poe(tira - (tira - [0, 1.7, zc]) * [0.02, 0, 0.02], np.zeros((2, 9, 2)), ao=0.5, vira=True)
+    q = np.stack(np.meshgrid(np.linspace(0, 1, 11), np.linspace(0, 1, 4)), -1)
+    w, h = q[..., 0] * 2 * np.pi, q[..., 1] * 1.5
+    poe(
+        np.array([0, topo, zc])
+        + np.stack([np.sin(w) * np.sin(h) * 0.0075, np.cos(h) * 0.004 - 0.0005, np.cos(w) * np.sin(h) * 0.0075], -1),
+        q,
         m=0.5,
+        vira=True,
     )
-    c.I[-1] = c.I[-1][:, ::-1]
     r = fecha(c)
     # folha própria: copa em cima (volta × altura), aba embaixo
     k = np.concatenate([np.full(len(x), i) for i, x in enumerate(c.V)])
@@ -324,9 +324,6 @@ def bone(tras=False, reta=False):
         ],
         1,
     )
-    if tras:
-        r['V'] = r['V'] * [-1, 1, -1] + [0, 0.004, 0.040]
-        r['N'] = r['N'] * [-1, 1, -1]
     return r
 
 

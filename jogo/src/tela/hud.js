@@ -253,10 +253,10 @@ export class Hud {
     if (this.saldo !== estado.dinheiro) {
       const d = estado.dinheiro - this.saldo;
       this.saldo = Math.abs(d) < 60 ? estado.dinheiro : Math.round(this.saldo + d * Math.min(1, dt * 5));
-      troca(
-        $('dinheiro'),
-        Math.abs(this.saldo) < 1e6 ? reais(this.saldo) : reais(Math.round(this.saldo / 100) * 100).slice(0, -3),
-      );
+      const quanto =
+        Math.abs(this.saldo) < 1e6 ? reais(this.saldo) : reais(Math.round(this.saldo / 100) * 100).slice(0, -3);
+      troca($('dinheiro'), quanto);
+      $('dinheiro').classList.toggle('gordo', quanto.length > 10);
     }
     if (this.t > this.avisoAte) {
       const n = this.fila.shift();

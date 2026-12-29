@@ -1,8 +1,9 @@
 // A pose: os números de cada junta, e as ferramentas que misturam uma pose com outra.
 // Toda função de pose preenche o MESMO objeto e devolve ele: nada de lixo de memória a cada quadro.
 import { sola } from '../passo.js';
+import { SK } from '../esqueleto.js';
 
-const { sin, cos, max, min, PI, hypot, atan2, acos } = Math;
+const { sin, cos, max, min, PI, hypot, atan2, acos, asin } = Math;
 
 export const VOLTA = PI * 2;
 
@@ -81,6 +82,25 @@ export function puxa(velha, k) {
   return pose;
 }
 
+/**
+ * Perna até um lugar exato: põe o tornozelo a (dx para fora, dy para cima, dz para a frente) da junta da coxa.
+ * q: 0 esquerda, 1 direita; sola: inclinação do pé no mundo (0 = chapado no chão, - = ponta para cima).
+ */
+export function perna(q, dx, dy, dz, sola = 0) {
+  const a = SK.coxa;
+  const b = SK.canela;
+  const R = hypot(dx, dy, dz) || 1e-3;
+  const d = lim(R, 0.24, a + b - 0.004);
+  const jl = PI - acos(lim((a * a + b * b - d * d) / (2 * a * b), -1, 1));
+  const reto = a + b * cos(jl);
+  const l = asin(lim((dx * d) / R / reto, -0.95, 0.95));
+  let cx = atan2(dz, dy) - atan2(-b * sin(jl), -cos(l) * reto);
+  if (cx > 0.9) cx -= VOLTA;
+  pose[q ? 'cxD' : 'cxE'] = cx;
+  pose[q ? 'jlD' : 'jlE'] = jl;
+  pose[q ? 'lD' : 'lE'] = l - pose.abre;
+  pose[q ? 'peD' : 'peE'] = sola - cx - jl;
+}
 /** Braço até um ponto (y, z) medido do ombro, cotovelo para fora e para baixo. */
 export function pega(dy, dz, tronco) {
   const a = 0.262;

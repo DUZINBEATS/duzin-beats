@@ -109,7 +109,7 @@ export function ilumina(m, { compacta = false, vertice, fragmento, uniforms, cha
           if (vMundo.x > dentro.x && vMundo.x < dentro.z && vMundo.z > dentro.y && vMundo.z < dentro.w && vAlt < 3.) reflectedLight.indirectDiffuse += luzDentro*diffuseColor.rgb;
           if (noite > .01) {
             vec3 lz = ml.rgb*ml.rgb*5.2*clamp(1.4 - vAlt*.13, 0., 1.)*(.74 + .3*dot(normal, viewMatrix[1].xyz));
-            for (int i = 0; i < 4; i++) if (farolP[i].w > .01) { vec3 d = vMundo - farolP[i].xyz; float l = length(d); lz += vec3(1.,.93,.78)*farolP[i].w*smoothstep(.80, .97, dot(d/l, farolD[i]))*smoothstep(46., 6., l)*min(1., l*.35)*2.6; }
+            for (int i = 0; i < 4; i++) if (farolP[i].w > .01) { vec3 d = vMundo - farolP[i].xyz; float l = length(d); lz += vec3(1.,.93,.78)*farolP[i].w*pow(smoothstep(.62, .985, dot(d/l, farolD[i])), 1.7)*smoothstep(48., 5., l)*smoothstep(.2, 4.5, l)*2.9; }
             reflectedLight.directDiffuse += lz*noite*diffuseColor.rgb*RECIPROCAL_PI;
           } }`,
       )
@@ -326,7 +326,7 @@ export class Clarao {
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
     this.p = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
-    this.c = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    this.c = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
     g.setAttribute('onde', this.p);
     g.setAttribute('cor', this.c);
     g.instanceCount = 0;
@@ -338,9 +338,9 @@ export class Clarao {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       uniforms: { noite: sempre ? { value: 1 } : LUZ.noite },
-      vertexShader: `attribute vec4 onde; attribute vec3 cor; varying vec2 u; varying vec3 vC; uniform float noite;
-        void main(){ u = position.xy; vec4 q = viewMatrix * vec4(onde.xyz, 1.); float d = -q.z; vC = cor * noite * smoothstep(330., 90., d);
-          q.xyz += normalize(-q.xyz) * min(.5, d*.2); q.xy += position.xy * onde.w * (1. + d*.012); gl_Position = projectionMatrix * q; if (noite < .02) gl_Position = vec4(0.,0.,2.,1.); }`,
+      vertexShader: `attribute vec4 onde, cor; varying vec2 u; varying vec3 vC; uniform float noite;
+        void main(){ u = position.xy; vec4 q = viewMatrix * vec4(onde.xyz, 1.); float d = -q.z; vC = cor.rgb * noite * smoothstep(330., 90., d);
+          q.xyz += normalize(-q.xyz) * min(cor.a, d*.2); q.xy += position.xy * onde.w * (1. + d*.012); gl_Position = projectionMatrix * q; if (noite < .02) gl_Position = vec4(0.,0.,2.,1.); }`,
       fragmentShader:
         'varying vec2 u; varying vec3 vC; void main(){ float r = length(u); if (r > 1.) discard; float a = pow(1. - r, 2.6)*.75 + smoothstep(.2, .04, r)*.8; gl_FragColor = vec4(vC*a, 1.); }',
     });
@@ -354,13 +354,14 @@ export class Clarao {
   zera() {
     this.g.instanceCount = 0;
   }
-  poe(x, y, z, r, cor, f = 1) {
+  /** puxa: quantos metros o brilho vem para perto da câmera (para a própria luminária não cortar ele). Em veículo é pouco, senão ele atravessa a lataria. */
+  poe(x, y, z, r, cor, f = 1, puxa = 0.5) {
     const i = this.g.instanceCount;
     if (i >= this.max) return;
     this.g.instanceCount++;
     this.p.setXYZW(i, x, y, z, r);
     this.k.set(cor);
-    this.c.setXYZ(i, this.k.r * f, this.k.g * f, this.k.b * f);
+    this.c.setXYZW(i, this.k.r * f, this.k.g * f, this.k.b * f, puxa);
   }
   /** De dia ninguém vê: então nem vai para a placa. */
   acende() {

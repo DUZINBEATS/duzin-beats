@@ -9,7 +9,7 @@ import { som } from '../nucleo/som.js';
 import { folga } from '../nucleo/folga.js';
 import { pacote } from '../nucleo/acervo.js';
 import { pesoDasFolhas, refazFolhas } from '../grafico/folha.js';
-import { dist2d, limita, reais, sorteia } from '../nucleo/util.js';
+import { dist2d, limita, reais, sorteia, suave } from '../nucleo/util.js';
 import { Ritmo, QUALIDADE } from '../nucleo/ritmo.js';
 import { REVELA } from '../grafico/revela.js';
 import { constroiBairro } from '../mundo/obra/bairro.js';
@@ -56,6 +56,8 @@ import { Hud, Dialogo, cartao, cortina, folha, $, mostra } from '../tela/hud.js'
 
 const olhar = new THREE.Vector3();
 const Z = new THREE.Vector3();
+const V = new THREE.Vector3();
+const FAROL = { y: 0.8, z: 0.7 };
 const foco = { x: 0, z: 0, vx: 0, vz: 0 };
 const nasce = (op) => new (MODELOS[op.modelo ?? op.id].tipo === 'barco' ? Barco : Veiculo)(op);
 const { sin, cos, hypot, max, min, abs } = Math;
@@ -501,11 +503,8 @@ export class Jogo {
       som.respinga(min(1, 0.4 + e.v * 0.08));
       this.rastro.gotas(j.x, altura(j.x, j.z) + agua(j.x, j.z), j.z, 12, 1.2 + e.v * 0.12, j.mx * 0.3, j.mz * 0.3);
     });
-    eventos.em('embarcou', (e) => {
-      if (e.veiculo.tipo === 'carro') {
-        this.daqui(0.4, () => som.porta());
-        this.daqui(1.15, () => som.porta());
-      }
+    eventos.em('porta', (e) => {
+      if (longe(e.veiculo) < 25) som.porta(e.bateu);
     });
     eventos.em('grito', (e) => {
       if (e.forca || longe(e.quem) < 16) hud.balao(e.quem, e.texto, e.alt);
@@ -839,15 +838,7 @@ export class Jogo {
     for (let k = 0; k < n; k++) {
       j.atualiza(h, entrada, this.camera);
       for (const v of this.veiculos)
-        if (
-          v !== j.veiculo &&
-          !v.piloto &&
-          (v.rapidez > 0 ||
-            v.tombada ||
-            v.noAr ||
-            abs(v.roll) > 0.012 ||
-            (v.barco && abs(v.x - j.x) + abs(v.z - j.z) < 130))
-        )
+        if (v !== j.veiculo && !v.piloto && (!v.quieto || (v.barco && abs(v.x - j.x) + abs(v.z - j.z) < 130)))
           v.atualiza(h);
     }
     for (const v of this.veiculos)
@@ -1085,8 +1076,9 @@ export class Jogo {
       if (n > 3) return;
       const e = v.raiz.elements;
       Z.set(e[8], e[9], e[10]).normalize();
-      const f = v.M.tipo === 'carro' ? (v.M.fisica.comprimento ?? 1.2) : 0.62;
-      P[n].set(e[12] + Z.x * f, e[13] + (v.M.tipo === 'carro' ? 0.7 : 0.92), e[14] + Z.z * f, forca);
+      const l = this.frota.luzes(v.M.malha).frente[0] ?? FAROL;
+      V.set(0, l.y, l.z + 0.04).applyMatrix4(v.raiz);
+      P[n].set(V.x, V.y, V.z, forca);
       D[n].set(Z.x, Z.y - 0.13, Z.z).normalize();
       n++;
     };
@@ -1119,28 +1111,28 @@ export class Jogo {
     for (; n < 4; n++) P[n].set(0, -99, 0, 0);
     const cl = this.claroes;
     cl.zera();
-    const luz = (v, freio, farol) => {
+    const olho = q.cam.position;
+    // lâmpada só brilha para quem está na frente dela, e o próprio veículo tampa a do outro lado
+    const luz = (v, freio) => {
       const e = v.raiz.elements;
-      const carro = v.M.tipo === 'carro';
-      const f = (carro ? (v.M.fisica.comprimento ?? 1.2) : 0.62) + (carro ? 0.72 : 0.05);
-      const y = carro ? 0.66 : 0.86;
-      for (const s of carro ? [-0.55, 0.55] : [0]) {
-        if (farol) cl.poe(e[12] + e[0] * s + e[8] * f, e[13] + y, e[14] + e[2] * s + e[10] * f, 0.34, '#fff0cc', 0.9);
-        cl.poe(
-          e[12] + e[0] * s - e[8] * f,
-          e[13] + y + 0.05,
-          e[14] + e[2] * s - e[10] * f,
-          freio ? 0.34 : 0.18,
-          '#ff2a18',
-          freio ? 1.1 : 0.55,
-        );
-      }
+      const { frente, tras } = this.frota.luzes(v.M.malha);
+      for (let k = 0; k < 2; k++)
+        for (const l of k ? tras : frente) {
+          const s = k ? -1 : 1;
+          V.set(l.x, l.y, l.z + 0.03 * s).applyMatrix4(v.raiz);
+          const dx = olho.x - V.x;
+          const dy = olho.y - V.y;
+          const dz = olho.z - V.z;
+          const d = ((dx * e[8] + dy * e[9] + dz * e[10]) * s) / (Math.hypot(dx, dy, dz) || 1);
+          const f = suave(limita((d + 0.05) / 0.6, 0, 1));
+          if (f < 0.02) continue;
+          if (k) cl.poe(V.x, V.y, V.z, freio ? 0.3 : 0.17, '#ff2a18', (freio ? 1.1 : 0.6) * f, 0.09);
+          else cl.poe(V.x, V.y, V.z, 0.32, '#fff0cc', 0.95 * f, 0.09);
+        }
     };
     if (noite > 0.05) {
-      for (const c of this.transito.carros)
-        if (hypot(c.x - q.cam.position.x, c.z - q.cam.position.z) < 150) luz(c, c.freio, true);
-      if (j.veiculo?.motorizado && !j.veiculo.barco && this.camera.modo !== 'primeira')
-        luz(j.veiculo, j.veiculo.frear, true);
+      for (const c of this.transito.carros) if (hypot(c.x - olho.x, c.z - olho.z) < 150) luz(c, c.freio);
+      if (j.veiculo?.motorizado && !j.veiculo.barco && this.camera.modo !== 'primeira') luz(j.veiculo, j.veiculo.frear);
     }
     for (const s of this.sistemas) s.claroes?.(cl, noite);
     this.sinais.perto = q.cam.position;
@@ -1175,7 +1167,7 @@ export class Jogo {
         const meu = o === v;
         o.desenha(F, E, meu ? (eu ? 1.5 : cam.dJogador) : dist2d(o.x, o.z, cam.position.x, cam.position.z), {
           farol: meu && noite && o.motorizado ? 1 : 0,
-          semCorpo: meu && eu && o.tipo === 'carro',
+          dentro: meu && eu && o.tipo === 'carro',
         });
         if (
           meu &&
@@ -1185,7 +1177,6 @@ export class Jogo {
           ((this.nPainel = (this.nPainel ?? 0) + 1) & 3) === 1
         )
           this.painel.atualiza(o);
-        if (meu && eu && o.tipo === 'carro') this._cabine(o);
       }
     this.transito.desenha(F, E, cam, noite);
     this.estacionados.desenha(F, E, cam);
@@ -1218,13 +1209,6 @@ export class Jogo {
     this.r.render(this.cena, cam.c);
     if (this._clique) this._revela();
     entrada.fimDoQuadro();
-  }
-  _cabine(v) {
-    const m = (this._mCab ??= new THREE.Matrix4());
-    m.copy(v.raiz).multiply(
-      (this._tCab ??= new THREE.Matrix4()).makeTranslation(v.p.volanteX ?? 0.36, v.M.olhoY ?? 1.14, v.M.olhoZ ?? -0.12),
-    );
-    this.frota.poe('cabine', m, { cor: v.visual.cor, esterco: v.esterco }, 1, null);
   }
   _tela(dt, v, cam) {
     const viv = !this.dialogo.aberto && !cortina.fechada;

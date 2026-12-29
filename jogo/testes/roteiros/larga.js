@@ -209,6 +209,6 @@ confere(
   estado.mapa === 2 &&
     Math.hypot(g.x - bx, g.z - bz) < 0.1 &&
     Math.hypot(d.x - dx, d.z - dz) < 0.1 &&
-    mundo.livre(m.x, m.z, 0.4, m.y),
+    mundo.livre(m.x, m.z, 0.4, m.y, m),
   `bike em ${g.x.toFixed(1)}, ${g.z.toFixed(1)}, destino ${d.x.toFixed(1)}, ${d.z.toFixed(1)}`,
 );

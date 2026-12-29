@@ -7,7 +7,7 @@ import { altura, agua, LOMBADAS, XS } from '../mundo/mapa/mapa.js';
 import { moveis } from '../mundo/mapa/colisao.js';
 import { pisa } from '../grafico/luz.js';
 import { SINAL_NO, corDoSinal, VERMELHO, AMARELO, PISCA } from '../mundo/vivo/sinais.js';
-import { MODELOS } from './modelos.js';
+import { MODELOS, tamanho } from './modelos.js';
 import { montado, garupa } from '../gente/poses/montado.js';
 import { sorteia } from '../gente/tipos.js';
 import { viz, NOS, subida, pistas, PARE, emX, virada, faixa, curva, cruzam, ponto } from './faixas.js';
@@ -77,7 +77,7 @@ const culpa = (x, z, r) => {
 };
 /** Corpo que empurra: os objetos são reaproveitados de um quadro para o outro. */
 function movel(x, z, raio, vx, vz, dono) {
-  const m = poca[nPoca] ?? (poca[nPoca] = { x: 0, z: 0, r: 0, vx: 0, vz: 0, dono: null });
+  const m = poca[nPoca] ?? (poca[nPoca] = { x: 0, z: 0, r: 0, vx: 0, vz: 0, dono: null, w: 0, f: 0, t: 0, s: 0, c: 1 });
   nPoca++;
   m.x = x;
   m.z = z;
@@ -85,7 +85,29 @@ function movel(x, z, raio, vx, vz, dono) {
   m.vx = vx;
   m.vz = vz;
   m.dono = dono;
+  m.w = 0;
   moveis.push(m);
+  return m;
+}
+/** Carro: a caixa da lataria dele, virada para onde ele está virado. Ninguém entra na porta. */
+const QUINA = 0.16;
+function lataria(x, z, yaw, M, vx, vz, dono) {
+  const [w, , f, t] = tamanho(M);
+  const m = movel(x, z, QUINA, vx, vz, dono);
+  m.w = w - QUINA;
+  m.f = f - QUINA;
+  m.t = t - QUINA;
+  m.s = sin(yaw);
+  m.c = cos(yaw);
+}
+/** Moto e bicicleta: fininha, de um pneu ao outro. */
+function magra(x, z, yaw, vx, vz, dono) {
+  const m = movel(x, z, 0.13, vx, vz, dono);
+  m.w = 0.11;
+  m.f = 0.74;
+  m.t = 0.8;
+  m.s = sin(yaw);
+  m.c = cos(yaw);
 }
 const sorteiaPeso = (l) => {
   let t = r() * l.reduce((s, x) => s + x[1], 0);
@@ -351,24 +373,22 @@ export class Transito {
       );
       if (c.tipo === 'moto' && c.vel < 0.5) c.roll = amortece(c.roll, 0.07, 4, dt);
       if (dj < 75) {
-        const n = c.tam > 4 ? 5 : c.tam > 1.5 ? 3 : 1;
-        const raio = c.tam > 4 ? 1.28 : c.tam > 1.5 ? (c.M.fisica.raio ?? 0.84) + 0.06 : 0.42;
         const vx = sn * c.vel + c.ix;
         const vz = cs * c.vel + c.iz;
-        for (let i = 0; i < n; i++) {
-          const o = n === 1 ? 0 : -(c.tam - raio) + (2 * (c.tam - raio) * i) / (n - 1);
-          movel(c.x + sn * o, c.z + cs * o, raio, vx, vz, c);
-        }
+        if (c.tam > 1.5) lataria(c.x, c.z, c.yaw, c.M, vx, vz, c);
+        else magra(c.x, c.z, c.yaw, vx, vz, c);
       }
     }
     // veículos parados também são sólidos
     for (const v of veiculos)
       if (v !== jogador.veiculo && !v.semCorpo && hypot(v.x - j.x, v.z - j.z) < 90) {
-        const moto = v.tipo === 'moto';
-        const sn = sin(v.yaw);
-        const cs = cos(v.yaw);
-        for (let k = moto ? 0 : -1; k <= (moto ? 0 : 1); k++)
-          movel(v.x + sn * v.p.comprimento * k, v.z + cs * v.p.comprimento * k, moto ? 0.36 : v.p.raio, v.vx, v.vz, v);
+        if (v.tipo === 'carro') lataria(v.x, v.z, v.yaw, v.M, v.vx, v.vz, v);
+        else if (v.tipo === 'moto') magra(v.x, v.z, v.yaw, v.vx, v.vz, v);
+        else
+          for (let k = -1; k <= 1; k++) {
+            const o = v.p.comprimento * k;
+            movel(v.x + sin(v.yaw) * o, v.z + cos(v.yaw) * o, v.p.raio, v.vx, v.vz, v);
+          }
       }
   }
 

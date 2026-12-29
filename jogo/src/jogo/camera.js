@@ -223,9 +223,11 @@ export class Camera {
         v.ax < -2 ? 7.5 : 4.6,
         dt,
       );
-      this.desvio = limita(this.desvio - ent.olharX * sens, -2.7, 2.7);
+      if (v !== this.noV) this.desvio = this.desvioP = 0; // subiu agora: olha para a frente
+      const vira = primeira && v.tipo === 'carro' ? 1.9 : 2.7; // no banco o pescoço não dá a volta
+      this.desvio = limita(this.desvio - ent.olharX * sens, -vira, vira);
       this.desvioP = limita(this.desvioP + ent.olharY * sens, -0.55, 0.9);
-      if (this.livre > 1.1 && vel > 1) {
+      if (this.livre > (vel > 1 ? 1.1 : primeira ? 3 : 99)) {
         this.desvio = amortece(this.desvio, 0, 2.6, dt);
         this.desvioP = amortece(this.desvioP, 0, 2.6, dt);
       }
@@ -258,6 +260,9 @@ export class Camera {
       this.yaw += this.curva * dt;
       if (!primeira && this.livre > 2.5 && j.vel > 1) this.pitch = amortece(this.pitch, 0.16, 1.2, dt);
     }
+    this.noV = v;
+    // na água a lente não pode ir abaixo da superfície: olhando para cima, quem nada saía por baixo da tela
+    if (j.nadando && !primeira && this.pitch < 0.14) this.pitch = amortece(this.pitch, 0.14, 5, dt);
     const s = sin(this.yaw);
     const c = cos(this.yaw);
     if (primeira && j.caidoPor <= 0 && !j.acao) return this._primeira(dt, j, v, vel, s, c, aspecto);
@@ -268,7 +273,9 @@ export class Camera {
       ? (v.barco ? (v.jet ? 1.3 : 2.05) : moto ? 1.2 : 1.3 + (v.p.raio - 0.8) * 1.2) - this.corre * 0.1
       : this.dentro
         ? 1.5
-        : 1.46;
+        : j.nadando
+          ? 1.6
+          : 1.46;
     const pr = v && PRESSA[v.bike ? 'bike' : v.tipo];
     let dist = v
       ? (v.bike ? L.bike : moto ? L.moto : v.jet ? L.moto + 1 : L.carro + (v.p.comprimento - 1.2) * 2.2) *

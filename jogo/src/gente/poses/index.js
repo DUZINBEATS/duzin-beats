@@ -1,7 +1,7 @@
 // Todas as poses do corpo. Quem usa importa daqui; cada assunto mora no seu arquivo.
-export { NEUTRA, copia, puxa, RAIZ, gira, mescla, emenda } from './base.js';
+export { NEUTRA, pose, copia, puxa, RAIZ, gira, mescla, emenda, perna } from './base.js';
 export { andando, pisa, PES, pes, falandoAndando } from './andar.js';
-export { dirigindo, garupa, montando, entrando, montado, noBanco } from './montado.js';
+export { dirigindo, garupa, montando, montado, noBanco } from './montado.js';
 export {
   deitado,
   dormindo,

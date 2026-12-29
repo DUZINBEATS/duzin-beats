@@ -3,11 +3,23 @@ import * as THREE from 'three';
 import { sorteador } from '../nucleo/util.js';
 import { altura } from '../mundo/mapa/mapa.js';
 import { pisa } from '../grafico/luz.js';
-import { MODELOS, VAGA } from './modelos.js';
+import { MODELOS, VAGA, tamanho } from './modelos.js';
 import { E } from './transito.js';
 
 const { sin, cos, hypot, atan2 } = Math;
 
+/** A vaga guarda espaço para o maior carro; a batida é do tamanho do que parou nela. */
+function encaixa(v, [w, alto, f, t], sn, cs) {
+  const c = v.caixa;
+  const deitado = Math.abs(sn) > 0.5;
+  const menos = (deitado ? sn : cs) > 0 ? t : f;
+  const mais = f + t - menos;
+  c.x0 = v.x - (deitado ? menos : w);
+  c.x1 = v.x + (deitado ? mais : w);
+  c.z0 = v.z - (deitado ? w : menos);
+  c.z1 = v.z + (deitado ? w : mais);
+  c.topo = v.y + alto;
+}
 /** Os que estão parados na calçada, na garagem e no pátio. Só viram veículo de verdade quando alguém mexe neles. */
 export class Estacionados {
   constructor(vagas) {
@@ -22,6 +34,7 @@ export class Estacionados {
       const hf = altura(v.x + sn * e, v.z + cs * e);
       const ht = altura(v.x - sn * e, v.z - cs * e);
       const moto = M.tipo !== 'carro';
+      if (!moto && v.caixa) encaixa(v, tamanho(M), sn, cs);
       const raiz = new THREE.Matrix4()
         .makeRotationFromEuler(E.set(-atan2(hf - ht, e * 2), v.yaw, moto ? 0.1 : 0))
         .setPosition(v.x, (hf + ht) / 2, v.z);

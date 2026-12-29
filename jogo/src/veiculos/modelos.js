@@ -303,6 +303,14 @@ MODELOS.lancha = {
     gasta: 0.002,
   },
 };
+/** malha → [meia largura, altura, frente, traseira] em metros, medido no próprio desenho (a Frota enche ao abrir o pacote). */
+export const TAMANHO = {};
+/** malha → { x, y, z: a dobradiça da porta esquerda; f: a beirada de trás dela; sobe: abre para cima }. */
+export const PORTA = {};
+export const tamanho = (M) => {
+  const F = M.fisica;
+  return TAMANHO[M.malha] ?? [F.raio ?? 0.84, 1.4, (F.comprimento ?? 1.25) + 0.9, (F.comprimento ?? 1.25) + 0.9];
+};
 /** Velocidade que ele alcança de verdade na avenida (o vento come o resto), arredondada de 5 em 5 km/h. */
 export const kmh = (M) => Math.round(((M.fisica.vmax ?? 9) * 3.6 * 0.94) / 5) * 5;
 /** Como os modelos do cenário (mundo/obra/pecas.js: vaga) viram veículo de verdade. */

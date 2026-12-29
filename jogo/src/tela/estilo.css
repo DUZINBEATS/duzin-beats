@@ -163,6 +163,7 @@ svg {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 14px;
   padding: 1px 4px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   font-family: var(--num);
@@ -174,6 +175,10 @@ svg {
   letter-spacing: 0.01em;
   color: #b9e6a3;
   font-variant-numeric: tabular-nums;
+}
+/* quem enriquece não pode empurrar o relógio para fora: a letra encolhe com o tamanho do número */
+#dinheiro.gordo {
+  font-size: 19px;
 }
 #relogio {
   font-size: 17px;
@@ -1160,10 +1165,10 @@ input[type='range'] {
   display: flex;
   flex-direction: column;
 }
-.folha.lado > header {
+#tela .folha.lado > header {
   top: 0;
-  margin: -14px 0 4px;
-  padding: 10px 0 5px;
+  margin: -14px -16px 4px;
+  padding: 10px 16px 5px;
 }
 .folha.lado > .corpo {
   flex: 1 0 auto;

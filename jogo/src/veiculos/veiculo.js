@@ -98,6 +98,10 @@ export class Veiculo {
       giroPedal: 0,
       seta: 0,
       sirene: 0,
+      abre: 0, // porta que alguém está segurando: 1 esquerda, -1 direita
+      tAbre: 0,
+      portaE: 0,
+      portaD: 0,
       molhada: 0,
       ax: 0,
       ay: 0,
@@ -155,7 +159,34 @@ export class Veiculo {
     this.frear = c.freio > 0 && this.v > -0.3 ? 1 : 0;
     this.acelera = c.acel;
     if (this.motorizado && c.acel) this.combustivel = max(0, this.combustivel - dt * c.acel * (this.p.gasta ?? 0.0011));
+    if (this.abre || this.portaE || this.portaD) this._portas(dt);
     this._matriz();
+  }
+
+  /** Parado, em pé e de porta fechada: ninguém precisa fazer conta por ele. */
+  get quieto() {
+    return !(
+      this.rapidez > 0 ||
+      this.tombada ||
+      this.noAr ||
+      abs(this.roll) > 0.012 ||
+      this.abre ||
+      this.portaE ||
+      this.portaD
+    );
+  }
+  /** Quem entra ou sai chama isto enquanto segura a porta (1 esquerda, -1 direita). Largou, ela bate sozinha. */
+  seguraPorta(lado) {
+    this.abre = lado;
+    this.tAbre = 0.12;
+  }
+  _portas(dt) {
+    if ((this.tAbre -= dt) < 0) this.abre = 0;
+    const antes = this.portaE + this.portaD;
+    this.portaE = limita(this.portaE + (this.abre > 0 ? dt : -dt) / 0.3, 0, 1);
+    this.portaD = limita(this.portaD + (this.abre < 0 ? dt : -dt) / 0.3, 0, 1);
+    const agora = this.portaE + this.portaD;
+    if (!antes !== !agora) eventos.emite('porta', { veiculo: this, bateu: !agora });
   }
 
   /** Quanto o motor empurra agora (m/s²): forte embaixo, some perto da velocidade máxima. */
@@ -708,6 +739,10 @@ export class Veiculo {
       freio: this.frear,
       seta: this.seta,
       sirene: this.sirene,
+      portaE: suave(this.portaE),
+      portaD: suave(this.portaD),
+      dentro: !!op.dentro, // a câmera está no banco: sem vidro na frente dela, com a cabine em volta
+      semVidro: !!op.dentro,
     });
     if (d < 60)
       elenco.mancha(
@@ -719,7 +754,6 @@ export class Veiculo {
         this.yaw,
         this.noAr ? 0 : (this.pitchChao ?? 0),
       );
-    if (op.semCorpo) return 0;
     const nv = fr.poe(this.M.malha, this.raiz, e, d, op.longe ? null : chao);
     for (const x of this.M.extras ?? []) fr.poe(x, this.raiz, e, d, null);
     return nv;

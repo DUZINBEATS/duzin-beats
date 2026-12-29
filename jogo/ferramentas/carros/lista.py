@@ -5,6 +5,7 @@ import bpy  # antes do mathutils
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from molde import *
+from interior import PORTA, separa_porta, interior, dobradica, poligono_da_porta
 from tela import reduz, oclusao
 from acervo import ordena, direcao, grava
 
@@ -258,6 +259,7 @@ C['drible'] = dict(
 
 # Chalana 1.6: a frente do Drible com caçamba
 C['chalana'] = dict(
+    dois=-0.70,
     eixo=1.30,
     R=0.30,
     larg=0.185,
@@ -492,6 +494,7 @@ C['curio'] = dict(
 
 # Guará: jipão de bacana
 C['guara'] = dict(
+    olho=(0.36, 1.42, -0.12),
     eixo=1.40,
     R=0.375,
     larg=0.235,
@@ -605,6 +608,8 @@ C['guara'] = dict(
 
 # Tiê-Sangue: esportivo baixo de motor no meio
 C['tie'] = dict(
+    olho=(0.36, 0.98, -0.12),
+    dois=-0.70,
     eixo=1.30,
     R=0.335,
     larg=0.27,
@@ -701,6 +706,9 @@ C['tie'] = dict(
 
 # Beija-Flor H8: híbrido de porta que sobe
 C['beijaflor'] = dict(
+    olho=(0.36, 1.0, -0.12),
+    dois=-0.72,
+    sobe=True,
     eixo=1.40,
     R=0.35,
     larg=0.22,
@@ -920,7 +928,12 @@ def campo_de(c):
     Ra = R * c['arco']
     ent = curva(c['entrada']) if 'entrada' in c else None
 
-    def f(p):
+    def poco(p):
+        x, y, z = p.T
+        rr = np.minimum(np.hypot(z - e, y - R), np.hypot(z + e, y - R))
+        return np.maximum(rr - Ra, xin - np.abs(x))
+
+    def casco(p):
         x, y, z = p.T
         ax = np.abs(x)
         o = perfil(c['off'], y)
@@ -945,27 +958,39 @@ def campo_de(c):
             )
         if ent is not None:
             d = np.maximum(d, -np.maximum(sd(ent, z, y), (c['cima'][4][0] - 0.13) - ax))
-        w = np.maximum(rr - Ra, xin - ax)
-        return np.maximum(d, -w)
+        return d
 
-    return f, xin, Ra
+    f = lambda p: np.maximum(casco(p), -poco(p))
+    return f, casco, poco
+
+
+def vinco(V, N, casco, poco, h):
+    """Boca do para-lama: o vértice que ficou no chanfro vai para a quina de verdade, e o arco sai redondo."""
+    k = (np.abs(casco(V)) < h * 0.8) & (np.abs(poco(V)) < h * 0.8)
+    P = V[k]
+    for _ in range(6):
+        P = P - gradiente(casco, P) * np.clip(casco(P), -h, h)[:, None] * 0.9
+        P = P - gradiente(poco, P) * np.clip(poco(P), -h, h)[:, None] * 0.9
+    V, N = V.copy(), N.copy()
+    V[k], N[k] = P, gradiente(casco, P)
+    return V, N
 
 
 def carro(nome, c):
     t0 = time.time()
-    f, xin, Ra = campo_de(c)
+    f, casco, poco = campo_de(c)
     L = np.array([p[:2] for p in c['lado']])
     W = max(p[0] for p in c['cima']) + 0.06
     H = max(L[:, 1].max(), max(p[1] for p in c['cabl']) if c.get('cabl') else 0) + 0.05
     h = c.get('h', 0.0165)
     V, N, T = malha(f, [-W, L[:, 1].min() - 0.05, L[:, 0].min() - 0.05], [W, H, L[:, 0].max() + 0.05], h)
+    V, N = vinco(V, N, casco, poco, h)
     lab = np.zeros(len(T), np.int64)
-    e, R = c['eixo'], c['R']
     ax = np.abs(V[:, 0])
-    rr = np.minimum(np.hypot(V[:, 2] - e, V[:, 1] - R), np.hypot(V[:, 2] + e, V[:, 1] - R))
-    casa = ((rr < Ra + 0.006) & (ax < f_borda(c, V) - 0.012)) | (ax < xin + 0.01) & (rr < Ra + 0.02)
+    meio = V[T].mean(1)
+    casa = -poco(meio) > casco(meio) + 1e-4
     baixo = (N[:, 1] < -0.55) & (V[:, 1] < L[:, 1].min() + 0.14)
-    lab[(casa[T].all(1)) | (baixo[T].all(1))] = M['PLASTICO']
+    lab[casa | (baixo[T].all(1))] = M['PLASTICO']
     if 'cacamba' in c:
         z0, z1, mx, fy = c['cacamba']
         k = (
@@ -993,8 +1018,9 @@ def carro(nome, c):
 
     def separa(V, N, T, lab):
         o = []
-        for m in np.unique(lab):
-            k = T[lab == m]
+        for r in np.unique(lab):
+            m = r % PORTA
+            k = T[lab == r]
             u, i = np.unique(k, return_inverse=True)
             i = i.reshape(-1, 3)
             nn, uv = (
@@ -1002,23 +1028,30 @@ def carro(nome, c):
                 if m in (M['VIDRO'], M['FAROL'], M['LANTERNA'], M['PISCA'])
                 else (N[u], np.zeros((len(u), 2)))
             )
-            o.append((int(m), V[u], nn, i, uv))
+            o.append((int(r), V[u], nn, i, uv))
         return o
 
-    corpo = separa(V, N, T, lab), separa(*simples)
+    tem = c.get('cabl') is not None
+    corpo = separa(V, N, T, separa_porta(c, V, N, T, lab) if tem else lab), separa(V, N, T, lab), separa(*simples)
+    x_fora = lambda y, z: borda(casco, y, z)
     # penduricalhos
     pc = []
     zf, zt = L[:, 0].max(), L[:, 0].min()
+    Pp = poligono_da_porta(c)
+    na_porta = lambda z, y: 'porta' if Pp is not None and sd(Pp, [z], [y])[0] < 0.03 else 'corpo'
     for z, y in c['macaneta']:
         for s in (1, -1):
             xx = borda(f, y, z)
             pc.append(
-                bloco(
-                    (s * (xx + 0.008), y, z),
-                    (0.013, 0.013, 0.075),
-                    0.010,
-                    'PLASTICO' if nome in ('tatu', 'drible', 'chalana') else 'PINTURA',
-                    44,
+                (
+                    na_porta(z, y),
+                    bloco(
+                        (s * (xx + 0.008), y, z),
+                        (0.013, 0.013, 0.075),
+                        0.010,
+                        'PLASTICO' if nome in ('tatu', 'drible', 'chalana') else 'PINTURA',
+                        44,
+                    ),
                 )
             )
     ez, ey, ex, *g = c['espelho']
@@ -1028,17 +1061,9 @@ def carro(nome, c):
             pc.append(bloco((s * 1.42, 2.1, 5.25), (0.09, 0.19, 0.04), 0.03, 'PLASTICO', 60))
             pc.append(tubo([(s * 1.18, 2.7, 5.2), (s * 1.40, 2.62, 5.3), (s * 1.42, 2.25, 5.25)], 0.018, 5, 'PLASTICO'))
             continue
-        pc.append(
-            bloco(
-                (s * (ex + 0.085), ey + 0.03, ez - 0.01),
-                (0.085, 0.055, 0.035),
-                0.028,
-                'PLASTICO' if nome in ('tatu', 'drible', 'chalana') else 'PINTURA',
-                90,
-            )
-        )
-        pc.append(quadro((s * (ex + 0.085), ey + 0.03, ez - 0.0475), (-0.07, 0, 0), (0, 0.042, 0), 'ESPELHO'))
-        pc.append(bloco((s * (ex + 0.0), ey + 0.0, ez), (0.05, 0.02, 0.022), 0.012, 'PLASTICO', 30))
+        xs = borda(casco, ey, ez)
+        for p in retrovisor(s, xs, ey, ez, g, 'PLASTICO' if nome in ('tatu', 'drible', 'chalana') else 'PINTURA'):
+            pc.append(('porta', p))
     if c['escape']:
         for s in (1, -1) if c.get('duplo') else (1,):
             xx, y, z = c['escape']
@@ -1097,8 +1122,48 @@ def carro(nome, c):
     }[nome]
     pc.append(quadro((0, yp, frente(f, 0, yp) + 0.012), (0.2, 0, 0), (0, 0.065, 0), 'PLACA'))
     pc.append(quadro((0, yt, frente(f, 0, yt, -1) - 0.012), (-0.2, 0, 0), (0, 0.065, 0), 'PLACA'))
-    print(nome, len(T), 'bruto', round(time.time() - t0, 1), 's')
-    return corpo, pc
+    dentro, info = [], {}
+    if tem:
+        olho = c.get('olho', (0.36, 1.14, -0.12))
+        dentro, eixo, senta = interior(nome, c, casco, x_fora, olho, simples)
+        info = dict(dobra=dict(dobradica(c, x_fora), senta=senta), volante=[round(q, 4) for q in eixo])
+    print(nome, len(T), 'bruto', len(dentro), 'peças por dentro', round(time.time() - t0, 1), 's')
+    return (
+        corpo,
+        [p if isinstance(p[0], str) and p[0] in ('porta', 'corpo') else ('corpo', p) for p in pc],
+        dentro,
+        info,
+    )
+
+
+def retrovisor(s, x, y, z, g, mat):
+    """Casca arredondada na frente, reta atrás, com o braço saindo da porta."""
+    c = np.array([x + 0.135 * g, y + 0.045, z - 0.01])
+    r = np.array([0.098, 0.062, 0.075]) * g
+
+    def f(p):
+        q = p - c
+        e = (np.sum((np.abs(q) / r) ** 2.6, axis=1) ** (1 / 2.6) - 1) * r.min()
+        return np.maximum(e, -(q[:, 2] + 0.022 * g))
+
+    mt, V, N, I = solido(f, c - r - 0.02, c + r + 0.02, 0.0095 * g, mat, 190, 0.01)
+    espelha = lambda V, N, I: (V * [s, 1, 1], N * [s, 1, 1], I if s > 0 else I[:, ::-1])
+    a = np.linspace(0, 2 * np.pi, 16, endpoint=False)
+    b = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 0.75, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** 0.75], 1)
+    G = np.concatenate([[[0, 0, 0]], np.concatenate([b * r[:2] * 0.86, 0 * b[:, :1]], 1)]) + c - [0, 0, 0.0245 * g]
+    i = np.arange(16)
+    GI = np.stack([0 * i, (i + 1) % 16 + 1, i + 1], 1)
+    braco = tubo(
+        [(x - 0.03, y - 0.005, z), (x + 0.03, y + 0.012, z), (x + 0.08 * g, y + 0.03, z - 0.004)],
+        [0.026, 0.019, 0.022],
+        7,
+        'PLASTICO',
+    )
+    return [
+        (mt, *espelha(V, N, I)),
+        ('ESPELHO', *espelha(G, np.tile([0, 0, -1.0], (17, 1)), GI)),
+        (braco[0], *espelha(*braco[1:])),
+    ]
 
 
 def giraz(p, c):
@@ -1109,12 +1174,6 @@ def giraz(p, c):
     I = I.copy()
     I[f] = I[f][:, ::-1]
     return V, N, I
-
-
-def f_borda(c, V):
-    Tp = np.array([p[:2] for p in c['cima']])
-    o = np.argsort(Tp[:, 1])
-    return np.interp(V[:, 2], Tp[o, 1], Tp[o, 0]) - perfil(c['off'], V[:, 1])
 
 
 def borda(f, y, z):
@@ -1129,10 +1188,11 @@ def frente(f, x, y, s=1):
     return z[np.argmax(d < 0)]
 
 
-def niveis(nome, c, corpo, pc):
+def niveis(nome, c, corpo, pc, dentro):
+    """Três distâncias do carro por fora e, por último, a peça de dentro: só entra em cena com a porta aberta ou na primeira pessoa."""
     out = []
-    alvos = c.get('alvos', (8200, 2300, 520))
-    for q in range(3):
+    alvos = c.get('alvos', (11000, 2600, 520))
+    for q in range(4 if dentro else 3):
         P, N, I, MM, GG, UU, o = [], [], [], [], [], [], 0
 
         def junta(mt, v, n, i, g='corpo', uv=None):
@@ -1145,8 +1205,18 @@ def niveis(nome, c, corpo, pc):
             UU.append(np.zeros((len(v), 2)) if uv is None else uv)
             o += len(v)
 
-        # corpo inteiro numa malha só, com o material como fronteira
-        cp = corpo[q == 2]
+        if q == 3:
+            for g, x in dentro:
+                junta(x[0], x[1], x[2], x[3], g, x[4] if len(x) > 4 else None)
+            P, N, I, MM, GG, UU = map(np.concatenate, (P, N, I, MM, GG, UU))
+            p = out[0]
+            opaco = p['I'][~(p['M'][p['I']] == M['VIDRO']).all(1)]  # pelo vidro entra luz: senão fica um breu
+            a = 0.3 + 0.7 * np.clip(oclusao(P, N, [(P, I), (p['V'], opaco)], raios=40, longe=0.7, sobe=0.006), 0, 1)
+            print(' dentro', len(P), 'v', len(I), 't')
+            out.append(dict(V=P, N=N, I=I, M=MM, G=GG, A=a, U=UU))
+            break
+        # corpo inteiro numa malha só, com o material (e a porta, de perto) como fronteira
+        cp = corpo[q]
         v = np.concatenate([x[1] for x in cp])
         n = np.concatenate([x[2] for x in cp])
         m = np.concatenate([np.full(len(x[1]), x[0]) for x in cp])
@@ -1154,20 +1224,21 @@ def niveis(nome, c, corpo, pc):
         s = np.cumsum([0] + [len(x[1]) for x in cp])
         t = np.concatenate([x[3] + k for x, k in zip(cp, s)])
         at = np.concatenate([n * (0.05, 0.03, 0.012)[q], (m[:, None] == np.unique(m)) * (0.5, 0.3, 0.08)[q]], 1)
-        r = reduz(v, t, alvos[q], attr=at, peso=np.ones(at.shape[1]), erro=(0.0016, 0.012, 0.07)[q])
+        r = reduz(v, t, alvos[q], attr=at, peso=np.ones(at.shape[1]), erro=(0.0007, 0.012, 0.07)[q])
         u, i = np.unique(r, return_inverse=True)
         MMx = m[u]
         P.append(v[u])
         N.append(n[u])
         I.append(i.reshape(-1, 3) + o)
-        MM.append(MMx)
-        GG.append(np.zeros(len(u), int))
+        MM.append(MMx % PORTA)
+        GG.append(np.where(MMx >= PORTA, np.where(v[u][:, 0] > 0, G['portaE'], G['portaD']), 0))
         UU.append(uvs[u])
         o += len(u)
-        for x in pc:
+        for g, x in pc:
             if q == 2 and x[0] not in ('PLACA',) and np.ptp(x[1], axis=0).max() < 0.3:
                 continue
-            junta(x[0], x[1], x[2], x[3], 'corpo', x[4] if len(x) > 4 else None)
+            g = ('portaE' if x[1][:, 0].mean() > 0 else 'portaD') if g == 'porta' and q == 0 and dentro else 'corpo'
+            junta(x[0], x[1], x[2], x[3], g, x[4] if len(x) > 4 else None)
         for g, sx, sz in (('rodaFE', 1, 1), ('rodaFD', -1, 1), ('rodaTE', 1, -1), ('rodaTD', -1, -1)):
             for mt, v, n, i in roda(c['R'], c['larg'], c['roda'], q):
                 junta(
@@ -1197,10 +1268,11 @@ def grade(nome, ns, vet, meta, info):
     lo, hi = A.min(0), A.max(0)
     ce = (lo + hi) / 2
     e = (hi - lo).max() / 2 / 32767
-    meta[nome] = dict(centro=ce.round(5).tolist(), passo=float(e), niveis=len(ns), **info)
+    dentro = 'dobra' in info
+    meta[nome] = dict(centro=ce.round(5).tolist(), passo=float(e), niveis=len(ns) - dentro, **info)
     for q, n in enumerate(ns):
         o, I = ordena(n['V'], n['I'])
-        k = f'{nome}.{q}.'
+        k = f'{nome}.d.' if dentro and q == len(ns) - 1 else f'{nome}.{q}.'
         vet[k + 'p'] = np.round((n['V'][o] - ce) / e).astype(np.int16)
         vet[k + 'n'] = direcao(n['N'][o])
         vet[k + 'q'] = np.stack([n['A'][o] * 255, n['M'][o], n['G'][o]], 1).round().astype(np.uint8)
@@ -1208,7 +1280,7 @@ def grade(nome, ns, vet, meta, info):
         vet[k + 'i'] = I.astype(np.uint16 if len(o) < 65536 else np.uint32).reshape(-1, 1)
 
 
-def empacota(nome, c, ns, vet, meta):
+def empacota(nome, c, ns, vet, meta, mais):
     A = np.concatenate([n['V'] for n in ns])
     lo, hi = A.min(0), A.max(0)
     b, z, R = c['bit'], c['eixo'], c['R']
@@ -1224,6 +1296,7 @@ def empacota(nome, c, ns, vet, meta):
             rodas=[[b, R, z], [-b, R, z], [b, R, -z], [-b, R, -z]],
             lado=[float(L[:, 0].min()), float(L[:, 0].max()), 0.15, float(hi[1])],
             tam=[float(max(p[0] for p in c['cima'])), float(hi[1]), float(L[:, 0].max()), float(L[:, 0].min())],
+            **mais,
         ),
     )
 
@@ -1233,13 +1306,14 @@ if __name__ == '__main__':
 
     saida, guard, *quais = sys.argv[1:]
     os.makedirs(guard, exist_ok=True)
-    for n in ([] if quais == ['--junta'] else quais or C):
-        ns = niveis(n, C[n], *carro(n, C[n]))
-        pickle.dump(ns, open(f'{guard}/{n}.pkl', 'wb'))
+    for n in [] if quais == ['--junta'] else quais or C:
+        corpo, pc, dentro, info = carro(n, C[n])
+        pickle.dump((info, niveis(n, C[n], corpo, pc, dentro)), open(f'{guard}/{n}.pkl', 'wb'))
     vet, meta = {}, {}
     for n in C:
         if os.path.exists(f'{guard}/{n}.pkl'):
-            empacota(n, C[n], pickle.load(open(f'{guard}/{n}.pkl', 'rb')), vet, meta)
+            info, ns = pickle.load(open(f'{guard}/{n}.pkl', 'rb'))
+            empacota(n, C[n], ns, vet, meta, info)
     for a in sorted(os.listdir(guard)):
         if a.startswith('x_'):
             info, ns = pickle.load(open(f'{guard}/{a}', 'rb'))

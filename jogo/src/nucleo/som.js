@@ -488,10 +488,15 @@ export const som = {
       estouro(0.9, 0.12, 2400, { tipo: 'bandpass', t0: 0.3 });
     }
   },
-  porta() {
-    if (ctx) {
+  /** Porta de carro: o trinco quando abre, a pancada abafada quando bate. */
+  porta(bateu) {
+    if (!ctx) return;
+    if (bateu) {
       estouro(0.08, 0.25, 500);
       nota('sine', 130, 0, 0.09, 0.16, 70);
+    } else {
+      estouro(0.025, 0.12, 2600, { tipo: 'bandpass' });
+      estouro(0.03, 0.09, 1500, { tipo: 'bandpass', t0: 0.05 });
     }
   },
   camera() {
