@@ -6,7 +6,11 @@ import { SK, CS, SN, F, G } from './esqueleto.js';
 export const LADO = { vertices: 1024, tiras: 2048 };
 const linha = (n, t) => `ivec2(${n} & ${t - 1}, ${n} >> ${Math.log2(t)})`;
 
+/** Uma cor que cabe num número: três casas de 8 bits, em raiz. */
+const APERTA = 'vec3 aperta(float x) { vec3 c = mod(floor(vec3(x, x/256., x/65536.)), 256.)/255.; return c*c*5.; }';
+
 const DECL = (meta) => `
+  ${APERTA}
   uniform highp usampler2D eVert, eTira; uniform highp sampler2D gente; uniform vec4 eMao[40];
   attribute vec4 pedaco;
   #define ponto normal.x // o número do canto viaja no lugar da normal: sem esse nome o Three.js acha que a malha não tem normal e sombreia por face
@@ -51,8 +55,6 @@ const DECL = (meta) => `
     }
     gA = mix(LER(b*3), LER(a*3), w); gB = mix(LER(b*3 + 1), LER(a*3 + 1), w); gC = mix(LER(b*3 + 2), LER(a*3 + 2), w);
   }
-  /** A terceira cor de uma peça cabe num número: três casas de 8 bits, em raiz. */
-  vec3 aperta(float x) { vec3 c = mod(floor(vec3(x, x/256., x/65536.)), 256.)/255.; return c*c*5.; }
   vec3 noMundo(vec3 p) { return vec3(dot(gA, vec4(p, 1.)), dot(gB, vec4(p, 1.)), dot(gC, vec4(p, 1.))); }`;
 
 export const VERTICE = (meta) => (v) =>
@@ -85,6 +87,7 @@ const COMUM = (forte) => `
     return vec2(n.z > 0. ? clamp((p.x + .3)/1.2, .002, .498) : .5 + clamp((.3 - p.x)/1.2, .002, .498), .29 + clamp((p.y - .75)/1.2, 0., .709));
   }
   vec4 pinta(vec2 q, float c, vec2 dx, vec2 dy) { return c > 99.5 ? textureGrad(heroi, vec3(q, c - 100.), dx, dy) : textureGrad(panos, vec3(q, c), dx, dy); }
+  ${APERTA}
   const float FORTE = ${forte.toFixed(3)};`;
 
 const COR = `
@@ -104,6 +107,10 @@ const COR = `
     if (!gl_FrontFacing) tom *= vQ.y == 3 ? .22 : mix(.4, 1., pele); // dentro da boca e do nariz é escuro; pele por dentro da manga, não
     { float tat = LER(${F.PE}).w; if (tat > -.5 && pele > .02 && vB.y < 1.57 && vQ.y == 0) { float i = (1. - pinta(naTela(vB.xyz, vNr), tat, tx, ty).r)*pele; tom = mix(tom, tom*vec3(.10, .13, .15) + vec3(.004, .006, .007), i*.93); } }
     if (vQ.y == 3 && vU.z < .5) tom *= .74; // olho e dente ficam na sombra da pálpebra e do lábio
+    if (vQ.y == 3) { // máscara de malha: cobre tudo menos o olho
+      vec4 ol = LER(${G.OLHO});
+      if (ol.w > .5 && !(abs(vB.y - ol.y) < .0165 && vB.z > ol.z - .02 && abs(vB.x) < .056)) { tom = aperta(ol.w)*(.8 + .4*ruido(vB.xy*vec2(900., 500.))); asp = .95; pele = 0.; }
+    }
     float som_ = 1.; if (vQ.y == 3) { float cz = LER(${G.FACE + 1}).w; if (cz > .01) som_ = mix(1., mix(1., .36, smoothstep(1.655, 1.74, vB.y))*mix(.42, 1., smoothstep(.05, .125, vB.z)), cz); }
     tom *= som_;
   #else

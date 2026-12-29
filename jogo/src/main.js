@@ -10,6 +10,7 @@ import { som } from './nucleo/som.js';
 import { $, troca, mostra, cria } from './tela/hud.js';
 import { CFG } from './config.js';
 import * as poses from './gente/poses/index.js';
+import { pacote } from './nucleo/acervo.js';
 
 const TECLADO = [
   ['Andar ou dirigir', 'W A S D ou setas'],
@@ -119,7 +120,7 @@ async function monta() {
   window.entrada = entrada;
   window.estado = estado;
   window.eventos = eventos;
-  window.mundo = { ...mapa, ...colisao, W, CORTE };
+  window.mundo = { ...mapa, ...colisao, W, CORTE, pacote };
   window.CFG = CFG;
   window.poses = poses; // console e testes
   entrada.toque = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;

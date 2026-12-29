@@ -1,7 +1,35 @@
 // Nada do corpo pode entrar no corpo: mede, com os vértices de verdade, quanto o antebraço e a mão entram na camisa
-// em cada fase da passada, andando, trotando e correndo, em homem e em mulher.
+// em cada fase da passada, andando, trotando e correndo: no Ícaro e na gente de estúdio, homem e mulher.
 const E = jogo.elenco;
-const geo = (n) => E.pecas.get(n).g.attributes;
+/** Peças do Ícaro: { p: posições, o: dois ossos e o peso do primeiro, t: triângulos }. */
+const dele = (...nomes) =>
+  nomes.map((n) => {
+    const { attributes: a, index } = E.pecas.get(n + '.0').g;
+    return { p: a.position.array, o: a.osso.array, t: index.array };
+  });
+/** Blusa de estúdio: pano, braço e mão numa malha só. */
+const { meta, v: S } = await mundo.pacote('estudio', true);
+const deEstudio = (id) => {
+  const i = meta.pecas.findIndex((x) => x.tipo === 'cima' && x.id === id);
+  const { b: de, n, i: tira, lods } = meta.pecas[i];
+  const p = Float32Array.from({ length: n * 3 }, (_, j) => S.p[de * 3 + j] * meta.passo + meta.canto[j % 3]);
+  const o = new Uint8Array(n * 4);
+  for (let j = 0; j < n; j++) o.set([S.o[de + j] & 15, S.o[de + j] >> 4, S.w[de + j]], j * 4);
+  // a tira vem como "quanto falta para o maior já visto"
+  const T = [];
+  let topo = -1;
+  for (let j = tira; j < tira + n * 3 && j < S.i.length; j++) {
+    const x = topo + 1 - ((S.i[j] - (j ? S.i[j - 1] : 0)) & 65535);
+    if (x > topo) topo = x;
+    T.push(x);
+  }
+  const [ini, k] = lods[0]; // tronco, de perto
+  const t = [];
+  for (let j = ini; j < ini + k * (meta.pontos - 2); j++) t.push(T[j], T[j + 1], T[j + 2]);
+  return [{ p, o, t }];
+};
+/** O que a roupa empurra: o perfil de alguém vestido assim. */
+const perfil = (v) => E.estudio.veste(v).perfil;
 const D = E.d;
 const NY = 40;
 const NA = 36;
@@ -26,44 +54,42 @@ const volta = (o, p) => {
 const linha = (y) => Math.floor((y - 0.8) / 0.02);
 const gomo = (x, z) => Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * NA) % NA;
 let barra = 9;
-const casca = (peca) => {
-  // até onde a camisa vai, por altura e direção
+/** Até onde a camisa vai, por altura e direção: anda pela superfície, porque nas costas quase não há vértice. */
+const casca = ([{ p, o, t }]) => {
   barra = 9;
-  const g = geo(peca);
-  const p = g.position.array;
-  const o = g.osso.array;
   const R = new Float32Array(NY * NA);
-  for (let j = 0; j < p.length / 3; j++) {
-    const w = o[j * 4 + 2] / 255;
-    const y = p[j * 3 + 1];
-    const k = linha(y);
-    if ((o[j * 4] > 2 && w > 0.5) || (o[j * 4 + 1] > 2 && w < 0.5) || y > 1.36 || k < 0) continue;
-    barra = Math.min(barra, y);
-    const q = k * NA + gomo(p[j * 3], p[j * 3 + 2]);
-    R[q] = Math.max(R[q], Math.hypot(p[j * 3], p[j * 3 + 2]));
+  const doTronco = (j) => (o[j * 4 + 2] >= 128 ? o[j * 4] : o[j * 4 + 1]) <= 2;
+  const N = 10;
+  for (let q = 0; q < t.length; q += 3) {
+    const v = [t[q], t[q + 1], t[q + 2]];
+    if (v[0] === v[1] || v[1] === v[2] || v[0] === v[2] || !v.every(doTronco)) continue;
+    for (let a = 0; a <= N; a++)
+      for (let b = 0; b <= N - a; b++) {
+        const [x, y, z] = [0, 1, 2].map(
+          (c) => (p[v[0] * 3 + c] * a + p[v[1] * 3 + c] * b + p[v[2] * 3 + c] * (N - a - b)) / N,
+        );
+        const k = linha(y);
+        if (y > 1.36 || k < 0) continue;
+        barra = Math.min(barra, y);
+        const i = k * NA + gomo(x, z);
+        R[i] = Math.max(R[i], Math.hypot(x, z));
+      }
   }
-  const C = R.slice();
-  for (let k = 0; k < NY; k++)
-    for (let a = 0; a < NA; a++)
-      for (let d = 1; d < 5 && !R[k * NA + a]; d++)
-        for (const [i, j] of [
-          [0, d],
-          [0, -d],
-          [d, 0],
-          [-d, 0],
-        ])
-          if (k + i >= 0 && k + i < NY) R[k * NA + a] = Math.max(R[k * NA + a], C[(k + i) * NA + ((a + j + NA) % NA)]);
-  return R; // buraco na malha herda do vizinho mais largo
+  return R;
 };
 const raiz = E.emPe(0, 0, 0, 0).clone();
-for (const [quem, S, f] of [
-  ['homem', 'H', 0],
-  ['mulher', 'M', 1],
+for (const { quem, f = 0, blusa, braco = blusa, tudo = blusa, roupa } of [
+  { quem: 'Ícaro', blusa: dele('camiseta'), braco: dele('bracos'), tudo: dele('bracos', 'maos') },
+  { quem: 'homem', blusa: deEstudio('h-camiseta'), roupa: perfil({ cabeca: 'neco', cima: { peca: 'camiseta' } }) },
+  {
+    quem: 'mulher',
+    f: 1,
+    blusa: deEstudio('m-babylook'),
+    roupa: perfil({ cabeca: 'luana', cima: { peca: 'camiseta' } }),
+  },
 ]) {
-  const R = casca(`camiseta${S}.0`);
-  const g = geo(`bracos${S}.0`);
-  const p = g.position.array;
-  const o = g.osso.array;
+  const R = casca(blusa);
+  const [{ p, o }] = braco;
   for (const [nome, v] of [
     ['andando', CFG.pe.andar],
     ['trotando', CFG.pe.trotar],
@@ -71,7 +97,7 @@ for (const [quem, S, f] of [
   ]) {
     let pior = -9;
     for (let q = 0; q < 24; q++) {
-      E._ossos(0, raiz, poses.andando((q / 24) * Math.PI * 2, v, 0), 1, f);
+      E._ossos(0, raiz, poses.andando((q / 24) * Math.PI * 2, v, 0), 1, f, roupa);
       for (let j = 0; j < p.length / 3; j++) {
         const b = o[j * 4 + 2] >= 128 ? o[j * 4] : o[j * 4 + 1];
         if (b !== 5 && b !== 6 && b !== 8 && b !== 9) continue;
@@ -91,15 +117,11 @@ for (const [quem, S, f] of [
     );
   }
   // parado, conversando e em cada gesto: a mão pode encostar na roupa, o braço não pode afundar nela
-  const Q = [`bracos${S}.0`, `maos${S}.0`].map((n) => {
-    const a = geo(n);
-    return [a.position.array, a.osso.array];
-  });
   const mede = (faz, ate) => {
     let pior = -9;
     for (let u = 0.1; u < ate; u += 0.2) {
-      E._ossos(0, raiz, faz(u), 1, f);
-      for (const [p, o] of Q)
+      E._ossos(0, raiz, faz(u), 1, f, roupa);
+      for (const { p, o } of tudo)
         for (let j = 0; j < p.length / 3; j++) {
           const b = o[j * 4 + 2] >= 128 ? o[j * 4] : o[j * 4 + 1];
           if (b !== 5 && b !== 6 && b !== 8 && b !== 9) continue;

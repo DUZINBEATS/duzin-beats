@@ -9,6 +9,7 @@ import { ilumina, SOL, FORCA_SOMBRA } from '../grafico/luz.js';
 import { Armario } from './armario.js';
 import { figurino } from './figurino.js';
 import { G } from './esqueleto.js';
+import { perfis } from './encosto.js';
 import { FRAGMENTO, LADO, SOMBRA, VERTICE } from './estudio-shader.js';
 
 const VAGAS = { corpo: 4096, fio: 1024, sombra: 3072 }; // pedaços por quadro
@@ -132,6 +133,7 @@ export class Estudio {
     this.pecas = meta.pecas;
     this.qual = new Map(meta.pecas.map((p, i) => [p.tipo + '/' + p.id, i]));
     this.nVert = lido.v.z.length;
+    this.perfis = perfis(lido);
     const outra = () => pacote('estudio', true);
     u.eVert.value = inteira(vertices(lido), LADO.vertices, THREE.RGBAIntegerFormat, THREE.UnsignedIntType, async () =>
       vertices(await outra()),
@@ -246,6 +248,6 @@ export class Estudio {
     if (pe >= 0) this._peca(corpo, l, 2, pe, nivel, 1);
     if (so || ca < 0) return;
     this._peca(corpo, l, 3, ca, nivel, 0);
-    this._peca(fio, l, 3, ca, nivel, 1);
+    if (!e.semFio) this._peca(fio, l, 3, ca, nivel, 1);
   }
 }

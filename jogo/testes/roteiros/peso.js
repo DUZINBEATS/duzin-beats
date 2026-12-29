@@ -5,7 +5,8 @@ jogo.missoes.atual = null;
 jogo.comeca();
 robo.roda(1);
 jogo.desenha(0.033);
-const TETO = { triangulos: 1.75e6, malhasMB: 62, folhasMB: 0.1, malhas: 420, texturas: 75, programas: 48 };
+// programas: 50 porque a gente de estúdio trouxe três (corpo, fio e sombra) e o carro de longe virou figura, com o dele
+const TETO = { triangulos: 1.75e6, malhasMB: 62, folhasMB: 0.1, malhas: 420, texturas: 75, programas: 50 };
 const peso = jogo.peso();
 for (const [nome, teto] of Object.entries(TETO))
   confere(`${nome} até ${teto.toLocaleString('pt-BR')}`, peso[nome] <= teto, peso[nome].toLocaleString('pt-BR'));

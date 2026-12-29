@@ -71,7 +71,7 @@ const CHI = (r) => x('chinelo', L(r, '#2b4a78', '#1f2226', '#7a2f3a', '#3c6a4a')
 const UNIAO = x('camiseta', '#1d4a96', { pano: 'uniao', cor2: '#f1ede2', cor3: '#f2b632' });
 const OCULOS = (r) => x('lupa', '#1a1a1c', { cor2: '#1a1a1c', cor3: L(r, '#2a2622', '#5b9bd8', '#e2701a', '#8a4bb0') });
 
-const TIPOS = {
+export const TIPOS = {
   cria: {
     quem: ['guarda', 'praiano', 'pacoca', 'juca', 'tobias'],
     faz: (r) => ({
@@ -323,7 +323,7 @@ const TIPOS = {
   },
 };
 /** Roupa de serviço: não é sorteio, é uniforme. */
-const FARDAS = {
+export const FARDAS = {
   jogador1: { cima: UNIAO, baixo: x('calcao', '#e6e2d6'), pe: x('chuteira', '#1b1c20') },
   jogador2: {
     cima: x('camiseta', '#a3202a', { pano: 'timeRival', cor2: '#e9e4d8' }),

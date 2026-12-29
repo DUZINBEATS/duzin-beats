@@ -7,7 +7,7 @@ const { sin, max, PI } = Math;
 const vai = (n, v, k) => {
   pose[n] += (v - pose[n]) * k;
 };
-/** Leva um braço (l: 0 = esquerdo, 1 = direito) até uma posição A = [ombro, abre, torce, cotovelo, gira o punho, dobra o punho, quanto abre no caminho]. A torção chega por último e o braço abre no meio, para a mão não passar por dentro do corpo. */
+/** Leva um braço (l: 0 = esquerdo, 1 = direito) até uma posição A = [ombro, abre, torce, cotovelo, gira o punho, dobra o punho, quanto abre no caminho, quanto encosta no corpo]. A torção chega por último e o braço abre no meio, para a mão não passar por dentro do corpo. */
 export const braco = (l, A, k) => {
   const q = k * k;
   const v = A[6] ? A[6] * sin(PI * k) : 0;
@@ -20,6 +20,7 @@ export const braco = (l, A, k) => {
     vai('tD', A[4], q);
     vai('dD', A[5], k);
     vai('folgaD', 0, k);
+    vai('encostaD', A[7] ?? 0, k);
   } else {
     vai('omE', A[0], k);
     vai('abE', A[1], k);
@@ -29,6 +30,7 @@ export const braco = (l, A, k) => {
     vai('tE', A[4], q);
     vai('dE', A[5], k);
     vai('folgaE', 0, k);
+    vai('encostaE', A[7] ?? 0, k);
   }
 };
 /** Mexida da mão que já está no lugar: ombro, abertura, cotovelo e punho. */
@@ -55,12 +57,12 @@ export const MAO = {
   calor: [-0.19, 0.63, 0.66, -2.02, -0.71, 0.39, 0],
   relogio: [-0.58, 0.18, 0.95, -1.47, 0.8, 0.18, 0],
   palma: [-0.13, 0.22, 0.61, -1.19, -1.42, 0.53, 0.1],
-  cruzaB: [-0.73, 0.13, 1.46, -1.41, -0.74, 0.09, 0.1],
-  cruzaC: [-0.82, 0.09, 1.39, -1.56, -0.72, -0.04, 0.1],
-  atras: [0.62, 0.35, 1.16, -1.32, 0.45, 0.1, 0.95],
-  lombar: [0.95, 0.69, 1.0, -1.8, -1.5, -0.52, 0.8],
-  cintura: [0.94, 0.55, 0.24, -1.89, 0.08, -0.56, 0.5],
-  bolso: [0.21, 0.72, 1.07, -1.21, -0.94, -0.4, 0],
+  cruzaB: [-0.73, 0.13, 1.46, -1.41, -0.74, 0.09, 0.1, 1],
+  cruzaC: [-0.82, 0.09, 1.39, -1.56, -0.72, -0.04, 0.1, 0.6],
+  atras: [0.62, 0.35, 1.16, -1.32, 0.45, 0.1, 0.95, 1],
+  lombar: [0.95, 0.69, 1.0, -1.8, -1.5, -0.52, 0.8, 1],
+  cintura: [0.94, 0.55, 0.24, -1.89, 0.08, -0.56, 0.5, 1],
+  bolso: [0.21, 0.72, 1.07, -1.21, -0.94, -0.4, 0, 1],
 };
 /** Cada gesto: [quanto dura, o que faz]. k = peso (entra e sai macio), u = segundos desde o começo, l = lado, m = +1 no braço direito, −1 no esquerdo. */
 const GESTOS = {

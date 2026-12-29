@@ -566,12 +566,15 @@ const PANOS = {
     d.faixa(B, [-0.17, -0.05], [0.1, -0.05], [0.17, -0.06], [-0.17, -0.06]);
     d.texto(A, 'entrega da vila', 0, -0.09, 0.032, { peso: 600 });
   },
-  avental(d, N) {
-    d.g.setTransform(N / 0.34, 0, 0, -N / 0.34, N / 2, N / 2);
-    d.texto(A, 'Dona Cida', 0, 0.062, 0.042, { peso: 400, familia: '"Permanent Marker", cursive' });
-    d.texto(A, 'PADARIA', 0, 0.015, 0.026);
-    d.ret(C(104), -0.09, -0.12, 0.18, 0.004);
-    d.ret(C(108), -0.002, -0.17, 0.004, 0.05);
+  jalecoCida(d) {
+    d.frente(() => {
+      d.texto(A, 'Dona Cida', 0.078, 1.31, 0.02, { peso: 400, familia: '"Permanent Marker", cursive' });
+      d.texto(A, 'PADARIA', 0.078, 1.29, 0.0115);
+    });
+    d.costas(() => {
+      d.texto(A, 'PADARIA', 0, 1.4, 0.026);
+      d.texto(A, 'Dona Cida', 0, 1.35, 0.05, { peso: 400, familia: '"Permanent Marker", cursive' });
+    });
   },
 };
 

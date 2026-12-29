@@ -48,6 +48,8 @@ export const NEUTRA = {
   olhos: 1,
   folgaE: 0,
   folgaD: 0,
+  encostaE: 0, // 1 = a mão tem que tocar o corpo (ver encosto.js)
+  encostaD: 0,
   inteiro: 0, // inteiro: 1 = altura do molde (banco, cama, muro e parede foram medidos nela); folga: quanto quem é mais largo abre o braço para não encostar no corpo
 };
 export const pose = { ...NEUTRA };

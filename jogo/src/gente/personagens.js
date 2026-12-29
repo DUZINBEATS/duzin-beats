@@ -48,7 +48,7 @@ export const PERSONAGENS = {
       corpo: 0.6,
       esc: 0.9,
       riso: 0.5,
-      cima: cima('avental', '#efe9dc', { pano: 'avental', cor2: '#8f2b2b' }),
+      cima: cima('avental', '#efe9dc', { pano: 'jalecoCida', cor2: '#8f2b2b' }),
     },
     solta: [
       'Pão de sal saindo agora, menino!',

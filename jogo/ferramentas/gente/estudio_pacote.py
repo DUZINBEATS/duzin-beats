@@ -24,6 +24,8 @@ PASSO = 2 / 16383  # posição em 14 bits dentro de 2 m
 CANTO = (-1.0, -0.02, -1.0)
 MORFOS = ('pisca', 'boca', 'riso', 'bravo', 'triste')
 PASSO_MORFO = 0.03 / 127
+# Até onde o pano vai em volta do tronco, por altura e direção: é onde a mão para (src/gente/encosto.js).
+PERFIL = {'baixo': 0.74, 'passo': 0.04, 'bandas': 17, 'rumos': 32, 'escala': 0.4 / 255}
 FORA = {'cima/m-camiseta'}  # a gola fica com um buraco na nuca; a m-babylook faz o papel
 
 
@@ -62,6 +64,25 @@ def _grupo(tipo, M, I):
     if tipo == 'cima':
         return (M['O'][:, 4:10].sum(1) > 0.5)[I].all(1)
     return (M['zona'][I] == (1 if tipo == 'baixo' else 3)).all(1)
+
+
+def _perfil(M):
+    """Mede a superfície, não os vértices: nas costas quase não tem vértice."""
+    nb, nr = PERFIL['bandas'], PERFIL['rumos']
+    T = M['V'][M['I'][(M['O'].argmax(1) <= 2)[M['I']].all(1)]]
+    a, b = (np.stack(np.meshgrid(np.arange(9), np.arange(9)), -1).reshape(-1, 2) / 8).T
+    a, b = a[a + b <= 1], b[a + b <= 1]
+    P = np.einsum('ij,njk->nik', np.stack([a, b, 1 - a - b], 1), T).reshape(-1, 3)
+    k = np.round((P[:, 1] - PERFIL['baixo']) / PERFIL['passo']).astype(int)
+    r = np.round(np.arctan2(P[:, 0], P[:, 2]) / (2 * np.pi) * nr).astype(int) % nr
+    ok = (k >= 0) & (k < nb)
+    R = np.zeros((nb, nr))
+    np.maximum.at(R, (k[ok], r[ok]), np.hypot(P[ok, 0], P[ok, 2]))
+    for q in R:
+        tem = np.flatnonzero(q)
+        if len(tem):
+            q[:] = np.interp(np.arange(nr), tem, q[tem], period=nr)
+    return np.round(np.clip(R / PERFIL['escala'], 0, 255)).astype(np.uint8).reshape(1, -1)
 
 
 def _oct(n):
@@ -138,6 +159,8 @@ def peca(args):
         ficha['olhos'] = np.round(M['olhos'], 4).tolist()
         c = V[(M['zona'][ordem] == 0) & (V[:, 1] > 1.70)]  # onde o boné assenta
         ficha['cranio'] = np.round([np.abs(c[:, 0]).max(), c[:, 2].max(), c[:, 2].min(), c[:, 1].max()], 4).tolist()
+    else:
+        v['r'] = _perfil(M)
     ficha['cor'] = {str(k): [round(float(x), 4) for x in (*c, kk)] for k, (c, kk) in M['media'].items()}
     return ficha, v, np.concatenate(ind).astype(np.int64), _folha(tipo, f), M.get('maos')
 
@@ -177,6 +200,7 @@ def principal(pasta, saida, so=()):
         'morfo': PASSO_MORFO,
         'forte': FORTE,
         'pontos': PONTOS,
+        'perfil': PERFIL,
     }
     a = acervo.grava(os.path.join(saida, 'estudio.bin'), V, meta)
     with open(os.path.join(saida, 'estudio-folhas.bin'), 'wb') as arq:

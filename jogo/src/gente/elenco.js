@@ -1,6 +1,6 @@
-// Desenha todo mundo com poucas chamadas: cada peça (braço, camisa, tênis, cabeça...) é uma malha repetida,
-// e cada pessoa é uma linha de textura com a pose, o tom de pele e o rosto. Rosto é a MESMA malha para todos:
-// a tabela `rostos` diz quanto cada vértice anda para virar cada pessoa.
+// Desenha todo mundo com poucas chamadas: cada pessoa é uma linha de textura com a pose, as cores e o rosto.
+// O povo é de estúdio (estudio.js). O Ícaro tem corpo, roupa e cabeça só dele, feitos aqui em malhas separadas,
+// e é daqui também que saem o acessório de todo mundo (boné, corrente, bolsa...), o cachorro e a bola.
 import * as THREE from 'three';
 import { ilumina, pisa, SOL, FORCA_SOMBRA } from '../grafico/luz.js';
 import { avista } from '../grafico/horizonte.js';
@@ -9,11 +9,12 @@ import { folga } from '../nucleo/folga.js';
 import { Panos } from './panos.js';
 import { ALTURA } from './passo.js';
 import { BARBA, HEROI, leHeroi } from './heroi.js';
-import { leFolhas } from './folhas.js';
+import { leRelevos } from './folhas.js';
 import { Estudio, leEstudio } from './estudio.js';
 import { lin, tomDePele } from './figurino.js';
 import { MAO, mexe, escreve } from './maos.js';
-import { SK, CS, SN, F, G, IRIS, LARG, T } from './esqueleto.js';
+import { desvia } from './encosto.js';
+import { SK, CS, SN, F, G, LARG } from './esqueleto.js';
 import { FRAGMENTO, VERTICE_P, LONGE_V, LONGE_F, SOMBRA_V } from './elenco-shader.js';
 
 const { sin, cos, min, max } = Math;
@@ -46,7 +47,7 @@ const LARGO = [
     [1.04, 1.02],
   ], // mulher
 ];
-const PERNAS = new Set(['jeans', 'alfaiate', 'bermuda', 'bermudaJeans', 'legging', 'short', 'saia', 'saiaLonga']);
+const PERNAS = new Set(['jeans', 'alfaiate', 'bermuda', 'bermudaJeans']);
 
 // ---------------------------------------------------------------- matrizes 3×4 por linhas
 const M = () => new Float32Array(12);
@@ -99,18 +100,28 @@ function grava(o, m, x, y, z, l, c = 1, s = 0, sy = 1) {
 
 /** Malhas e imagens do elenco, lidas antes de haver cena: é o que `prepara` espera receber. */
 export async function leElenco() {
-  const { meta, v } = await pacote('gente');
-  const [folhas, heroi, estudio, enfeites] = await Promise.all([
-    leFolhas(meta.relevos),
+  const roupas = await pacote('roupas');
+  const [relevos, heroi, estudio, enfeites] = await Promise.all([
+    leRelevos(roupas.meta.relevos),
     leHeroi(),
     leEstudio(),
     pacote('enfeites'),
   ]);
-  return { meta, v, folhas, heroi, estudio, enfeites };
+  return { roupas, relevos, heroi, estudio, enfeites };
 }
 
+/** Roupa ou acessório de uma cor (cor2 e cor3: detalhe ou estampa) → o que a peça leva para a placa. */
+const roupa = (o, pano, asp) => ({
+  c1: lin(o.cor ?? '#888888'),
+  pano,
+  c2: lin(o.cor2 ?? o.cor ?? '#eeeeee'),
+  asp: o.asp ?? asp,
+  c3: lin(o.cor3 ?? '#101012'),
+  met: o.met ?? 0,
+});
 const CELULAR = { c1: lin('#141418'), pano: null, c2: lin('#0a0a0c'), asp: 0.3, c3: lin('#ffffff'), met: 0 };
 const CHOPE = { c1: lin('#d8d4cc'), pano: null, c2: lin('#d8d4cc'), asp: 0.2, c3: lin('#c98a1e'), met: 0 };
+const DE_PERTO = 16; // m: daqui para lá ninguém vê a mão encostar na roupa
 const VP = new THREE.Matrix4();
 const BOLA = new THREE.Sphere();
 
@@ -139,11 +150,7 @@ export class Elenco {
     t.needsUpdate = true;
     this.u = {
       gente: { value: t },
-      rostos: { value: null },
       relevos: { value: null },
-      caras: { value: null },
-      couros: { value: null },
-      cartas: { value: null },
       panos: { value: this.panos.t },
       heroi: { value: this.panos.h },
       ...HEROI,
@@ -185,20 +192,17 @@ export class Elenco {
     this.comeca();
   }
 
+  /** tipo: 'corpo' (roupa e acessório), 'heroi' (cabeça do Ícaro) ou 'heroiFios' (cabelo e cílio dele). */
   _mat(tipo, longe) {
     const nome = tipo + (longe ? 'L' : '');
     const feito = (this._mats ??= {})[nome];
     if (feito) return feito;
+    const fios = tipo === 'heroiFios';
+    const side = tipo === 'heroi' ? THREE.FrontSide : THREE.DoubleSide;
     const m = longe
-      ? new THREE.MeshLambertMaterial({
-          side: tipo === 'corpo' || /fios/i.test(tipo) ? THREE.DoubleSide : THREE.FrontSide,
-        })
-      : new THREE.MeshStandardMaterial({
-          envMap: this.envMap,
-          envMapIntensity: 0.9,
-          side: tipo === 'corpo' || /fios/i.test(tipo) ? THREE.DoubleSide : THREE.FrontSide,
-        });
-    if (/fios/i.test(tipo) && !longe)
+      ? new THREE.MeshLambertMaterial({ side })
+      : new THREE.MeshStandardMaterial({ envMap: this.envMap, envMapIntensity: 0.9, side });
+    if (fios && !longe)
       Object.assign(m, {
         alphaToCoverage: true,
         blending: THREE.CustomBlending,
@@ -210,15 +214,8 @@ export class Elenco {
     m.defines = {
       ...(m.defines ?? {}),
       ...(longe ? { LONGE: 1 } : {}),
-      ...(tipo === 'cara'
-        ? { CARA_: 1, CABELO_: 1 }
-        : tipo === 'fios'
-          ? { FIOS_: 1, CABELO_: 1 }
-          : tipo === 'heroi'
-            ? { HEROI_: 1, CARA_: 1, CABELO_: 1 }
-            : tipo === 'heroiFios'
-              ? { HEROI_: 1, FIOS_: 1, CARA_: 1, CABELO_: 1 }
-              : {}),
+      ...(tipo === 'corpo' ? {} : { HEROI_: 1 }),
+      ...(fios ? { FIOS_: 1 } : {}),
     };
     return (this._mats[nome] = ilumina(m, {
       vertice: VERTICE_P,
@@ -230,38 +227,28 @@ export class Elenco {
 
   /** Recebe o que `leElenco` leu e monta tudo com a placa r. aoAndar(0..1) entre um passo e outro. */
   async prepara(r, lido, aoAndar = () => {}) {
-    const { meta, v, folhas, heroi } = lido;
     this.estudio = new Estudio(this.cena, this.u, this.envMap, this.panos);
     await this.estudio.prepara(r, lido.estudio, (f) => aoAndar(f * 0.4));
     await folga();
-    this.meta = meta;
-    this.ID = Object.fromEntries(meta.nomes.map((n, i) => [n, i]));
-    this.corte = Object.fromEntries(meta.cortes.map((n, i) => [n, i]));
-    const q = v.rostos;
-    const tb = new Float32Array(1002 * 42 * 4);
-    for (let i = 0; i < 1002; i++)
-      for (let l = 0; l < 42; l++)
-        for (let k = 0; k < 4; k++) tb[(l * 1002 + i) * 4 + k] = (q[i * 168 + l * 4 + k] / 32000) * meta.escRosto[l];
-    const tr = new THREE.DataTexture(tb, 1002, 42, THREE.RGBAFormat, THREE.FloatType);
-    tr.needsUpdate = true;
-    this.u.rostos.value = tr;
-    for (const k in folhas) this.u[k].value = folhas[k];
+    this.u.relevos.value = lido.relevos;
     const enf = lido.enfeites.meta.pecas;
-    for (const nome in enf) if (enf[nome].camada >= 0) enf[nome].camada += meta.relevos;
-    for (const nome in meta.pecas)
-      if (!enf[nome]) for (let l = 0; l < meta.pecas[nome].lods; l++) this._monta(nome, l, meta.pecas[nome], v);
-    for (const nome in enf) for (let l = 0; l < enf[nome].lods; l++) this._monta(nome, l, enf[nome], lido.enfeites.v);
+    for (const nome in enf) if (enf[nome].camada >= 0) enf[nome].camada += lido.roupas.meta.relevos;
+    this._pacote(lido.enfeites, false);
+    this._pacote(lido.roupas, true);
     aoAndar(0.6);
     await folga();
     await this.panos.prepara((f) => aoAndar(0.6 + f * 0.4));
-    const h = (this.heroi = heroi);
-    if (h)
-      for (const nome in h.meta.pecas)
-        for (let l = 0; l < h.meta.pecas[nome].lods; l++) this._monta(nome, l, h.meta.pecas[nome], h.v);
+    this.heroi = lido.heroi;
+    this._pacote(lido.heroi, true);
     this.pronto = true;
     return this;
   }
-  _monta(nome, lod, i, v) {
+  /** dele: peça só do Ícaro. As de todo mundo terminam em H ou M; as dele não, então o boné dos dois convive. */
+  _pacote({ meta, v }, dele) {
+    for (const nome in meta.pecas)
+      for (let l = 0; l < meta.pecas[nome].lods; l++) this._monta(nome, l, meta.pecas[nome], v, dele);
+  }
+  _monta(nome, lod, i, v, dele) {
     const k = `${nome}.${lod}.`;
     const p = v[k + 'p'];
     const n = p.length / 3;
@@ -273,9 +260,8 @@ export class Elenco {
     const o = v[k + 'o'];
     const e = v[k + 'e'];
     const nn = v[k + 'n'];
-    const perna = PERNAS.has(nome.slice(0, -1)) ? 1 : 0;
+    const perna = PERNAS.has(nome) ? 1 : 0;
     const cam = i.camada < 0 ? 255 : i.camada;
-    let tipos = 0;
     for (let j = 0; j < n; j++) {
       for (let c = 0; c < 3; c++) {
         pos[j * 3 + c] = p[j * 3 + c] * i.e + i.c[c];
@@ -287,7 +273,6 @@ export class Elenco {
       ex[j * 4 + 1] = e[j * 3 + 1];
       ex[j * 4 + 2] = cam;
       ex[j * 4 + 3] = perna;
-      tipos |= 1 << e[j * 3 + 2];
     }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
@@ -300,7 +285,6 @@ export class Elenco {
       for (let j = 0; j < n * 3; j++) f[j] = d[j] * i.d;
       g.setAttribute('dF', new THREE.BufferAttribute(f, 3));
     }
-    if (v[k + 'k']) g.setAttribute('idc', new THREE.BufferAttribute(Float32Array.from(v[k + 'k']), 1));
     if (v[k + 'P']) g.setAttribute('uvP', new THREE.BufferAttribute(v[k + 'P'], 2, true));
     for (const [q, a] of [
       ['mp', 'mPisca'],
@@ -314,25 +298,22 @@ export class Elenco {
         g.setAttribute(a, new THREE.BufferAttribute(f, 3));
       }
     g.setIndex(new THREE.BufferAttribute(v[k + 'i'], 1));
-    if (!lod) this._mede(nome, pos, osso, perna);
-    const longe = nome.startsWith('longe');
-    const cabeca = tipos & (1 << T.ROSTO);
-    const fios = tipos & ((1 << T.CASCA) | (1 << T.FIO));
-    const q = longe ? this.max : /^heroi/.test(nome) ? 4 : lod ? 72 : 40;
-    if (longe) {
-      const m = (this._ml ??= ilumina(new THREE.MeshLambertMaterial(), {
+    if (dele && !lod) this._mede(nome, pos, osso, perna);
+    const q = dele ? 4 : lod ? 72 : 40;
+    if (nome === 'longe') {
+      const m = ilumina(new THREE.MeshLambertMaterial(), {
         vertice: LONGE_V,
         fragmento: LONGE_F,
         uniforms: this.u,
         chave: 'genteX',
-      }));
+      });
       const s = new THREE.InstancedBufferGeometry();
       for (const a in g.attributes) s.setAttribute(a, g.attributes[a]);
       s.setIndex(g.index);
       this._poe(nome, g, m, q, true);
-      this._ms ??= Object.assign(
+      const chao = Object.assign(
         new THREE.ShaderMaterial({
-          uniforms: { sol: { value: SOL }, gente: this.u.gente, rostos: this.u.rostos, forca: FORCA_SOMBRA },
+          uniforms: { sol: { value: SOL }, gente: this.u.gente, forca: FORCA_SOMBRA },
           vertexShader: SOMBRA_V,
           fragmentShader:
             'uniform float forca; varying float vF; void main(){ if (vF*forca < .02) discard; gl_FragColor = vec4(.035,.03,.05, .55*vF*forca); }',
@@ -350,20 +331,13 @@ export class Elenco {
           stencilZPass: THREE.ReplaceStencilOp,
         },
       );
-      const b = this._poe('sombra' + nome.at(-1), s, this._ms, q, true);
+      const b = this._poe('sombra', s, chao, q, true);
       b.o.renderOrder = 1;
       b.o.receiveShadow = false;
       return;
     }
-    this._poe(
-      nome + '.' + lod,
-      g,
-      this._mat(
-        nome === 'heroi' ? 'heroi' : /^heroi/.test(nome) ? 'heroiFios' : cabeca ? 'cara' : fios ? 'fios' : 'corpo',
-        lod > 0,
-      ),
-      q,
-    );
+    const tipo = nome === 'heroi' ? 'heroi' : nome.startsWith('heroi') ? 'heroiFios' : 'corpo';
+    this._poe(nome + '.' + lod, g, this._mat(tipo, lod > 0), q);
   }
   /** Calça: até onde a coxa vai para a frente, para o lado e para trás. Camisa: onde a barra acaba. O shader usa para um não furar o outro. */
   _mede(nome, p, o, perna) {
@@ -475,149 +449,96 @@ export class Elenco {
     return this.raiz.makeRotationFromEuler(this.eul.set(inclina, yaw, rola, 'YXZ')).setPosition(x, y, z);
   }
 
-  /**
-   * v: { rosto, pele, corpo (0 normal, 1 gordo, -0.35 magro), esc, corte, cabelo, tinta, estampa, volume,
-   *   cima/baixo/pe: { peca, cor, cor2, cor3, pano, asp }, mais: [{ peca, cor, cor2, cor3, pano, asp }], tat, mascara }
-   */
+  /** v.cabeca: gente de estúdio (as peças estão em figurino.js). Sem cabeça, é o Ícaro (montaVisual, em vida/visual.js). */
   _receita(v) {
     const est = this.estudio.veste(v);
-    const id = this.ID[v.rosto] ?? 7;
-    const f = est ? est.s : id >= 12 ? 1 : 0;
+    return est ? this._dePovo(v, est) : this._doIcaro(v);
+  }
+  /** Povo: o corpo sai pronto do estúdio; daqui vão só os acessórios. */
+  _dePovo(v, est) {
+    const f = est.s;
     const S = f ? 'M' : 'H';
-    const tem = (n) => (this.pecas.has(n + S + '.0') ? n + S : this.pecas.has(n + 'H.0') ? n + 'H' : n + 'M');
-    const pele = tomDePele(v.pele ?? '#8a5a3b');
+    const tem = (n) => (this.pecas.has(n + S + '.0') ? n + S : n + (f ? 'H' : 'M'));
+    const chapeu = medida(est.cranio, est.olho);
     const itens = [];
-    const c = v.cima;
-    const b = v.baixo;
-    const s = v.pe;
+    for (const x of v.mais ?? []) {
+      const naCabeca = CHAPEU.test(x.peca);
+      if (naCabeca && !chapeu) continue;
+      const so = naCabeca || x.peca === 'lupa' ? 'cara' : undefined;
+      itens.push({ nome: tem(x.peca), so, chapeu: naCabeca, ...roupa(x, x.pano, 0.7), met: x.met ?? 1 });
+    }
+    const d = new Float32Array(44);
+    d.set([...tomDePele(v.pele ?? '#8a5a3b'), v.corpo ?? 0]);
+    d.set([0, 0, 0, SK.ombroX[f]], (F.BAIXO - 48) * 4);
+    d.set([0, 0, 0, -1], (F.PE - 48) * 4);
+    const mao = Float32Array.from([...MAO.solta, ...MAO.solta]);
+    return { est, d, itens, f, k: v.esc ?? (f ? 0.92 : 1), pisca: this._fio(), mao, chapeu, tat: v.tat };
+  }
+  /** Cada um pisca e olha para os lados no seu tempo. */
+  _fio() {
+    return (this.fio = (this.fio + 2.39) % 6.28);
+  }
+  /**
+   * v: { pele, cabelo, corte, tinta, estampa, volume, barba, esc, cima/baixo/pe: { peca, cor, cor2, cor3, pano, asp },
+   *   mais: [{ peca, cor, cor2, cor3, pano, asp }], tat, mascara }
+   */
+  _doIcaro(v) {
+    const pele = tomDePele(v.pele);
+    const itens = [];
+    const { cima: c, baixo: b, pe: s, mais = [] } = v;
     const palma = [min(1, pele[0] * 1.35 + 0.1), min(1, pele[1] * 1.3 + 0.055), min(1, pele[2] * 1.25 + 0.04)];
-    const roupa = (o, pn, asp) => ({
-      c1: lin(o.cor ?? '#888888'),
-      pano: pn,
-      c2: lin(o.cor2 ?? o.cor ?? '#eeeeee'),
-      asp: o.asp ?? asp,
-      c3: lin(o.cor3 ?? '#101012'),
-      met: o.met ?? 0,
-    });
+    const mao = { c1: palma, pano: null, liso: 0, c2: pele, asp: 0.6, c3: pele, met: 0 };
     const poe = (nome, o, so) => itens.push({ nome, so, ...o });
-    const corpo = (nome, so) =>
-      poe(tem(nome), { c1: palma, pano: null, liso: 0, c2: pele, asp: 0.6, c3: pele, met: 0 }, so);
-    const longa = c && /^(camisa|moletom|canguru|jaqueta|terno|blusa)$/.test(c.peca);
-    const aberta = !c || /^(regata|cropped|vestido)$/.test(c.peca);
-    const curta = !b || /^(bermuda|bermudaJeans|short|saia)$/.test(b.peca) || c?.peca === 'vestido';
-    const cab = lin(v.cabelo ?? '#14100f');
-    if (est) {
-      const chapeu = medida(est.cranio, est.olho);
-      for (const x of v.mais ?? []) {
-        const naCabeca = CHAPEU.test(x.peca);
-        if (naCabeca && !chapeu) continue;
-        const o = { ...roupa(x, x.pano, 0.7), met: x.met ?? 1, chapeu: naCabeca };
-        poe(tem(x.peca), o, naCabeca || /^(capuz|lupa)$/.test(x.peca) ? 'cara' : undefined);
-      }
-      const d = new Float32Array(44);
-      d.set([...pele, v.corpo ?? 0]);
-      d.set([...cab, 0], (F.CABELO - 48) * 4);
-      d.set([0, 0, 0, SK.ombroX[f]], (F.BAIXO - 48) * 4);
-      d.set([0, 0, 0, -1], (F.PE - 48) * 4);
-      const mao = Float32Array.from([...MAO.solta, ...MAO.solta]);
-      return {
-        est,
-        d,
-        itens,
-        f,
-        S,
-        k: v.esc ?? (f ? 0.92 : 1),
-        pisca: (this.fio = (this.fio + 2.39) % 6.28),
-        mao,
-        chapeu,
-        tat: v.tat,
-      };
-    }
-    if (!longa) corpo('bracos', 'braco');
-    if (aberta) {
-      const t = c?.peca === 'cropped' || !c ? (c?.cor ?? v.top ?? '#17171a') : c.cor;
-      poe(tem('tronco'), { c1: f ? lin(t) : pele, pano: null, liso: f, c2: pele, asp: 0.6, c3: pele, met: 0 });
-    }
-    if (c) poe(tem(c.peca), roupa(c, c.pano, 0.88), 'braco');
-    if (b && c?.peca !== 'vestido') poe(tem(b.peca), roupa(b, b.pano ?? (/eans/.test(b.peca) ? 'jeans' : null), 0.86));
-    if (curta) corpo('pernas');
-    if (!s || s.peca === 'chinelo') corpo('pes');
-    if (s) poe(tem(s.peca), { ...roupa(s, null, 0.6), met: f && s.peca === 'sapato' ? 1 : 0 });
-    const he = v.rosto === 'icaro' && this.heroi;
-    const corte = v.corte ?? (f ? 'longo' : 'disfarcado');
-    const carta = {
-      longo: 'cabeloLongoM',
-      rabo: 'cabeloRaboM',
-      coque: 'cabeloCoqueM',
-      tranca: 'cabeloTrancaM',
-      chanel: 'cabeloChanelM',
-      solto: 'cabeloSoltoH',
-    }[corte];
-    const capuz = (v.mais ?? []).some((x) => x.peca === 'capuz');
-    const tapa = capuz || (v.mais ?? []).some((x) => /^(bone|chapeu)/.test(x.peca)) || v.mascara;
-    const couro = he
-      ? (he.corte[corte] ?? 0) + 16 * (BARBA[v.barba] ?? 0)
-      : (this.corte[carta ? 'cheio' : corte === 'careca' ? 'raspado' : corte] ?? 0);
-    const volume = he
-      ? (v.volume ?? he.volume[corte] ?? 0.014)
-      : carta || corte === 'careca' || corte === 'raspado'
-        ? 0
-        : (v.volume ??
-          { curto: 0.012, cheio: 0.024, moicano: 0.022, trancas: 0.007, calvo: 0.007, americano: 0.017 }[corte] ??
-          0.014);
+    const longa = c && /^(camisa|canguru|jaqueta|terno)$/.test(c.peca);
+    const aberta = !c || c.peca === 'regata';
+    const curta = !b || /^bermuda/.test(b.peca);
+    if (!longa) poe('bracos', mao, 'braco');
+    if (aberta) poe('tronco', { ...mao, c1: pele });
+    if (c) poe(c.peca, roupa(c, c.pano, 0.88), 'braco');
+    if (b) poe(b.peca, roupa(b, b.pano ?? (/eans/.test(b.peca) ? 'jeans' : null), 0.86));
+    if (curta) poe('pernas', mao);
+    if (!s || s.peca === 'chinelo') poe('pes', mao);
+    if (s) poe(s.peca, { ...roupa(s, null, 0.6), met: 0 });
+    const he = this.heroi;
+    const corte = v.corte ?? 'disfarcado';
+    const capuz = mais.some((x) => x.peca === 'capuz');
+    const tapa = capuz || mais.some((x) => x.peca.startsWith('bone')) || v.mascara;
+    const volume = v.volume ?? he.volume[corte] ?? 0.014;
     const cara = (nome, asp, cor = pele) =>
       poe(nome, { c1: cor, pano: null, c2: pele, asp, c3: pele, met: capuz ? 2 : 0 }, 'cara'); // met 2 = rosto na sombra do capuz
-    cara(he ? 'heroi' : 'cabeca', 0.9, lin(v.mascara ?? '#0c0c0e'));
-    if (he) {
-      cara('heroiCilio', 0.5);
-      if (volume > 0.002 && !tapa)
-        for (const p of volume > 0.012 ? ['heroiCasca', 'heroiMecha'] : ['heroiCasca']) cara(p, 0.6);
-    } else if (carta && !capuz) cara(carta, 0.5);
-    else if (volume && !tapa) cara('casca', 0.6);
-    for (const x of v.mais ?? [])
+    cara('heroi', 0.9, lin(v.mascara ?? '#0c0c0e'));
+    cara('heroiCilio', 0.5);
+    if (volume > 0.002 && !tapa) {
+      cara('heroiCasca', 0.6);
+      if (volume > 0.012) cara('heroiMecha', 0.6);
+    }
+    for (const x of mais)
       poe(
-        tem(x.peca),
+        x.peca,
         { ...roupa(x, x.pano, 0.7), met: x.met ?? 1 },
-        /^(bone|boneTras|chapeu|capuz|lupa|celular|copo)$/.test(x.peca) ? 'cara' : undefined,
+        /^(bone|boneTras|capuz|lupa)$/.test(x.peca) ? 'cara' : undefined,
       );
-    const tin = lin(v.tinta ?? v.cabelo ?? '#14100f');
     const d = new Float32Array(44);
     const bota = (t, q, w) => {
-      const i = (t - 48) * 4;
-      d[i] = q[0];
-      d[i + 1] = q[1];
-      d[i + 2] = q[2];
-      d[i + 3] = w;
+      d.set(q, (t - 48) * 4);
+      d[(t - 48) * 4 + 3] = w;
     };
-    bota(F.PELE, pele, v.corpo ?? 0);
-    bota(F.CARA, [0, 0, id], v.mascara ? 1 : 0);
-    bota(F.CABELO, cab, couro + (v.estampa ? 64 : 0));
-    bota(F.TINTA, tin, carta ? (v.tinta ? 0.01 : 0) : volume);
-    bota(
-      F.CIMA,
-      c ? lin(c.cor ?? '#888888') : f ? lin(v.top ?? '#17171a') : pele,
-      longa ? 9 : aberta && c?.peca !== 'cropped' ? 0.02 : 0.17,
-    );
-    bota(F.BAIXO, b ? lin(b.cor ?? '#444444') : pele, SK.ombroX[f]);
+    bota(F.PELE, pele, 0);
+    bota(F.CARA, [0, 0, 0], v.mascara ? 1 : 0);
+    bota(F.CABELO, lin(v.cabelo), (he.corte[corte] ?? 0) + 16 * (BARBA[v.barba] ?? 0) + (v.estampa ? 64 : 0));
+    bota(F.TINTA, lin(v.tinta ?? v.cabelo), volume);
+    bota(F.CIMA, c ? lin(c.cor ?? '#888888') : pele, longa ? 9 : aberta ? 0.02 : 0.17); // até onde vai a manga
+    bota(F.BAIXO, b ? lin(b.cor ?? '#444444') : pele, SK.ombroX[0]);
     bota(F.PE, s ? lin(s.cor ?? '#3a3a42') : pele, -1);
-    bota(F.IRIS, lin(v.olho ?? IRIS[id]), 0);
-    d[(F.IRIS + 1 - 48) * 4] = !b ? 9 : curta ? (b.peca === 'short' ? 0.78 : b.peca === 'saia' ? 0.6 : 0.47) : 0.05;
-    d.set((b && this.medida[tem(b.peca)]) || [0.118, 0.085, 0.1], 40);
-    d[43] = c ? this.medida[tem(c.peca)] || 9 : 9;
-    return {
-      d,
-      itens,
-      f,
-      S,
-      longa,
-      k: v.esc ?? (f ? 0.92 : 1),
-      pisca: (this.fio = (this.fio + 2.39) % 6.28),
-      maos: { c1: palma, pano: null, liso: 0, c2: pele, asp: 0.6, c3: pele, met: 0 },
-      tat: v.tat,
-    };
+    bota(F.IRIS, lin(v.olho ?? '#2a180e'), 0);
+    d[(F.IRIS + 1 - 48) * 4] = !b ? 9 : curta ? 0.47 : 0.05; // até onde desce a barra da calça
+    d.set((b && this.medida[b.peca]) || [0.118, 0.085, 0.1], 40);
+    d[43] = c ? this.medida[c.peca] || 9 : 9;
+    return { d, itens, f: 0, k: v.esc ?? 1, pisca: this._fio(), maos: mao, tat: v.tat };
   }
 
-  _ossos(l, raiz, p, k, f) {
+  /** Da pose para as matrizes. perfil: até onde vai a roupa de quem é de estúdio (encosto.js); sem ele, o braço fica onde a pose mandou. */
+  _ossos(l, raiz, p, k, f, perfil) {
     const J = this.J;
     const e = raiz.elements;
     const B = J[0];
@@ -683,6 +604,7 @@ export class Elenco {
       if (this.pega) for (let i = 0, P2 = this.pega[q]; i < 12; i++) Z[i] = i % 4 === 3 ? P2[i] : P2[i] * k; // mão num lugar exato: volante
       if (this.reto) this._reto(A, N, Z, B, s);
       else if (this.pega) this._alcanca(A, N, Z, B, s, k);
+      else if (perfil && !p.punho) desvia(D, base, perfil, A, N, Z, s, q ? p.encostaD : p.encostaE);
       if (this.anota) this.anota[q].set(Z);
       poe(4 + d, A, s * OX, SK.ombroY, SK.z, G[4], CS, s * SN);
       poe(5 + d, N, bx, by, SK.z, G[5], CS, s * SN);
@@ -823,7 +745,8 @@ export class Elenco {
     const l = this.n++;
     const D = this.d;
     const base = l * LARG * 4;
-    this._ossos(l, raiz, p, r.k * (ALTURA + (1 - ALTURA) * (p.inteiro ?? 0)), r.f);
+    const k = r.k * (ALTURA + (1 - ALTURA) * (p.inteiro ?? 0));
+    this._ossos(l, raiz, p, k, r.f, this.dist < DE_PERTO ? r.est?.perfil : null);
     D.set(r.d, base + 192);
     const t = performance.now() * 0.001;
     const i = base + F.CARA * 4;
@@ -835,19 +758,23 @@ export class Elenco {
     for (let k = 0; k < 4; k++) D[q + k] = this.chao[k];
     const d = this.dist;
     if (r.est) return this._deEstudio(r, l, base, v, p, so, some, risca);
-    if (risca) this._bota('sombra' + r.S, l);
+    if (risca) this._bota('sombra', l);
     if (so === 'sombra' || some) return;
     if (r.tat) D[base + F.PE * 4 + 3] = this.panos.pano(r.tat, true);
     if (d > this.raio[1] && !so) {
-      this._bota('longe' + r.S, l);
+      this._bota('longe', l);
       return;
     }
     const L = d > this.raio[0] && !so ? '.1' : '.0';
     for (const x of r.itens)
       if (!so || (so === 'bracos' ? x.so === 'braco' : x.so !== 'cara')) this._bota(x.nome + L, l, x);
-    this._bota((p.punho ? 'punhos' : 'maos') + r.S + L, l, r.maos);
-    if (p.celular) this._bota('celularH' + L, l, CELULAR);
-    if (p.copo) this._bota('copoH' + L, l, p.copo === true ? CHOPE : { ...CHOPE, c3: lin(p.copo) });
+    this._bota((p.punho ? 'punhos' : 'maos') + L, l, r.maos);
+    this._naMao(p, '', L, l);
+  }
+  /** O que a pose segura. qual: '' (feito para a mão do Ícaro) ou 'H' (mão de estúdio). */
+  _naMao(p, qual, L, l) {
+    if (p.celular) this._bota('celular' + qual + L, l, CELULAR);
+    if (p.copo) this._bota('copo' + qual + L, l, p.copo === true ? CHOPE : { ...CHOPE, c3: lin(p.copo) });
   }
 
   _ve(e, raio) {
@@ -892,8 +819,7 @@ export class Elenco {
     const L = nivel ? '.1' : '.0';
     for (const x of r.itens)
       if (!so || x.so !== 'cara') this._bota(x.nome + L, x.chapeu ? this._comChapeu(base, r.chapeu) : l, x);
-    if (p.celular) this._bota('celularH' + L, l, CELULAR);
-    if (p.copo) this._bota('copoH' + L, l, p.copo === true ? CHOPE : { ...CHOPE, c3: lin(p.copo) });
+    this._naMao(p, 'H', L, l);
   }
   /** Mais uma linha para a mesma pessoa, com o osso da cabeça já na medida do chapéu. Devolve o número dela. */
   _comChapeu(base, [x, y, z, sobe, avanca]) {

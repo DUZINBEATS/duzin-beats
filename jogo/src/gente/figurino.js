@@ -2,6 +2,7 @@
 // Lá a roupa tem nome de gente (camiseta, jeans, chinelo); aqui cada nome vira uma peça do pacote, conforme o sexo e o que vai junto.
 import * as THREE from 'three';
 import { G } from './esqueleto.js';
+import { perfilDe } from './encosto.js';
 
 /** Blusas: [homem, mulher]. */
 const CIMA = {
@@ -136,7 +137,15 @@ export function figurino(E, v) {
   const pano = v.cima?.pano ? E.panos.pano(v.cima.pano) : -1;
   est([...lin(v.cima?.cor2 ?? '#eeeeee'), pano], G.PANO);
   est([...lin(v.cima?.cor3 ?? '#101012'), v.cima?.asp ?? 0.88], G.PANO + 1);
-  est([...E.pecas[ca].olhos[0], 0], G.OLHO);
+  est([...E.pecas[ca].olhos[0], v.mascara ? Math.max(1, aperta(lin(v.mascara))) : 0], G.OLHO);
   est([v.corpo ?? 0, v.quadril ?? 0, v.busto ?? 0, s], G.FORMA);
-  return { casas, s, d, cranio: E.pecas[ca].cranio, olho: E.pecas[ca].olhos[0][1] };
+  return {
+    casas,
+    s,
+    d,
+    cranio: E.pecas[ca].cranio,
+    olho: E.pecas[ca].olhos[0][1],
+    semFio: !!v.mascara,
+    perfil: perfilDe(E.perfis[casas[0]], E.perfis[casas[1]], v.corpo ?? 0, v.quadril ?? 0),
+  };
 }
