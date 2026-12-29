@@ -376,6 +376,20 @@ export const som = {
     voz.boca.gain.setTargetAtTime(0.9, t0, 0.14);
     voz.boca.gain.setTargetAtTime(0.5, t0 + seg * 0.7, 0.2);
   },
+  /** Grito de n sílabas; voltas = quantas vezes a pedra devolve, cada vez mais baixo. */
+  grito(tom, n, vol = 1, voltas = 0) {
+    if (!ctx) return;
+    const boca = filtro('bandpass', tom > 400 ? 2100 : 950, 0.9, mestre);
+    for (let v = 0; v <= voltas; v++)
+      for (let k = 0; k < n; k++) {
+        const f = tom * (1 + 0.17 * Math.sin(k * 2.1 + 0.6));
+        nota('sawtooth', f, v * 0.46 + k * 0.13, 0.16, 0.5 * vol * 0.4 ** v, f * 0.84, boca);
+      }
+  },
+  /** Asa batendo para sair do lugar. */
+  asas() {
+    if (ctx) for (let k = 0; k < 7; k++) estouro(0.05, 0.2, 900 + k * 60, { tipo: 'bandpass', q: 1.2, t0: k * 0.075 });
+  },
   /** Coruja-das-torres: o grito que parece pano rasgando. */
   rasga() {
     if (!ctx) return;

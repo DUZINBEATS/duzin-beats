@@ -204,6 +204,23 @@ function ilhas() {
       }
       r.chance(0.5) ? arvoreLonge(u, v, y, r.entre(0.7, 1.3)) : arbusto(u, v, y, r.entre(0.7, 1.4), '#5f8a3c');
     }
+  // galhos secos no paredão do cânion: é neles que o "eco" pousa (represa/eco.js). [parede x, z, para que lado sai, altura]
+  P.galhos = [
+    [753.1, -132, 1, 2.9],
+    [790.7, -160, -1, 3.3],
+    [764, -188, 1, 3.1],
+    [809.4, -213, -1, 3.4],
+  ].map(([x, z, s, y]) => {
+    const g = em(x, z);
+    const seco = '#8d7a63';
+    const ponta = [x + s * 2.3, y + 0.12, z + 0.25];
+    tubo(g, [x - s * 0.7, y - 0.75, z - 0.1], [x + s * 1.1, y - 0.12, z + 0.1], 0.085, seco, 6);
+    tubo(g, [x + s * 1.1, y - 0.12, z + 0.1], ponta, 0.055, seco, 6);
+    tubo(g, [x + s * 1, y - 0.15, z + 0.08], [x + s * 1.7, y + 0.75, z - 0.5], 0.03, seco, 5);
+    tubo(g, [x + s * 1.75, y, z + 0.17], [x + s * 2.5, y + 0.55, z + 0.75], 0.022, seco, 4);
+    tubo(g, [x + s * 0.4, y - 0.35, z], [x + s * 0.8, y - 0.9, z + 0.55], 0.026, seco, 4);
+    return { x: x + s * 1.95, y: y + 0.085, z: z + 0.21, yaw: s * 1.1 };
+  });
   const [cx, cz, m] = R.LINHA_DO_CANION[0];
   for (const s of [-1, 1]) {
     const x = cx + s * m * 0.6;

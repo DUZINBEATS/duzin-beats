@@ -90,7 +90,8 @@ export class Jogador {
     }); // toa: há quanto tempo está parado sem nada para fazer · fala: numa conversa, true = é ele falando
     this.y = altura(x, z);
     this.segura = null; // o que leva na mão (ver desenha)
-    this.maos = [new Float64Array(12), new Float64Array(12)];
+    this.ombro = null; // quem vai no ombro (idem)
+    this.maos = [new Float64Array(12), new Float64Array(12), new Float64Array(12)];
     this.pose = { ...NEUTRA };
     this.ultima = copia(NEUTRA, {});
     this.velha = copia(NEUTRA, {});
@@ -877,15 +878,20 @@ export class Jogador {
       this.jeito === 'ar' ? 0.1 : jeito === 'chao' && this.jeito !== 'chao' ? 0.24 : papo ? 0.3 : 0.17,
     );
   }
-  /** segura = { braco?(pose, j), desenha(j, cam, maos | null) }: o que ele leva na mão. maos = [esquerda, direita], 3x4 no mundo. */
+  /**
+   * segura = { braco?(pose, j), desenha(j, cam, maos | null) }: o que ele leva na mão; ombro = { noOmbro(j, cam, peito | null) }: quem vai no ombro dele.
+   * maos = [mão esquerda, mão direita, peito], 3x4 no mundo; null quando o corpo não aparece na tela.
+   */
   desenha(elenco, cam) {
     const s = this.segura;
     const m = this.maos;
     m[0].fill(0);
-    elenco.anota = s ? m : null;
+    elenco.anota = s || this.ombro ? m : null;
     if (!this.oculto) this._corpo(elenco, cam); // oculto = vitrine de moto e carro: a câmera é só do veículo
     elenco.anota = null;
-    s?.desenha(this, cam, m[0].some(Boolean) ? m : null);
+    const tem = m[0].some(Boolean) ? m : null;
+    s?.desenha(this, cam, tem);
+    this.ombro?.noOmbro(this, cam, tem && m[2]);
   }
   _corpo(elenco, cam) {
     const eu = cam.modo === 'primeira' && !cam.cena;

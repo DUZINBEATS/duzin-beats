@@ -128,6 +128,20 @@ export class Passaro {
     this.raiz.makeRotationFromEuler(E.set(-sobe, yaw, rola, 'YXZ')).setPosition(x, y, z);
     this._monta(bate ? sin(t * bate) * 0.75 + 0.1 : 0.12 + sin(t * 2) * 0.05, 1, [0, sobe * 0.6, 0]);
   }
+  /** No ar, num arco de a até c que passa por b no meio do caminho (k de 0 a 1). Devolve onde ele está. */
+  cruza(a, b, c, k, op) {
+    const u = 1 - k;
+    const p = [0, 0, 0];
+    const d = [0, 0, 0];
+    for (let i = 0; i < 3; i++) {
+      const m = b[i] * 2 - (a[i] + c[i]) / 2;
+      p[i] = u * u * a[i] + 2 * k * u * m + k * k * c[i];
+      d[i] = u * (m - a[i]) + k * (c[i] - m);
+    }
+    const sobe = Math.atan2(d[1], Math.hypot(d[0], d[2]));
+    this.voa(p[0], p[1], p[2], Math.atan2(d[0], d[2]), { sobe: Math.max(-0.5, Math.min(0.5, sobe)), ...op });
+    return p;
+  }
   /** Pousado, de peito erguido. olha = [vira, abaixa, tomba] da cabeça; abre = 0 a 1 de asa aberta (susto, equilíbrio). */
   pousa(x, y, z, yaw, { olha = [0, 0, 0], abre = 0, t = 0, inclina = 0 } = {}) {
     this.visivel = true;

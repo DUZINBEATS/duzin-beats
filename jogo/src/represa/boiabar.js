@@ -55,6 +55,11 @@ const ABAS = [
   ['beber', 'Sem álcool'],
   ['alcool', 'Com álcool'],
 ];
+/** antes do papagaio voltar (missoes/represa/canion.js) */
+const SEM_LOURO = [
+  'Repara não, eu tô falando sozinho. Eu tinha um papagaio.',
+  'Meu louro saiu para comprar amendoim faz três semanas. … É o limão. É limão no olho.',
+];
 const BALCAO = {
   juca: {
     oi: ['Chegou o moço que chegou. O que vai ser?', 'Gelo eu tenho. Conselho também, mas o conselho é caro.'],
@@ -237,6 +242,16 @@ export class BoiaBar {
     if (!J.missoes.ofertaDe(quem)) return this.cardapio(quem);
     J.atende(quem, { oi: BALCAO[quem].oi, opcoes: [['Ver o cardápio', () => this.cardapio(quem)]] });
   }
+  /** Quem disse ao papagaio que o Juca estava com saudade ganha dele a primeira bebida do dia, sem álcool. */
+  _cortesia(quem, i) {
+    return (
+      quem === 'juca' &&
+      i.bebida &&
+      estado.marcas['volta-do-louro'] === 'saudade' &&
+      this.jogo.represa.eco.voltou &&
+      this.brinde !== this.dia
+    );
+  }
 
   cardapio(quem) {
     const J = this.jogo;
@@ -266,10 +281,18 @@ export class BoiaBar {
         cria(
           'div.prateleira',
           CARDAPIO[aba].map((i) =>
-            cria('button.peca', [cria('b', i.nome), cria('small', i.nota), cria('span', reais(i.preco))], {
-              disabled: estado.dinheiro < i.preco,
-              onclick: () => pede(i),
-            }),
+            cria(
+              'button.peca',
+              [
+                cria('b', i.nome),
+                cria('small', i.nota),
+                cria('span', this._cortesia(quem, i) ? 'Por conta do Juca' : reais(i.preco)),
+              ],
+              {
+                disabled: estado.dinheiro < i.preco && !this._cortesia(quem, i),
+                onclick: () => pede(i),
+              },
+            ),
           ),
         ),
       );
@@ -282,15 +305,17 @@ export class BoiaBar {
         A.fala(F.chega);
         return;
       }
-      movimenta(-i.preco, `Boia Bar: ${i.nome}`, 'compra');
+      const brinde = this._cortesia(quem, i);
+      if (brinde) this.brinde = this.dia;
+      else movimenta(-i.preco, `Boia Bar: ${i.nome}`, 'compra');
       come(i.fome ?? 0, i.bebida ?? 0);
       if (i.alcool) bebe(i.alcool, i.alegra);
       else if (i.alegra) cabeca(i.alegra);
-      A.fala(F[aba]);
+      A.fala(brinde ? 'Essa é minha. Você me trouxe o louro, eu te trago o copo.' : F[aba]);
       pinta();
     };
     pinta();
-    A.fala(F.oi);
+    A.fala(quem === 'juca' && !this.jogo.represa.eco.voltou ? [...F.oi, ...SEM_LOURO] : F.oi);
   }
 
   danca() {

@@ -10,7 +10,7 @@ import { CORUJA, Passaro } from '../mundo/vivo/passaro.js';
 import { noBanco } from '../gente/poses/montado.js';
 import { TRAPICHE } from './passeio.js';
 
-const { sin, cos, atan2, PI } = Math;
+const { sin, cos, PI } = Math;
 /** onde ela canta, do lado da queda */
 export const PEDRA = { x: 606.4, z: -162.9, yaw: 0.2 };
 const PORTAO = { x: 622.1, z: -111.8, y: 0.25, yaw: 0.5 };
@@ -308,21 +308,10 @@ export class Comadre {
     const v = this.voo;
     if (v) {
       const k = v.t;
-      const p = [0, 1, 2].map(
-        (i) => (1 - k) ** 2 * v.a[i] + 2 * k * (1 - k) * (v.b[i] * 2 - (v.a[i] + v.c[i]) / 2) + k * k * v.c[i],
-      );
-      const f = this.anterior ?? v.a;
-      const yaw = atan2(p[0] - f[0], p[2] - f[2]) || 0;
-      this.anterior = p;
-      this.coruja.voa(p[0], p[1], p[2], yaw, {
-        t: this.t,
-        bate: 13,
-        sobe: limita((k - 0.5) * 0.9, -0.4, 0.4),
-        rola: 0.2,
-      });
+      const p = this.coruja.cruza(v.a, v.b, v.c, k, { t: this.t, bate: 13, rola: 0.2 });
       const luz = L.chega(...p) * 0.8 + suave(limita(1 - Math.abs(k - 0.5) * 3, 0, 1)) * 0.12;
       this.coruja.mat.emissive.setRGB(luz * 0.6, luz * 0.55, luz * 0.45);
-    } else this.anterior = null;
+    }
     if (this.fase === 'barco') this._montanhaNoBarco(q);
   }
   _montanhaNoBarco(q) {

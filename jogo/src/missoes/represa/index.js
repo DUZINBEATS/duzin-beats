@@ -5,5 +5,6 @@ import { campea, voltaDaKeila } from './lago.js';
 import { pescador } from './prainha.js';
 import { bandeja, bicoDeGarcom } from './bar.js';
 import { comadre } from './poco.js';
+import { eco } from './canion.js';
 
-export const REPRESA = [gelo, campea, voltaDaKeila, pescador, bandeja, bicoDeGarcom, comadre];
+export const REPRESA = [gelo, campea, voltaDaKeila, pescador, bandeja, bicoDeGarcom, comadre, eco];

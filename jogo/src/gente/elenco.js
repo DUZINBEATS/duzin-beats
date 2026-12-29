@@ -595,6 +595,7 @@ export class Elenco {
       p.giro * 0.6 - p.quadY * 0.5,
       -p.quadZ * 0.35,
     );
+    if (this.anota) this.anota[2].set(P);
     poe(2, P, 0, SK.peito, SK.z, G[2]);
     poe(
       3,
