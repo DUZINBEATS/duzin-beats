@@ -1,4 +1,4 @@
-"""Mais acessórios: capacete, mochila, bag de entrega, avental, celular, copo, cavaquinho, Bíblia, chinelo, bola, caixa. Uso: mais.py <peça> <roupas> <saída>"""
+"""Mais acessórios: bag de entrega, avental, celular, copo, cavaquinho, Bíblia, chinelo, bola, caixa. Uso: mais.py <peça> <roupas> <saída>"""
 
 import os, sys
 from props import *
@@ -12,34 +12,6 @@ def naMao(lado, frente=0.0, alem=0.075, palma=0.022):
     """Centro da mão fechada em repouso e referencial (ao longo dos dedos, para a frente, para fora)."""
     o, d, fr, fora = noPulso(lado, SK['ante'])
     return o + d * alem - fora * palma + fr * frente, d, fr, fora
-
-
-def capacete():
-    c = Coisa()
-    o = np.array([0, 1.695, 0.022])
-    R = np.array([0.128, 0.150, 0.158])
-
-    def f(u, v):
-        a = (u - 0.5) * 2 * np.pi
-        e = np.pi / 2 - v * (np.pi / 2 + 0.92)
-        q = np.stack([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)], -1)
-        fr = np.maximum(np.cos(a), 0)
-        b = np.clip((v - 0.62) / 0.38, 0, 1)
-        k = 1 + 0.10 * fr**3 * b - 0.05 * (1 - fr) * b
-        return o + q * R * k[..., None] - np.array([0, 1, 0]) * (0.030 * b * fr)[..., None]
-
-    vis = lambda u, v: np.where(
-        (np.abs(u - 0.5) < 0.235) & (v > 0.435) & (v < 0.665),
-        1.0,
-        np.where((v > 0.93) | ((np.abs(u - 0.5) < 0.262) & (v > 0.40) & (v < 0.70)), 0.5, 0.0),
-    )
-    c.grade(f, 52, 30, m=vis)
-    c.I[-1] = c.I[-1][:, ::-1]
-    b = f(*np.meshgrid(np.linspace(0, 1, 53), [1.0]))[0]
-    c.tubo(b[:-1], 0.009, 6, fecha=True, m=0.5)
-    r = fecha(c, longe=0.03)
-    r['ao'] = np.maximum(r['ao'], 0.7)
-    return r
 
 
 def _alcas(c, s, larg=0.022, w_=PEITO_):
@@ -68,37 +40,6 @@ def _alcas(c, s, larg=0.022, w_=PEITO_):
             D.append(q)
         P = suaviza(np.array(P), 5) + np.array(D) * 0.007
         c.tubo(P, larg, 6, achata=0.24, cima=np.array(D), osso=PEITO_, m=0.5)
-
-
-def mochila():
-    s = Pele_(['camisetaH', 'moletomH'])
-    c = Coisa()
-    y, z = 1.225, -0.205
-    dob = lambda P: P * [1, 1, 1] - np.stack([P[..., 0] * 0, P[..., 1] * 0, 0.25 * P[..., 0] ** 2 * 6], -1)
-    c.caixa((0, y, z), (0.150, 0.205, 0.072), 0.045, osso=PEITO_, osso2=1, w=0.7, m=0.0, dobra=None, seg=5)
-    c.caixa((0, y - 0.055, z - 0.078), (0.112, 0.098, 0.022), 0.020, osso=PEITO_, osso2=1, w=0.7, m=0.0, seg=4)
-    t = np.linspace(-1, 1, 13)
-    c.tubo(
-        np.stack([t * 0.100, y + 0.028 + 0.006 * (1 - t**2), np.full(13, z - 0.101)], 1),
-        0.0035,
-        5,
-        osso=PEITO_,
-        osso2=1,
-        w=0.7,
-        m=1.0,
-    )
-    a = np.linspace(0.15, np.pi - 0.15, 17)
-    c.tubo(
-        np.stack([0.146 * np.cos(a), y + 0.06 + 0.142 * np.sin(a) ** 0.7, np.full(17, z - 0.034)], 1),
-        0.0035,
-        5,
-        osso=PEITO_,
-        osso2=1,
-        w=0.7,
-        m=1.0,
-    )
-    _alcas(c, s)
-    return fecha(c, longe=0.08)
 
 
 def bag():
@@ -370,8 +311,6 @@ def caixa():
 
 
 FEITOS = dict(
-    capaceteH=capacete,
-    mochilaH=mochila,
     bagH=bag,
     aventalH=avental,
     celularH=celular,

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { reais, relogio, limita, valor } from '../nucleo/util.js';
 import { som } from '../nucleo/som.js';
+import { comCapuz, temCapuz } from '../vida/visual.js';
 import { PERSONAGENS, EU } from '../gente/personagens.js';
 import { estado, salva } from '../nucleo/estado.js';
 import { eventos } from '../nucleo/eventos.js';
@@ -120,7 +121,8 @@ export class Hud {
     mostra($('setas'), eu && !roda);
     mostra($('volante'), roda);
     if (!roda && entrada._roda.id !== null) entrada._roda.zera?.();
-    mostra($('b-capacete'), m && motor);
+    mostra($('b-capuz'), temCapuz());
+    $('b-capuz').classList.toggle('liga', comCapuz());
     mostra($('painel'), v);
     if (v) {
       troca($('vel'), String(Math.round(v.rapidez * 3.6)));

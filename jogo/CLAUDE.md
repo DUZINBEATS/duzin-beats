@@ -7,6 +7,7 @@ O jogo mora em `jogo/`. O resto do repositório é um site Next.js ainda no mode
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): pastas, planta × mundo, quadro, memória, testes.
 - [docs/COMO-FAZER.md](docs/COMO-FAZER.md): receita de missão, pessoa, loja, veículo, lugar e aplicativo.
 - [docs/ARVORE.md](docs/ARVORE.md): tudo que foi pedido, o que está pronto e a ordem.
+- [docs/HISTORIA.md](docs/HISTORIA.md): a história principal, a de cada lugar e qual missão abre cada sistema.
 
 ## Antes de mandar
 

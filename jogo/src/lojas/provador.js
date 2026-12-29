@@ -179,7 +179,7 @@ export function provador(jogo, { loja, quem, titulo, falas, volta }) {
       if (prova[p] !== undefined) delete prova[p];
       else if (SOLTAS.includes(p)) prova[p] = null;
     } else prova[p] = id;
-    j.veste(prova);
+    j.veste(ROUPAS[id].capuz && !tinha ? { ...prova, capuz: true } : prova); // o capuz já aparece na cabeça
     if (!tinha) {
       confere();
       A.fala(falas.peca?.[id] ?? falas.peca?.[ROUPAS[id].v.cima?.pano] ?? falas.prova);

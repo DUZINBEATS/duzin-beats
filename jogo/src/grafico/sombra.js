@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { SOL } from './luz.js';
 import { lotes, planos, aparece, fatia } from './lote.js';
+import { matas } from './folhagem.js';
 import { VILA_X1 } from '../mundo/mapa/mapa.js';
 import { limita } from '../nucleo/util.js';
 
@@ -67,6 +68,7 @@ class Mapa {
   comeca(x, y, z, larg, S) {
     const c = this.cam;
     const q = this.b;
+    this.larg = larg;
     Z.copy(SOL);
     X.crossVectors(CIMA, Z).normalize();
     Y.crossVectors(Z, X);
@@ -136,6 +138,7 @@ class Mapa {
     r.autoClear = false;
     if (de === 0) r.clear(true, true, false);
     r.render(S.cena, this.cam);
+    if (k >= F.length) for (const m of matas) m.assombra(r, this.cam, this.b.x, this.b.z, this.larg * 1.5);
     r.setRenderTarget(null);
     r.autoClear = true;
     this.i = k;

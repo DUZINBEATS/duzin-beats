@@ -59,9 +59,7 @@ confere('no carro nada encavala', !sobra() && !document.getElementById('volante'
 J.veiculo = null;
 J.poe(...W(21, 28.9), 0);
 J.monta(m);
-robo.aperta('capacete');
 robo.roda(0.6);
-confere('capacete', J.capacete);
 robo.aperta('foto');
 robo.roda(0.3);
 confere('modo foto esconde a tela', q('hud').classList.contains('foto'));

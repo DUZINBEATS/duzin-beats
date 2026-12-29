@@ -13,7 +13,7 @@ const PISO = '#cdb08a';
 const PISO2 = '#dfe5e2';
 const TETO = '#f6f2e7';
 material(TX.LISO, SALA, QUARTO, ROSA);
-material(TX.CALCADA, LADRILHO, PISO, PISO2);
+material(TX.PISO, LADRILHO, PISO, PISO2);
 
 const PLANTA = {
   x0: -26,

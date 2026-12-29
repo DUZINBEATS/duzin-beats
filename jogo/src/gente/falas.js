@@ -1,6 +1,24 @@
 // O que o povo da rua fala, por lugar e por situação. Só texto: para mudar uma fala, é aqui.
 import { EU } from './personagens.js';
 
+/** Quem conhece o Asa implica com o capuz. */
+const IMPLICA = {
+  mae: 'Tira esse capuz dentro de casa. Aqui não chove e eu te conheço de costas.',
+  cida: 'De capuz na minha padaria só se for pra entrar no forno.',
+  tiao: 'Boa noite, moço. O dinheiro tá no… Ah. É você, Isaque. Tira isso.',
+  neco: 'Capuz fechado esquenta a cabeça. Cabeça quente é junta queimada.',
+  lurdes: 'Eu vi um rapaz de capuz e já liguei pra três pessoas. Era você? Vou ligar de volta.',
+  zeca: 'Aí sim. Agora tá com cara de quem tem um esquema.',
+  ruan: 'De capuz eu te dou duas estrelas. Uma é pelo zíper.',
+  luana: 'Você tá pálido ou é a sombra? … É o capuz. Tira. Melhorou pouco.',
+  dalva: 'O cidadão de capuz pode descobrir a cabeça. Obrigada. Anotado.',
+  regua: 'Eu faço uma obra de arte e você põe uma lona em cima.',
+  kelly: 'O capuz ficou perfeito. Só não entra em loja com ele. Fora a minha.',
+  lobo: 'Quem cobre a cabeça de dia não aprendeu a esperar a noite.',
+  jonas: 'Capuz é bom. É uma casa pequena que a gente leva.',
+};
+export const deCapuz = (id) => IMPLICA[id] ?? 'Tá com frio? Tira esse capuz que eu gosto de ver com quem eu falo.';
+
 export const FALAS = {
   centro: [
     'Opa, bom dia!',
@@ -78,6 +96,20 @@ export const FALAS = {
     'Quem passou meu protetor no cachorro?',
     'Peixe do meu tio tinha esse tamanho, ó.',
     'Segura o guarda-sol!',
+  ],
+  capuzDia: [
+    'Quarenta graus e o cidadão de capuz.',
+    'Tá gripado, filho?',
+    'Vai chover e só avisaram ele?',
+    'Isso aí tem ventilador dentro?',
+    'Ô do capuz! Tá se escondendo de boleto?',
+  ],
+  capuzNoite: [
+    'Boa noite… Boa noite, né?',
+    'Moço, eu só tenho o da passagem.',
+    'Atravessa, atravessa, atravessa.',
+    'Se for assalto, a carteira é de enfeite.',
+    'Ai, que susto. Tira isso, menino!',
   ],
   susto: ['Ei! Olha por onde anda!', 'Tá maluco?!', 'Quase, hein!', 'Calçada é de gente!', 'Ô, abençoado!'],
   esbarra: ['Ô, licença né.', 'Calma, corre não.', 'Opa! Desculpa.', 'Tá com pressa?'],

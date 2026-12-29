@@ -121,10 +121,7 @@ const TIPOS = {
           : x('camiseta', L(r, '#5a6a78', '#7a7466', '#3f5a4a'), { pano: 'oficina', cor2: '#c9c2b0', met: -1 }),
       baixo: x('jeans', L(r, '#4a5560', '#5b5a52')),
       pe: x('tenis', '#3a3530', { cor2: '#5a544a', cor3: '#2a2622' }),
-      mais: [
-        r() < 0.4 ? x('mochila', L(r, '#2a2d33', '#4a2f2a', '#2b3f4f'), { cor2: '#17181b' }) : null,
-        r() < 0.35 ? x('bone', '#5a5548', { pano: 'boneU', cor2: '#bdb7a8' }) : null,
-      ],
+      mais: [r() < 0.35 ? x('bone', '#5a5548', { pano: 'boneU', cor2: '#bdb7a8' }) : null],
     }),
   },
   estudante: {
@@ -135,7 +132,6 @@ const TIPOS = {
       cima: x('camiseta', L(r, '#e2dfd6', '#d9dbe0'), { pano: 'vila', cor2: '#23406e', cor3: '#c47a1a' }),
       baixo: JEANS(r),
       pe: TEN(r),
-      mais: [x('mochila', L(r, '#23406e', '#5b2a3a', '#2f2f34', '#2a5a4a'), { cor2: '#1a1b1f' })],
     }),
   },
   igreja: {
@@ -361,10 +357,7 @@ const FARDAS = {
     cima: x('camiseta', '#2b2d33'),
     baixo: x('jeans', '#33485f'),
     pe: x('tenis', '#2a2b2f', { cor2: '#8a867c' }),
-    mais: [
-      x('colete', '#c47a1a', { pano: 'mototaxi', cor2: '#d9dcc0', cor3: '#17181c' }),
-      x('capacete', '#1b1c20', { cor2: '#c47a1a', cor3: '#0c0c0e' }),
-    ],
+    mais: [x('colete', '#c47a1a', { pano: 'mototaxi', cor2: '#d9dcc0', cor3: '#17181c' })],
   },
   seguranca: {
     cima: x('terno', '#17181c', { cor2: '#dcdad2', cor3: '#17181c' }),

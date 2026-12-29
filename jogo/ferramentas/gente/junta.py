@@ -15,7 +15,7 @@ import cabeca
 P, R, SAIDA = sys.argv[1:4]
 PELE, PANO, SAPATO, COISA, ROSTO, OLHO, CASCA, FIO, METAL, VISOR, TELA, BOLA, BICHO = range(13)
 CORPO = [b + q for b in ('bracos', 'maos', 'punhos', 'pernas', 'pes', 'tronco') for q in 'HM']
-PANOS = 'camisetaH camisetaM poloH botaoH camisaH moletomH jaquetaH justaH regataH regataM ternoH macacaoH blusaM croppedM vestidoM jeansH jeansM alfaiateH bermudaH bermudaJeansH leggingM shortM saiaM saiaLongaM'.split()
+PANOS = 'camisetaH camisetaM poloH botaoH camisaH moletomH jaquetaH justaH regataH regataM ternoH macacaoH blusaM croppedM vestidoM jeansH jeansM alfaiateH bermudaH bermudaJeansH leggingM shortM saiaM saiaLongaM canguruH capuzH capuzCaidoH'.split()
 SAPATOS = [b + q for b in ('tenis', 'mola', 'sapato') for q in 'HM']
 CARTAS = 'cabeloLongoM cabeloRaboM cabeloCoqueM cabeloTrancaM cabeloChanelM cabeloSoltoH'.split()
 COISAS = dict(
@@ -27,8 +27,6 @@ COISAS = dict(
     correntinhaH=METAL,
     relogioH=METAL,
     bolsaH=COISA,
-    capaceteH=VISOR,
-    mochilaH=COISA,
     bagH=COISA,
     aventalH=COISA,
     celularH=TELA,
@@ -49,8 +47,6 @@ ALVO1 = dict(
     relogioH=260,
     cabeloTrancaM=500,
     cabeloSoltoH=700,
-    capaceteH=520,
-    mochilaH=300,
     lupaH=160,
 )
 ALVO0 = dict(correnteH=2600, correntinhaH=1800, relogioH=1500, cabeloSoltoH=2400)
@@ -58,7 +54,7 @@ N = 512
 un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 
 
-BLUSAS = 'camisetaH poloH botaoH camisaH moletomH jaquetaH regataH ternoH'.split()
+BLUSAS = 'camisetaH poloH botaoH camisaH moletomH canguruH jaquetaH regataH ternoH'.split()
 
 
 def barra(n, z):
@@ -254,7 +250,7 @@ for n, t in COISAS.items():
         if t == METAL and n == 'lupaH':
             tt = np.where(q['m'] > 0.5, VISOR, COISA)
         if t == VISOR:
-            tt = np.where(q['m'] > 0.75, VISOR, COISA) if n == 'capaceteH' else np.full(len(q['V']), VISOR)
+            tt = np.full(len(q['V']), VISOR)
         if t == TELA:
             tt = np.where(q['m'] > 0.9, TELA, COISA)
         guarda(n, lod, q, tt, idc=idc)

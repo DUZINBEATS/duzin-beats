@@ -43,6 +43,7 @@ const inicial = () => ({
     corte: 'risquinho',
     tinta: 'natural',
     camisa: 'camiseta-velha',
+    capuz: false,
     calca: 'bermuda-velha',
     pe: 'chinelo',
     cabeca: null,

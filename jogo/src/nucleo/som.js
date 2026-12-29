@@ -442,6 +442,10 @@ export const som = {
   clique() {
     if (ctx) nota('triangle', 720, 0, 0.06, 0.1, 980);
   },
+  /** Puxão no tecido. */
+  pano() {
+    if (ctx) estouro(0.16, 0.13, 2100, { tipo: 'bandpass', q: 0.6 });
+  },
   recado() {
     if (ctx) {
       nota('sine', 1046, 0, 0.12, 0.12);

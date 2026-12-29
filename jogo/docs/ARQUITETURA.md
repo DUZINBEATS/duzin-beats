@@ -16,15 +16,16 @@ Os dois são separados de propósito: o teste roda dez minutos de jogo em segund
 | Pasta | O que tem | Não pode |
 | --- | --- | --- |
 | `nucleo/` | progresso salvo (`estado`, `cofre`), toque e teclado, som, eventos, cadência dos quadros, leitura do acervo | saber de cenário, gente ou loja |
-| `grafico/` | malha, material, luz, sombra, textura feita por código, cor da imagem | saber de gente, veículo ou missão |
+| `grafico/` | malha, material, folhagem, luz, sombra, cor da imagem | saber de gente, veículo ou missão |
 | `mundo/mapa/` | números do mapa: ruas, alturas, lugares, colisão, GPS. Sem desenho | importar qualquer outra pasta além do núcleo |
 | `mundo/obra/` | quem constrói o cenário parado: casas, lojas, praia, represa | rodar depois da capa |
 | `mundo/vivo/` | o que se mexe no cenário: céu, água, semáforo, poeira, espuma | |
 | `gente/` | corpo, roupa, rosto, poses, pedestres, personagens, falas | |
 | `veiculos/` | física de moto, carro, bicicleta e barco; trânsito; pintura e painel | |
 | `jogo/` | a cola: monta tudo, câmera, contexto do botão de ação | ser importada por alguém além de `main.js` |
-| `missoes/` | motor e os arquivos de história (só dados) | |
-| `vida/` | fome, casa, multa, aparência, modo teste | |
+| `missoes/` | motor e os arquivos de história (só dados); `represa/` tem um arquivo por lugar | |
+| `represa/` | o que funciona na represa: marina, passeio, bar, entradas, regata, bandeja, Comadre, papagaio | |
+| `vida/` | fome, casa, multa, roupa, pesca, lanterna, modo teste | |
 | `lojas/` | quem vende, provador, revenda, carnê | |
 | `celular/` | o aparelho, os aplicativos e as conversas | |
 | `tela/` | placar, mapa, conversa, estilo | |
@@ -41,13 +42,17 @@ x cresce para o leste, z para o sul (praia +, morro −). Ângulo 0 olha para +z
 
 Cada construtor joga caixas, quadrados e cilindros numa `Malha`; no fim, tudo que é parado e do mesmo material vira **uma malha só** (`grafico/lote.js`), com uma fatia por bloco de 80 m. A cada quadro só vão para a placa as fatias à vista, da mais perto para a mais longe. Placas pintadas moram em duas folhas grandes (`mundo/obra/placas.js`).
 
-A cor da parede escolhe a textura: `material(TX.TIJOLO, '#b0623c')`. Uma cor tem um material só no jogo inteiro.
+A cor da parede escolhe a textura: `material(TX.TIJOLO, '#b0623c')`. Uma cor tem um material só no jogo inteiro. A lista de materiais (`grafico/materiais.js`) é gerada junto com as imagens `assets/cenario/chao-*.webp` por `ferramentas/cenario/materiais.py`; cada imagem é cinza e guarda claridade, eixo de cor e relevo, e a cor vem do vértice. Assim um reboco só serve para cem casas.
+
+Planta não entra na malha do cenário: `mundo/obra/plantas.js` descreve cada variedade (fícus, mangueira, ipê, coqueiro…) e `grafico/folhagem.js` desenha todas em lote, de perto com folhas recortadas de foto e de longe com um retrato tirado na abertura. As nuvens são uma foto (`nuvens.webp`) que gira devagar; a cor delas vem da hora do dia (`mundo/vivo/ambiente.js`).
 
 Depois da capa a cena para de recalcular posição sozinha (`matrixWorldAutoUpdate = false`): objeto solto que anda chama o próprio `updateMatrixWorld()`. Gente e veículo não precisam: a posição deles vai numa textura de fichas.
 
 ## Gente e veículos
 
 Uma malha por peça (cabeça, camisa, tênis, roda), desenhada em lote; cada pessoa é uma linha de textura com ossos, pele e cores (`gente/elenco.js`), e cada veículo também (`veiculos/frota.js`). A pose é um objeto de ângulos (`gente/poses/`), que `elenco` transforma em ossos.
+
+Entrar no carro é medido, não ensaiado: `gente/porta.js` sabe onde fica o vão da porta de cada modelo, e braço e perna se dobram para alcançar (`pega()` e `perna()` em `poses/base.js`).
 
 ## Quadros por segundo
 

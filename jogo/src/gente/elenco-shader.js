@@ -137,7 +137,11 @@ ${HEROI_COR(T)}
         else asp = .75;
       }
     #endif
-    float oc = rl.b*2.*vE.y; diffuseColor.rgb = tom*mix(1., min(oc, 1.25), .8);`;
+    float oc = rl.b*2.*vE.y;
+    #if defined(CARA_) || defined(HEROI_)
+      if (vC3.w > 1.5) oc *= mix(1., .36, smoothstep(1.655, 1.74, vB.y))*mix(.42, 1., smoothstep(.05, .125, vB.z)); // dentro do capuz é escuro
+    #endif
+    diffuseColor.rgb = tom*mix(1., min(oc, 1.25), .8);`;
 const NORMAL = `#include <normal_fragment_maps>
     #if !defined(LONGE) && !defined(FIOS_)
       { vec2 rg = rl.rg*2. - 1.; rg *= tp == ${T.PELE} || tp == ${T.ROSTO} || tp == ${H.PELE} ? 1.15 : 1.35; float f = 1.; 
@@ -153,6 +157,7 @@ const LUZ_DA_PELE = `
       #endif
       reflectedLight.indirectDiffuse *= 1. + be*(pele > .3 ? .5 : .8);
       #ifdef STANDARD
+        if (tp == ${T.PANO}) reflectedLight.directSpecular *= .35; // algodão não brilha feito cetim
         reflectedLight.indirectSpecular *= mix(.35*min(oc, 1.), 1., mtl);
       #endif
     }`;

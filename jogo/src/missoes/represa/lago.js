@@ -1,4 +1,4 @@
-// Lago: a campeã de 2023. Treino contra o relógio, corrida contra um capacete roxo e, depois, o circuito para repetir.
+// Lago: a campeã de 2023. Treino contra o relógio, corrida contra uma máscara roxa e, depois, o circuito para repetir.
 import { estado } from '../../nucleo/estado.js';
 import { valor } from '../../nucleo/util.js';
 import { som } from '../../nucleo/som.js';
@@ -119,7 +119,10 @@ export const campea = {
         );
       },
     },
-    largada('Um jet roxo encostou do seu lado. Quem está em cima não falou nada. Só acelerou.', 'dulce'),
+    largada(
+      'Um jet roxo encostou do seu lado. Boné, óculos, máscara de pescador até o olho. Não falou nada. Só acelerou.',
+      'dulce',
+    ),
     circuito({
       objetivo: 'Ganhe da campeã de 2023',
       volta: 4,
@@ -139,7 +142,7 @@ export const campea = {
         const d = m.dados;
         const J = m.jogo;
         d.ganhou = !R.chegouRival;
-        J.corpo.pula(0.02, 'A campeã de 2023 desligou o motor e tirou o capacete.', {
+        J.corpo.pula(0.02, 'A campeã de 2023 desligou o motor e tirou a máscara de pescador.', {
           noEscuro: () => R.revela(),
           aoVoltar: () =>
             J.pergunta(

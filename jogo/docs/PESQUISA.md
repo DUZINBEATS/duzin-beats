@@ -8,6 +8,14 @@ Serve para o jogo falar do Brasil sem inventar regra. Onde está escrito "resumo
 - **Refrigerante, celular, moto, roupa: tudo com nome inventado.** Não achei outra "Sabiá Cola", "Guaraná Guará" nem "uaiFone", mas não achar na busca não é prova; o INPI não foi consultado. Paródia que lembra a marca pelo som é tranquila num protótipo seu e arriscada se o jogo for vendido.
 - **Moto Ligeira 160:** o modelo que você mandou é de rafaazx1000, licença CC BY 4.0 segundo o próprio arquivo; por isso o crédito aparece no jogo e não pode sair.
 
+## Material pronto que entrou no jogo
+
+- **Pode usar textura do GTA 5?** Não: é da Rockstar. E o jogo dela ocupa dezenas de gigabytes, contra os 16 MB que esta página aguenta. O caminho é foto de domínio público, tratada para caber no celular.
+- **Fotos de chão, parede e nuvem:** [Poly Haven](https://polyhaven.com), CC0. Panoramas usados: abandoned_waterworks, abandoned_workshop, brick_factory_01, chapmans_drive, construction_yard, derelict_highway_noon, derelict_underpass, kloofendal_48d_partly_cloudy, lush_dirt_path, noon_grass, old_depot, red_wall, rooftop_day, spiaggia_di_mondello, stone_alley_03, vignaioli. Texturas: rock_05, sandstone_cracks, mossy_rock, brown_planks_04, bark_brown_02. Só entrou pedaço de chão, parede e céu: nenhuma pessoa, placa, pichação ou ponto turístico. As receitas estão em `ferramentas/cenario/`.
+- **Folhas das plantas:** modelos do Sketchfab com licença CC BY, baixados do acervo [Objaverse](https://huggingface.co/datasets/allenai/objaverse), que guarda a licença de cada um. Autores e links no [README](../README.md); o crédito é obrigatório.
+- **O que eu recusei:** modelo com licença que obriga a abrir o jogo (CC BY-SA) ou proíbe vender (NC); com marca de verdade à mostra; e dois que pareciam tirados de dentro de jogo comprado (nome das peças no padrão da produtora).
+- **Capacete e mochila prontos** foram testados e tirados a seu pedido. Só voltam com uma foto do que você quer.
+
 ## Quadros por segundo no celular
 
 Resumo da busca, não li as páginas inteiras.

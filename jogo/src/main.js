@@ -23,7 +23,7 @@ const TECLADO = [
   ['Mapa', 'M'],
   ['Trocar câmera (4 vistas)', 'C'],
   ['Buzina', 'H'],
-  ['Capacete', 'K'],
+  ['Capuz do moletom', 'K'],
   ['Foto sem tela', 'O'],
   ['Pausa', 'P'],
 ];
@@ -47,6 +47,11 @@ const CREDITOS = [
     'Moto Ligeira 160',
     'a partir de “CG 160”, de rafaazx1000 (sketchfab.com/rafaazx1000), licença CC BY 4.0. Marca e nome tirados, malha refeita em três níveis, cores novas.',
   ],
+  [
+    'Folhas das plantas',
+    'recortadas de modelos do Sketchfab, licença CC BY 4.0, e remontadas: “Coconut Palm” e “Curly Palm”, de evolveduk; “Mango Tree”, de stealth86; “Chinese Banyan (Ficus Microcarpa)”, de Valery.Li; “Tropical plant”, de adam127; “Tropical Plant”, de alint; “Plant Bush”, de Batuhan13; “Photorealistic Bush”, de Adrian Sheremet; “Real Bush”, de Marbles studio.',
+  ],
+  ['Fotos do chão, das paredes e das nuvens', 'Poly Haven, domínio público (CC0). Obrigado.'],
   ['Base dos corpos', 'MakeHuman, dados CC0. Rostos, roupas, cabelos e texturas feitos para o jogo.'],
   ['Motor 3D', 'Three.js, licença MIT.'],
   ['Letras', 'Permanent Marker (Apache 2.0), Barlow Condensed e Rubik (OFL).'],

@@ -11,7 +11,7 @@ const { PI, min, round, floor } = Math;
 export const FUNDO = 3.5;
 material(VITRINE, '#efe9dc', '#e4edf0', '#e9dcc6', '#f3dfe6', '#d9e6df', '#3a3540', '#d6dbe0', '#e8ddc8');
 material(LAMPADA, '#fbfdff');
-material(TX.CALCADA, '#d9d3c6', '#b9b4aa', '#8d8a86', '#c7beb0');
+material(TX.PISO, '#d9d3c6', '#b9b4aa', '#8d8a86', '#c7beb0');
 
 const PISO = { padaria: '#d9d3c6', mercado: '#c7beb0', oficina: '#8d8a86', bar: '#b9b4aa', lan: '#8d8a86' };
 const PAREDE = {

@@ -142,13 +142,14 @@ export const ROUPAS = {
   },
   moletom: {
     parte: 'camisa',
-    nome: 'Moletom com capuz',
-    nota: 'quente e discreto demais',
+    nome: 'Moletom preto de capuz',
+    nota: 'zíper, bolso fundo e nenhuma pergunta',
+    capuz: true,
     loja: 'moda',
     preco: 14900,
     estilo: 3,
     disfarce: 1,
-    v: c('moletom', '#2b2c30', { cor2: '#8a8a86' }),
+    v: c('canguru', '#17181b', { cor2: '#46474b' }),
   },
   floral: {
     parte: 'camisa',
@@ -326,6 +327,16 @@ export const ROUPAS = {
     disfarce: 1,
     v: m('bone', '#1d4a96', { pano: 'boneU', cor2: '#f2ede0' }),
   },
+  touca: {
+    parte: 'cabeca',
+    nome: 'Touca ninja',
+    nota: 'é para o frio, diz a etiqueta',
+    loja: 'camelo',
+    preco: 2900,
+    estilo: 0,
+    disfarce: 3,
+    v: { mascara: '#0f0f11' },
+  },
   'bone-tras': {
     parte: 'cabeca',
     nome: 'Boné pra trás',
@@ -406,6 +417,9 @@ export const PARTES = {
   ombro: 'Bolsa',
 };
 
+export const temCapuz = (e = estado.visual) => !!ROUPAS[e.camisa]?.capuz;
+/** A roupa tem capuz e ele está na cabeça. */
+export const comCapuz = (e = estado.visual) => !!e.capuz && temCapuz(e);
 /** Traduz o que está salvo no visual que o Elenco desenha. `prova` troca peças sem comprar. */
 export function montaVisual(prova = {}) {
   const e = { ...estado.visual, ...prova };
@@ -425,7 +439,8 @@ export function montaVisual(prova = {}) {
     if (!r) continue;
     const { mais, ...resto } = r.v;
     Object.assign(v, resto);
-    if (mais) v.mais.push(mais);
+    if (mais && !(q === 'cabeca' && comCapuz(e))) v.mais.push(mais);
+    if (r.capuz) v.mais.push({ peca: comCapuz(e) ? 'capuz' : 'capuzCaido', cor: r.v.cima.cor, met: 0 });
   }
   if ((estado.visual.tatuagens ?? []).length || prova.tatuagens) v.tat = 'tatCaique';
   if (e.extra) v.mais.push(...e.extra);

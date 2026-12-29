@@ -13,8 +13,10 @@ import { andando, falandoAndando, pisa, pes } from './poses/andar.js';
 import { pulando, rolando, tombado, passandoMuro, subindo, boiando, nadando } from './poses/movimento.js';
 import { montado, montando, noBanco } from './poses/montado.js';
 import { falando, ouvindo } from './poses/cena.js';
-import { aToa } from './poses/gestos.js';
-import { montaVisual } from '../vida/visual.js';
+import { aToa, gesto } from './poses/gestos.js';
+import { montaVisual, temCapuz } from '../vida/visual.js';
+import { estado } from '../nucleo/estado.js';
+import { som } from '../nucleo/som.js';
 import { tamanho } from '../veiculos/modelos.js';
 import { vaoDaPorta, peloVao, giroNoVao, noVao } from './porta.js';
 
@@ -56,7 +58,6 @@ export class Jogador {
       acao: null,
       manco: 0,
       celular: false,
-      capacete: false,
       extras: [],
       velVis: 0,
     });
@@ -104,13 +105,32 @@ export class Jogador {
   }
   /** Refaz o boneco com o que está salvo. prova = { camisa: 'id', corte: 'id', ... } só para experimentar. */
   veste(prova) {
-    const extra = [...this.extras];
-    this.v = montaVisual({ ...prova, extra });
-    this.vMoto = montaVisual({
-      ...prova,
-      cabeca: null,
-      extra: [...extra, { peca: 'capacete', cor: '#17181c', cor2: '#a5181e', cor3: '#0c0c0e' }],
-    });
+    this.v = montaVisual({ ...prova, extra: [...this.extras] });
+  }
+  /** Põe ou tira o capuz. Parado, as duas mãos vão à nuca; andando ou pilotando, é num puxão só. */
+  capuz(sim = !estado.visual.capuz) {
+    if (!temCapuz() || this.nadando) return;
+    const troca = () => {
+      estado.visual.capuz = sim;
+      this.veste();
+      som.pano();
+    };
+    if (!this.livre || this.vel > 0.6 || this.noAr) return this.acao ? undefined : troca();
+    let foi = false;
+    this.faz(
+      0.95,
+      (k, t) => {
+        if (k > 0.52 && !foi) {
+          foi = true;
+          troca();
+        }
+        const u = 0.6 * min(1, 2.6 * min(k, 1 - k));
+        andando(0, 0, t);
+        gesto('nuca', u, 1, 0.9);
+        return gesto('nuca', u, 0, 0.9);
+      },
+      { aoFim: () => foi || troca() },
+    );
   }
   get rapidez() {
     return this.veiculo ? this.veiculo.rapidez : this.vel;
@@ -510,7 +530,6 @@ export class Jogador {
       this.caidoPor = this.queda = this.voo ? 2.4 : 2.1;
       this.vx = this.mx * 0.6;
       this.vz = this.mz * 0.6;
-      this.caiuDeMoto = false;
       eventos.emite('queda', { v });
       return;
     }
@@ -745,7 +764,6 @@ export class Jogador {
   /** Arremessado da moto. */
   cai(v) {
     this.veiculo = null;
-    this.caiuDeMoto = !v.bike;
     const f = limita(v.v, -4, 11) * 0.6;
     this.x = v.x;
     this.z = v.z;
@@ -772,7 +790,6 @@ export class Jogador {
     const v = hypot(vx, vz);
     this.voo = v > 3 ? 1 : 0;
     if (v > 0.5) this.yaw = atan2(vx, vz);
-    this.caiuDeMoto = false;
     this.caidoPor = this.queda = 2.4;
   }
   poe(x, z, yaw, y) {
@@ -993,12 +1010,7 @@ export class Jogador {
           });
       copia(p, this.ultima);
       elenco.reto = eu ? RETO : null;
-      elenco.pessoa(
-        this._naMoto(v, b ?? undefined),
-        this.capacete && !v.bike && !v.barco ? this.vMoto : this.v,
-        p,
-        eu ? 'bracos' : undefined,
-      );
+      elenco.pessoa(this._naMoto(v, b ?? undefined), this.v, p, eu ? 'bracos' : undefined);
       elenco.reto = null;
       return;
     }
@@ -1051,7 +1063,7 @@ export class Jogador {
     this.dtv = 0;
     elenco.pessoa(
       elenco.emPe(x + s * RAIZ.z, y + RAIZ.y, z + c * RAIZ.z, this.yaw, RAIZ.inclina, RAIZ.rola),
-      this.caidoPor > 0 && this.caiuDeMoto && this.capacete ? this.vMoto : this.v,
+      this.v,
       p,
       this.some ? 'sombra' : undefined,
     );

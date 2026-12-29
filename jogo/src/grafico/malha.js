@@ -17,10 +17,23 @@ export function cor(hex) {
   }
   return c;
 }
+/** Por número de material: [viveza, claridade] que ele segura da cor pedida. Quem preenche é texturas.js. */
+export const ACALMA = {};
+/** Entrega a cor a um material, uma vez só. */
+export function veste(c, tx) {
+  if (c.tx || !tx) return;
+  c.tx = tx;
+  const [viva, clara] = ACALMA[tx] ?? [1, 1];
+  const l = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+  for (let i = 0; i < 3; i++) {
+    c[i] = Math.max(0, (l + (c[i] - l) * viva) * clara);
+    c.q[i] = Math.sqrt(c[i]) * 255;
+  }
+}
 /** Mesma cor e mesmo material, mais escura ou mais clara. */
 export function escurece(hex, f) {
   const k = '#' + new THREE.Color(hex).multiplyScalar(f).getHexString();
-  if (!cor(k).tx) cor(k).tx = cor(hex).tx;
+  veste(cor(k), cor(hex).tx);
   return k;
 }
 

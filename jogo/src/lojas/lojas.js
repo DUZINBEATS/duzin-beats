@@ -351,7 +351,7 @@ export class Lojas {
       return;
     }
     if (primeira && tipo === 'moto') {
-      manda(12, 'mae', 'Soube que você comprou moto. CAPACETE, Ícaro. Capacete e juízo. O capacete vende.');
+      manda(12, 'mae', 'Soube que você comprou moto. JUÍZO, Ícaro. Juízo não vende, então usa o que eu te dei.');
       manda(
         24,
         'ruan',

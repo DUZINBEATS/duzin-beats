@@ -57,7 +57,7 @@ export function orla() {
     const z = 104.4;
     m.caixa(x - 2, Y, z - 1.4, x + 2, 1.15, z + 1.4, c, { topo: '#f1e2c4' });
     m.caixa(x - 1.2, 1.15, z - 0.8, x + 1.2, 2.5, z + 0.8, '#fbf1dc');
-    m.cil(x, 2.4, z, 3.3, 0.15, 1.6, 10, '#c9a25c', { f0: 0.75 });
+    m.cil(x, 2.4, z, 3.3, 0.15, 1.6, 10, '#c4a566', { f0: 0.75 });
     placa({ texto: nome, fundo: c, tinta: '#fff6df', acesa: 0.7 }, x, 0.35, z - 1.43, 3.4, 0.62, Math.PI);
     poeCaixa(x - 2, x + 2, z - 1.4, z + 1.4, 3);
     luz(x, 2.2, z - 1.8, '#ffd9a0', 9, 1, 0.3, true);

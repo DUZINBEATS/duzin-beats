@@ -480,7 +480,7 @@ export class Elenco {
     const poe = (nome, o, so) => itens.push({ nome, so, ...o });
     const corpo = (nome, so) =>
       poe(tem(nome), { c1: palma, pano: null, liso: 0, c2: pele, asp: 0.6, c3: pele, met: 0 }, so);
-    const longa = c && /^(camisa|moletom|jaqueta|terno|blusa)$/.test(c.peca);
+    const longa = c && /^(camisa|moletom|canguru|jaqueta|terno|blusa)$/.test(c.peca);
     const aberta = !c || /^(regata|cropped|vestido)$/.test(c.peca);
     const curta = !b || /^(bermuda|bermudaJeans|short|saia)$/.test(b.peca) || c?.peca === 'vestido';
     if (!longa) corpo('bracos', 'braco');
@@ -503,7 +503,8 @@ export class Elenco {
       chanel: 'cabeloChanelM',
       solto: 'cabeloSoltoH',
     }[corte];
-    const tapa = (v.mais ?? []).some((x) => /^(bone|chapeu|capacete)/.test(x.peca)) || v.mascara;
+    const capuz = (v.mais ?? []).some((x) => x.peca === 'capuz');
+    const tapa = capuz || (v.mais ?? []).some((x) => /^(bone|chapeu)/.test(x.peca)) || v.mascara;
     const couro = he
       ? (he.corte[corte] ?? 0) + 16 * (BARBA[v.barba] ?? 0)
       : (this.corte[carta ? 'cheio' : corte === 'careca' ? 'raspado' : corte] ?? 0);
@@ -514,19 +515,20 @@ export class Elenco {
         : (v.volume ??
           { curto: 0.012, cheio: 0.024, moicano: 0.022, trancas: 0.007, calvo: 0.007, americano: 0.017 }[corte] ??
           0.014);
-    const cara = (nome, asp, cor = pele) => poe(nome, { c1: cor, pano: null, c2: pele, asp, c3: pele, met: 0 }, 'cara');
+    const cara = (nome, asp, cor = pele) =>
+      poe(nome, { c1: cor, pano: null, c2: pele, asp, c3: pele, met: capuz ? 2 : 0 }, 'cara'); // met 2 = rosto na sombra do capuz
     cara(he ? 'heroi' : 'cabeca', 0.9, lin(v.mascara ?? '#0c0c0e'));
     if (he) {
       cara('heroiCilio', 0.5);
       if (volume > 0.002 && !tapa)
         for (const p of volume > 0.012 ? ['heroiCasca', 'heroiMecha'] : ['heroiCasca']) cara(p, 0.6);
-    } else if (carta && !(v.mais ?? []).some((x) => x.peca === 'capacete')) cara(carta, 0.5);
+    } else if (carta && !capuz) cara(carta, 0.5);
     else if (volume && !tapa) cara('casca', 0.6);
     for (const x of v.mais ?? [])
       poe(
         tem(x.peca),
         { ...roupa(x, x.pano, 0.7), met: x.met ?? 1 },
-        /^(bone|boneTras|chapeu|lupa|capacete|celular|copo)$/.test(x.peca) ? 'cara' : undefined,
+        /^(bone|boneTras|chapeu|capuz|lupa|celular|copo)$/.test(x.peca) ? 'cara' : undefined,
       );
     const cab = lin(v.cabelo ?? '#14100f');
     const tin = lin(v.tinta ?? v.cabelo ?? '#14100f');

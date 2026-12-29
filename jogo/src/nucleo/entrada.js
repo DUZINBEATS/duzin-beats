@@ -24,8 +24,8 @@ const TECLAS = {
   Escape: 'pausa',
   KeyT: 'celular',
   Tab: 'celular',
-  KeyK: 'capacete',
   KeyO: 'foto',
+  KeyK: 'capuz',
   KeyM: 'mapa',
 };
 

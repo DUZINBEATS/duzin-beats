@@ -14,7 +14,7 @@ export class Entradas {
     this.jogo = jogo;
     this.P = P;
     this.braco = new Cancela(jogo.cena, { x: PEDRA_VERDE.x0 + 1.4, z: PEDRA_VERDE.portao.z });
-    this.autorizado = false; // entrega com o cliente esperando (missoes/represa.js)
+    this.autorizado = false; // entrega com o cliente esperando (missoes/represa/)
     this.livre = false; // catraca destravada: noite sem ninguém na bilheteria (represa/comadre.js)
     this.invasao = 0;
     jogo.assuntos.gilmar = () => this.gilmar();

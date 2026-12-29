@@ -20,7 +20,21 @@ Um objeto em `src/missoes/` (veja `honesta.js`), sem código de motor:
 }
 ```
 
-Tipos de etapa: `falar`, `montar`, `levar`, `ir`, `fazer`, `esperar`, `cena` (`missoes/motor.js`). Tipos de missão, com cor e ícone do mapa: `missoes/tipos.js`.
+Tipos de etapa: `falar`, `montar`, `levar`, `ir`, `passar` (vários pontos, em ordem ou não), `fazer`, `esperar`, `cena` (`missoes/motor.js`). Tipos de missão, com cor e ícone do mapa: `missoes/tipos.js`.
+
+Ferramentas que qualquer missão ou sistema pode usar:
+
+| Chamada | Para quê |
+| --- | --- |
+| `jogo.atende(quem, { oi, texto, opcoes, sai })` | conversa de balcão: a pessoa fala e o jogador escolhe |
+| `jogo.pergunta(falas, aoFim)` · `jogo.conversa(quem, falas, aoFim)` | conversa sem câmera · com câmera |
+| `jogo.retrato({ pos, alvo, pose, aoFim })` | foto posada, que vai para o celular |
+| `jogo.tarefa = { titulo, texto, resta, alvo }` | atividade fora de missão, com relógio e marco no mapa |
+| `jogo.camera.planta(pos, alvo, fov, anda)` · `camera.solta(jogador)` | câmera parada ou andando numa cena · devolve ao jogador |
+| `jogador.segura = { braco, desenha, ocupa }` | coisa na mão (vara, bandeja); `ombro` é igual, para quem pousa nele |
+| `hud.contagem(texto)` · `hud.ponteiro({ k, texto, bom })` | número grande no meio · agulha de força |
+| `jogo.lanterna.liga(sim)` · `lanterna.chega(x, y, z)` | lanterna do celular · quanto da luz chega num ponto |
+| `p.vai = { x, z, yaw, ao }` | manda uma pessoa andar até um lugar |
 
 ## Pessoa com nome
 
@@ -47,6 +61,10 @@ Cada pessoa tem um jeito só de falar, e ele vale na rua, na mensagem e na posta
 | Posto Maré | Valmir | gasolina, 24 horas |
 
 Preço de roupa fica em `src/vida/visual.js`; de veículo, em `src/veiculos/modelos.js`. O carnê (`src/lojas/carne.js`) tem entrada de 20% e 20 parcelas, uma por dia do jogo; na terceira atrasada o veículo volta para a loja e o nome fica sujo por 12 dias.
+
+### Roupa
+
+Uma linha em `ROUPAS` (`src/vida/visual.js`): parte do corpo, nome, loja, preço e a peça do acervo (`v`). `capuz: true` faz aparecer o botão do capuz; de capuz, o boné sai e o povo comenta (`capuzDia`, `capuzNoite` e `deCapuz` em `src/gente/falas.js`). Peça nova de malha: `ferramentas/gente/capuz.py` é o exemplo mais completo (recorte, pano simulado, costura).
 
 ## Veículo
 
@@ -81,6 +99,10 @@ python ferramentas/gente/heroi.py folhas <trabalho> assets/heroi      # rosto e 
 python ferramentas/gente/junta.py <pecas> <rostos> assets/gente       # gente toda
 python ferramentas/carros/lista.py <saida.bin> <pasta> --junta        # carros
 python ferramentas/motos/ligeira.py <cg160.glb> assets/veiculos/motos.bin
+python ferramentas/cenario/materiais.py <rascunho> [nome…]            # foto livre → ladrilho (DADOS_HDRI, DADOS_FOTO)
+python ferramentas/cenario/materiais.py <rascunho> --leva .           # leva todos e escreve src/grafico/materiais.js
+python ferramentas/cenario/folhas.py assets/cenario/plantas.webp      # folhas recortadas (DADOS_PLANTAS)
+python ferramentas/cenario/ceu.py assets/cenario/nuvens.webp          # nuvens (DADOS_HDRI)
 ```
 
 Foto de gente de verdade, marca real e arquivo sem licença nunca entram no repositório.

@@ -4,11 +4,14 @@ import { NIVEL_MAR, NIVEL_ENCHENTE, NIVEL_LAGOA, LAGOA, BEIRA_MAR, ENCHENTE } fr
 import { REP, GRADE_BEIRA, terra } from '../mapa/represa.js';
 import { Malha } from '../../grafico/malha.js';
 import { nivelDeDetalhe, SERRA } from '../../grafico/lote.js';
+import { matas } from '../../grafico/folhagem.js';
 import { SOL, LUZ, forcaDaSombra } from '../../grafico/luz.js';
 import { Sombras } from '../../grafico/sombra.js';
 import { reflexoDoCeu } from '../../grafico/texturas.js';
 import { criaQuedas } from './quedas.js';
 import { Esteira } from './esteira.js';
+import { folha } from '../../grafico/folha.js';
+import { pixels } from '../../nucleo/acervo.js';
 import { limita, mistura, suave } from '../../nucleo/util.js';
 
 // ---------------------------------------------------------------- a luz de cada hora
@@ -16,173 +19,173 @@ import { limita, mistura, suave } from '../../nucleo/util.js';
 const HORAS = [
   {
     h: 0,
-    zen: '#050b1e',
-    meio: '#0c1834',
-    hor: '#1b2745',
-    sol: '#8fb0ff',
+    zen: '#070c18',
+    meio: '#0f1828',
+    hor: '#1f2836',
+    sol: '#93aee6',
     fs: 0.62,
-    alto: '#5f7fc4',
-    baixo: '#3a3550',
+    alto: '#5a74ac',
+    baixo: '#3a3642',
     fh: 0.62,
-    nev: '#151d33',
-    halo: '#2a3a66',
+    nev: '#161d2b',
+    halo: '#2c3a58',
     exp: 1.12,
     noite: 1,
-    nuv: '#2a3350',
-    somb: '#0c1226',
+    nuv: '#2a3240',
+    somb: '#0c111c',
   },
   {
     h: 4.6,
-    zen: '#08102a',
-    meio: '#18264a',
-    hor: '#33375a',
-    sol: '#8fb0ff',
+    zen: '#0a1222',
+    meio: '#1b2740',
+    hor: '#383c4e',
+    sol: '#93aee6',
     fs: 0.5,
-    alto: '#6f87c4',
-    baixo: '#403a52',
+    alto: '#6c80ae',
+    baixo: '#403a44',
     fh: 0.64,
-    nev: '#232a45',
-    halo: '#3a4570',
+    nev: '#262c3c',
+    halo: '#404a66',
     exp: 1.1,
     noite: 1,
-    nuv: '#3a4262',
-    somb: '#151b33',
+    nuv: '#3c4456',
+    somb: '#161b29',
   },
   {
     h: 5.7,
-    zen: '#2c4f8c',
-    meio: '#8f8bb0',
-    hor: '#ffae78',
-    sol: '#ffb27a',
+    zen: '#3b5a80',
+    meio: '#8f8f9e',
+    hor: '#e8b48c',
+    sol: '#ffbd8c',
     fs: 1.2,
-    alto: '#a9b8e0',
-    baixo: '#a07a6a',
+    alto: '#a4b2cc',
+    baixo: '#94796a',
     fh: 1.1,
-    nev: '#c9a79a',
-    halo: '#ff9a5a',
+    nev: '#b3a298',
+    halo: '#f2a06a',
     exp: 1.0,
     noite: 0.55,
-    nuv: '#ffc9a0',
-    somb: '#8a7a9a',
+    nuv: '#efc7a4',
+    somb: '#7d7684',
   },
   {
     h: 7,
-    zen: '#2f78b8',
-    meio: '#8fc3dc',
-    hor: '#ffdcae',
-    sol: '#ffd09a',
+    zen: '#40719c',
+    meio: '#93b4c4',
+    hor: '#e3d2b4',
+    sol: '#ffd8ae',
     fs: 3.4,
-    alto: '#cfe2ff',
-    baixo: '#c9a07a',
+    alto: '#c6d6ea',
+    baixo: '#b0957a',
     fh: 1.55,
-    nev: '#e2d8c6',
-    halo: '#ffbd70',
+    nev: '#c4c6c0',
+    halo: '#f3c48c',
     exp: 0.92,
     noite: 0,
-    nuv: '#fff0dc',
-    somb: '#b8bccc',
+    nuv: '#f7ebdb',
+    somb: '#a2a6b0',
   },
   {
     h: 9.5,
-    zen: '#1b6fc0',
-    meio: '#7cc4e4',
-    hor: '#e9f0e2',
-    sol: '#fff0d2',
+    zen: '#346a9c',
+    meio: '#84b0ca',
+    hor: '#cdd8d8',
+    sol: '#fff0d8',
     fs: 4.3,
-    alto: '#d6eaff',
-    baixo: '#cfae84',
+    alto: '#cadcf0',
+    baixo: '#ae977a',
     fh: 1.7,
-    nev: '#d9e4e4',
-    halo: '#ffe0a4',
+    nev: '#b6c6cd',
+    halo: '#f2ddb4',
     exp: 0.9,
     noite: 0,
-    nuv: '#ffffff',
-    somb: '#b9c4d4',
+    nuv: '#fbfaf6',
+    somb: '#a3adb9',
   },
   {
     h: 14,
-    zen: '#1a6cbe',
-    meio: '#79c2e6',
-    hor: '#eaf0e4',
-    sol: '#fff1d6',
+    zen: '#336a9e',
+    meio: '#82afcb',
+    hor: '#ced9da',
+    sol: '#fff1dc',
     fs: 4.4,
-    alto: '#d6eaff',
-    baixo: '#cfae84',
+    alto: '#cadcf0',
+    baixo: '#ae977a',
     fh: 1.7,
-    nev: '#dbe5e4',
-    halo: '#ffe2a8',
+    nev: '#b8c7cd',
+    halo: '#f2dfb8',
     exp: 0.9,
     noite: 0,
-    nuv: '#ffffff',
-    somb: '#b9c4d4',
+    nuv: '#fcfbf8',
+    somb: '#a4aeb9',
   },
   {
     h: 16.4,
-    zen: '#1f6db4',
-    meio: '#8cc6da',
-    hor: '#ffe2b4',
-    sol: '#ffdda6',
+    zen: '#3b6b96',
+    meio: '#90b0c0',
+    hor: '#e0d4ba',
+    sol: '#ffe2b6',
     fs: 4.2,
-    alto: '#cfe2ff',
-    baixo: '#cfa67a',
+    alto: '#c6d6e8',
+    baixo: '#b09478',
     fh: 1.65,
-    nev: '#e4dcc8',
-    halo: '#ffc478',
+    nev: '#c3c4bb',
+    halo: '#f1cb92',
     exp: 0.92,
     noite: 0,
-    nuv: '#fff4e2',
-    somb: '#b0b6c8',
+    nuv: '#f8eede',
+    somb: '#9da4b0',
   },
   {
     h: 17.7,
-    zen: '#34569a',
-    meio: '#c08f9a',
-    hor: '#ff9a4c',
-    sol: '#ff9a55',
+    zen: '#40597f',
+    meio: '#a49896',
+    hor: '#eeae78',
+    sol: '#ffa96a',
     fs: 2.6,
-    alto: '#b8b8e0',
-    baixo: '#b07a5e',
+    alto: '#b0b4c8',
+    baixo: '#a17c66',
     fh: 1.25,
-    nev: '#d9a27c',
-    halo: '#ff8a3c',
+    nev: '#bda28c',
+    halo: '#f59b5c',
     exp: 0.98,
     noite: 0.25,
-    nuv: '#ffb884',
-    somb: '#8a7090',
+    nuv: '#f0bd94',
+    somb: '#7f7480',
   },
   {
     h: 18.6,
-    zen: '#16234e',
-    meio: '#54466f',
-    hor: '#c96a4c',
-    sol: '#c98a9a',
+    zen: '#1c2b46',
+    meio: '#4f4d60',
+    hor: '#ab6e54',
+    sol: '#c0929a',
     fs: 0.6,
-    alto: '#8090c4',
-    baixo: '#5f4a5a',
+    alto: '#7c88ac',
+    baixo: '#5c4c52',
     fh: 0.86,
-    nev: '#6f5868',
-    halo: '#a5523c',
+    nev: '#645760',
+    halo: '#9a5a44',
     exp: 1.08,
     noite: 0.85,
-    nuv: '#8a5f78',
-    somb: '#33304c',
+    nuv: '#836570',
+    somb: '#33323f',
   },
   {
     h: 19.6,
-    zen: '#070e24',
-    meio: '#111d3c',
-    hor: '#28304e',
-    sol: '#8fb0ff',
+    zen: '#0a111f',
+    meio: '#141e30',
+    hor: '#2b3240',
+    sol: '#93aee6',
     fs: 0.55,
-    alto: '#6480c0',
-    baixo: '#3f3a54',
+    alto: '#6078aa',
+    baixo: '#3f3a46',
     fh: 0.66,
-    nev: '#1c243c',
-    halo: '#2f3e68',
+    nev: '#1d2432',
+    halo: '#313d58',
     exp: 1.12,
     noite: 1,
-    nuv: '#303a58',
-    somb: '#0e142a',
+    nuv: '#2f3848',
+    somb: '#0f141f',
   },
   { h: 24 },
 ];
@@ -266,6 +269,28 @@ function texturaRuido(n = 256) {
   return tx;
 }
 
+const LN = 1024;
+const AN = 384;
+/** Nuvens de foto (ferramentas/cenario/ceu.py): r = quanto há de nuvem, g = quanto ela está clara. */
+async function pintaNuvens() {
+  const { data: p } = await pixels('nuvens');
+  const d = new Uint8Array(LN * AN * 2);
+  for (let y = 0; y < AN; y++)
+    for (let x = 0, o = (AN - 1 - y) * LN * 2, i = y * LN * 4; x < LN; x++, o += 2, i += 4) {
+      d[o] = p[i];
+      d[o + 1] = p[i + LN * AN * 4];
+    }
+  return d;
+}
+const NUVENS = { value: null };
+export async function leCeu() {
+  const t = folha(new THREE.DataTexture(await pintaNuvens(), LN, AN, THREE.RGFormat), pintaNuvens);
+  t.wrapS = THREE.RepeatWrapping;
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  NUVENS.value = t;
+}
+
 const VERT =
   'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position,1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }';
 
@@ -274,6 +299,7 @@ export function criaAmbiente(cena, r) {
   const E = {};
   const u = {
     nuvem: { value: texturaRuido() },
+    nuvens: NUVENS,
     sol: { value: SOL },
     t: { value: 0 },
     nevoa: { value: cena.fog.color },
@@ -295,7 +321,7 @@ export function criaAmbiente(cena, r) {
       uniforms: u,
       vertexShader:
         'varying vec3 d; void main(){ d = position; gl_Position = (projectionMatrix * modelViewMatrix * vec4(position,1.)).xyww; }',
-      fragmentShader: `varying vec3 d; uniform vec3 nuv, somb; ${CEU}
+      fragmentShader: `varying vec3 d; uniform vec3 nuv, somb; uniform sampler2D nuvens; ${CEU}
       float h3(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.71)))*43758.55); }
       void main(){
         vec3 v = normalize(d), c = ceuLimpo(v);
@@ -305,12 +331,9 @@ export function criaAmbiente(cena, r) {
         float s = dot(v, sol);
         if (noite < .7) c += vec3(1.,.95,.8) * smoothstep(.9986, .9993, s) * (1. - noite);
         else { float m = smoothstep(.99885, .99905, s), k = texture2D(nuvem, v.xy*6. + .3).r; c = mix(c, vec3(.93,.95,1.)*(.78 + .3*k), m); }
-        if (v.y > .015) {
-          vec2 p = v.xz / (v.y + .16) * .19 + t*.0011;
-          float f = texture2D(nuvem, p).r*.68 + texture2D(nuvem, p*2.7 + t*.0008).g*.32;
-          float g = texture2D(nuvem, p + sol.xz*.035).r*.68 + texture2D(nuvem, (p + sol.xz*.035)*2.7).g*.32; // mais denso na direção do sol = lado escuro
-          float a = smoothstep(.50, .66, f) * smoothstep(.015, .14, v.y);
-          c = mix(c, mix(somb, nuv, smoothstep(.10, -.05, g - f + (f - .56)*.55)), a*.92);
+        if (v.y > .004) { // nuvem de foto, girando devagar; contra o sol ela acende na beirada
+          vec2 g = textureLod(nuvens, vec2(atan(v.z, v.x)*.159155 + t*.00016, pow(asin(min(v.y, 1.))*.63662, .7)), 0.).rg;
+          c = mix(c, mix(somb, nuv, g.g) + halo*(1. - g.r)*pow(max(s, 0.), 12.)*.5*(1. - noite), g.r*smoothstep(.0, .10, v.y)*.94);
         }
         gl_FragColor = vec4(min(c, 1.), 1.);
         #include <colorspace_fragment>
@@ -367,10 +390,10 @@ export function criaAmbiente(cena, r) {
       float beira = ${BEIRA_MAR.toFixed(2)} + 1.1*sin(t*.55 + w.x*.045) + .5*sin(w.x*.21 + t*.9), f = w.z - beira;
       if (f < 0.) discard;
       vec3 V = cameraPosition - w; float d = length(V); V /= d; vec2 p = w.xz;
-      vec3 a = texture2D(nuvem, p*.021 + vec2(t*.006, -t*.012)).rgb, b = texture2D(nuvem, p*.083 + vec2(-t*.018, -t*.02)).rgb;
-      vec2 o = (a.rg - .5)*.55 + (b.gb - .5)*.5;
-      vec3 N = normalize(vec3(o.x, 1.15 + d*.012, o.y)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.), dia = 1. - noite*.86;
-      vec3 c = mix(vec3(.13,.60,.56), vec3(.015,.19,.36), smoothstep(0., 95., f)) * (.85 + .4*b.r) * dia;
+      vec3 a = texture2D(nuvem, p*vec2(.009,.031) + vec2(t*.003, -t*.012)).rgb, b = texture2D(nuvem, p*vec2(.047,.121) + vec2(-t*.012, -t*.026)).rgb; // onda comprida, deitada na praia
+      vec2 o = (a.rg - .5)*.20 + (b.gb - .5)*.34 + (texture2D(nuvem, p*vec2(.23,.43) + vec2(t*.03, -t*.06)).rb - .5)*.46*smoothstep(130., 6., d);
+      vec3 N = normalize(vec3(o.x, 1.15 + d*.010, o.y)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.), dia = 1. - noite*.86;
+      vec3 c = mix(vec3(.17,.32,.28), vec3(.014,.105,.160), smoothstep(-4., 70., f)) * (.85 + .3*b.r) * dia;
       vec3 R = reflect(-V, N); R.y = abs(R.y);
       c = mix(c, ceuLimpo(R), min(fr*.9, .75)); c += mix(vec3(1.,.9,.68), vec3(.55,.65,.9), noite) * pow(max(dot(R, sol), 0.), mix(180., 60., noite)) * mix(1.6, .7, noite);
       float esp = smoothstep(1.4, .0, f) + .85*smoothstep(.75,.0,abs(f - 7. - 2.2*sin(t*.5 + w.x*.08))) + .6*smoothstep(.5,.0,abs(f - 15. - 3.*sin(t*.4 + w.x*.05 + 2.)));
@@ -440,7 +463,7 @@ export function criaAmbiente(cena, r) {
       vec3 a = texture2D(nuvem, p*.034 + vec2(t*.008, -t*.006)).rgb, b = texture2D(nuvem, p*.15 + vec2(-t*.016, t*.012)).rgb; vec2 o = (a.rg - .5)*.20 + (b.gb - .5)*.26 + (texture2D(nuvem, p*.62 + vec2(t*.05, -t*.036)).rb - .5)*.34*smoothstep(150., 10., d);
       vec3 N = normalize(vec3(o.x, 1.25 + d*.010, o.y)); float fr = .035 + .965*pow(1. - max(dot(N, V), 0.), 5.), dia = 1. - noite*.87;
       vec2 o2 = o + (texture2D(nuvem, p*1.9 + vec2(-t*.05, t*.08)).gb - .5)*.62*smoothstep(110., 4., d); // ondinha miúda: só ela pega o brilho do sol
-      vec3 c = mix(vec3(.23,.60,.41), vec3(.014,.225,.145), smoothstep(.04, .72, g.g)) * (.84 + .36*b.r) * dia;
+      vec3 c = mix(vec3(.15,.33,.23), vec3(.010,.118,.080), smoothstep(.02, .50, g.g)) * (.84 + .36*b.r) * dia;
       vec3 R = reflect(-V, N); R.y = abs(R.y) + .02; vec3 e = ceuLimpo(R);
       float pedra = 0.; if (qual > .5 && fr > .07) { // o raio anda na água até a margem mais perto; lá, vê se a pedra é mais alta que ele
         float s = 1.5, l = max(length(R.xz), .25), m2 = 9.; vec3 q; for (int i = 0; i < 8; i++) { q = w + R*s; m2 = texture2D(fundo, noFundo(q.xz)).a*64.; if (m2 < .5) break; s += max(m2*.97, 1.2)/l; }
@@ -528,6 +551,7 @@ export function criaAmbiente(cena, r) {
       u.t.value = t;
       sombra.passo(foco.x, foco.z, foco.vx, foco.vz);
       if (quadro++ % 8 === 0) nivelDeDetalhe(p.x, p.z, Q?.miudo, Q?.vista);
+      for (const m of matas) m.passo(t, cam, this.luzes, cena.fog, Q);
       lago.visible = quedas.visible = p.x > SERRA.x0;
       esteira.passo(t);
       pipas.visible = this.dia && p.z < 60 && p.x < SERRA.x0;

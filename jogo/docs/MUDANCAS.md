@@ -2,6 +2,28 @@
 
 A mais nova em cima.
 
+## Teste 8: represa com missões e visual novo (29/12/2026)
+
+**Represa do Tucano**
+
+- Lugar inteiro para andar: marina com jet e lancha de aluguel, passeio com o Divino, bar que boia com pulseira e camarote, cachoeira com entrada, prainha, cânion, mirante e o condomínio Pedra Verde.
+- Missões com história, uma puxando a outra: o gelo do Divino, a campeã de 2023 (corrida de jet), história de pescador, quem segura a bandeja, a Comadre do Poço e o eco respondão. Repetíveis: circuito das boias e bico de garçom.
+- Pesca em qualquer beira funda, depois que a Neuza empresta a vara. Biscoito, a rede de fotos, em versão pequena.
+
+**Visual**
+
+- Chão, parede, telha, pedra e areia feitos de foto; nuvem de foto; coqueiro, mangueira, fícus, ipê e bananeira com folha de verdade. Cores mais calmas. A cidade ficou com menos triângulos do que antes.
+
+**Consertos das cinco fotos de 29/12**
+
+- Ele abre a porta, abaixa, senta e fecha, sem atravessar a lataria. Cabine de verdade em primeira pessoa, com painel, corpo e braços.
+- Luz sai da lâmpada e não atravessa mais a moto. Boné novo, que cabe na cabeça. Dinheiro não encosta no relógio. Título da loja inteiro. Quem nada aparece no meio da tela.
+
+**Roupa**
+
+- Moletom preto de zíper com capuz (Garagem da Moda), com botão para pôr e tirar; touca ninja (banca do Promoção). O povo comenta.
+- Capacete e mochila saíram do jogo inteiro, a pedido.
+
 ## Mais leve e organizado (28/12/2026)
 
 - Memória: 90 MB a menos do lado do processador (146 → 56 MB), já com a represa dentro. Textura que já está na placa não fica mais em dobro.

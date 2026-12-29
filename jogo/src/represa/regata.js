@@ -67,7 +67,12 @@ export class Regata {
       v: r,
       visual: {
         ...v0,
-        mais: [...(v0.mais ?? []), { peca: 'capacete', cor: '#3a2360', cor2: '#d9a13a', cor3: '#0c0c0e' }],
+        mascara: '#4a2c7a', // máscara de pescador: ninguém sabe quem é até o fim
+        mais: [
+          ...(v0.mais ?? []),
+          { peca: 'bone', cor: '#4a2c7a', cor2: '#2c1a4c' },
+          { peca: 'lupa', cor: '#17181c', cor2: '#17181c', cor3: '#d9a13a' },
+        ],
       },
       leme: new Leme(TRILHO),
       eu: new Leme(TRILHO),
@@ -133,7 +138,7 @@ export class Regata {
       o.z -= dz * e;
     }
   }
-  /** Acabou a corrida: os dois jets lado a lado de frente para a câmera, e ela sem o capacete. */
+  /** Acabou a corrida: os dois jets lado a lado de frente para a câmera, e ela sem a máscara. */
   revela() {
     const r = this.rival;
     const v = this.jogo.jogador.veiculo;

@@ -126,25 +126,10 @@ export class Transito {
     this.hora = 12;
     this.cruz = new Map();
     this.quantos = quantos;
-    this.pilotos = Array.from({ length: 8 }, (_, i) => {
-      const v = sorteia(i % 3 ? 'trabalhador' : 'cria', 300 + i, i % 2 ? 'mototaxi' : undefined);
-      if (!(i % 2))
-        v.mais = [
-          ...v.mais.filter((x) => !/bone|chapeu/.test(x.peca)),
-          {
-            peca: 'capacete',
-            cor: ['#17181c', '#8c1a1f', '#d8d6d0', '#1f3f6b'][i >> 1],
-            cor2: '#17181c',
-            cor3: '#0c0c0e',
-          },
-        ];
-      return v;
-    });
-    this.garupas = [31, 32, 33].map((s) => {
-      const v = sorteia('moca', s);
-      v.mais = [{ peca: 'capacete', cor: '#b9527a', cor2: '#17181c', cor3: '#0c0c0e' }];
-      return v;
-    });
+    this.pilotos = Array.from({ length: 8 }, (_, i) =>
+      sorteia(i % 3 ? 'trabalhador' : 'cria', 300 + i, i % 2 ? 'mototaxi' : undefined),
+    );
+    this.garupas = [31, 32, 33].map((s) => sorteia('moca', s));
   }
 
   _cria(modelo) {

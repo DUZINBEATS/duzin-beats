@@ -6,6 +6,8 @@ import { eventos } from '../nucleo/eventos.js';
 import { estado, movimenta, salva, apagaProgresso, trocaVida, noTeste } from '../nucleo/estado.js';
 import { entrada } from '../nucleo/entrada.js';
 import { som } from '../nucleo/som.js';
+import { deCapuz } from '../gente/falas.js';
+import { comCapuz } from '../vida/visual.js';
 import { folga } from '../nucleo/folga.js';
 import { pacote } from '../nucleo/acervo.js';
 import { pesoDasFolhas, refazFolhas } from '../grafico/folha.js';
@@ -14,7 +16,7 @@ import { Ritmo, QUALIDADE } from '../nucleo/ritmo.js';
 import { REVELA } from '../grafico/revela.js';
 import { constroiBairro } from '../mundo/obra/bairro.js';
 import { mapaDeReflexo, LUZ, Clarao } from '../grafico/luz.js';
-import { criaAmbiente } from '../mundo/vivo/ambiente.js';
+import { criaAmbiente, leCeu } from '../mundo/vivo/ambiente.js';
 import { CASA, naCasa } from '../mundo/obra/vila/casa.js';
 import { Soltos } from '../mundo/vivo/soltos.js';
 import { rota, naMao, Setas, Marco } from '../mundo/mapa/gps.js';
@@ -22,6 +24,8 @@ import { livre, caixas } from '../mundo/mapa/colisao.js';
 import { altura, agua, tipoEm, T, LOMBADAS, GRAFO, BEIRA_MAR, VILA_X1, ruaEm, zonaEm } from '../mundo/mapa/mapa.js';
 import { praLonge, CACHOEIRAS } from '../mundo/mapa/represa.js';
 import { Elenco, leElenco } from '../gente/elenco.js';
+import { leMateriais } from '../grafico/texturas.js';
+import { leFolhagem, matas } from '../grafico/folhagem.js';
 import { Frota } from '../veiculos/frota.js';
 import { Veiculo } from '../veiculos/veiculo.js';
 import { Barco } from '../veiculos/barco.js';
@@ -94,7 +98,7 @@ export class Jogo {
   }
   async _monta(anda) {
     const { cena, r } = this;
-    const lidos = Promise.all([leElenco(), pacote('motos'), pacote('carros')]); // leitura e descompactação correm enquanto a cidade é construída
+    const lidos = Promise.all([leElenco(), pacote('motos'), pacote('carros'), leMateriais(), leFolhagem(), leCeu()]); // leitura e descompactação correm enquanto a cidade é construída
     lidos.catch(() => {}); // se falhar, quem reclama é o await lá embaixo
     const mundo = (this.mundo = await constroiBairro(cena, (f) => anda(f * 0.55)));
     this.ambiente = criaAmbiente(cena, r);
@@ -160,6 +164,7 @@ export class Jogo {
     this.ambiente.acerta(estado.tempo.hora);
     this.horaLuz = estado.tempo.hora;
     this.redimensiona();
+    for (const m of matas) m.retrata(r);
     this.ambiente.sombra.refaz();
     await this._esquenta((f) => anda(0.92 + f * 0.07));
     cena.updateMatrixWorld(true);
@@ -176,6 +181,7 @@ export class Jogo {
       if (m?.envMap === velho) m.envMap = this.envMap;
     });
     await refazFolhas();
+    for (const m of matas) m.retrata(this.r);
     this.ambiente.sombra.refaz();
     this.semPlaca = false;
   }
@@ -805,7 +811,8 @@ export class Jogo {
   papo(id) {
     const l = PERSONAGENS[id].solta;
     this._volta = (this._volta ?? -1) + 1;
-    this.conversa(id, [{ quem: id, texto: l[this._volta % l.length] }]);
+    const estranho = comCapuz() && this._volta % 2 === 0; // de capuz, uma conversa sim, uma não, começa pelo capuz
+    this.conversa(id, [{ quem: id, texto: estranho ? deCapuz(id) : l[this._volta % l.length] }]);
   }
 
   passo(dt) {
@@ -826,11 +833,8 @@ export class Jogo {
       som.buzina(j.veiculo);
       eventos.emite('buzina', { x: j.x, z: j.z });
     }
-    if (entrada.pulso('capacete') && j.veiculo?.motorizado && j.veiculo.tipo === 'moto') {
-      j.capacete = !j.capacete;
-      this.hud.aviso(j.capacete ? 'Capacete na cabeça' : 'Sem capacete: a polícia multa', 1.6);
-    }
     if (entrada.pulso('foto') && !this.dialogo.aberto && !this.cartaoAberto) this.foto();
+    if (entrada.pulso('capuz') && !this.dialogo.aberto) j.capuz();
     if (entrada.pulso('objetivo')) this.hud.lembra();
     // passos curtos: a física é a mesma a 30 ou a 120 quadros por segundo
     const n = max(1, Math.ceil(dt / (1 / 60) - 0.05));

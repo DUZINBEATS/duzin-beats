@@ -26,6 +26,7 @@ import {
 import { aToa } from './poses/gestos.js';
 import { QUEM, CAMPO, ROTAS, zona, grade, chave } from './rotas.js';
 import { FALAS } from './falas.js';
+import { comCapuz } from '../vida/visual.js';
 
 const { sin, cos, abs, hypot, atan2, max, min, sign } = Math;
 
@@ -420,7 +421,8 @@ export class Pedestres {
         p.vel = 0;
         p.perto = perto;
       }
-      if (p.tipo !== 'fixo' && d < 5.5 && p.calado <= 0 && r.chance(dt * 0.7)) this._fala(p, p.grupo);
+      if (p.tipo !== 'fixo' && d < 5.5 && p.calado <= 0 && r.chance(dt * 0.7))
+        this._fala(p, comCapuz() && r.chance(0.55) ? (noite ? 'capuzNoite' : 'capuzDia') : p.grupo);
     }
     this._separa();
     this._bola(dt, jogador);

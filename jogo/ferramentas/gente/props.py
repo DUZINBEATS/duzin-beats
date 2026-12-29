@@ -1,4 +1,4 @@
-"""Acessórios feitos do zero: boné, lupa, corrente, relógio, bolsa, capacete, argola, colete... Uso: props.py <peça> <roupas> <saída>"""
+"""Acessórios feitos do zero: boné, lupa, corrente, relógio, bolsa, argola, colete... Uso: props.py <peça> <roupas> <saída>"""
 
 import os, sys
 from exporta import *

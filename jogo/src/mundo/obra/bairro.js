@@ -5,6 +5,8 @@ import { K, r } from './pecas.js';
 import { materialCenario } from '../../grafico/texturas.js';
 import { pintaMapasDeLuz } from '../../grafico/luz.js';
 import { Lote } from '../../grafico/lote.js';
+import { Folhagem } from '../../grafico/folhagem.js';
+import { VARIEDADES } from './plantas.js';
 import { chao } from './chao.js';
 import { marcas, encostados } from './rua.js';
 import { naPlanta, noMundo } from '../mapa/medida.js';
@@ -148,6 +150,8 @@ export async function constroiBairro(cena, aoAndar = () => {}) {
   K.longe.entrega(cena, mat, { sombra: false, base: 1e9 });
   await anda();
   K.placas.entrega(cena);
+  new Folhagem(cena, VARIEDADES, K.verde);
+  K.verde.length = 0;
   await anda();
   K.mercadoria.entrega(cena);
   entregaFios(cena);

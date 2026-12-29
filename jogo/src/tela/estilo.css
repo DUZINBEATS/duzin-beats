@@ -453,7 +453,7 @@ svg {
   grid-template-columns: repeat(4, 44px);
   gap: 8px;
 }
-#b-capacete {
+#b-capuz {
   grid-column: 4;
 }
 #menuzinho button {
@@ -465,6 +465,7 @@ svg {
   background: var(--vidro);
 }
 #menuzinho button:active,
+#b-capuz.liga,
 #botoes button.apertado,
 #setas button.apertado {
   background: rgba(242, 182, 50, 0.8);
@@ -1080,7 +1081,7 @@ input[type='range'] {
   #menuzinho {
     grid-template-columns: repeat(3, 44px);
   }
-  #b-capacete {
+  #b-capuz {
     grid-column: 3;
   }
   #setas button {

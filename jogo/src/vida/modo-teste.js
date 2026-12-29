@@ -2,6 +2,8 @@
 // A história fica em outra gaveta (nucleo/estado.js) e nada feito aqui mexe nela. O painel é o aplicativo Teste, no celular.
 import { estado, salva, noTeste, movimenta, apagaProgresso } from '../nucleo/estado.js';
 import { som } from '../nucleo/som.js';
+import { eventos } from '../nucleo/eventos.js';
+import { ROUPAS } from './visual.js';
 import { LOCAIS, ZS, altura, agua } from '../mundo/mapa/mapa.js';
 import { CASA, naCasa } from '../mundo/obra/vila/casa.js';
 import { livre } from '../mundo/mapa/colisao.js';
@@ -72,12 +74,25 @@ export function semeia() {
 export class Teste {
   constructor(jogo) {
     this.jogo = jogo;
+    this.antes = {};
   }
   passo() {
     const v = noTeste() && estado.marcas.tanqueSemFundo && this.jogo.jogador.veiculo;
     if (v) v.combustivel = 1;
   }
 
+  /** Veste ou devolve uma peça sem passar na loja. A roupa de capuz já vem com ele na cabeça. */
+  veste(id) {
+    const V = estado.visual;
+    const { parte, capuz } = ROUPAS[id];
+    const usa = V[parte] === id;
+    if (!estado.armario.includes(id)) estado.armario.push(id);
+    if (!usa) this.antes[parte] = V[parte];
+    V[parte] = usa ? (this.antes[parte] ?? (parte === 'camisa' ? 'camiseta-velha' : null)) : id;
+    if (capuz) V.capuz = !usa;
+    salva();
+    eventos.emite('visual', {});
+  }
   /** Traz a condução na hora. Quem já está dirigindo troca sem descer: a outra volta para a garagem. */
   pega(id) {
     const J = this.jogo;
@@ -282,6 +297,20 @@ registra({
           'Ir para',
           fichas(...LUGARES.map((p) => [p.nome, () => T.vai(p)])),
           nota('No mapa grande dá para ir a qualquer lugar: toque nele e em “Ir agora”.'),
+        ),
+        secao(
+          'Roupa do corre',
+          fichas(
+            ...['moletom', 'touca'].map((id) => [
+              ROUPAS[id].nome,
+              () => {
+                T.veste(id);
+                cel.refaz();
+              },
+              estado.visual[ROUPAS[id].parte] === id,
+            ]),
+          ),
+          nota('Com o moletom aparece o botão do capuz no canto da tela.'),
         ),
         secao(
           'Hora do dia',

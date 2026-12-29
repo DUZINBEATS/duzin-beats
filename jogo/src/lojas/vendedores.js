@@ -28,7 +28,7 @@ export const VENDEDORES = {
       patraoFita: 'Essa fita aí não é enfeite, é aviso.',
       patraoZiper: 'O zíper sobe em dia de reunião e desce em dia de baile.',
       'corta-vento': 'Corta vento, corta papo e corta o orçamento.',
-      moletom: 'Quarenta graus e você de moletom. Perfeito.',
+      moletom: 'Quarenta graus e você de capuz. Perfeito. Só não entra no banco assim.',
       floral: 'Com essa você entra na praia e o mar bate palma.',
       xadrez: 'Xadrez é festa junina o ano inteiro.',
       tactel: 'Seca rápido. Se cair no mar, sai pronto pra outra.',
@@ -115,6 +115,7 @@ export const VENDEDORES = {
       'tactel-azul': 'Essa já foi à praia duas vezes. Sabe até o caminho.',
       'tenis-velho': 'Seminovo. O antigo dono só andava pra frente.',
       'bone-uniao': 'Boné oficial! Oficial da minha tia, que costura.',
+      touca: 'Touca pra frio. Neve. Aqui na praia. Não perguntei nada e você não me viu.',
     },
     falta: ['Quanto você tem aí? Isso não é dinheiro, é troco.', 'Fiado eu não faço. Meu pai fez uma vez e eu nasci.'],
     compra: [
