@@ -5,7 +5,7 @@ const LENTO = 1.5; // serviço mais curto que isto não trava ninguém
 const GUARDA = 12;
 const RASTRO = 3; // a placa pode engasgar um ou dois quadros depois do culpado
 
-/** As últimas travadas, a mais nova primeiro: { t, ms, pensou, fase, notas, onde }. */
+/** As travadas que valem a pena contar, a mais nova primeiro: { t, ms, pensou, fase, notas, onde }. Lista cheia: sai a menor. */
 export const travadas = [];
 let agora = []; // serviços deste quadro: [nome, ms]
 const antes = []; // os dos últimos quadros, o mais novo na frente
@@ -43,7 +43,11 @@ export function confere(passou, hora, t, onde) {
   );
   const nova = { t, ms: round(passou), pensou: round(pensou), fase, notas: [...new Set(notas)].slice(0, 4), onde };
   travadas.unshift(nova);
-  if (travadas.length > GUARDA) travadas.pop();
+  if (travadas.length > GUARDA) {
+    let k = 1; // a que acabou de acontecer fica sempre
+    for (let i = 2; i < travadas.length; i++) if (travadas[i].ms <= travadas[k].ms) k = i;
+    travadas.splice(k, 1);
+  }
   return nova;
 }
 /** Uma linha para gente ler. Se o processador ficou com menos da metade do tempo, quem segurou foi a placa ou o celular. */

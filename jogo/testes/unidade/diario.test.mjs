@@ -44,3 +44,10 @@ test('voltar de outro aplicativo não conta, e a lista não cresce sem fim', () 
   for (let i = 0; i < 40; i++) confere(100, HORA, i, 'rua');
   assert.equal(travadas.length, 12);
 });
+test('lista cheia: a travada grande fica, a pequena mais velha sai', () => {
+  confere(900, HORA, 100, 'morro');
+  for (let i = 0; i < 30; i++) confere(60 + i, HORA, 200 + i, 'rua');
+  assert.equal(travadas.length, 12);
+  assert.ok(travadas.some((v) => v.ms === 900 && v.onde === 'morro'));
+  assert.equal(travadas[0].t, 229); // a que acabou de acontecer está sempre na frente
+});

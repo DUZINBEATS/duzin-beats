@@ -172,7 +172,8 @@ confere(
   'missões abertas e repetíveis',
   jogo.missoes.abertas().length === jogo.missoes.lista.length && !!jogo.missoes.ofertaDe('cida'),
 );
-// a caixa-preta: um quadro que demora de propósito aparece no marcador de FPS e na lista do aplicativo
+// a caixa-preta: um quadro que demora de propósito aparece no marcador de FPS e na lista do aplicativo.
+// O marcador fica com a pior dos últimos segundos, e aqui o primeiro quadro já engasga: a forçada tem de ser a maior de todas.
 {
   estado.opcoes.qps = true;
   document.getElementById('qps').hidden = false;
@@ -182,7 +183,7 @@ confere(
     passo.call(jogo, dt);
     if (++vez !== 3) return;
     const t = performance.now();
-    while (performance.now() - t < 700);
+    while (performance.now() - t < 2600);
   };
   jogo.manual = false;
   const viu = await ate(() => /travou \d+ ms · jogo \d+ ms nas regras/.test(tem('qps')), 20000);

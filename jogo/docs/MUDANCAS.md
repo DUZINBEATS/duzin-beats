@@ -30,7 +30,7 @@ A mais nova em cima.
 
 **Travada**
 
-- Caixa-preta: quando a tela engasga, o marcador de FPS mostra por 8 segundos quanto durou, de quem foi a culpa (jogo ou placa) e o que estava sendo feito. O aplicativo Teste guarda as 12 últimas, com o lugar.
+- Caixa-preta: quando a tela engasga, o marcador de FPS mostra por 8 segundos quanto durou, de quem foi a culpa (jogo ou placa) e o que estava sendo feito. O aplicativo Teste guarda as 12 que mais pesaram, com o lugar.
 
 ## Teste 8: represa com missões e visual novo (29/12/2026)
 

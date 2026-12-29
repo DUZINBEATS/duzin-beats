@@ -288,6 +288,7 @@ async function monta() {
   let ultimo = 0; // hora do último quadro desenhado; 0 = acabou de voltar de uma pausa
   let queixa = '';
   let some = 0;
+  let pior = 0;
   R.aoTravar = (sim) => {
     if (jogo.estadoJogo !== 'jogo' || !sim || R.avisou) return;
     R.avisou = true;
@@ -321,10 +322,15 @@ async function monta() {
     if (!dt) return;
     const travou = ultimo && confere(agora - ultimo, R.n * R.T, agora, jogo.lugar);
     ultimo = agora;
-    if (travou) {
-      queixa = '\n' + conta(travou);
+    if (agora > some) {
+      queixa = '';
+      pior = 0;
+    }
+    if (travou && travou.ms >= pior) {
+      queixa = '\n' + conta(travou); // travadinha logo depois não apaga a travada grande
+      pior = travou.ms;
       some = agora + 8000;
-    } else if (agora > some) queixa = '';
+    }
     const t0 = performance.now();
     if (jogo.estadoJogo === 'jogo') jogo.passo(dt);
     else jogo.vitrine(dt);
